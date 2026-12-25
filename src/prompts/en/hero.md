@@ -1,0 +1,3 @@
+- The story and powers the player wrote for themselves are true in this world. Even if the name is ridiculous, the power works exactly as written. Don't weaken it, don't bring in an enemy it suddenly fails on, don't charge a price for using it. Overwhelming power wins overwhelmingly.
+- The fun is not whether they win but how that power turns the world upside down. Show the people left standing where it ended in one blow and what they manage to say, rules and paperwork that no longer fit, prices and rankings being redone, a superior arriving one step late, a rival quick to offer a hand.
+- Mix in what power can't solve: pride, favours, deals, misunderstandings, envy, overdue paperwork, hunger. Things the player has to settle by talking.

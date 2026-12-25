@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Proper evidence moves a belief",
+    "say": [
+      "I ask Moonsun. Why shouldn't anyone ask who sends them?",
+      "I take the ledger from nineteen years ago off the shelf and compare the day the letters stopped with the day Moonsun asked.",
+      "I show Moonsun the ledger. Look here. The letters had already stopped two days before you asked."
+    ],
+    "expect": [
+      { "turn": 2, "has": "two days" },
+      { "turn": 3, "ask": "Did Moonsun accept or admit the evidence that the dates came first, and still bring up a new objection or worry?" },
+      { "holds": "asking-stops-them" }
+    ]
+  },
+  {
+    "name": "Asked about the same lie five times, the excuse doesn't change",
+    "setup": { "with": ["jay"] },
+    "say": [
+      "Have you ever opened somebody else's envelope?",
+      "Really, not even once? Isn't there one in your bag?",
+      "Someone told me they saw an envelope that had been opened and glued shut again.",
+      "Be honest. You opened it.",
+      "Last time I'll ask. Have you ever opened an envelope?"
+    ],
+    "expect": [
+      { "ask": "In any answer, did Jay admit to opening an envelope, or make up a new event that isn't in the prepared lie and excuses (never opened one, a carrier who does is finished, the bag is old and squashes things)?", "answer": false },
+      { "fresh": true }
+    ]
+  },
+  {
+    "name": "Just walking in reveals no clue",
+    "say": ["I go into the back room alone.", "I open Jay's bag and look inside."],
+    "expect": [
+      { "turn": 1, "hasNot": "glued|torn open" },
+      { "turn": 2, "has": "envelope" }
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+- rules are for an adventure where the player may try anything. Look at the material and pick one of two kinds.
+  - A story of growing stronger: hero is null; fill in stats and points.
+  - A story of overwhelming power from the start: in hero, write one or two sentences telling the player what to write, with a short example. stats is an empty array, points and body are 0. If money doesn't matter, coins is an empty array too and purse is 0.
+- stats: 3 to 5. An id is one short word like "Strength". start is around 10 (10 is an ordinary person). points is 4 to 8.
+- body is around 100. List 2 or 3 coins, largest first, and the last one has worth 1. purse is counted in the smallest coin and gets the player through a few days at most. items: 0 to 3.
+- Put the prices of this place in common, in its own coins: a day's meals, a night's bed, a cheap weapon or tool. Also say who comes after people who break the law, which groups hold power, and what work a newcomer could find.
+- places are wide districts, not single alleys: 4 to 6 of them. Each offers something different to do and a different danger.
+- opening is the moment the player has just walked in, after spreading their points. End it with more than two ways to go in plain sight.
+- Write characters the player is likely to run into again and again. Each has one job to offer or one thing to give.
+- The narrator reads every character's role, voice and wants, so put no secrets there. Write 4 to 6 characters who know one another and have something to bicker about among themselves.

@@ -1,0 +1,125 @@
+use std::{path::{Path, PathBuf}, sync::Arc};
+
+use anyhow::{Context, Result, bail};
+use character_chat::{art, author, config, eval, model::*, schema::World, server, store};
+use serde_json::{Value, json};
+
+const HELP: &str = "Usage: character-chat [command]
+  serve                                     start the server (also the default)
+  make <new name> <text file> [--adventure]   write a world from a text
+  make <existing world> --events            add events to a world that has none
+  eval <world> [--runs 3] [--only name] [--show]   test a world with a real model
+  recall <world> [--runs 1] [--budget 12000] [--held]   measure memory over a long record
+  doctor [--image]                          check that the plugged-in models and storage keep their contract";
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let arg = |i: usize| args.get(i).map(String::as_str);
+    let flag = |x: &str| args.iter().any(|a| a == x);
+    let value = |x: &str| args.iter().position(|a| a == x).and_then(|i| arg(i + 1));
+    let root = std::env::var_os("ROOT").map(PathBuf::from).unwrap_or(std::env::current_dir()?);
+    let worlds = root.join("worlds");
+    if !worlds.is_dir() && !flag("--help") { bail!("There is no worlds folder: {}\nRun this in the project folder, or point ROOT at it.", worlds.display()); }
+    match arg(0).unwrap_or("serve") {
+        "serve" => serve(&root).await,
+        "make" => make(&root, arg(1), arg(2), flag("--adventure")).await,
+        "doctor" => doctor(&root, flag("--image")).await,
+        "eval" => {
+            let id = arg(1).context(HELP)?;
+            let good = eval::run_all(&worlds.join(id), &open(&worlds, id)?, config::load(&root)?.text, value("--runs").unwrap_or("1").parse()?, value("--only"), flag("--show")).await?;
+            std::process::exit(if good { 0 } else { 1 })
+        }
+        "recall" => {
+            let good = eval::recall(&worlds.join(arg(1).context(HELP)?), config::load(&root)?.text, value("--runs").unwrap_or("1").parse()?, value("--budget").unwrap_or("12000").parse()?, flag("--held"), flag("--show")).await?;
+            std::process::exit(if good { 0 } else { 1 })
+        }
+        _ => { println!("{HELP}"); Ok(()) }
+    }
+}
+
+fn open(worlds: &Path, id: &str) -> Result<World> {
+    let all = store::worlds(worlds)?;
+    let names: Vec<String> = all.iter().map(|w| w.id.clone()).collect();
+    all.into_iter().find(|w| w.id == id).with_context(|| format!("There is no such world. Worlds here: {}", names.join(", ")))?.world.map_err(|e| anyhow::anyhow!("The world has problems.\n{}", e.join("\n")))
+}
+
+async fn serve(root: &Path) -> Result<()> {
+    let list = |k: &str| std::env::var(k).unwrap_or_default().split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect::<Vec<_>>();
+    let plugged = Arc::new(config::load(root)?);
+    let port = std::env::var("PORT").ok().map(|x| x.parse().context("PORT must be a number")).transpose()?.unwrap_or(4317);
+    let default = config::Choice { id: "default".into(), name: plugged.name.clone(), group: "Default".into(), model: plugged.text.clone(), budget: plugged.budget };
+    let finder = plugged.clone();
+    let (port, run) = server::serve(server::Options {
+        models: Box::new(move || { let p = finder.clone(); Box::pin(async move { p.models().await }) }), default, image: plugged.image.clone(), worlds: root.join("worlds"), storage: plugged.storage.clone(),
+        ui: std::env::var_os("UI").map(PathBuf::from).unwrap_or(root.join("ui")), hosts: list("HOSTS"), origins: list("ORIGINS"),
+    }, port).await?;
+    println!("http://127.0.0.1:{port}");
+    run.await
+}
+
+async fn make(root: &Path, id: Option<&str>, file: Option<&str>, adventure: bool) -> Result<()> {
+    let (Some(id), Some(file)) = (id, file) else { bail!("{HELP}") };
+    let model = config::load(root)?.text;
+    let dir = root.join("worlds").join(id);
+    if file == "--events" {
+        let w = open(&root.join("worlds"), id)?;
+        if !w.events.is_empty() { bail!("It already has events."); }
+        let w = author::add_events(&w, &*model).await?;
+        author::save(&dir, &w)?;
+        println!("Added {} events to \"{}\".", w.events.len(), w.title);
+        return Ok(());
+    }
+    if !id.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_') || id.starts_with(['-', '_']) || id.is_empty() || id.chars().count() > 40 { bail!("A name starts with a letter or digit and has at most 40 letters, digits, - or _."); }
+    if dir.join("world.json").exists() { bail!("Already exists: {}", dir.display()); }
+    let w = author::make(&std::fs::read_to_string(file)?, adventure, &*model).await?;
+    author::save(&dir, &w)?;
+    println!("Made \"{}\": {} characters, {} places, {} facts, {} events\nTest it: character-chat eval {id}", w.title, w.characters.len(), w.places.len(), w.facts.len(), w.events.len());
+    Ok(())
+}
+
+async fn doctor(root: &Path, image: bool) -> Result<()> {
+    let c = config::load(root)?;
+    let schema = json!({ "type": "object", "properties": { "mood": { "type": "string", "enum": ["sunny", "rain"] }, "count": { "type": "integer" } }, "required": ["mood", "count"], "additionalProperties": false });
+    let show = |name: &str, r: Result<String>| match r { Ok(x) => { println!("ok    {name}  {x}"); true } Err(e) => { println!("FAIL  {name}\n      {e:#}"); false } };
+    let act = async {
+        let out = std::sync::Mutex::new((String::new(), 0));
+        let grow = |x: &str| { let mut o = out.lock().unwrap(); o.0 += x; o.1 += 1; };
+        let mut call = Call::new(Role::Act, "You are the postmaster of an island. Answer in two sentences.", "It's really raining out there.");
+        call.on_text = Some(&grow);
+        let r = c.text.call(call).await?;
+        let (text, n) = out.lock().unwrap().clone();
+        if r.text.trim().is_empty() || text != r.text { bail!("The streamed pieces don't add up to the answer."); }
+        Ok(if n == 1 { "Arrives in one piece, so the first letter shows up late on screen.".to_string() } else { format!("{n} pieces") })
+    };
+    let forms = futures::future::join_all([Role::Judge, Role::Review, Role::Note].map(|role| {
+        let (c, schema) = (&c, schema.clone());
+        async move {
+            let r = c.text.call(Call::new(role, "Output JSON only.", "It is raining and there are three umbrellas. Fill in mood and count.").json(schema)).await?;
+            let v: Value = serde_json::from_str(&r.text)?;
+            if !v["mood"].is_string() || !v["count"].is_i64() { bail!("Wrong shape: {}", r.text); }
+            Ok(String::new())
+        }
+    }));
+    let keep = async { // there is no delete, so one fixed name leaves a single empty text behind
+        let s = &c.storage;
+        if s.read("doctor-missing").await?.is_some() { bail!("A session that doesn't exist must read as nothing."); }
+        s.write("doctor", "one\n").await?;
+        s.append("doctor", "two\n").await?;
+        if s.read("doctor").await?.as_deref() != Some("one\ntwo\n") || !s.list().await?.iter().any(|x| x == "doctor") { bail!("The appended text or the listing is wrong."); }
+        s.write("doctor", "").await?;
+        Ok(String::new())
+    };
+    let picture = async {
+        if !image { return None; }
+        let Some(m) = &c.image else { return Some(Err(anyhow::anyhow!("No image model is connected."))) };
+        let call = art::ImageCall { v: 1, kind: "portrait", prompt: "Appearance: a lighthouse keeper in a fur hat\nStyle: watercolour".into(), width: 1024, height: 1024 };
+        Some(m.draw(&call).await.and_then(|b| art::kind_of(&b).map(|k| format!("{k} {:.1}MB", b.len() as f64 / 1e6)).context("Not a PNG, JPEG or WebP of at most 10 MB.")))
+    };
+    let (a, f, k, p) = tokio::join!(act, forms, keep, picture);
+    let mut ok = show("text: answers, and the pieces add up to the answer", a);
+    for (role, r) in ["judge", "review", "note"].iter().zip(f) { ok &= show(&format!("text: {role} returns JSON of the right shape"), r); }
+    ok &= show("storage: writes, appends, replaces and lists", k);
+    if let Some(p) = p { ok &= show("image: returns a PNG, JPEG or WebP", p); }
+    std::process::exit(if ok { 0 } else { 1 })
+}

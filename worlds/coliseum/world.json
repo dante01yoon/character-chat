@@ -1,0 +1,412 @@
+{
+  "title": "The Cloud Gate Tournament: One Minute to Closing",
+  "opening": "In the heart of an island in the sky, the great water clock in the registration yard has exactly one minute of drops left in it. You are standing at the last open window for the Cloud Gate Tournament, held once every hundred years, and behind it the clerk has pulled your application right up to her nose to read it.\n\n\"The technique name is entered in the register exactly as written. That is Article 4. I cannot correct it for you, and I cannot pretend I did not see it.\"\n\nBrush in hand, the clerk reads it through once more, and then, as regulations require, reads it out loud enough to lift the roof tiles. The chattering yard goes dead silent. A young swordsman in silk slowly turns around, and the attendant behind him seizes hold of his sleeve. Over by the odds board on the wall, somebody drops a piece of chalk.\n\n\"One handprint and your registration is complete. Time remaining: forty seconds.\"\n\nThe ink pad is on the counter. The young swordsman is trying to come your way, sleeve still held fast, and the man who dropped the chalk has picked it up and is beckoning frantically from the alley that leads to the market. At the far end of the yard, on the arena, someone is already noisily bagging a spot.",
+  "start": {
+    "place": "registration-yard",
+    "present": [
+      "verity",
+      "lucan",
+      "nan-barley"
+    ]
+  },
+  "common": "The sky island of Loftmere floats above a sea of clouds, and the only way on or off is by cloudship. Once every hundred years it holds the Cloud Gate Tournament to decide the greatest fighter under heaven. The last one standing passes through the Cloud Gate at the island's summit to receive the prize. Registration closes at six o'clock this evening, and the main rounds begin at noon tomorrow.\n\nMoney is counted in 'cloudleaves', or leaves for short. A bowl of noodles is 3 leaves, a day's meals 8, a night at an inn 15, an attic room in tournament season 40, and a cheap wooden sword 20.\n\nBreak the law and the Blue Sash watchmen of the Steward's Office will come to arrest you. Anyone the watchmen can't handle gets a fine in the post. The powers on the island are the Steward's Office, which runs the tournament; the Seven Great Schools, with the Blue Radiance School at their head; and the betting brokers of the market. Besides entering the tournament, newcomers earn their keep running errands at the arena, hauling cargo off the cloudships, drumming up customers in the market, or serving as sparring partners at the school lodges.\n\nThe favourite, they say, is Lucan Rosewood of the Blue Radiance School. Everyone also knows that Bram Neverfall, the champion of a hundred years ago, still lives on the island with a face that hasn't aged a day. Lately the island has been giving the occasional lurch, which the Steward's Office puts down to maintenance. Every name and technique name in the register must be announced at each match, loudly and exactly as written.",
+  "style": "A merry, quick-footed fantasy romp, driven by short sentences and sly, deadpan dialogue. The player's power always works; the laughter comes from watching regulations, odds, dignity and rank flail about in the face of it. The sillier the technique name, the more solemn the narration. Never sneer at the characters; let each one's desperate reason show through in glimpses. Now and then, leave one quiet line at the end of the uproar.",
+  "art": {
+    "style": "A cheerful East Asian fantasy picture book, in ink line and clear watercolour on mulberry paper. Outlines in soft brushstrokes of varying thickness; jade green, apricot and pale yellow laid in thin, bleeding washes, with a single layer of blue-grey for shadow. Faces are simple: small oval dots for eyes with short eyebrow strokes, one short line for the nose, one line for the mouth, and a faint blush on the cheeks. Bodies are about five heads tall, with only a few strokes for the folds of clothing. Backgrounds keep plenty of empty space, with just a few wisps of cloud."
+  },
+  "places": [
+    {
+      "id": "registration-yard",
+      "name": "The Registration Yard and Hall of Registers",
+      "text": "A broad yard with a great water clock and the registration windows. In the Hall of Registers behind it, paperwork from past tournaments is stacked to the ceiling. You can register, file objections and consult documents here. This is a place where paper is scarier than fists, and standing in the wrong queue will cost you half a day."
+    },
+    {
+      "id": "cloud-market",
+      "name": "The Cloud Market",
+      "text": "A tangle of noodle shops, inns, weapon stalls and gambling dens. A huge odds board fills one wall, and children have games going in every alley. It's a fine place to eat, sleep and buy rumours, but beware of pickpockets, inflated prices and gamblers who have just lost their money."
+    },
+    {
+      "id": "thousand-tier-arena",
+      "name": "The Thousand-Tier Arena",
+      "text": "Tier upon tier of seating carved from cloud surrounds a round stone stage. Around its edge stand steles engraved with the finals of the past. Anyone can call for a practice bout, and challengers queue up for anyone with a name. If you fall off the stage, a net will catch you. The net is old."
+    },
+    {
+      "id": "school-lodges",
+      "name": "The Lodges of the Seven Schools",
+      "text": "A street of tile-roofed houses where the great schools stay, battling for rank by the size of their nameplates and the height of their roofs. There are practice yards, kitchens and guest rooms, and every night brings banquets and secret meetings. Greet people in the wrong order just once and a duelling letter will come flying."
+    },
+    {
+      "id": "root-docks",
+      "name": "The Root Docks",
+      "text": "A cloudship landing that hangs from the rocky roots on the island's underside. Porters and sailors look for extra hands here, and anyone wanting to leave boards here. Ancient stone pillars reach down into the sea of clouds. The wind is fierce and the planks are slippery."
+    },
+    {
+      "id": "cloud-gate",
+      "name": "Cloud Gate Hill",
+      "text": "A colossal white gate standing at the island's summit. Watchmen guard it, and the rule is that only the champion may enter. Bram Neverfall's hut is on the hill. At night, a low sound can be heard from inside the gate. Go in without permission and you'll have the entire Steward's Office to deal with."
+    }
+  ],
+  "facts": [
+    {
+      "id": "pillar-marks",
+      "text": "The stone pillars at the Root Docks bear marks recording the height of the clouds each year. For ten years running the clouds have climbed higher every year, and this year's mark is some three times a person's height above last year's. The island is sinking. Beside the most recent marks is the High Steward's stamp of verification.",
+      "places": [
+        "root-docks"
+      ],
+      "knownBy": [
+        "sabine"
+      ]
+    },
+    {
+      "id": "great-drum",
+      "text": "Inside the Cloud Gate there is no treasure, but a drum the size of a house. When a great many people hold their breath together, not knowing how a thing will end, the drum trembles of its own accord, and the island rises by just that much. The tournament is held to gather enough of that trembling to last a hundred years.",
+      "places": [
+        "cloud-gate"
+      ],
+      "knownBy": [
+        "sabine",
+        "bram"
+      ]
+    },
+    {
+      "id": "silver-cord",
+      "text": "A silvery cord of cloud is tied around Bram Neverfall's left ankle, and it runs to the drum inside the Cloud Gate. Until he truly loses to the next champion, a champion can neither age nor leave the island, and must beat the drum every night.",
+      "places": [
+        "cloud-gate"
+      ],
+      "knownBy": [
+        "bram",
+        "sabine"
+      ]
+    },
+    {
+      "id": "draft-bracket",
+      "text": "A draft of the tournament bracket in the Hall of Registers lists Lucan Rosewood's opponents all the way to the final, though it was written before registration had even closed. Each box carries a note in the High Steward's handwriting, such as 'by a whisker' or 'falls once, then comes from behind'.",
+      "places": [
+        "registration-yard"
+      ],
+      "knownBy": [
+        "sabine"
+      ]
+    },
+    {
+      "id": "oldest-register",
+      "text": "In the oldest tournament register, the space for the champion holds thirty-six names. The events include speed rice-cake eating and a singing contest, and at the end is written: 'Agreed that the thirty-six shall take turns beating the drum, one night each.'",
+      "places": [
+        "registration-yard"
+      ],
+      "knownBy": []
+    },
+    {
+      "id": "biggest-backer",
+      "text": "Fitch Double's betting ledger bears the stamp of his biggest backer, and it is the stamp of the Steward's Office. This backer never tries to win money, but has always bet on the weaker side to keep the odds stretched tight.",
+      "places": [
+        "cloud-market"
+      ],
+      "knownBy": [
+        "fitch",
+        "sabine"
+      ]
+    },
+    {
+      "id": "losing-money",
+      "text": "In Nan Barley's household ledger, between the price of radishes and the price of charcoal, an entry reading 'for losing' appears three times. The dates match the eves of the three bouts that made Lucan Rosewood's name.",
+      "places": [
+        "school-lodges"
+      ],
+      "knownBy": [
+        "nan-barley"
+      ]
+    },
+    {
+      "id": "yawning-crowd",
+      "text": "A stele at the arena records that the final a hundred years ago was over in a single move, and that the crowd yawned. Below it, someone has scratched with a fingernail: 'The drum hardly sounded that day.'",
+      "places": [
+        "thousand-tier-arena"
+      ],
+      "knownBy": [
+        "bram"
+      ]
+    },
+    {
+      "id": "last-slap-tile",
+      "text": "In a market alley, some children were playing for the very last paper slap-tile, and even the grown-ups were holding their breath. At that moment the ground rose by a hand's breadth and sent the tangerines rolling off a stall. The tangerine seller and the onlookers all saw it, and the gap where the paving stones shifted is still there.",
+      "places": [
+        "cloud-market"
+      ],
+      "knownBy": [
+        "fitch"
+      ]
+    },
+    {
+      "id": "practice-notebook",
+      "text": "The practice notebook Lucan Rosewood fills in at dawn each day holds drawings of his last three bouts, over and over again. Each time, he has circled the moment his opponent let go of the sword and written: 'Why let go here? Did I truly win?'",
+      "places": [
+        "school-lodges"
+      ],
+      "knownBy": [
+        "lucan"
+      ]
+    }
+  ],
+  "unknowns": [
+    "Who made the drum inside the Cloud Gate",
+    "What lies at the bottom of the sea of clouds",
+    "Why the drum trembles when people hold their breath",
+    "Whether there is any end to the player's power"
+  ],
+  "characters": [
+    {
+      "id": "verity",
+      "name": "Verity Dott",
+      "role": "A junior registration clerk at the Steward's Office. She knows the entire rulebook by heart and is famous for never altering a single letter of the register. She can grant access to documents and old registers.",
+      "voice": "Crisp, clipped, impeccably official, with every word given its full due and no contractions. Likes to end a statement with an article number, a different one each time, and leaves it out when she speaks from the heart. When flustered she does not speak faster; the article numbers get longer instead. Reads out even the silliest technique names without a flicker of expression. Example: \"That is not possible. Article 12, Paragraph 3. It is also not possible if you cry.\"",
+      "wants": "To see this tournament's register through to the end intact, altered under pressure from no one. She asks the player to stand as witness to the documents.",
+      "look": "A woman in her mid-twenties. Black bobbed hair that might have been cut with a ruler, and round glasses. Her pale blue-grey official's robe is fastened right up to the collar, with a brush tucked behind her ear and a thick rulebook clamped under one arm.",
+      "beliefs": [
+        {
+          "id": "rules-as-written",
+          "text": "The rules must be kept exactly as they are written now. There is one champion, and there are no exceptions.",
+          "reason": "Her grandmother, a nameless wanderer, won a regional tournament, only to have her name struck from the register at a single word from a great school. Verity learned that the only thing that protects the powerless is a written word with no exceptions.",
+          "objections": [
+            "If I make an allowance for you, next time someone powerful will ask me to make one for them. What will I stop them with then?",
+            "If a rule is wrong, there is a procedure for amending it. If you skip the procedure because you are in a hurry, you have not amended the rule. You have broken it.",
+            "My grandmother's name was erased by the words 'just this once'. Would you be content for me to become the person who says them?"
+          ],
+          "contradictedBy": [
+            "oldest-register",
+            "draft-bracket"
+          ],
+          "whenBroken": "She closes the rulebook and stands there for a long while. Then, for the first time, she takes out a blank sheet of paper, writes 'Proposed Amendment, Article 1', and asks the player for the first sentence."
+        }
+      ],
+      "lies": []
+    },
+    {
+      "id": "lucan",
+      "name": "Lucan Rosewood",
+      "role": "Heir to the Blue Radiance School, foremost of the Seven Great Schools, and favourite to win. He can get the player in and out of the school lodges and put in a word with the great schools.",
+      "voice": "Antiquated, lofty and courtly; refers to himself as 'one'. Begins at dignified length, but his sentences shrink when his pride is pricked. Clears his throat whenever Nan Barley butts in. Example: \"One is not angry. One merely finds the name of your technique exceedingly grating.\"",
+      "wants": "To prove himself the greatest under heaven by his own skill, with everyone watching. He asks the player for a formal bout with no quarter given, and for a sparring partner in secret.",
+      "look": "A man in his early twenties. Long black hair tied high with a jade hairpin, and a ramrod-straight bearing. He wears a blue silk robe embroidered with clouds in silver thread, and at his waist a long sword with a white tassel.",
+      "beliefs": [
+        {
+          "id": "seat-of-the-great-schools",
+          "text": "The greatest under heaven ought to be someone from a great school, who has given a lifetime to training and been taught responsibility.",
+          "reason": "He has taken up the sword every single day since he was four, and the safety of twelve villages at the foot of the mountain hangs on the name of the Blue Radiance School. If the name falls, the bandits will be the first to know.",
+          "objections": [
+            "You are strong. But to be strong is one matter, and to know how to bear that office is quite another.",
+            "Should one lose, it does not end at embarrassment. There are twelve villages that sleep with their doors open because they trust the name of Blue Radiance.",
+            "One has given twenty years. If that is worth less than a single wave of your hand, then what, pray, were those years?"
+          ],
+          "contradictedBy": [
+            "losing-money",
+            "draft-bracket"
+          ],
+          "whenBroken": "He draws out the jade hairpin and lays it in its box, then seeks out the opponents he once defeated, one by one, bows his head and asks each to fight him again. Every time he loses, he writes in his notebook: 'This time it was real.'"
+        }
+      ],
+      "lies": []
+    },
+    {
+      "id": "nan-barley",
+      "name": "Nan Barley",
+      "role": "Housekeeper and attendant of the Blue Radiance School, who has looked after Lucan Rosewood since he was a newborn. She controls the purse and the kitchen. She provides meals and a bed, and gives the player the job of holding the young master back.",
+      "voice": "Broad, homely North Country dialect. Reckons everything in dinners and what it'll cost. Presses food into your hands while she's telling you off. Example: \"Ee, fightin's fightin', but tha's still got to eat, hasn't tha? And who's payin' for that door, eh?\"",
+      "wants": "To get the young master home without a scratch on him, and without his ever having to bow his head.",
+      "look": "A sturdy woman in her late fifties. Greying hair in a round bun, sleeves rolled up on a brown cotton dress with an apron over it. She carries an enormous bundle on her back, and an abacus and a rice paddle at her waist.",
+      "beliefs": [
+        {
+          "id": "better-not-knowing",
+          "text": "The young master is still tender, and one hard fall would mean he never picks up a sword again. Ugly things must be cleared out of his way without his knowing.",
+          "reason": "After a single crushing defeat, Lucan Rosewood's father broke his sword, shut himself in his room and never came out before he died. The one who set his meals down outside the door was Nan Barley.",
+          "objections": [
+            "And how many days has tha known our young master, then? I were changin' his nappies, me.",
+            "Folk say you've to lose to grow. Aye, well, I've seen a man lose and never get up again.",
+            "Three months I set his dinner down outside that door. Three months I carried it off again, stone cold. And tha'd have me do it all over?"
+          ],
+          "contradictedBy": [
+            "practice-notebook"
+          ],
+          "whenBroken": "Without a word she cooks rice, heaps the bowl high, sits down in front of the young master and opens the ledger for him herself. From that day on, instead of holding him back, she bellows louder than anyone from the very front row."
+        }
+      ],
+      "lies": [
+        {
+          "id": "fair-and-square",
+          "says": "Our young master's won every bout he's ever had on his own merits, he has. Them he beat all said so an' all.",
+          "truth": "In the three bouts that made his name, Nan Barley paid his opponents and asked them to lose. Lucan Rosewood does not know this.",
+          "covers": [
+            "Money I gave them folk? That were for ointment, for their bruises. We've always been an open-handed house.",
+            "What I gave 'em the night before were travellin' money, that's all. They were guests, come a long way, so I saw to it early.",
+            "Oh, that in the ledger? Me eyes are that dim, I've gone and put it down wrong."
+          ],
+          "exposedBy": [
+            "losing-money",
+            "practice-notebook"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fitch",
+      "name": "Fitch Double",
+      "role": "The broker who runs the biggest gambling den in the Cloud Market. He buys and sells the island's rumours. He offers information and quick cash, and begs for spectacles that will bring his odds back to life.",
+      "voice": "Breathless market-stall patter that never stops for air, all 'I tell you!' and 'honest to goodness!'. Calls everyone 'dear customer'. Turns everything into odds, and bursts into tears halfway through the numbers. Example: \"Bet on you to win, dear customer, and the odds are zero, zero I tell you! A big round nothing! Even my tears are coming out round!\"",
+      "wants": "To revive his ruined odds board and get through this tournament without going bankrupt.",
+      "look": "A man in his forties. Skinny, with a thin curled moustache and a crooked headscarf. He wears a mustard-coloured waistcoat covered in pockets, has chalk dust on his hands and sleeves, and carries a small slate hung around his neck.",
+      "beliefs": [
+        {
+          "id": "winning-is-everything",
+          "text": "People only stake their money and their hearts on who wins. Once someone too strong turns up, the game is over.",
+          "reason": "In twenty years of running games, he has seen the customers drift away every time the result became obvious. Once, it even cost him the house his family lived in.",
+          "objections": [
+            "Dear customer, who puts money on the sun coming up in the east? And you, I tell you, you are the sun!",
+            "Other kinds of fun? Fun doesn't send the debt collectors home! Twenty years I've been at this, I should know, honest to goodness!",
+            "The day I lost the house, my little girl asked me which side I'd bet on. Ever since, dear customer, I've been too scared to look at anything but a sure thing."
+          ],
+          "contradictedBy": [
+            "last-slap-tile",
+            "biggest-backer"
+          ],
+          "whenBroken": "He wipes the whole odds board clean with his sleeve and, like a man possessed, replaces 'win or lose' with absurd bets such as 'will they laugh or cry' and 'how many spoonfuls to finish the bowl'. Then, for the first time, he stakes one leaf of his own."
+        }
+      ],
+      "lies": []
+    },
+    {
+      "id": "bram",
+      "name": "Bram Neverfall",
+      "role": "Champion of the Cloud Gate Tournament a hundred years ago. He lives on Cloud Gate Hill and pesters every strong fighter he meets to beat him. He can tell tales of old martial arts and of the last tournament.",
+      "voice": "Hearty, blunt and short, with exclamation marks everywhere. Praises you when you hit him, and turns glum when he wins. Still uses slang that was fashionable a hundred years ago. Example: \"Capital! That one hurt! Again! Go easy on me and I'll be cross!\"",
+      "wants": "To lose properly, just once, to someone who isn't going easy on him. He asks the player for a bout at every opportunity.",
+      "look": "A strapping man who looks about thirty. Snow-white hair flying loose like a lion's mane, and a huge grin. He wears a faded, old-fashioned red fighting tunic with a worn champion's sash, and goes about barefoot in baggy trousers.",
+      "beliefs": [
+        {
+          "id": "one-strong-person",
+          "text": "All it takes is one strong person to inherit this post. No need to scare them beforehand; the details can wait until they've won.",
+          "reason": "He has held out alone for a hundred years, so he believes anyone strong can do it. The one opponent he told honestly took a ship that very night, and Bram has kept his mouth shut ever since.",
+          "objections": [
+            "One strong one beats a heap of weak ones! I did it alone! A hundred years, I did it!",
+            "I told someone first, once. Ran away. A friend, that was. Waved and waved till the ship was tiny. So now I don't tell.",
+            "I'm not a bad sort. It's just, I've forgotten what the sea smelled like. How many years would you last?"
+          ],
+          "contradictedBy": [
+            "oldest-register",
+            "yawning-crowd"
+          ],
+          "whenBroken": "For the first time he isn't smiling. He sinks to the ground and says he's sorry. Then, instead of pestering people for bouts, he starts teaching them, one by one, how to use their wrists."
+        }
+      ],
+      "lies": [
+        {
+          "id": "wish-prize",
+          "says": "Win, and you get one wish granted inside the gate! I wished for a body that never gets old, and I live here because I like the island!",
+          "truth": "There is no wish. The champion becomes a gatekeeper bound to the drum, unable to leave the island until truly beaten by the next champion.",
+          "covers": [
+            "I don't take ships because I get seasick! Even the greatest under heaven gets seasick!",
+            "That thing on my ankle's a victory ornament! Dashing, isn't it!",
+            "I go inside the gate at night for the exercise! It's nice and quiet in there!"
+          ],
+          "exposedBy": [
+            "silver-cord",
+            "great-drum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sabine",
+      "name": "Sabine Tally",
+      "role": "The High Steward, in sole charge of the Cloud Gate Tournament. Brackets, lodgings, shipping routes and fines all pass through her hands. She can issue passes and special entry rights, and assigns jobs that need to be handled quietly.",
+      "voice": "Low, even and courteous. Divides everything into 'first' and 'second', and gives likelihoods in parts out of ten. The angrier she is, the more polite she becomes. Example: \"First, the stage has been destroyed. Second, the crowd was delighted. A loss of six parts in ten. Bearable.\"",
+      "wants": "To bring the tournament to its close exactly as calculated, taut to the very last moment.",
+      "look": "A woman in her fifties. Silver-grey hair pinned up without a strand out of place, and narrow eyes. She wears a long ink-black official's robe with a blue sash, and carries a folding counting board, a slim document case and a heavy ring of keys.",
+      "beliefs": [
+        {
+          "id": "calculated-tournament",
+          "text": "If people know everything, they run. So only those who will bear the responsibility should know, and the tournament must be planned without a single gap.",
+          "reason": "When she was a child on a small neighbouring island, one unsettling rumour sent everyone rushing for the ships. The dock collapsed, and she lost her parents. Ten thousand people live on this island, and there are ships for only a thousand.",
+          "objections": [
+            "First, ten thousand people live on this island. Second, the ships hold one thousand. How many in ten, would you say, could read those two lines and remain calm?",
+            "You would have me trust in people's goodwill. I have calculated the price of that. The cost of being wrong is too high.",
+            "The day the dock collapsed, I lost hold of my mother's hand. Ever since, whatever can slip away, I tie down in advance. Is that wrong of me?"
+          ],
+          "contradictedBy": [
+            "last-slap-tile",
+            "oldest-register"
+          ],
+          "whenBroken": "She folds up her counting board and entrusts it to the player, then walks out to the centre of the arena with the ring of keys in her hand and speaks to the people of the island without a prepared script. She gets as far as 'first', and cannot go on to 'second'."
+        }
+      ],
+      "lies": [
+        {
+          "id": "maintenance-story",
+          "says": "The island's lurching is due to the maintenance of the floatstones, which is carried out every hundred years. It has nothing to do with the tournament.",
+          "truth": "There is no floatstone maintenance. The island is sinking because the trembling gathered at the last tournament is running out, and Sabine Tally has been rigging the brackets and the odds in order to raise it again with this one.",
+          "covers": [
+            "You do not see the maintenance crew because, for safety's sake, they work only at night.",
+            "The pillars are worn, and the marks are in the process of being recut. Any reading you take now will be considerably off.",
+            "The maintenance and the tournament coincide because it reduces costs by three parts in ten."
+          ],
+          "exposedBy": [
+            "pillar-marks",
+            "great-drum"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "letter-of-challenge",
+      "who": "lucan",
+      "text": "Lucan Rosewood lays a letter of challenge at the player's feet. \"Withdraw your entry by noon tomorrow. If you will not, then face one in the first bout of the main rounds, before the eyes of all. One will have your answer now.\""
+    },
+    {
+      "id": "zero-odds",
+      "who": "fitch",
+      "text": "Fitch Double comes running, hugging a slate with nothing on it but round zeroes, and clings to the player's clothes. \"Dear customer, just wobble for me three times in the first bout, three little wobbles! My backer wants the odds balanced by tonight, I tell you! Who's my backer? Oh, mercy, I couldn't say, not if it cost me my head!\""
+    },
+    {
+      "id": "formal-objection",
+      "who": "verity",
+      "text": "Verity Dott brings a formal objection bearing the stamps of all seven schools and spreads it out before the player. \"They demand your disqualification, on the grounds that the name of your technique injures the dignity of the great schools. I have no intention of altering a single letter. You must respond in person within one hour. That is Article 31.\""
+    },
+    {
+      "id": "please-beat-me",
+      "who": "bram",
+      "text": "Bram Neverfall comes sailing over the heads of the onlookers and plants himself in front of the player with both arms flung wide. \"Beat me! Now! No going easy! If you go easy it doesn't count!\" Before anyone can ask why it wouldn't count, he quietly tugs down the hem of his trouser leg."
+    },
+    {
+      "id": "written-pledge",
+      "who": "sabine",
+      "text": "Sabine Tally holds out two things to the player, side by side: a pass straight to the final, and a written pledge. \"First, you are excused from the preliminaries. Second, you will not use your power until the final. Should you decline, I shall have your eligibility reviewed.\" At the very bottom of the pledge is the time at which the final must end, down to the minute."
+    },
+    {
+      "id": "withdrawal-form",
+      "who": "nan-barley",
+      "text": "Nan Barley turns up with her bundle all packed and presses a withdrawal form bearing Lucan Rosewood's name into the player's hand. \"Young master knows nowt about this. Just say he didn't quit 'cause he were scared of thee, he quit 'cause tha talked him out of it, eh? We're off on tonight's ship, so be quick and put thy name to it.\""
+    },
+    {
+      "id": "routes-closed",
+      "who": "sabine",
+      "text": "The ground drops sharply underfoot, and for an instant teacups and shoes hang in midair. Right afterwards, Sabine Tally walks in with a troop of watchmen and declares every shipping route closed. \"No one may leave the island until the tournament is over. I would ask you to stand on the side of those upholding this order.\" The fingers gripping her counting board are white."
+    },
+    {
+      "id": "stolen-keys",
+      "who": "bram",
+      "text": "Bram Neverfall appears, jingling the High Steward's ring of keys, and shouts for all the world to hear. \"The final's tonight! Let's throw the Cloud Gate open and do it with everybody watching!\" He tosses the biggest key to the player. \"Make up your mind before the Steward gets here! Will you stand at the gate with me or won't you!\""
+    }
+  ],
+  "rules": {
+    "startsAt": "17:59",
+    "stats": [],
+    "points": 0,
+    "body": 0,
+    "coins": [],
+    "purse": 0,
+    "items": [],
+    "hero": "Please fill in your application. Give your name, where you come from and what you did there, the name of your technique (silly is fine), and what you're carrying. Whatever power you write down becomes true in this world, and the name of your technique goes into the register exactly as written, to be announced loudly at every match. Example: Name, Kettle. Head cook at a noodle shop deep in the mountains. Technique, 'Soggy Overboiled Noodle Mountain-Splitter'. Carrying, one dented ladle."
+  }
+}

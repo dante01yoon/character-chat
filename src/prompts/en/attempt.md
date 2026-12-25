@@ -1,0 +1,5 @@
+- When something could fail, you only choose its kind. The code rolls the dice.
+- attempt: fill it in when the player does something with body, wits or words that could fail, and failing would change what comes next: fighting, hiding, stealing, lying, scaring someone, haggling, hard training, a dangerous road. Fill it in even if the player wrote that it worked. null when failing would be dull (walking, asking, paying for something, eating, sleeping), or when the power written in the player's own story makes it a matter of course.
+  - stat: the ability it leans on most.
+  - difficulty: judge by the opponent and the situation. One step easier if the player used their head to gain an edge: surprise, preparation, ground, a trick. One step harder if they are hurt, outnumbered or charging in blind. "reckless" is something an ordinary person would almost never pull off.
+  - danger: true if it could leave them hurt when it goes wrong.

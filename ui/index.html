@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Chat</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="play.css">
+<style>
+  body { margin: 0; }
+  .play { display: flex; flex-direction: column; min-height: 100dvh; }
+  main { container: play / inline-size; flex: 1; width: 100%; max-width: 52rem; margin: 0 auto; display: flex; flex-direction: column; }
+  #talk { flex: 1; display: flex; flex-direction: column; }
+  #talk .head { position: sticky; top: 0; z-index: 1; background: var(--bg); }
+  #talk .head details[open] :is(.facts, .sheet) { max-height: 45vh; overflow: auto; }
+  #script { flex: 1; }
+  .foot { position: sticky; bottom: 0; background: var(--bg); }
+</style>
+<body class="play" data-theme="fog">
+<main>
+  <section id="home">
+    <header class="head"><h2>Where to?</h2><label class="model">Model <select data-model></select></label></header>
+    <ul class="worlds" id="saved"></ul>
+    <header class="head"><h2>Start something new</h2></header>
+    <ul class="worlds" id="worlds"></ul>
+  </section>
+
+  <section id="begin" hidden>
+    <header class="head"><h2 id="beginTitle"></h2><button class="link" type="button" data-home>Back to the list</button></header>
+    <form class="start" id="beginForm">
+      <p class="opening" id="beginText"></p>
+      <fieldset><legend>How will you enter?</legend><div id="modes" class="start" style="padding:0;gap:.5rem"></div></fieldset>
+      <fieldset id="who"><legend id="whoTitle"></legend><div id="people" class="start" style="padding:0;gap:.5rem"></div></fieldset>
+      <fieldset id="points"><legend id="pointsLeft"></legend><div class="stats" id="stats"></div></fieldset>
+      <label class="wide" id="heroBox"><span id="heroText"></span><textarea id="hero" maxlength="1500" rows="5" placeholder="Leave it empty to begin as someone without a name."></textarea></label>
+      <label class="wide" id="sceneBox">Where will you meet? (leave empty for the world's first place)<textarea id="scene" maxlength="1000" placeholder="For example: my own kitchen, late at night, water boiling."></textarea></label>
+      <div class="row"><button class="btn main">Begin</button><p id="beginError" role="alert"></p></div>
+    </form>
+  </section>
+
+  <section id="talk" hidden>
+    <header class="head">
+      <div><h2 id="title"></h2><p class="where" id="where"></p></div>
+      <div class="row"><label class="model">Model <select data-model></select></label><button class="link" type="button" id="end">Look behind the curtain</button><button class="link" type="button" data-home>Back to the list</button></div>
+      <details id="state" hidden><summary id="clock"></summary><dl class="sheet" id="sheet"></dl></details>
+      <details id="known"><summary id="count"></summary><ul class="facts" id="facts"></ul></details>
+    </header>
+    <ol class="script" id="script"></ol>
+    <p id="live" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
+    <div class="foot">
+      <div class="bar" id="rewound" hidden><p id="rewoundText"></p><button class="btn" type="button" id="undo">Undo the rewind</button></div>
+      <div class="bar" id="left" hidden><p>Stopped where the listeners change. The rest of your text is below.</p></div>
+      <div class="bar bad" id="failed" role="alert" hidden><p><strong>No answer came.</strong> <span id="why"></span> Your text is still below.</p></div>
+      <div class="choices" id="choices" role="group" aria-label="Things you can do" hidden></div>
+      <form class="say-box" id="form">
+        <button class="btn" type="button" id="act" title="Write an action in brackets">Action</button>
+        <textarea id="input" rows="1" maxlength="8000" aria-label="What you say or do" placeholder="Say something, or press Action to do something"></textarea>
+        <button class="btn main" id="send">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="curtain" hidden>
+    <header class="head"><div><h2>Behind the curtain</h2><p class="where">Everything hidden is shown here.</p></div><button class="link" type="button" id="back">Back to the story</button></header>
+    <div class="curtain" id="behind"></div>
+  </section>
+</main>
+<script type="module">
+/** Words on screen are English in this file. ui/<language>.json maps them to the browser's language; what is missing stays English. */
+const lang = navigator.language.slice(0, 2);
+const words = lang === "en" ? {} : await fetch(`${lang}.json`).then(r => (r.ok ? r.json() : {}), () => ({}));
+const t = (text, args = {}) => (words[text] ?? text).replace(/\{(\w+)\}/g, (_, k) => args[k] ?? "");
+if (Object.keys(words).length) {
+  document.documentElement.lang = lang;
+  const texts = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) { const n = texts.currentNode, x = n.data.trim(); if (words[x]) n.data = n.data.replace(x, words[x]); }
+  for (const a of ["placeholder", "title", "aria-label"]) document.querySelectorAll(`[${a}]`).forEach(e => e.setAttribute(a, t(e.getAttribute(a))));
+}
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const api = async (path, body) => {
+  const r = await fetch("/api/" + path, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const x = await r.json(); if (!r.ok) throw new Error(x.error); return x;
+};
+let session, cut = null, busy = false, pending = null, world;
+
+/** This browser remembers the chosen model. If it is gone, the default takes over. */
+let model = localStorage.getItem("model");
+async function loadModels() {
+  const all = await api("models"), groups = [...new Set(all.map(m => m.group))];
+  if (!all.some(m => m.id === model)) model = all[0].id;
+  document.querySelectorAll("[data-model]").forEach(s => {
+    s.replaceChildren(...groups.map(g => { const o = el("optgroup"); o.label = g; o.append(...all.filter(m => m.group === g).map(m => { const x = el("option", "", m.name); x.value = m.id; return x; })); return o; }));
+    s.value = model; s.onchange = () => { model = s.value; localStorage.setItem("model", model); document.querySelectorAll("[data-model]").forEach(x => (x.value = model)); };
+  });
+}
+function show(name) {
+  for (const id of ["home", "begin", "talk", "curtain"]) $(id).hidden = id !== name;
+  document.body.toggleAttribute("data-curtain", name === "curtain"); scrollTo(0, 0);
+}
+const theme = matchMedia("(prefers-color-scheme: dark)"), paint = () => (document.body.dataset.theme = theme.matches ? "night" : "fog"); theme.onchange = paint; paint();
+
+async function home() {
+  history.replaceState(null, "", location.pathname); show("home");
+  const [saved, all] = await Promise.all([api("sessions"), api("worlds")]);
+  $("saved").replaceChildren(...saved.filter(s => s.turns).slice(0, 12).map(s => {
+    const li = el("li"), box = el("div"), go = el("button", "btn", t("Continue"));
+    box.append(el("h3", "", s.title), el("p", "", t(s.as ? "As {as}. With {with}. Turns: {n}" : "With {with}. Turns: {n}", { as: s.as, with: s.with.join(", "), n: s.turns }))); go.onclick = () => open(s.id); li.append(box, go); return li;
+  }));
+  $("saved").previousElementSibling.hidden = !$("saved").children.length;
+  $("worlds").replaceChildren(...all.map(w => {
+    const li = el("li"), box = el("div"); box.append(el("h3", "", w.title)); li.append(box);
+    if (w.errors.length) box.append(...w.errors.map(e => el("p", "broken", e)));
+    else { box.append(el("p", "", w.characters.map(c => c.name).join(", "))); const go = el("button", "btn main", t("Enter")); go.onclick = () => begin(w); li.append(go); if (w.art.canDraw && (w.art.ready < w.art.total || w.art.stale)) box.append(painter(w)); }
+    return li;
+  }));
+}
+function painter(w) {
+  const n = w.art.total - w.art.ready + w.art.stale, b = el("button", "link", t("Draw the characters (pictures: {n})", { n })); b.type = "button";
+  b.onclick = async () => {
+    if (!confirm(t("Pictures to draw: {n}. This uses the quota or credit of your picture model. Once drawn, they are reused.", { n }))) return;
+    b.disabled = true; let why = "";
+    try {
+      const r = await fetch(`/api/worlds/${encodeURIComponent(w.id)}/art`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ stale: w.art.stale > 0 }) });
+      if (!r.ok) throw new Error((await r.json()).error);
+      let rest = ""; const read = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      for (;;) {
+        const { value, done } = await read.read(); if (done) break;
+        const rows = (rest + value).split("\n"); rest = rows.pop();
+        for (const x of rows) { const e = JSON.parse(x); if (e.type === "drawing") b.textContent = t("Drawing ({done}/{total}). You can enter without waiting.", e); if (e.message) why = e.message; if (e.type === "done") b.textContent = why ? t("Some could not be drawn. {why}", { why }) : t("All pictures are done."); }
+      }
+    } catch (e) { b.disabled = false; b.textContent = t("Could not draw. {why}", { why: e.message }); }
+  };
+  return b;
+}
+function option(type, name, value, title, note, checked) {
+  const l = el("label"), i = el("input"); Object.assign(i, { type, name, value, checked }); l.append(i, el("span", "", title)); if (note) l.append(el("small", "", note)); return l;
+}
+function begin(w) {
+  world = w; $("beginTitle").textContent = w.title; $("beginText").textContent = w.opening; $("beginError").textContent = ""; $("scene").value = "";
+  $("modes").replaceChildren(option("radio", "mode", "me", t("As myself"), t("You begin as someone new to this world."), true),
+    ...(w.characters.length > 1 ? [option("radio", "mode", "as", t("As a character"), t("You know what they know, and the others treat you as them."))] : []),
+    option("radio", "mode", "with", t("Call someone to me"), t("Only the characters you pick, in a place you choose.")));
+  const r = w.rules; $("heroText").textContent = r?.hero ?? ""; $("hero").value = "";
+  $("stats").replaceChildren(...(r?.stats ?? []).map(s => { const l = el("label"), i = el("input"); Object.assign(i, { type: "number", name: "stat:" + s.id, min: 0, max: r.points, value: 0 }); const b = el("b", "", s.id); b.append(el("small", "", ` ${s.start}`)); l.append(b, i, el("small", "", s.text)); return l; }));
+  mode(); points(); show("begin");
+}
+const given = () => [...$("stats").querySelectorAll("input")].map(i => [i.name.slice(5), Math.max(0, Math.trunc(+i.value) || 0)]);
+function points() {
+  const left = (world.rules?.points ?? 0) - given().reduce((n, x) => n + x[1], 0);
+  $("pointsLeft").textContent = left < 0 ? t("{n} points too many", { n: -left }) : t("Share out your points. Left: {n}", { n: left });
+  $("pointsLeft").classList.toggle("over", left < 0);
+}
+$("stats").oninput = points;
+function mode() {
+  const m = $("beginForm").elements.mode.value;
+  $("who").hidden = m === "me"; $("sceneBox").hidden = m !== "with"; $("heroBox").hidden = m !== "me" || !world.rules?.hero; $("points").hidden = !world.rules?.stats.length; $("whoTitle").textContent = m === "as" ? t("Who will you be?") : t("Who will you call?");
+  $("people").replaceChildren(...world.characters.map((c, i) => option(m === "with" ? "checkbox" : "radio", "person", c.id, c.name, c.role, i === 0)));
+}
+$("modes").onchange = mode;
+$("beginForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), m = f.get("mode"), who = f.getAll("person");
+  try { draw(await api("sessions", { world: world.id, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("hero").value.trim() ? { me: $("hero").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) })); show("talk"); $("input").focus(); }
+  catch (x) { $("beginError").textContent = m === "with" && !who.length ? t("Pick someone to call.") : x.message; }
+};
+
+function say(text) {
+  const box = el("div", "say");
+  for (const part of text.split("\n").filter(x => x.trim())) {
+    const act = part.trim().match(/^\(([^()]*)\)\s*(.*)$/s), voice = part.trim().match(/^([^|"“]{1,40}?)\s*\|\s*(.+)$/s);
+    if (act) { box.append(el("span", "act", act[1])); if (act[2]) box.append(el("span", "", act[2]), "\n"); }
+    else if (voice) {
+      const p = el("p", "voice"), face = session?.cast?.find(c => c.name === voice[1])?.portrait;
+      if (face && !met.has(voice[1])) { met.add(voice[1]); const i = el("img", "face"); i.src = face; i.alt = voice[1]; i.width = i.height = 208; i.onerror = () => i.remove(); p.append(i); }
+      p.append(el("b", "", voice[1]), el("span", "", voice[2])); box.append(p);
+    } else box.append(el("span", "", part), "\n");
+  }
+  return box;
+}
+function choices() {
+  const box = $("choices"), on = !busy && cut === null && !pending, list = on ? (session.ended ? [[t("I come back to this place"), () => send(`(${t("I come back to this place")})`)], [t("Choose another story"), home]] : session.choices.map(c => [c, () => send(c), true])) : [];
+  box.hidden = !list.length;
+  box.replaceChildren(...list.map(([text, go, edit]) => {
+    const b = el("button", "btn"), act = text.match(/^\(([^()]*)\)\s*(.*)$/s); b.type = "button"; b.onclick = go;
+    if (act) { b.append(el("span", "act", act[1])); if (act[2]) b.append(` ${act[2]}`); } else b.textContent = text;
+    if (!edit) return b;
+    const li = el("div", "pick"), e = el("button", "link", t("Edit")); e.type = "button"; e.onclick = () => { $("input").value = text; $("input").focus(); }; li.append(b, e); return li;
+  }));
+}
+const row = (cls, who, body) => { const li = el("li", cls); li.append(el("span", "who", who), body); return li; };
+let met = new Set(); // in the narrator's text, a face is shown only the first time someone speaks
+let faced = null; // a face is shown only when the speaker changes
+function lineRow(l) {
+  if (l.fact) return row("note", t("Found"), el("div", "say", l.text));
+  const body = say(l.text);
+  if (l.portrait && l.speaker !== faced) { const i = el("img", "face"); i.src = l.portrait; i.alt = l.name; i.width = i.height = 208; i.onerror = () => i.remove(); body.prepend(i); }
+  if (l.speaker !== null) faced = l.speaker;
+  return row("", l.speaker === null ? "" : l.name, body);
+}
+const told = r => el("p", "ruled", `${r.stat} (${t(r.difficulty)}): ${t(r.tier)}`);
+function state() {
+  const s = session.sheet; $("state").hidden = !s; if (!s) return;
+  $("clock").textContent = `${s.clock}, ${s.spot}`;
+  const many = xs => xs.map(i => (i.count > 1 ? `${i.name} ${i.count}` : i.name)).join(", ");
+  $("sheet").replaceChildren(...[[t("Body"), s.bodyMax ? `${s.body} / ${s.bodyMax}` : ""], [t("Money"), s.money], [t("Abilities"), s.stats.map(x => `${x.id} ${x.value}`).join(", ")], [t("Belongings"), many(s.items)], [t("Condition"), s.marks.join(", ")], [t("Goals"), s.goals.join("\n")], [t("People"), s.ties.map(t => `${t.who}: ${t.text}`).reverse().join("\n")]]
+    .filter(x => x[1]).flatMap(([k, v]) => [el("dt", "", k), el("dd", "", v)]));
+}
+function draw(next) {
+  if (next) { session = next; history.replaceState(null, "", "#" + session.id); }
+  faced = null; met = new Set();
+  const shown = session.turns.slice(0, cut ?? session.turns.length), list = [row("", "", say(session.opening))];
+  shown.forEach((turn, i) => {
+    const box = el("div"); box.append(say(turn.player));
+    if (!busy) { const b = el("button", "link", t("Rewind to here")); b.type = "button"; b.onclick = () => { cut = i; $("input").value = turn.player; note(); draw(); $("input").focus(); }; box.append(b); }
+    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(turn.ruling ? [row("", "", told(turn.ruling))] : []), ...turn.lines.map(lineRow), ...(turn.changes?.length ? [row("change", "", el("p", "", turn.changes.join(" · ")))] : []));
+  });
+  if (pending) {
+    list.push(row("mine", session.me?.name ?? t("Me"), say(pending.text)), ...(pending.ruling ? [row("", "", told(pending.ruling))] : []), ...pending.lines.map(lineRow));
+    if (!pending.lines.at(-1)?.text || pending.lines.at(-1).fact) list.push(row("wait", "", el("div", "say", t("Waiting for an answer"))));
+  }
+  if (session.ended && !pending && cut === null) list.push(row("end", "", el("p", "say", t("The end"))));
+  $("script").replaceChildren(...list); choices();
+  $("title").textContent = session.title; state();
+  $("where").textContent = session.ended ? t("The story is over.") : `${session.sheet ? "" : session.place + ". "}${session.present.length ? t("Here: {who}", { who: session.present.map(p => p.name).join(", ") }) : t("Nobody is here.")}`;
+  $("count").textContent = `${t(session.me ? "Known" : "Found")} ${session.found.length}`;
+  $("known").hidden = !!session.sheet && !session.me && !session.found.length;
+  const facts = session.found.map(f => el("li", "", f.text));
+  if (session.me) facts.unshift(el("li", "", t("I am {name}. {role} Wants: {wants}", session.me)), ...session.me.secrets.map(x => el("li", "", t("Hiding: {x}", { x }))));
+  $("facts").replaceChildren(...(facts.length ? facts : [el("li", "", t("Nothing yet. What you find by looking around or asking gathers here."))]));
+  $("rewound").hidden = cut === null; $("rewoundText").textContent = cut === null ? "" : t("Turns rewound: {n}. Sending something new makes it final.", { n: session.turns.length - cut });
+  $("send").disabled = busy; $("end").disabled = busy;
+}
+const note = (failed = "", left = false) => { $("failed").hidden = !failed; $("why").textContent = failed; $("left").hidden = !left; };
+const down = () => scrollTo({ top: document.body.scrollHeight });
+
+async function send(picked) {
+  const text = picked ?? $("input").value.trim(); if (!text || busy) return;
+  const after = cut ?? session.turns.length, whole = session, was = cut;
+  busy = true; cut = null; note(); session = { ...session, turns: session.turns.slice(0, after) }; pending = { text, lines: [] }; if (!picked) $("input").value = ""; draw(); down();
+  let done = false;
+  const failed = why => { busy = false; pending = null; session = whole; cut = was; $("input").value ||= text; note(why); draw(); down(); };
+  try {
+    const r = await fetch(`/api/sessions/${session.id}/say`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, after, model }) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    const read = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "";
+    for (;;) {
+      const { value, done: end } = await read.read(); if (end) break;
+      const rows = (rest + value).split("\n"); rest = rows.pop();
+      for (const x of rows) {
+        const e = JSON.parse(x);
+        if (e.type === "found") pending.lines.push(...e.facts.map(f => ({ speaker: null, text: f.text, fact: f.id })));
+        if (e.type === "ruling") pending.ruling = e;
+        if (e.type === "speaker") pending.lines.push({ speaker: e.speaker, name: e.name, portrait: e.portrait, text: "" });
+        if (e.type === "text") pending.lines.at(-1).text += e.text;
+        if (e.type === "error") return failed(e.message);
+        if (e.type === "done") { done = true; busy = false; pending = null; $("input").value ||= e.rest; note("", !!e.rest); $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); draw(e.session); down(); $("input").focus(); }
+        else if (e.type === "session") { if (session.id === e.session.id && !busy && cut === null) draw(e.session); }
+        else { const near = innerHeight + scrollY > document.body.scrollHeight - 160; draw(); if (near) down(); }
+      }
+    }
+    if (!done) failed(t("The connection was lost."));
+  } catch (e) { if (!done) failed(e.message); }
+}
+$("form").onsubmit = e => { e.preventDefault(); send(); };
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+$("act").onclick = () => { const i = $("input"), at = i.selectionEnd, gap = at && i.value[at - 1] !== "\n" ? "\n" : ""; i.setRangeText(`${gap}()`, at, at, "end"); i.focus(); i.selectionStart = i.selectionEnd = at + gap.length + 1; };
+$("undo").onclick = () => { cut = null; $("input").value = ""; draw(); };
+document.querySelectorAll("[data-home]").forEach(b => (b.onclick = () => { if (!busy) home(); }));
+async function open(id) { cut = null; note(); draw(await api("sessions/" + id)); show("talk"); down(); }
+
+$("end").onclick = async () => {
+  if (!confirm(t("This shows every hidden fact and lie. Look?"))) return;
+  const x = await api(`sessions/${session.id}/curtain`), out = [];
+  const part = (title, rows) => { if (!rows.length) return; const dl = el("dl"); for (const [who, q, small] of rows) { const d = el("div"), dd = el("dd"); dd.append(el(who ? "q" : "span", "", q)); if (small) dd.append(el("small", "", small)); d.append(el("dt", "", who), dd); dl.append(d); } out.push(el("h3", "", title), dl); };
+  part(t("What they believed"), x.beliefs.map(b => [b.who, b.text, b.broken ? t("It fell.") : b.passed ? t("You got past {passed} of {of} objections. They still believe it.", b) : t("It was never shaken.")]));
+  part(t("Lies"), x.lies.map(l => [l.who, l.said, `${t("Truth: {truth}", l)} ${l.exposed ? t("It was found out.") : l.told ? t("Times you heard it and let it pass: {told}", l) : t("You never heard this lie.")}`]));
+  part(t("Facts never found"), x.missed.map(m => ["", m]));
+  part(t("Slips of the model"), x.slips.map(s => ["", s.text, t("Turn {turn}. Not a clue.", s)]));
+  part(t("What you asked"), x.asked.map(a => ["", a]));
+  $("behind").replaceChildren(...out); show("curtain");
+};
+$("back").onclick = () => { show("talk"); draw(); down(); };
+loadModels().catch(() => {});
+location.hash.length > 1 ? open(decodeURIComponent(location.hash.slice(1))).catch(home) : home();
+</script>
+</body>
+</html>

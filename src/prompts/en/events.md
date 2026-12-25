@@ -1,0 +1,4 @@
+- events: 6 to 8. Things that happen right in front of the player and keep the story rolling even if all they ever say is "yeah". They happen in this order and grow bigger toward the end.
+- The first event touches the player directly and now. Someone demands something of them, something arrives addressed to them, or a deadline appears. Don't decide the player's past, identity or feelings.
+- In every event somebody wants something and somebody stands in the way. At least three are set off by a character walking in, and characters who want opposite things take turns. No breakdowns or errands that are over once fixed.
+- Each event has to make sense even if the others haven't happened, and in any place. About two sentences. Write only what `who` says and does, never how the player or the other characters react. They react for themselves. Never state a hidden fact or the truth behind a lie, only make people curious about it.

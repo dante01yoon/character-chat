@@ -1,0 +1,19 @@
+target/
+sessions/
+.DS_Store
+# Your own settings, worlds and pictures stay on your computer
+/chat.toml
+/worlds/*
+!/worlds/letters
+!/worlds/harbor
+!/worlds/coliseum
+/worlds/*/art/
+/ui/*.woff2
+# Working notes, not part of the project
+/research/
+/design-system/
+/ADAPTERS.md
+/API.md
+/DESIGN.md
+/IMAGES.md
+/TECHNICAL_DECISIONS.md

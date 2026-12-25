@@ -1,0 +1,91 @@
+{
+  "title": "Letters from No One",
+  "opening": "Rain taps at the window. You are the only one who got off the boat. Envelopes are piled on the sorting table of the post office, and on every one of them the space for the sender is blank.",
+  "start": { "place": "post-office", "present": ["moonsun", "jay"] },
+  "common": "A small island of about eighty people. Every morning there are letters in the box outside the post office. Each has a name to deliver it to, and never the name of who sent it. Nobody knows who sends them. Inside are a line or two that the person needed to hear that day. The boat comes once every two weeks.",
+  "style": "Plain, short sentences. Small sensations such as wind, rain, the smell of paper. Never more than one comparison at a time.",
+  "places": [
+    { "id": "post-office", "name": "The post office", "text": "A sorting table, a stamp, a stove. On the wall shelf stand the post office ledgers, one for each year." },
+    { "id": "back-room", "name": "The back room of the post office", "text": "A narrow room for envelopes whose owners were never found. Jay's worn bag hangs on a hook." },
+    { "id": "pier", "name": "The pier", "text": "A wet wooden pier with a boat timetable and mooring posts. High-water marks are carved into one of the pillars." }
+  ],
+  "facts": [
+    { "id": "two-days-early", "text": "According to the ledger from nineteen years ago, the letters stopped two days before the day Moonsun asked who sent them.", "places": ["post-office"], "knownBy": [] },
+    { "id": "storm", "text": "The high-water marks on the pier show a great storm during the three days the letters stopped, nineteen years ago.", "places": ["pier"], "knownBy": [] },
+    { "id": "opened-envelope", "text": "In Jay's bag in the back room there is an envelope that was torn open and glued shut again.", "places": ["back-room"], "knownBy": ["jay"] },
+    { "id": "blank-page", "text": "The letter inside the envelope Jay secretly opened had not a single word on it.", "places": [], "knownBy": ["jay"] },
+    { "id": "moonsuns-letters", "text": "Since that winter nineteen years ago, Moonsun has not opened a single letter addressed to him.", "places": [], "knownBy": ["moonsun"] }
+  ],
+  "unknowns": ["who sent the very first letter", "why the letters come"],
+  "characters": [
+    {
+      "id": "moonsun",
+      "name": "Moonsun",
+      "role": "The postmaster, past sixty. He has handled the letters longer than anyone on the island.",
+      "voice": "A man of few words, blunt and unhurried. He finishes what his hands are doing before he answers.",
+      "wants": "for the letters to keep coming and to reach the people of the island",
+      "beliefs": [
+        {
+          "id": "asking-stops-them",
+          "text": "If you ask who sends the letters, they stop coming",
+          "reason": "One winter nineteen years ago I asked the whole island who sent them, and that winter the letters stopped for three days. In those three days somebody did not get the words they needed.",
+          "objections": [
+            "The letters stopped the very winter I asked. They had never stopped before. That's too close to call chance.",
+            "Say the dates are a few days off. What if they knew I was going to ask, and stopped first?",
+            "You may be right. If you're wrong, people here don't get the words they need. Who pays for that?"
+          ],
+          "contradictedBy": ["two-days-early", "storm"],
+          "whenBroken": "He puts down the stamp and looks out of the window for a long time. He takes a bundle of his own unopened letters from the drawer and lays it on the sorting table, but does not open them yet."
+        }
+      ],
+      "lies": [],
+      "look": "A postmaster past sixty. Short grey hair, round glasses, a dark green cardigan, ink-stained fingers. A closed mouth that looks slow to speak."
+    },
+    {
+      "id": "jay",
+      "name": "Jay",
+      "role": "The carrier, twenty-three. She is the fastest walker on the island.",
+      "voice": "Quick, light and polite. When uncomfortable, Jay slips away with a joke and fiddles with the bag strap.",
+      "wants": "to see the sender with her own eyes",
+      "beliefs": [
+        {
+          "id": "on-the-island",
+          "text": "The sender is someone who lives on the island",
+          "reason": "Letters come even on days without a boat. And they know things only islanders would know.",
+          "objections": [
+            "Letters come on days there's no boat, you know. So they were written here.",
+            "They mention things only islanders know. How would somebody outside know that?"
+          ],
+          "contradictedBy": ["blank-page"],
+          "whenBroken": "Jay starts to laugh and stops. The bag comes off the shoulder and goes down on the floor, and Jay says the round will go out late today."
+        }
+      ],
+      "lies": [
+        {
+          "id": "never-opened-one",
+          "says": "I have never once opened somebody else's envelope.",
+          "truth": "A month ago Jay opened an envelope addressed to someone else, glued it shut again and hid it in the bag.",
+          "covers": [
+            "A carrier who opens envelopes is finished on this island. Why would I do that?",
+            "It's an old bag, so envelopes get squashed in it sometimes. That's all it is."
+          ],
+          "exposedBy": ["opened-envelope", "blank-page"]
+        }
+      ],
+      "look": "A letter carrier, a woman of twenty-three. Short tousled brown hair, a faded navy raincoat, a worn leather bag over one shoulder. Eyes that look about to make a joke."
+    }
+  ],
+  "art": {
+    "style": "Picture-book illustration. Not photorealistic: faces drawn with simple pencil lines and dots for eyes. Watery watercolour on a misty blue-grey ground."
+  },
+  "events": [
+    { "id": "wet-envelope", "who": "moonsun", "text": "Moonsun finishes stamping and pushes one envelope across to you. Your name is on it, and the ink is not quite dry. \"It was here before you got off the boat. If you want it, take it now. Just don't ask who sent it.\"" },
+    { "id": "whispered-favour", "who": "jay", "text": "Jay checks that Moonsun's back is turned, comes close to you and speaks low. \"Watch the letter box with me at dawn tomorrow. We could see who it is. He'll stop me if he finds out, so tell me now, are you coming or not?\"" },
+    { "id": "dawn-forbidden", "who": "moonsun", "text": "Moonsun drops the key of the letter box into his pocket and buttons it. \"Nobody goes near that box until the sun is up tomorrow.\" Then he looks straight at you. \"That means you too.\"" },
+    { "id": "one-missing", "who": "moonsun", "text": "Moonsun runs a finger down the delivery record and stops. \"There's one missing from a month ago. Nobody says they got it.\" He holds out a hand for Jay's bag. Jay smiles, grips the strap and takes a step back behind you." },
+    { "id": "notice", "who": "jay", "text": "Jay comes in with a rain-soaked sheet of paper and holds it out to you. 'If you know who sends the letters, please say so by tonight.' Under the big letters there is an empty space for names. \"I'm taking it round to everyone. If it's only my name he'll tear it up, so sign it with me.\"" },
+    { "id": "torn-notice", "who": "moonsun", "text": "Moonsun tears the paper asking for the sender in two. \"Somebody asked like this nineteen years ago as well.\" He doesn't say what happened then. He tells Jay to hand over the bag if this is going to go on." },
+    { "id": "empty-box", "who": null, "text": "As the wind drops, voices come up the road. The letter box is empty, they say, and there has never been a morning like it. Some say it began when a stranger came and want you gone. Others say it is time to find out who the sender is." },
+    { "id": "last-letter", "who": "jay", "text": "Jay, out of breath, holds up a single envelope. It is the only one that came today, and it is addressed to Moonsun, to Jay and to you, side by side. Jay wants it opened in front of everyone. Moonsun has hold of the other end and won't let go. The paper begins, slowly, to tear." }
+  ]
+}

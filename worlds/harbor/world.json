@@ -1,0 +1,399 @@
+{
+  "title": "Ashmouth",
+  "opening": "Half past three in the morning. The night boat's belly scrapes against stone steps and stops. Ash is falling from the sky like snow, and the boatman shoves you ashore the moment he has counted your fare.\n\nAt the top of the steps, two people are arguing. A thin man with a ledger under his arm is blocking the way, and a woman caked in ash is hiding a sack as tall as herself behind her back. She spots you and, without so much as a hello, grabs your sleeve.\n\n\"See? Told you. Here's my porter. Sack with a porter pays half tax. Right?\"\n\nThe tip of the man's pen swings toward you.\n\n\"By my reckoning, then, a person who stepped off the boat just now has been your porter since yesterday. I should like to hear it from the source. Are you this woman's porter?\"\n\nThe woman treads quietly on your foot. Beyond the two of them lies the city. To the left, in the fish market, someone is bellowing that there aren't enough hands to haul the crates. To the right, down an alley, an inn with a boot-shaped sign has left its lamps burning. Farther in, beneath a round roof, a crowd of gamblers lets out a roar. And from the woman's sack, a trail of spilled ash runs, spot by spot, to a pitch-black hole at the side of the road.",
+  "start": {
+    "place": "landing",
+    "present": [
+      "tallis",
+      "minnow"
+    ]
+  },
+  "common": "Ashmouth is a port city where the volcanic ash never stops falling. Boats sail only at night. People go about with wet cloths over their mouths, and when the ash comes down heavy they call it a 'thick day'.\n\nMoney comes in silvers and cinders. One silver is worth twenty cinders. A day's meals cost three cinders, a night in an inn's barn two, a room with a door five. A cheap dagger is fifteen cinders, a shovel or crowbar eight, and a boat ticket out is three silvers. A day of rough labor pays about six cinders.\n\nThree factions divide the city between them. The Harbor Guild collects boat fares and tolls. The Rakers clear the ash and know the ways beneath the city. The Lantern Watch handles the law, and will put a price on most crimes and call it a fine. Get caught stealing or pulling a knife, and the Watch comes for you with lanterns raised. Those who can't pay the fine are locked in the cells at Lantern House or put to hard labor. Skip out on a Guild debt, and the Guild's bruisers get to you first.\n\nNewcomers live by hauling at the fish market, clearing ash, doing chores at the inn, fighting in the pit, running errands and peddling rumors. Plenty of people have jobs they'd rather not say aloud, and there are those who will buy stolen goods.\n\nSix years ago, on the Night of the Great Ash, the whole of Low Street was buried between dusk and dawn. The evacuation bell never rang, and people blame a drunken bell-ringer. The buried part is now called Old Street. The rich live on Whiteroof Hill, where less ash settles.",
+  "style": "Write in short, clear sentences. Lead with what the body feels: the smell of ash, the stink of fish, the touch of wet cloth. Even in frightening scenes, let a single line of dry humor slip in. Show the consequences of violence plainly, but don't dwell on cruelty. Reveal characters through haggling and quarrels rather than explanation. Whatever the player chooses, don't scold; let the city make them pay the price.",
+  "art": {
+    "style": "Dark fantasy illustration in ink and charcoal on rough paper. Outlines in brush strokes of uneven thickness, shadows laid in broadly with smudged charcoal. The palette is ash gray and faded brown, with the orange of lantern light used vividly in one spot only. Faces are drawn half-simplified: eyes as dark dots with short eyelid lines, the nose as a single bent line, the mouth as a short stroke, and only two or three wrinkles. Heads and hands are slightly larger than life, and folds of clothing are grouped into large masses. The background holds nothing but drifting ash and faint stains."
+  },
+  "places": [
+    {
+      "id": "landing",
+      "name": "The Landing and the Dawn Fish Market",
+      "text": "The stone steps where the night boats dock, the Guild warehouses, and a fish market that opens and closes before sunrise stretch in a long line along the water. You can haul loads or buy goods to resell, and plenty of hands go fishing for purses in the crush. Guild bruisers stand on every stair collecting tolls. In the Guild office, years of old ledgers are stacked to the ceiling."
+    },
+    {
+      "id": "inn",
+      "name": "Wet Boot Lane",
+      "text": "An alley with a cheap inn, the Wet Boot, at its center, and a pawnshop, an apothecary, a used-clothes shop and a smithy crammed in around it. It's a good place to eat, sleep, get a wound stitched, and buy and sell rumors. Stolen goods are taken, too, no questions asked. The catch is that the person at the next table may well be a debt collector or a spy. The inn has a large kitchen and an old liquor cellar."
+    },
+    {
+      "id": "fighting-pit",
+      "name": "The Salt Pit",
+      "text": "A gambling quarter made by knocking together several abandoned salt warehouses. Bare-knuckle fights are held in the pit at its center, while dice and cards go round in the rooms along the edge. You can earn by fighting, by betting, or by collecting other people's money for them. Anyone who wins big should watch their back on the way out. The fighters' waiting room is behind the pit."
+    },
+    {
+      "id": "old-street",
+      "name": "Old Street, Beneath the Ash",
+      "text": "An underground street where ash-buried houses and shops run together like tunnels. Paths have been opened by setting props between the roofs, and a leaning bell tower stands lodged in the ash. You can dig for old belongings, hide, or travel in secret to anywhere in the city. There are spots where the ceiling caves in and the air chokes you, and there are people who will draw a blade over something that belongs to nobody."
+    },
+    {
+      "id": "hill",
+      "name": "Whiteroof Hill and Lantern House",
+      "text": "A rich neighborhood where servants sweep the roofs three times a day so the ash never settles. At the foot of the hill stands Lantern House, headquarters of the Watch, with the fines window, the cells and the records room all under one roof. The mansions pay handsomely for guards, errand runners and fixers who can keep their mouths shut. There is much to steal behind the walls, but if your clothes are shabby, simply standing in the road is enough to bring the Watch over."
+    }
+  ],
+  "facts": [
+    {
+      "id": "bell-rope",
+      "text": "The bell rope in the Old Street bell tower did not wear through and snap. It was cut clean with a knife, at a point higher than a grown adult stands.",
+      "places": [
+        "old-street"
+      ],
+      "knownBy": [
+        "rollo"
+      ]
+    },
+    {
+      "id": "knife-hilt",
+      "text": "A broken knife hilt is wedged in a gap in the floorboards at the top of the bell tower. It is engraved with the mark of the Salt Pit and the name 'Rollo'.",
+      "places": [
+        "old-street"
+      ],
+      "knownBy": []
+    },
+    {
+      "id": "duty-log",
+      "text": "The duty log in the Lantern House records room lists Vesper as the bell tower guard on the Night of the Great Ash. Beside the name, in small writing, are the words 'Withdrew early evening, by order from above'.",
+      "places": [
+        "hill"
+      ],
+      "knownBy": [
+        "vesper"
+      ]
+    },
+    {
+      "id": "boat-ledger",
+      "text": "The Guild's ledger from six years ago contains an order, dated the day the Great Ash fell, to move twelve empty boats to the shore on the hill side before sunset. Someone scraped it out with a knife, but the dents can still be read if light is thrown across them at a slant.",
+      "places": [
+        "landing"
+      ],
+      "knownBy": [
+        "tallis"
+      ]
+    },
+    {
+      "id": "empty-fund",
+      "text": "The Guild's 'Ash Defense Fund' chest holds stones instead of money. The tolls collected are carted every month to the Averley mansion on Whiteroof Hill, where the gatekeeper writes out a receipt for them.",
+      "places": [
+        "landing",
+        "hill"
+      ],
+      "knownBy": [
+        "tallis"
+      ]
+    },
+    {
+      "id": "wall-of-names",
+      "text": "Pull out the bricks at the back of the Wet Boot's liquor cellar and you find stairs leading down to Old Street. Carved into the wall at the bottom are the names of twenty-three people who survived the Night of the Great Ash because the inn's door was open, and the words 'Thank you for opening the door'.",
+      "places": [
+        "inn",
+        "old-street"
+      ],
+      "knownBy": [
+        "minnow"
+      ]
+    },
+    {
+      "id": "drugged-drink",
+      "text": "The liquor given to fighters in the Salt Pit waiting room contains a black root that keeps them from feeling pain. This winter three fighters who drank it won their bouts and were dead within three days. Septima held their funerals.",
+      "places": [
+        "fighting-pit"
+      ],
+      "knownBy": [
+        "septima",
+        "rollo"
+      ]
+    },
+    {
+      "id": "price-of-crimes",
+      "text": "In the Lantern House book of fines, the entry beside the crime of killing a person reads sixty silvers. The names of hill people were inked out once they had paid, while a child from the lower town who stole bread had no money and spent the winter in a cell.",
+      "places": [
+        "hill"
+      ],
+      "knownBy": [
+        "vesper"
+      ]
+    },
+    {
+      "id": "deep-heat",
+      "text": "The ash in the deepest part of Old Street has lately grown too hot to touch. The crack in the wall there lengthens toward the hill by a handspan every day.",
+      "places": [
+        "old-street"
+      ],
+      "knownBy": [
+        "minnow"
+      ]
+    }
+  ],
+  "unknowns": [
+    "Why the volcanic ash never stops, and when it will end",
+    "Why boats can sail only at night",
+    "What lies beyond the deepest crack in Old Street",
+    "Where the bell-ringer who vanished on the Night of the Great Ash went"
+  ],
+  "characters": [
+    {
+      "id": "septima",
+      "name": "Septima",
+      "role": "Keeper of the Wet Boot inn. She lost her husband on the Night of the Great Ash and has run the place alone ever since. She owes a debt to Tallis, and Rollo owes her for an unpaid tab.",
+      "voice": "Talks like everyone's weathered old auntie, all 'dearie' and 'mind you'. Compares people to food and nags without end. The fonder she grows of you, the more she insults you; when she is truly angry, she says nothing and sets down her ladle.",
+      "wants": "To keep the Guild from taking her inn. She sets the player to collecting tabs, shopping for the kitchen and minding the door, and in return gives meals, a bed and care for wounds.",
+      "look": "A woman in her mid-fifties, amply built, with thick forearms. Her graying hair is twisted up at the back and pinned with a wooden spoon. She wears a grease-stained apron with her sleeves rolled up, and a big ladle and a bunch of keys hang at her waist.",
+      "beliefs": [
+        {
+          "id": "barred-door",
+          "text": "No matter who knocks at night, the door must stay shut if those who are left are to live.",
+          "reason": "On the Night of the Great Ash it was she who said to leave the door open, and her husband went out to fetch people and never came back. In the six years since she barred it, she has not lost a single member of her household.",
+          "objections": [
+            "You think it's only ash that blows in when you open a door, dearie? It's debt collectors, knifemen and the Watch, one after another, like ants to a jam pot.",
+            "And if I take in every poor soul going, who fills the pot? I'll not starve the ones under my own roof first, mind you.",
+            "I'm the one who said leave the door open that night. So out he went, my old man. If there's even one soul alive because of that door, you go on and tell me where."
+          ],
+          "contradictedBy": [
+            "wall-of-names"
+          ],
+          "whenBroken": "She sets down her ladle, goes down to the liquor cellar and reads the names aloud, one by one. From that day on the door bar is firewood, and even someone on the run gets a bowl of soup held out to them first."
+        }
+      ],
+      "lies": []
+    },
+    {
+      "id": "tallis",
+      "name": "Tallis",
+      "role": "Bookkeeper of the Harbor Guild. Boat tickets, tolls and debt papers all pass through his hands. He quarrels with Minnow over taxes every single day.",
+      "voice": "Impeccably formal with everyone. Opens with 'By my reckoning' and gives even feelings in figures. Tells jokes without a flicker of expression. When flustered, he redoes sums that were already right.",
+      "wants": "To have no blanks in his ledger, and to protect the Guild's flow of money. He gives the player work chasing debts, finding smugglers and carrying goods, and can offer boat tickets and trading permits in return.",
+      "look": "A thin man in his early forties. His black hair is oiled and neatly parted, and he wears small round spectacles. His long navy coat is buttoned to the throat, with sleeve guards to keep off the ash. He carries a thick leather ledger under his arm and a pen behind his ear.",
+      "beliefs": [
+        {
+          "id": "fair-ledger",
+          "text": "People take sides, but a ledger is fair to everyone.",
+          "reason": "He grew up an orphan on the docks, cheated of his wages whenever someone was in the mood, and received his full share for the first time only after he learned letters and sums. Numbers got him treated as a person.",
+          "objections": [
+            "By my reckoning, I collect the same toll from a beggar as from a rich man. Can you name me anything fairer?",
+            "Do away with ledgers, and the memory of the strong becomes the ledger. I was raised on a dock of precisely that kind.",
+            "If what is written is wrong, the fault lies with the one who wrote it. It does not lie with the ledger. Whoever that person may be."
+          ],
+          "contradictedBy": [
+            "boat-ledger",
+            "price-of-crimes"
+          ],
+          "whenBroken": "He writes the scraped-out line back in with his own hand. Then he picks out the thickest bundle of debt papers and drops them into the sea, reading out the sum on every sheet."
+        }
+      ],
+      "lies": [
+        {
+          "id": "fund-lie",
+          "says": "Every toll, down to the last cinder, is spent on repairing the ash roofs.",
+          "truth": "The fund has been empty for six years, and the tolls go every month to the Averley mansion on the hill. Tallis has known this and made the numbers match all along.",
+          "covers": [
+            "The roof work is delayed because timber is expensive. The timber merchant has been paid in advance.",
+            "The cart that goes up the hill carries money to be held by the timber merchant's guarantor. There are a great many thieves about, you understand.",
+            "The guarantee papers may be seen only by the Guild elders. I merely record the totals."
+          ],
+          "exposedBy": [
+            "empty-fund"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minnow",
+      "name": "Minnow",
+      "role": "Leader of the Rakers. She knows the ways beneath the city better than anyone. She is the daughter of the bell-ringer everyone curses, and she and Vesper were childhood friends, though now they clash with every other word.",
+      "voice": "Blunt, clipped, no manners to speak of. Says 'Save it' constantly. Cracks lame jokes about death and ash and is the only one who laughs. When she means something, the jokes stop dead.",
+      "wants": "To protect her Raker family living in Old Street and keep the underground ways out of other people's hands. She sets the player to digging ash, smuggling and sneaking into places, and in return shares the ways below and a cut of whatever is dug up.",
+      "look": "A small, sturdy woman of about thirty. Ash has settled white on her close-cropped hair and her face. She wears a thick coat that is patches upon patches, a mouth cloth slung around her neck and round goggles pushed up on her forehead. A short shovel with a worn handle is strapped to her back.",
+      "beliefs": [
+        {
+          "id": "fathers-fault",
+          "text": "The bell didn't ring on the Night of the Great Ash because my father was drunk, and that debt is mine to pay.",
+          "reason": "That evening she saw with her own eyes her father climbing the bell tower with a bottle in his hand. The bell didn't ring, and he didn't come back. Out of shame, she has not gone up the tower in six years.",
+          "objections": [
+            "Save it. I saw him. Going up. Bottle in his hand.",
+            "Daughter sticks up for her dad, everyone laughs. I'd rather get cursed at and shovel. Shovels don't laugh.",
+            "If it wasn't his fault, then I've been cursing my father for six years. How do I pay that back?"
+          ],
+          "contradictedBy": [
+            "bell-rope",
+            "duty-log",
+            "knife-hilt"
+          ],
+          "whenBroken": "She climbs the bell tower without a single joke. She strikes the bell herself with the handle of her shovel and wakes the city, then goes around asking for the name of whoever cut the rope."
+        }
+      ],
+      "lies": []
+    },
+    {
+      "id": "vesper",
+      "name": "Vesper",
+      "role": "A squad leader in the Lantern Watch. She sets fines and catches criminals. She was Minnow's childhood friend, and learned the job under Rollo when he was in the Watch.",
+      "voice": "Stiff and flat, as if every sentence were going on file. Cites article numbers when she speaks, some of them invented on the spot. Delivers sarcasm like a report. When uneasy, she fiddles with her lantern wick.",
+      "wants": "To keep the lid on the streets so that no bigger fight breaks out. She would like to use the player as an informant or a temporary watchman, and can offer reduced fines or a pass in return.",
+      "look": "A tall woman in her early thirties. Her black hair is tied back tight, and there is an old scar through her left eyebrow. She wears a black uniform coat with brass buttons and high boots. She carries an iron-bound lantern in her hand and a club at her waist.",
+      "beliefs": [
+        {
+          "id": "priced-law",
+          "text": "Even a law that is bought and sold is better than none.",
+          "reason": "For ten days after the Night of the Great Ash there was no law, and people were beaten to death on every street. She saw with her own two eyes how the revenge stopped once the list of fines was posted.",
+          "objections": [
+            "Article 3. Fines spill less blood. Those who did not see those ten days find it easy to talk.",
+            "A clean Watch, you propose. Who pays the wages? Cut off the hill's money and the lanterns are the first thing to go out.",
+            "There is a matter I, too, paid for and put behind me. If the law is wrong, that matter is not yet closed."
+          ],
+          "contradictedBy": [
+            "price-of-crimes"
+          ],
+          "whenBroken": "She burns the list of fines in her lantern, then removes her brass buttons one by one and lays them on the desk. After that she writes out an arrest record, putting her own name first and the names of the hill people on the next line."
+        }
+      ],
+      "lies": [
+        {
+          "id": "post-that-night",
+          "says": "On the Night of the Great Ash I was at Lantern House, guarding the records until morning.",
+          "truth": "She was the bell tower guard that night, but obeyed an order from above to withdraw in the early evening without asking the reason. She knows the bell fell silent at the post she left empty.",
+          "covers": [
+            "The duty roster changed several times that day. Some may remember it differently.",
+            "I did pass near the bell tower in the evening. It was on my patrol route, and I returned to Lantern House shortly after.",
+            "I moved under orders. The content of those orders cannot be disclosed."
+          ],
+          "exposedBy": [
+            "duty-log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rollo",
+      "name": "Rollo",
+      "role": "Owner of the Salt Pit fighting ring, and formerly of the Watch. Betting, moneylending, finding hands for other people's dirty work: there is no pie without his finger in it.",
+      "voice": "A carnival barker who calls himself 'your old pal Rollo'. Cries 'Step right up, friend!', butters people up and turns anything at all into a bet. Boasts outrageously, and the more frightened he is, the louder he laughs.",
+      "wants": "To raise a new fighter with a name and fatten the stakes. He offers the player fights, debt collecting and even jobs attacking people on the quiet, and in return gives fighting skills and serious money.",
+      "look": "A hulking man of about fifty, bald, with a mustache curled up at the tips. He wears a fur-trimmed coat over a red waistcoat whose gold thread is coming loose. There is a thick ring on every finger and a brass whistle around his neck.",
+      "beliefs": [
+        {
+          "id": "ordered-ring",
+          "text": "They're going to fight anyway, so fewer die if I'm the one who sets up the ring.",
+          "reason": "Before he opened the ring, people in debt fought with knives in the alleys. In the pit they fight bare-handed, and even the losers go home with the price of a meal.",
+          "objections": [
+            "Step right up, friend! Isn't a bloody nose in the pit better than a blade in the alley? Your old pal Rollo's in the business of saving lives!",
+            "They all walk down there on their own two feet! Never pushed a one of 'em. Debt did the pushing, friend. Was that your old pal Rollo? It was not!",
+            "Say I shut the ring. What do those folks eat tomorrow? You going to feed 'em, friend? Go on, then, put some money on it!"
+          ],
+          "contradictedBy": [
+            "drugged-drink"
+          ],
+          "whenBroken": "He laughs long and loud, finds he cannot stop, and sinks to the ground. He empties the liquor jars into the pit, then pulls off his rings one by one and carries them himself to the homes of the dead fighters."
+        }
+      ],
+      "lies": [
+        {
+          "id": "away-at-sea",
+          "says": "Night of the Great Ash? Your old pal Rollo was off on a boat that day! Talk about luck!",
+          "truth": "He took money from the Averley mansion on the hill and cut the bell rope. He was told only that it would delay the lower folk from flocking to the hill for a little while, and had no idea the whole street would be buried.",
+          "covers": [
+            "Name of the boat? Who keeps that in his head for six years! I was drunk, friend, they loaded me on like cargo!",
+            "Ah, well, I got off before she sailed, see. Ash came down and I hid in a warehouse. Never said so because it's embarrassing!",
+            "My knives? They're all over town, friend! I've handed out a whole bunch of 'em as betting prizes!"
+          ],
+          "exposedBy": [
+            "knife-hilt"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "landing-tax",
+      "who": "tallis",
+      "text": "Tallis holds out a brass tag engraved with a number to the player. \"By my reckoning, your landing tax comes to one silver. It is due by the time the night boat sails three days from now, and should you fail to pay, you will be required to work ten days in the Guild warehouse. If you would care to work with me today, I shall reduce it by half.\""
+    },
+    {
+      "id": "foisted-bundle",
+      "who": "minnow",
+      "text": "Minnow turns up out of breath and shoves an ash-smeared bundle into the player's arms. \"Save it. Just hold on to this for one night. Guild's after it. Watch too. Don't let them take it, and half of what it sells for is yours.\" Something metal clinks inside the bundle."
+    },
+    {
+      "id": "wanted-notice",
+      "who": "vesper",
+      "text": "Vesper raises her lantern to the player's face and unfolds a wanted notice. \"A silver candlestick has gone missing from a mansion on the hill. Article 9: new faces are questioned first. Find out by sunrise where the Rakers hide their goods, and you will be paid two silvers. Decline, and your bags are searched first.\""
+    },
+    {
+      "id": "wall-poster",
+      "who": "rollo",
+      "text": "Rollo comes in waving a poster with the paste still wet on it. It reads, 'THE MONSTER OFF THE NIGHT BOAT! FIRST FIGHT TONIGHT!' \"Step right up, friend, that's you! Two silvers if you win, four if you lie down at the third bell. The bets are already in, so help your old pal Rollo save a little face!\""
+    },
+    {
+      "id": "red-tag",
+      "who": "septima",
+      "text": "Septima marches in with an entire inn door over her shoulder, torn off its hinges with a red seizure tag stuck to it, and drops it with a thud. \"The Guild says it's taking my inn tonight, would you believe it! If I can just get what that Rollo owes on his tab, I can stop them. Collect it for me, dearie, and you'll eat free for a month. But if you mean to go and fight in that rascal's pit, don't you even dream of my soup!\""
+    },
+    {
+      "id": "moored-boats",
+      "who": "tallis",
+      "text": "Tallis nails up a notice that every night boat is to be held at its moorings. \"No one may leave until all overdue tolls have been collected.\" He then holds out to the player a list of Rakers' names and three silvers. \"Bring me these people before the day is out, and I shall see to it that your boat, and yours alone, sails.\""
+    },
+    {
+      "id": "bell-below",
+      "who": null,
+      "text": "A bell that has been silent for six years rings once beneath the ground. The road splits open in a long crack and hot ash surges up, and from below the gap several voices cry out for help. From the direction of the hill comes the sound of iron gates closing, one after another."
+    },
+    {
+      "id": "sealing-order",
+      "who": "vesper",
+      "text": "Vesper arrives with an order bearing an official seal. \"At sunrise, every entrance to Old Street is to be filled with stone. It is written here that I am not to ask whether anyone remains below.\" She fiddles with her lantern wick, then sets the order, its witness line blank, and a pen in front of the player. \"It requires the name of someone who belongs to neither the hill nor the lower town. Sign, or state a reason why it should not be signed.\""
+    }
+  ],
+  "rules": {
+    "startsAt": "03:30",
+    "stats": [
+      {
+        "id": "might",
+        "text": "The strength to hit, lift, smash and hold out. Used for fighting and rough labor.",
+        "start": 10
+      },
+      {
+        "id": "quickness",
+        "text": "The knack of dodging, running, sneaking in and working unseen. Used for theft and surprise attacks.",
+        "start": 10
+      },
+      {
+        "id": "insight",
+        "text": "An eye for finding what's hidden, catching lies and judging what things are worth. Used for investigation and trade.",
+        "start": 10
+      },
+      {
+        "id": "nerve",
+        "text": "The guts to swallow fear, haggle, deceive and threaten. Used when dealing with people.",
+        "start": 10
+      }
+    ],
+    "points": 6,
+    "body": 100,
+    "coins": [
+      {
+        "id": "silver",
+        "worth": 20
+      },
+      {
+        "id": "cinder",
+        "worth": 1
+      }
+    ],
+    "purse": 24,
+    "items": [
+      "wet mouth cloth",
+      "worn blanket",
+      "pocketknife with a chipped blade"
+    ]
+  }
+}

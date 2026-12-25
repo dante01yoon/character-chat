@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The smallest screen</title>
+<style>body { max-width: 40rem; margin: 2rem auto; font: 1.1rem/1.6 Georgia, serif } #log { white-space: pre-wrap }</style>
+<div id="log"></div>
+<form><input size="50" autofocus placeholder="Say something, or (do something)"><button>Send</button></form>
+<script type="module">
+const [log, form, input] = ["#log", "form", "input"].map(x => document.querySelector(x));
+const show = text => log.append(text); // text, never HTML: worlds may come from strangers
+const post = (path, body) => fetch("/api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+const world = new URLSearchParams(location.search).get("world") ?? "letters";
+const session = await (await post("sessions", { world })).json();
+show(session.opening + "\n");
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  show(`\n> ${text}\n`);
+  const answer = await post(`sessions/${session.id}/say`, { text });
+  if (!answer.ok) return show((await answer.json()).error);
+  let rest = "";
+  for await (const piece of answer.body.pipeThrough(new TextDecoderStream())) {
+    const rows = (rest + piece).split("\n");
+    rest = rows.pop();
+    for (const event of rows.map(x => JSON.parse(x))) {
+      if (event.type === "found") event.facts.forEach(f => show(`\n[Found] ${f.text}\n`));
+      if (event.type === "speaker") show(`\n${event.name}: `);
+      if (event.type === "text") show(event.text);
+      if (event.type === "error") show(`\n${event.message}`);
+      if (event.type === "done") show("\n");
+    }
+  }
+};
+</script>

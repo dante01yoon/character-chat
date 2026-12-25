@@ -1,0 +1,111 @@
+# Adapters
+
+The text model, the image model and the storage can be replaced. Most of it takes a settings file or one command in any language. In Rust you implement a trait.
+
+A screen is not an adapter: anything that speaks the HTTP of [API.md](API.md) will do.
+
+## With settings alone
+
+| You want | Start with |
+|---|---|
+| your Claude subscription | `character-chat` |
+| your ChatGPT subscription | `MODEL=codex character-chat` |
+| a local model | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 character-chat` |
+| portraits from your ChatGPT subscription | `IMAGE=codex character-chat` |
+| portraits from your own command | `IMAGE_COMMAND="python3 my-image.py" character-chat` |
+
+Subscriptions work through Claude Code or Codex, which must be installed and logged in. Check that the terms of your plan allow what you do with it.
+
+## A different model per job
+
+Put a `chat.toml` in the project folder (or point `CONFIG` at one). What you leave out follows the environment variables above.
+
+```toml
+image = "codex"                                  # or a command that draws
+
+[text]                                           # does every job not listed below
+claude = "claude-opus-5-6"
+
+[note]                                           # tidying up after an answer goes to a local model
+url = "http://127.0.0.1:1234/v1"
+model = "name"
+
+[models."Server at home"]                        # one more choice in the model menu
+url = "http://192.168.0.5:8000/v1"
+model = "name"
+key_env = "MY_KEY"                               # the environment variable that holds the key, if there is one
+```
+
+A model is exactly one of `claude`, `codex`, `url` (with `model`) or `command`.
+
+| Job | What it does | What to look for |
+|---|---|---|
+| `judge` | Works out what the player meant, and searches the memory ledger once it has grown too long to send | Speed. It runs before the first letter |
+| `act` | Plays the characters. This is the text on screen | Writing |
+| `review` | Rereads the answer for new facts and who went where, and suggests actions | Runs after the answer |
+| `note` | Writes what to remember in the ledger | Runs after the answer |
+
+A smaller model isn't always faster. On the Korean island world, moving judge, review and note to Haiku 5.5 made the first letter take 9.5 seconds instead of 5.3 (four runs each, 2026-12-24). Compare with `character-chat eval` before and after.
+
+After any change run `character-chat doctor` (`--image` also draws one picture). It checks the contract. Whether the model plays well is what `character-chat eval letters` is for.
+
+## The model menu
+
+The server finds what is running: Claude Code, Codex, Ollama (port 11434) and LM Studio (port 1234). Add more with `[models."name"]`. Local models found this way get only 8,000 letters of past conversation; raise `BUDGET` if yours has a larger context.
+
+## A text model as a command
+
+Write `command = "python3 my-model.py"` in `chat.toml`. The engine runs it once per call. [examples/adapter.py](../examples/adapter.py) is a working one.
+
+| | Contract |
+|---|---|
+| Input | One JSON on standard input: `{ "v": 1, "role": "act", "system": "...", "prompt": "...", "effort": "low", "schema": null }` |
+| Output | Only the answer, on standard output. Lines show on screen as they come |
+| With `schema` | The answer must be JSON that matches this JSON Schema. The engine checks it, and calls once more if it is wrong |
+| Failure | An exit code other than 0, with the reason on standard error. It is shown on screen, so never print a key |
+
+A failure happens before anything is saved, so the story stays intact.
+
+## A text model in Rust
+
+Add this crate as a dependency, implement `Model` and hand it to `server::serve`. [examples/count_tokens.rs](../examples/count_tokens.rs) is a complete program (`cargo run --example count_tokens`).
+
+```rust
+pub trait Model: Send + Sync {
+    fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>>;
+}
+```
+
+`Call` has `role`, `system`, `prompt`, `careful`, `schema`, `timeout` and `on_text`. If `on_text` is set and `schema` isn't, pass on the text as it arrives; the pieces together must equal `Reply.text`. `Reply.tokens` is the number of input tokens, 0 if unknown.
+
+## An image model in Rust
+
+Implement `ImageModel` in `src/art.rs`: return the bytes of a PNG, JPEG or WebP of at most 10 MB. Saving, reusing and protecting hand-made pictures is the engine's job. See [IMAGES.md](IMAGES.md).
+
+## Storage
+
+A session is a name and one piece of text. You don't need to know what is inside. The example is `Files` in `src/store.rs`.
+
+```rust
+pub trait Storage: Send + Sync {
+    fn list(&self) -> BoxFuture<'_, Result<Vec<String>>>;
+    fn read<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<String>>>;
+    fn write<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
+    fn append<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
+}
+```
+
+- `read` returns `None` for a name that doesn't exist.
+- `write` replaces everything. If it is cut off, either the old or the new text must survive whole.
+- The server keeps opened sessions in memory. Several servers sharing one storage is not supported.
+
+## What can't be replaced
+
+The rules of judging and memory are not adapters. The tests that keep secrets in and promises remembered hold only if this part is the same for everyone. To change it, change `src/` and run the tests.
+
+## Safety
+
+- An adapter is code that runs on your computer. Read one before you use it.
+- A world file is data. A world you downloaded can't change adapters or run commands.
+- The text of a world goes to the model as it is. Don't give that model tools for files, mail or commands. The bundled Claude and Codex adapters switch such tools off.
+- Keep keys in environment variables, not in `chat.toml`.

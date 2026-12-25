@@ -1,0 +1,138 @@
+//! World and session files. Only names from the listing are ever opened.
+use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, atomic::AtomicBool}};
+
+use anyhow::{Context, Result, bail};
+use futures::future::BoxFuture;
+
+use crate::{schema::*, story::stage};
+
+pub struct Listed { pub id: String, pub world: Result<World, Vec<String>> }
+pub fn worlds(dir: &Path) -> Result<Vec<Listed>> {
+    let mut ids: Vec<String> = std::fs::read_dir(dir).with_context(|| format!("could not open the worlds folder: {}", dir.display()))?.flatten().filter(|d| d.path().is_dir()).map(|d| d.file_name().to_string_lossy().into_owned()).filter(|n| !n.starts_with('.')).collect();
+    ids.sort();
+    Ok(ids.into_iter().map(|id| Listed { world: std::fs::read_to_string(dir.join(&id).join("world.json")).map_err(|e| vec![format!("could not read world.json. {e}")]).and_then(|t| World::parse(&t)), id }).collect())
+}
+
+/// Where sessions live. A session is a name and one block of text. Implement this to keep them in a database or a cloud.
+pub trait Storage: Send + Sync {
+    fn list(&self) -> BoxFuture<'_, Result<Vec<String>>>;
+    fn read<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<String>>>;
+    /// Replaces the whole text. If it is interrupted, either the old or the new text must be left intact.
+    fn write<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
+    fn append<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
+}
+pub struct Files(pub PathBuf);
+impl Files {
+    fn at(&self, id: &str) -> PathBuf { self.0.join(format!("{id}.jsonl")) }
+}
+impl Storage for Files {
+    fn list(&self) -> BoxFuture<'_, Result<Vec<String>>> {
+        Box::pin(async { Ok(std::fs::read_dir(&self.0).map(|d| d.flatten().filter_map(|f| f.file_name().to_string_lossy().strip_suffix(".jsonl").filter(|x| !x.starts_with('.')).map(str::to_string)).collect()).unwrap_or_default()) })
+    }
+    fn read<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<String>>> {
+        Box::pin(async move { match tokio::fs::read_to_string(self.at(id)).await { Ok(x) => Ok(Some(x)), Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None), Err(e) => Err(e.into()) } })
+    }
+    fn write<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            tokio::fs::create_dir_all(&self.0).await?;
+            let tmp = self.0.join(format!("{id}.jsonl.tmp"));
+            tokio::fs::write(&tmp, text).await?;
+            Ok(tokio::fs::rename(&tmp, self.at(id)).await?)
+        })
+    }
+    fn append<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            use tokio::io::AsyncWriteExt;
+            let mut f = tokio::fs::OpenOptions::new().append(true).open(self.at(id)).await?;
+            f.write_all(text.as_bytes()).await?;
+            Ok(f.flush().await?)
+        })
+    }
+}
+
+fn row(e: &Entry) -> Result<String> { Ok(serde_json::to_string(e)? + "\n") }
+pub fn turn_row(t: &Turn) -> Result<String> { row(&Entry::Turn { turn: Box::new(t.clone()) }) }
+pub fn review_row(r: &Review) -> Result<String> { row(&Entry::Review { review: Box::new(r.clone()) }) }
+
+pub fn read(text: &str) -> Result<Game> {
+    let rows: Vec<&str> = text.lines().filter(|x| !x.is_empty()).collect();
+    let mut game: Option<Game> = None;
+    for (i, x) in rows.iter().enumerate() {
+        match (serde_json::from_str::<Entry>(x), &mut game) {
+            (Ok(Entry::Start { world, as_, from, me, v: 1 }), None) => game = Some(Game { world: *world, as_, from, me, turns: vec![] }),
+            (Ok(Entry::Turn { turn }), Some(g)) => g.turns.push(*turn),
+            (Ok(Entry::Review { review }), Some(g)) => if let Some(t) = g.turns.last_mut() { t.review = Some(*review); },
+            (Err(_), Some(_)) if i + 1 == rows.len() => {} // a last row cut off while it was being written
+            (Err(e), _) => return Err(e).with_context(|| format!("row {} of the session file is broken", i + 1)),
+            _ => bail!("row {} of the session file is broken.", i + 1),
+        }
+    }
+    game.context("The first row of the session file is broken.")
+}
+pub fn write(g: &Game) -> Result<String> {
+    let mut out = row(&Entry::Start { v: 1, world: Box::new(g.world.clone()), as_: g.as_.clone(), from: g.from.clone(), me: g.me.clone() })?;
+    for t in &g.turns { out += &turn_row(t)?; if let Some(r) = &t.review { out += &review_row(r)?; } }
+    Ok(out)
+}
+
+pub struct Session {
+    pub id: String,
+    game: Mutex<Game>,
+    /// true while answering. Nobody can speak twice at once in one story.
+    pub busy: AtomicBool,
+    /// Lets in one writer or rereader at a time.
+    pub turn: tokio::sync::Mutex<()>,
+}
+impl Session {
+    pub fn game(&self) -> Game { self.game.lock().unwrap_or_else(|e| e.into_inner()).clone() }
+    fn set(&self, turns: Vec<Turn>) { self.game.lock().unwrap_or_else(|e| e.into_inner()).turns = turns; }
+}
+
+pub struct Store { open: Mutex<HashMap<String, Arc<Session>>>, storage: Arc<dyn Storage>, worlds: PathBuf }
+impl Store {
+    pub fn new(storage: Arc<dyn Storage>, worlds: PathBuf) -> Self { Store { open: Default::default(), storage, worlds } }
+    /// Returns the open one if there is one. If two requests open it together, only one remains.
+    fn keep(&self, id: &str, game: Game) -> Arc<Session> {
+        self.open.lock().unwrap_or_else(|e| e.into_inner()).entry(id.into()).or_insert_with(|| Arc::new(Session { id: id.into(), game: Mutex::new(game), busy: Default::default(), turn: Default::default() })).clone()
+    }
+    pub async fn create(&self, setup: &Setup) -> Result<Arc<Session>> {
+        let Some(found) = worlds(&self.worlds)?.into_iter().find(|w| w.id == setup.world) else { bail!("There is no such world.") };
+        let world = found.world.map_err(|e| anyhow::anyhow!(e.join("\n")))?;
+        let g = Game { world: stage(&world, setup)?, as_: setup.as_.clone(), from: Some(setup.world.clone()), me: setup.me.as_ref().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()), turns: vec![] };
+        let id = format!("{}-{:08x}", jiff::Timestamp::now().strftime("%Y%m%d%H%M%S"), rand::random::<u32>());
+        self.storage.write(&id, &write(&g)?).await?;
+        Ok(self.keep(&id, g))
+    }
+    pub async fn list(&self) -> Result<Vec<String>> {
+        let mut xs = self.storage.list().await?;
+        xs.sort_by(|a, b| b.cmp(a));
+        Ok(xs)
+    }
+    pub async fn get(&self, id: &str) -> Result<Option<Arc<Session>>> {
+        if let Some(s) = self.open.lock().unwrap_or_else(|e| e.into_inner()).get(id) { return Ok(Some(s.clone())); }
+        if !self.list().await?.iter().any(|x| x == id) { return Ok(None); } // only names from the listing are opened
+        let Some(text) = self.storage.read(id).await? else { return Ok(None) };
+        let g = read(&text)?;
+        if !text.ends_with('\n') { self.storage.write(id, &write(&g)?).await?; } // a broken last row would also break the next one appended to it
+        Ok(Some(self.keep(id, g)))
+    }
+    /// Adds a turn after turn `after`. If the player rewound, the later turns disappear now.
+    pub async fn add_turn(&self, s: &Session, after: usize, t: Turn) -> Result<()> {
+        let mut g = s.game();
+        let grows = after == g.turns.len();
+        g.turns.truncate(after);
+        g.turns.push(t);
+        if grows { self.storage.append(&s.id, &turn_row(&g.turns[after])?).await?; } else { self.storage.write(&s.id, &write(&g)?).await?; }
+        s.set(g.turns);
+        Ok(())
+    }
+    /// Attaches the reread to turn `at`.
+    pub async fn add_review(&self, s: &Session, at: usize, r: Review) -> Result<()> {
+        let mut g = s.game();
+        let Some(t) = g.turns.get_mut(at) else { return Ok(()) };
+        t.review = Some(r.clone());
+        if at + 1 == g.turns.len() { self.storage.append(&s.id, &review_row(&r)?).await?; } else { self.storage.write(&s.id, &write(&g)?).await?; }
+        s.set(g.turns);
+        Ok(())
+    }
+}

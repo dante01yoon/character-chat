@@ -1,0 +1,65 @@
+# Character Chat
+
+An engine and server for stories you talk your way through. You run it on your own computer, with your own AI subscription or a local model. The screen, the model, the storage, the pictures, the worlds and the languages can all be replaced.
+
+Three things set it apart from sending a long prompt to a model:
+
+- **The rules are code.** A model judges what you meant, but code decides whether a belief falls, whether a blow lands and how much money is left. Eloquent nonsense doesn't win an argument.
+- **Secrets stay secret.** A character's prompt holds only what that character has seen and heard. Something you whispered to one person is never sent to the call that plays another.
+- **Nothing is thrown away.** The whole conversation stays on disk. When it no longer fits in the prompt, a ledger of what happened stays, and the lines that matter now are put in front of the character who heard them.
+
+## Start
+
+You need [Rust](https://rustup.rs) and one text model.
+
+```sh
+cargo build --release
+./target/release/character-chat        # http://127.0.0.1:4317
+```
+
+By default it uses the Claude Code login on this computer. Other choices:
+
+```sh
+MODEL=codex ./target/release/character-chat                                             # your ChatGPT subscription through Codex
+MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 ./target/release/character-chat   # LM Studio, Ollama, llama.cpp, vLLM
+```
+
+Then `./target/release/character-chat doctor` tells you whether the model keeps the contract.
+
+The server has no login. Don't open it to the internet as it is: strangers would play on your subscription.
+
+## The worlds in this repository
+
+| World | Kind |
+|---|---|
+| `letters` | A small island where letters arrive with no sender. People hold beliefs, lie, and change their minds only for a reason |
+| `harbor` | An adventure in a port under falling ash. Dice, wounds, coins and belongings are counted by code |
+| `coliseum` | An adventure where you write your own power, however silly, and it is true |
+
+You can enter as yourself, as one of the characters, or call characters to a place of your choosing.
+
+Korean worlds are in `examples/ko`. Play them with `ROOT=examples/ko UI=ui ./target/release/character-chat`.
+
+## Extending it
+
+| You want to | You write | Read |
+|---|---|---|
+| make your own screen | anything that speaks HTTP; the smallest one is [examples/mini-ui](examples/mini-ui/index.html) | [API.md](docs/API.md) |
+| use another model, or a different one per job | a few lines of `chat.toml`, or a command in any language like [examples/adapter.py](examples/adapter.py) | [ADAPTERS.md](docs/ADAPTERS.md) |
+| draw portraits | a command that turns JSON into an image | [IMAGES.md](docs/IMAGES.md) |
+| store sessions elsewhere | the Rust trait `Storage` | [ADAPTERS.md](docs/ADAPTERS.md) |
+| make a world | a text file and `character-chat make`, or JSON by hand | [WORLDS.md](docs/WORLDS.md) |
+| add a language | a copy of the folder `src/prompts/en` | [WORLDS.md](docs/WORLDS.md#languages) |
+
+[DESIGN.md](docs/DESIGN.md) explains how a turn works, why, and what hasn't been measured.
+
+## Tests
+
+```sh
+cargo test                                          # the rules, no model involved
+./target/release/character-chat eval letters        # a real model plays the world and is graded
+```
+
+## Status
+
+Early. Single player only. Error messages are English only. No license has been chosen yet, so for now all rights are reserved.

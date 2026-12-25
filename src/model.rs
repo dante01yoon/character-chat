@@ -1,0 +1,193 @@
+//! Every model call goes through here. To add a model, implement Model or use the command adapter.
+use std::{collections::HashMap, process::Stdio, sync::{Arc, OnceLock}, time::Duration};
+
+use anyhow::{Context, Result, bail};
+use futures::{StreamExt, future::BoxFuture};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde_json::{Value, json};
+use crate::lang::Lang;
+use tokio::{io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader}, process::Command};
+
+/// What a call is for. Used to pick a different model per job.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Role { Judge, Act, Review, Note, Write }
+
+pub type OnText<'a> = &'a (dyn Fn(&str) + Send + Sync);
+#[derive(Clone)]
+pub struct Call<'a> {
+    pub role: Role,
+    pub system: String,
+    pub prompt: String,
+    /// If true, think a little longer.
+    pub careful: bool,
+    /// If set, the answer is JSON text of this shape.
+    pub schema: Option<Value>,
+    pub timeout: Duration,
+    pub on_text: Option<OnText<'a>>,
+}
+impl Call<'_> {
+    pub fn new(role: Role, system: impl Into<String>, prompt: impl Into<String>) -> Self {
+        Call { role, system: system.into(), prompt: prompt.into(), careful: false, schema: None, timeout: Duration::from_secs(120), on_text: None }
+    }
+    pub fn json(mut self, schema: Value) -> Self {
+        self.schema = Some(schema);
+        self
+    }
+    fn effort(&self) -> &'static str {
+        if self.careful { "medium" } else { "low" }
+    }
+    fn piece(&self, text: &str) {
+        if self.schema.is_none() && let Some(f) = self.on_text { f(text); }
+    }
+}
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reply { pub text: String, pub tokens: u64 }
+
+pub trait Model: Send + Sync {
+    fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>>;
+}
+
+/// Reads a JSON answer. Asks once more if the shape is wrong.
+pub async fn parsed<T: DeserializeOwned>(model: &dyn Model, call: Call<'_>) -> Result<(T, u64)> {
+    let once = async || -> Result<(T, u64)> { let r = model.call(call.clone()).await?; Ok((serde_json::from_str(&r.text).context("the model sent an answer of the wrong shape")?, r.tokens)) };
+    match once().await { Ok(x) => Ok(x), Err(_) => once().await }
+}
+
+/// A different model per job. `rest` takes the jobs that aren't listed.
+pub struct ByRole { pub own: HashMap<Role, Arc<dyn Model>>, pub rest: Arc<dyn Model> }
+impl Model for ByRole {
+    fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
+        self.own.get(&call.role).unwrap_or(&self.rest).call(call)
+    }
+}
+
+/// Runs a command and hands over its output line by line. Dropping it ends the command.
+async fn run(mut cmd: Command, input: &str, timeout: Duration, mut line: impl FnMut(&str)) -> Result<(bool, String)> {
+    let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true).spawn().context("could not start the command")?;
+    let (mut stdin, stdout, mut stderr) = (child.stdin.take().context("stdin")?, child.stdout.take().context("stdout")?, child.stderr.take().context("stderr")?);
+    let work = async {
+        let write = async { let _ = stdin.write_all(input.as_bytes()).await; drop(stdin); };
+        let read = async { let mut rows = BufReader::new(stdout).lines(); while let Some(x) = rows.next_line().await? { line(&x); } anyhow::Ok(()) };
+        let mut why = Vec::new();
+        let (_, r, _) = tokio::join!(write, read, stderr.read_to_end(&mut why));
+        r?;
+        anyhow::Ok((child.wait().await?.success(), String::from_utf8_lossy(&why).trim().to_string()))
+    };
+    tokio::time::timeout(timeout, work).await.context("the model didn't answer in time")?
+}
+fn head(x: &str, n: usize) -> String {
+    x.chars().take(n).collect()
+}
+
+/// Your own Claude subscription. Calls the installed Claude Code without tools, in an empty folder.
+pub struct Claude(pub String);
+impl Model for Claude {
+    fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
+        Box::pin(async move {
+            static EMPTY: OnceLock<tempfile::TempDir> = OnceLock::new();
+            let empty = match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("character-chat-").tempdir()?; EMPTY.get_or_init(|| d) } };
+            let mut cmd = Command::new("claude");
+            cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--system-prompt", &call.system, "--output-format", "stream-json", "--verbose", "--include-partial-messages"])
+                .current_dir(empty.path()).env_remove("ANTHROPIC_API_KEY"); // if set, API credits would be spent instead of the subscription
+            if let Some(s) = &call.schema { cmd.args(["--json-schema", &s.to_string()]); }
+            let mut done = Value::Null;
+            let (_, why) = run(cmd, &call.prompt, call.timeout, |x| {
+                let Ok(m) = serde_json::from_str::<Value>(x) else { return };
+                if m["type"] == "result" { done = m; } else if m["type"] == "stream_event" && m["event"]["delta"]["type"] == "text_delta" && let Some(t) = m["event"]["delta"]["text"].as_str() { call.piece(t); }
+            }).await?;
+            if done.is_null() || done["is_error"] == true { bail!("Claude couldn't answer. {}", done["result"].as_str().or(done["subtype"].as_str()).map_or_else(|| head(&why, 300), str::to_string)); }
+            let u = &done["usage"];
+            let tokens = ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"].iter().filter_map(|k| u[k].as_u64()).sum();
+            Ok(Reply { text: if call.schema.is_some() { done["structured_output"].to_string() } else { done["result"].as_str().unwrap_or("").into() }, tokens })
+        })
+    }
+}
+
+/// Text from other people's worlds goes into Codex, so connected apps (mail and so on), plugins, the browser and memory are all switched off.
+pub fn codex_safe() -> Vec<&'static str> {
+    let mut xs = vec!["exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules"];
+    for x in ["apps", "plugins", "hooks", "memories", "browser_use", "browser_use_external", "in_app_browser", "multi_agent"] { xs.extend(["--disable", x]); }
+    xs
+}
+/// Your own ChatGPT subscription. Calls the installed Codex in an empty folder with commands, web search and connected apps off. The text arrives in one piece.
+pub struct Codex(pub Option<String>);
+impl Model for Codex {
+    fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
+        Box::pin(async move {
+            let dir = tempfile::Builder::new().prefix("character-chat-").tempdir()?;
+            let (system, schema) = (dir.path().join("system.md"), dir.path().join("schema.json"));
+            tokio::fs::write(&system, &call.system).await?;
+            let mut cmd = Command::new("codex");
+            cmd.args(codex_safe()).args(["--disable", "shell_tool", "--disable", "unified_exec", "--disable", "image_generation", "--json", "-s", "read-only", "-C"]).arg(dir.path())
+                .args(["-c", &format!("model_instructions_file={}", json!(system)), "-c", "web_search=\"disabled\"", "-c", &format!("model_reasoning_effort=\"{}\"", call.effort())]).env_remove("OPENAI_API_KEY");
+            if let Some(m) = &self.0 { cmd.args(["-m", m]); }
+            if let Some(s) = &call.schema { tokio::fs::write(&schema, s.to_string()).await?; cmd.arg("--output-schema").arg(&schema); }
+            cmd.arg("-");
+            let (mut text, mut tokens, mut why) = (String::new(), 0, String::new());
+            let (_, errors) = run(cmd, &call.prompt, call.timeout, |x| {
+                let Ok(m) = serde_json::from_str::<Value>(x) else { return };
+                match m["type"].as_str() {
+                    Some("item.completed") if m["item"]["type"] == "agent_message" => text = m["item"]["text"].as_str().unwrap_or("").into(),
+                    Some("turn.completed") => tokens = m["usage"]["input_tokens"].as_u64().unwrap_or(0),
+                    Some("error" | "turn.failed") => why = m["message"].as_str().or(m["error"]["message"].as_str()).unwrap_or("").into(),
+                    _ => {}
+                }
+            }).await?;
+            if text.trim().is_empty() { bail!("Codex couldn't answer. {}", if why.is_empty() { errors.chars().rev().take(300).collect::<Vec<_>>().into_iter().rev().collect() } else { why }); }
+            call.piece(&text);
+            Ok(Reply { text, tokens })
+        })
+    }
+}
+
+/// Any model behind an OpenAI-style address: LM Studio, Ollama, llama.cpp, vLLM, mlx_lm.
+pub struct OpenAi { pub url: String, pub model: String, pub key: Option<String> }
+impl Model for OpenAi {
+    fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
+        Box::pin(async move {
+            let system = match &call.schema { Some(s) => format!("{}\n\n{}\n{s}", call.system, Lang::of(&call.system).word("json_only")), None => call.system.clone() };
+            let mut body = json!({ "model": self.model, "stream": true, "stream_options": { "include_usage": true }, "max_tokens": 2000, "chat_template_kwargs": { "enable_thinking": false },
+                "messages": [{ "role": "system", "content": system }, { "role": "user", "content": call.prompt }] });
+            if let Some(s) = &call.schema { body["response_format"] = json!({ "type": "json_schema", "json_schema": { "name": "result", "strict": true, "schema": s } }); }
+            let mut req = reqwest::Client::new().post(format!("{}/chat/completions", self.url.trim_end_matches('/'))).timeout(call.timeout).json(&body);
+            if let Some(k) = &self.key { req = req.bearer_auth(k); }
+            let res = req.send().await.context("could not reach the model server")?;
+            if !res.status().is_success() { let s = res.status().as_u16(); bail!("The model server answered with {s}. {}", head(&res.text().await.unwrap_or_default(), 300)); }
+            let (mut text, mut tokens, mut rest, mut body) = (String::new(), 0, Vec::new(), res.bytes_stream());
+            let mut read = |row: &[u8]| {
+                let Some(m) = std::str::from_utf8(row).ok().and_then(|x| x.trim().strip_prefix("data:")).and_then(|x| serde_json::from_str::<Value>(x.trim()).ok()) else { return };
+                if let Some(t) = m["choices"][0]["delta"]["content"].as_str().filter(|t| !t.is_empty()) { text.push_str(t); call.piece(t); }
+                if let Some(n) = m["usage"]["prompt_tokens"].as_u64() { tokens = n; }
+            };
+            while let Some(chunk) = body.next().await {
+                rest.extend_from_slice(&chunk?);
+                while let Some(at) = rest.iter().position(|b| *b == b'\n') { let row: Vec<u8> = rest.drain(..=at).collect(); read(&row); }
+            }
+            read(&rest);
+            if call.schema.is_some() { text = match (text.find('{'), text.rfind('}')) { (Some(a), Some(b)) if a < b => text[a..=b].into(), _ => String::new() }; }
+            if text.trim().is_empty() { bail!("The model server sent an empty answer."); }
+            Ok(Reply { text, tokens })
+        })
+    }
+}
+
+/// A command of your own. It gets one call as JSON on standard input and writes the answer to standard output. Any language will do.
+pub struct Script(pub String);
+impl Model for Script {
+    fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
+        Box::pin(async move {
+            let input = json!({ "v": 1, "role": call.role, "system": call.system, "prompt": call.prompt, "effort": call.effort(), "schema": call.schema }).to_string();
+            let mut rows: Vec<String> = Vec::new();
+            let (ok, why) = run(shell(&self.0), &input, call.timeout, |x| { call.piece(&if rows.is_empty() { x.to_string() } else { format!("\n{x}") }); rows.push(x.into()); }).await?;
+            if !ok { bail!("The text command failed. {}", head(&why, 300)); }
+            Ok(Reply { text: rows.join("\n"), tokens: 0 })
+        })
+    }
+}
+pub fn shell(line: &str) -> Command {
+    let (sh, c) = if cfg!(windows) { ("cmd", "/c") } else { ("sh", "-c") };
+    let mut cmd = Command::new(sh);
+    cmd.args([c, line]);
+    cmd
+}

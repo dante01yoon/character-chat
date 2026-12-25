@@ -1,0 +1,26 @@
+[package]
+name = "character-chat"
+version = "0.1.0"
+edition = "2024"
+description = "A story chat engine and server"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+futures = "0.3.34"
+jiff = "1.1.1"
+percent-encoding = "2.3.2"
+rand = "0.10.5"
+regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "stream", "json"] }
+schemars = "1.2.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+serde_path_to_error = "0.1.20"
+sha2 = "0.11.3"
+tempfile = "3.27.0"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "process", "io-util", "fs", "time", "sync", "net", "signal"] }
+tokio-stream = "0.1.19"
+toml = "1.2.3"
+unicode-normalization = "0.1.26"
