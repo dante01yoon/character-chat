@@ -66,7 +66,9 @@
 </main>
 <script type="module">
 /** Words on screen are English in this file. ui/<language>.json maps them to the browser's language; what is missing stays English. */
-const lang = navigator.language.slice(0, 2);
+const asked = new URLSearchParams(location.search).get("lang"); // ?lang=ko is remembered
+if (asked) localStorage.setItem("lang", asked);
+const lang = (localStorage.getItem("lang") ?? navigator.language).slice(0, 2);
 const words = lang === "en" ? {} : await fetch(`${lang}.json`).then(r => (r.ok ? r.json() : {}), () => ({}));
 const t = (text, args = {}) => (words[text] ?? text).replace(/\{(\w+)\}/g, (_, k) => args[k] ?? "");
 if (Object.keys(words).length) {

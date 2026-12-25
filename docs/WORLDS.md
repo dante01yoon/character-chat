@@ -72,4 +72,4 @@ To give a language its own instructions:
 1. Copy `src/prompts/en` to a new folder and translate it. Keep every key and every `{name}`.
 2. Add it to `LANGS` in `src/lang.rs`, and tell `Lang::of` how to recognise it.
 3. Run `cargo test --test lang`. It reports missing keys and blanks.
-4. For the bundled screen, translate `ui/ko.json` into `ui/<code>.json`. The browser's language picks it.
+4. For the bundled screen, translate `ui/ko.json` into `ui/<code>.json`. The browser's language picks it, and `?lang=ko` in the address picks one by hand.
