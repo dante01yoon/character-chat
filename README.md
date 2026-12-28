@@ -23,7 +23,7 @@ What do you do? There is no list of right answers. Write what you say or do, and
 
 <img src="docs/media/play-phones.webp" width="100%" alt="Three phone screens of the same moment in English, Chinese and Korean. A soldier who was playing dead opens his eyes in fright and complains, each time in different words">
 
-These are real games, one played in each language with Claude Opus 5.6. The soldier who was playing dead has just been noticed. His face changes with his mood, and he answers what each player really wrote, so no two games match.
+These are real games, one played in each language with Claude Opus 5.6. The soldier who was playing dead has just been noticed. His face changes with his mood, and he answers what each player really wrote.
 
 <img src="docs/media/play-en.webp" width="100%" alt="The game in English on a computer. A frightened Bastien speaks, three possible actions wait below, and a panel lists health, money, wounds, goals and what each person thinks of you">
 
@@ -98,14 +98,14 @@ You can enter as yourself, as one of the characters, or call characters to a pla
 
 Then `./target/release/character-chat doctor` tells you whether the model keeps the contract. That is a check of the format. How well a model writes is for you to judge: the quality of local models over a whole story hasn't been measured. You can also give each job a different model. See [ADAPTERS.md](docs/ADAPTERS.md).
 
-Each person signs in with their own account. This project never sees a login or a key, and nobody may use it to serve other people from one subscription: [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) ask for API keys there. It is not made or endorsed by Anthropic, OpenAI or Google.
+Each person signs in with their own account. This project never sees your login, and a key you set goes only to the service you set it for. Nobody may use the project to serve other people from one subscription: [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) ask for API keys there. It is not made or endorsed by Anthropic, OpenAI or Google.
 
 > [!WARNING]
 > The server has no login. Don't open it to the internet as it is: strangers would play on your account.
 
 ## Change the screen
 
-The engine speaks plain HTTP, and a screen is only a web page. Here is the English game from above, the same saved story, in a visual novel screen:
+The engine speaks plain HTTP, and a screen is only a web page. Here is the English game from above, the same saved story, in a visual novel screen. The second picture is one turn later, played there.
 
 <img src="docs/media/visual-novel.webp" width="100%" alt="The same story as a visual novel: the frightened soldier fills the screen in front of the battlefield, with his words in a dialogue box">
 
@@ -117,7 +117,7 @@ That is [one HTML file](examples/visual-novel/index.html) of about 140 lines wit
 UI=examples/visual-novel ./target/release/character-chat
 ```
 
-The smallest screen, [examples/mini-ui](examples/mini-ui/index.html), is under 50 lines. Copy either one, or build your own with React, Vue or anything else that makes a web page. [API.md](docs/API.md) has every address, and the bundled screen uses nothing beyond it.
+The smallest screen, [examples/mini-ui](examples/mini-ui/index.html), is 37 lines. Copy either one, or build your own with React, Vue or anything else that makes a web page. [API.md](docs/API.md) has every address, and the bundled screen uses nothing beyond it.
 
 ## Stories in the box
 
