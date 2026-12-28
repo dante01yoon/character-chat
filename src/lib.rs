@@ -7,6 +7,7 @@ pub mod get;
 pub mod lang;
 pub mod memory;
 pub mod model;
+pub mod notice;
 pub mod pack;
 pub mod schema;
 pub mod server;

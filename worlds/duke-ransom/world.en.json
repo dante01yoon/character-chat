@@ -35,137 +35,164 @@
   {
    "id": "wheat",
    "name": "The Lacroix Wheatfield",
-   "text": "The field where the Regent's royal army and the Northern army broke each other. Corpses, snapped spears and riderless horses lie scattered everywhere, and at sundown people come out to strip the armor off the dead like gleaners after a harvest. Thibault Gard, captain of the Northern light cavalry (searching for the Grand Duke; if he misses him again, he loses his command), Odile, who pulls rings off corpses (knows what things are worth and keeps her mouth shut), Guillaume Barbier, a carter who buys up loot for next to nothing, and Maurice, a straggling royal army spearman (just wants to go home)."
+   "text": "The field where the Regent's royal army and the Northern army broke each other. Corpses, snapped spears and riderless horses lie scattered everywhere, and at sundown people come out to strip the armor off the dead like gleaners after a harvest. Thibault Gard, captain of the Northern light cavalry (searching for the Grand Duke; if he misses him again, he loses his command), Odile, who pulls rings off corpses (knows what things are worth and keeps her mouth shut), Guillaume Barbier, a carter who buys up loot for next to nothing, and Maurice, a straggling royal army spearman (just wants to go home).",
+   "sight": "Waist-high wheat runs off in every direction, pressed flat into muddy lanes where horses and men went through. Broken spear shafts stand at a slant, and shields and helmets catch the foot between the stalks. A man lying down is hidden, but the ears of wheat move when he does."
   },
   {
    "id": "camp",
    "name": "Royal Army Camp on Saint-Jean Hill",
-   "text": "A hill of mud where two thousand beaten soldiers have washed up. Bread comes every other day. Pay clerk Pons Riviere (still draws the pay of dead soldiers), provost captain Laurent de Kersaint (hangs three deserters a day), army cook Margot (hears the news before anyone else), army chaplain Benoit (writes letters for people and takes his fee in drink), the spearman brothers Luc and Antoine (care only about which side will keep them alive), and royal army inspector Damien Chaumont (pinning the defeat on the centurions to protect his brother, a commander)."
+   "text": "A hill of mud where two thousand beaten soldiers have washed up. Bread comes every other day. Pay clerk Pons Riviere (still draws the pay of dead soldiers), provost captain Laurent de Kersaint (hangs three deserters a day), army cook Margot (hears the news before anyone else), army chaplain Benoit (writes letters for people and takes his fee in drink), the spearman brothers Luc and Antoine (care only about which side will keep them alive), and royal army inspector Damien Chaumont (pinning the defeat on the centurions to protect his brother, a commander).",
+   "sight": "Yellowed tents climb the slope in rows, and the lanes between them are mud to the ankle. A pot hangs over every fire, and smoke from wet wood lies low over the ground. The small stone church on the hilltop can be seen from anywhere in camp."
   },
   {
    "id": "hospital",
    "name": "Madeleine's Field Hospital",
-   "text": "A hospital set up in a cleared-out watermill. Whichever side you fought for, 2 silver gets you stitched up. Assistant Sylvain Lafont (throws up at the sight of blood, but nobody wraps a better bandage), Josette, who nurses the wounded (sells dead men's boots to pay for medicine), and Leon, a crossbowman who lost a leg (looking for someone to take it out on)."
+   "text": "A hospital set up in a cleared-out watermill. Whichever side you fought for, 2 silver gets you stitched up. Assistant Sylvain Lafont (throws up at the sight of blood, but nobody wraps a better bandage), Josette, who nurses the wounded (sells dead men's boots to pay for medicine), and Leon, a crossbowman who lost a leg (looking for someone to take it out on).",
+   "sight": "A mill with a low ceiling. Straw beds lie in two rows beneath a cogwheel taller than a man, and washed bandages and lamps hang from every beam. It smells of vinegar and blood, and water runs without a pause behind the wall."
   },
   {
    "id": "combe",
    "name": "Lacombe Village",
-   "text": "The serf village where your body was born and raised. Twenty-six households work the Duke of Rochere's land. Your father Mathieu (gruff, hiding a debt), your elder sister Jeanne (wants out of the village), village headman Robert (won't show the records to just anyone), the miller Jerome and his timid son Pol, the bailiff Guerin (takes an extra measure from everyone at the autumn levy), and Cecile Lefebvre, clerk of the serf register (covering up her predecessor's embezzlement: he took people's freedom money and never struck their names off)."
+   "text": "The serf village where your body was born and raised. Twenty-six households work the Duke of Rochere's land. Your father Mathieu (gruff, hiding a debt), your elder sister Jeanne (wants out of the village), village headman Robert (won't show the records to just anyone), the miller Jerome and his timid son Pol, the bailiff Guerin (takes an extra measure from everyone at the autumn levy), and Cecile Lefebvre, clerk of the serf register (covering up her predecessor's embezzlement: he took people's freedom money and never struck their names off).",
+   "sight": "Low houses of mud wall and thatch stand close along a brook, with a waterwheel turning at the end of it. The fields begin right behind the houses, and hens and pigs wander the lane. On the hill above, the lord's house looks down over all of it."
   },
   {
    "id": "gate",
    "name": "Montclair Gate",
-   "text": "The west gate of the church city. 1 copper per person, 1 silver per cart. Gatekeeper Pierrick (takes bribes, but gives you your money's worth), tax collector Noel Tissot (doesn't take bribes, and is hated for it), and stableman Fabien (asks no questions, even about stolen horses)."
+   "text": "The west gate of the church city. 1 copper per person, 1 silver per cart. Gatekeeper Pierrick (takes bribes, but gives you your money's worth), tax collector Noel Tissot (doesn't take bribes, and is hated for it), and stableman Fabien (asks no questions, even about stolen horses).",
+   "sight": "An iron portcullis hangs between two round towers, with a stone bridge over the moat in front of it. Carts and porters stand in a single line across the bridge, and coins are being counted in the toll booth beside the gate. The cathedral's spires rise behind the wall."
   },
   {
    "id": "inn",
    "name": "The Broken Spear Inn",
-   "text": "Where mercenaries, captives' families and lawyers all sleep under one roof in Montclair. Eight rooms, and the rumors aren't free. Innkeeper Georges Boucher (pins his credit ledger to the wall), the cook Manon (suspiciously good with a knife), the gambler Camille (cries after losing, vanishes after winning), and the wandering minstrel Regis (makes up songs about living people and squeezes them for money)."
+   "text": "Where mercenaries, captives' families and lawyers all sleep under one roof in Montclair. Eight rooms, and the rumors aren't free. Innkeeper Georges Boucher (pins his credit ledger to the wall), the cook Manon (suspiciously good with a knife), the gambler Camille (cries after losing, vanishes after winning), and the wandering minstrel Regis (makes up songs about living people and squeezes them for money).",
+   "sight": "The door opens on a fireplace a grown man could stand in, with two broken spears crossed above it. Strangers share a few long tables, and the straw on the floor is damp with spilled ale. The windows are small, and faces in the corner seats are hard to make out."
   },
   {
    "id": "court",
    "name": "Montclair Court of Oaths",
-   "text": "A court run by the Church. It rules on surrenders, marriages, debts and vows. Justice here is slow and costs money. Bishop Philippe de Sancerre (gentle and expensive), the clerk Anatole (moves you up the docket for a chicken), the assessor Martin Bois (wants to dig up the grand ducal house's hidden income and collect his commission), the lawyer Alain Dubos (if you have no money, he takes a tenth of what he wins you), and Solange Marchand, lawyer to the grand ducal house (has lost only twice)."
+   "text": "A court run by the Church. It rules on surrenders, marriages, debts and vows. Justice here is slow and costs money. Bishop Philippe de Sancerre (gentle and expensive), the clerk Anatole (moves you up the docket for a chicken), the assessor Martin Bois (wants to dig up the grand ducal house's hidden income and collect his commission), the lawyer Alain Dubos (if you have no money, he takes a tenth of what he wins you), and Solange Marchand, lawyer to the grand ducal house (has lost only twice).",
+   "sight": "The ceiling is high enough to send every footstep and cough back down. Light through colored glass falls in patches on the stone floor, and benches run in rows to the platform at the front. Chains are nailed to the table where oaths are sworn, and the wood beneath them is worn smooth."
   },
   {
    "id": "market",
    "name": "Captive Market and Moneychangers' Row",
-   "text": "The street where captives and ransom papers change hands after every battle. A single rumor can cut a ransom deed's price in half. Ransom broker Yvonne Berger (takes her cut from both sides), the blacksmith Gabriel Fortin (picky about who gets to buy a good sword), the moneychanger's assistant Emile (quicker with figures than his boss, and full of complaints), and Achille, a bookseller who forges documents (the one script he can't copy is the Church's)."
+   "text": "The street where captives and ransom papers change hands after every battle. A single rumor can cut a ransom deed's price in half. Ransom broker Yvonne Berger (takes her cut from both sides), the blacksmith Gabriel Fortin (picky about who gets to buy a good sword), the moneychanger's assistant Emile (quicker with figures than his boss, and full of complaints), and Achille, a bookseller who forges documents (the one script he can't copy is the Church's).",
+   "sight": "Stalls press in on both sides of a stone lane barely wide enough for two. Each has its scales and its coin box, and the awnings overlap so that only a strip of sky shows. Heat from a smith's forge reaches the lane, and prices are shouted over one another."
   },
   {
    "id": "hall",
    "name": "Hall of the No-Credit Company",
-   "text": "A mercenary company of forty-two. Despite the name, it's two months behind on pay. Company lieutenant Jocelyne Dumont (has her eye on the captain's post), the crossbowman Rene (few words, most of them curses), the bookkeeper Gilbert Moreau (keeps a bag packed for his getaway), and Oscar, an old shieldman who teaches recruits by beating them black and blue."
+   "text": "A mercenary company of forty-two. Despite the name, it's two months behind on pay. Company lieutenant Jocelyne Dumont (has her eye on the captain's post), the crossbowman Rene (few words, most of them curses), the bookkeeper Gilbert Moreau (keeps a bag packed for his getaway), and Oscar, an old shieldman who teaches recruits by beating them black and blue.",
+   "sight": "A tall hall with a hole in one side of the roof and a bucket on the floor beneath it. Red and white shields hang along the wall, and in a few places only the nail is left. There is a long table with stools and little else, and the loose floorboards creak at every step."
   },
   {
    "id": "alley",
    "name": "Third Well Alley",
-   "text": "The alley where Montclair's thieves, shady apothecaries and fixers gather. Knife-fighting instructor Basile (has seven fingers), back-alley apothecary Cornel (poison or medicine, his scales are honest), pickpocket Ninette Lafont (elder sister of Sylvain, the hospital assistant), and corpse disposer Mouton (asks no questions)."
+   "text": "The alley where Montclair's thieves, shady apothecaries and fixers gather. Knife-fighting instructor Basile (has seven fingers), back-alley apothecary Cornel (poison or medicine, his scales are honest), pickpocket Ninette Lafont (elder sister of Sylvain, the hospital assistant), and corpse disposer Mouton (asks no questions).",
+   "sight": "The eaves of the timber houses meet overhead, so the alley is dim even by day. A stone well stands in the middle, and the one light is a lamp on the post beside it. The paving is always wet and slick, and voices behind the closed shutters break off."
   },
   {
    "id": "salle",
    "name": "La Rose Fencing School",
-   "text": "Where the sons and daughters of the nobility learn court dueling. 1 gold a month. The student Florent de Vigne (no skill, plenty of connections), the Regent's nephew Maxence de Rochere (twenty-four, early Ironbody, can't stand losing), and the caretaker Fernand (knows every noble's gambling debts)."
+   "text": "Where the sons and daughters of the nobility learn court dueling. 1 gold a month. The student Florent de Vigne (no skill, plenty of connections), the Regent's nephew Maxence de Rochere (twenty-four, early Ironbody, can't stand losing), and the caretaker Fernand (knows every noble's gambling debts).",
+   "sight": "Light falls long through the high windows onto a polished floor. Practice blades and dueling blades hang apart in racks along the wall, and the middle of the room is bare of furniture. Once the door with the carved rose is shut, the street goes quiet and only sliding shoes and meeting steel are heard."
   },
   {
    "id": "forest",
    "name": "The Saint-Elme Forest Hideout",
-   "text": "A forest where sixty deserters live. They collect tolls on the road and now and then rob a grain cart. Romain (has caught on that the boss means to slip away alone, and wants to replace him), Veronique (controls the cooking and the purse), the Northern deserter Simon (sneers at Southern accents), and the woodcutter Urbain (sells the hidden paths to any side)."
+   "text": "A forest where sixty deserters live. They collect tolls on the road and now and then rob a grain cart. Romain (has caught on that the boss means to slip away alone, and wants to replace him), Veronique (controls the cooking and the purse), the Northern deserter Simon (sneers at Southern accents), and the woodcutter Urbain (sells the hidden paths to any side).",
+   "sight": "The trees are so thick it takes two men to reach around one, and rope bridges join them overhead. Tents and carts of grain sacks are scattered below, and the smoke catches in the branches before it can rise. Deep leaves swallow footsteps, but a dry twig snaps loud."
   },
   {
    "id": "granval",
    "name": "Granval, Castle of the Valterres",
-   "text": "The castle of the North's grand ducal house. The walls are thick and the vault is empty. The Grand Duke's son Julien de Valterre (twenty-six, a good man who can't make a decision), the castellan Armand de Torcy (runs the household and knows what the Grand Duke owes), Audran de Becque, Commander of the Northern Knights (early Aurablade, angry at the Grand Duke's decision), and Mathilde, a rider from the stables (wants to join the light cavalry)."
+   "text": "The castle of the North's grand ducal house. The walls are thick and the vault is empty. The Grand Duke's son Julien de Valterre (twenty-six, a good man who can't make a decision), the castellan Armand de Torcy (runs the household and knows what the Grand Duke owes), Audran de Becque, Commander of the Northern Knights (early Aurablade, angry at the Grand Duke's decision), and Mathilde, a rider from the stables (wants to join the light cavalry).",
+   "sight": "A castle of gray stone on a rock above the river. One narrow road winds up the rock to the gate, with the sound of the water below. Inside, the walls are so thick the windows sit deep, and pale squares show where hangings were taken down."
   },
   {
    "id": "mine",
    "name": "Argent, the Silver-Mine Town",
-   "text": "The grand duchy's lifeline: where its money comes from. Nine hundred miners. Gagne, head of the Miners' Guild (holding out for wages in silver coin and nothing else), Irene, who reads the tunnels by ear (when it's dangerous, she's the first one out), the mine overseer Pierre Pelletier (writes down less silver than comes up), and the mine physician Eudes."
+   "text": "The grand duchy's lifeline: where its money comes from. Nine hundred miners. Gagne, head of the Miners' Guild (holding out for wages in silver coin and nothing else), Irene, who reads the tunnels by ear (when it's dangerous, she's the first one out), the mine overseer Pierre Pelletier (writes down less silver than comes up), and the mine physician Eudes.",
+   "sight": "A timber headframe stands on the mountainside, and ore carts go up and down the rails all the time. Heaps of ore as tall as a man line the road, and furnace smoke has turned the roofs and the washing gray. Cold air comes out of the mine mouth."
   },
   {
    "id": "norvin",
    "name": "Norvin, the North Port",
-   "text": "The port where Skalvik merchant ships come and go. In winter the sea freezes and it closes for four months. Harbormaster Vincent Chauvet (loves the liquor of both countries), the Skalvik fur trader Astrid Leifsdottir (names her price once), the interpreter Torben Knutsson (doesn't translate the insults, just laughs), and the fishmonger Delphine."
+   "text": "The port where Skalvik merchant ships come and go. In winter the sea freezes and it closes for four months. Harbormaster Vincent Chauvet (loves the liquor of both countries), the Skalvik fur trader Astrid Leifsdottir (names her price once), the interpreter Torben Knutsson (doesn't translate the insults, just laughs), and the fishmonger Delphine.",
+   "sight": "Long ships with curled prows are tied along wooden piers. Frames of stretched pelts stand in rows, and the air smells of hides and fish oil. The sea wind comes straight in, so people stand close to talk, and the planks are slick with salt and water."
   },
   {
    "id": "royal",
    "name": "Lower Town of Roibelle",
-   "text": "Population: a hundred and twenty thousand. When the price of bread goes up, stones start flying. Boarding-house keeper Lucette Garnier (rent in advance, secrets payable later), the printer Pascal (prints a banned newssheet), Serge, head of the Porters' Guild (can bring the city to a halt with a strike), the baker Rosalie (keeps a second set of books on her flour), and Donis, a sergeant of the city watch."
+   "text": "Population: a hundred and twenty thousand. When the price of bread goes up, stones start flying. Boarding-house keeper Lucette Garnier (rent in advance, secrets payable later), the printer Pascal (prints a banned newssheet), Serge, head of the Porters' Guild (can bring the city to a halt with a strike), the baker Rosalie (keeps a second set of books on her flour), and Donis, a sergeant of the city watch.",
+   "sight": "Timber houses jut out story over story on both sides of a narrow street, with washing strung between them. Baking bread and the open gutter smell at once, and stalls, carts and children leave no straight way through. The palace roofs show on the hill at the end of the street."
   },
   {
    "id": "palace",
    "name": "Roibelle Palace",
-   "text": "The Regent's people and the King's people share the same corridors. Grand chamberlain Constant (remembers every promise), Valentin de Rance, Captain of the Royal Guard (mid Aurablade, sworn to the King), the royal treasurer Denis Latour (drinks every night), Elodie de Sancerre, the King's intended bride (the bishop's niece, with no intention of marrying), and Figaro, head of the palace kitchen."
+   "text": "The Regent's people and the King's people share the same corridors. Grand chamberlain Constant (remembers every promise), Valentin de Rance, Captain of the Royal Guard (mid Aurablade, sworn to the King), the royal treasurer Denis Latour (drinks every night), Elodie de Sancerre, the King's intended bride (the bishop's niece, with no intention of marrying), and Figaro, head of the palace kitchen.",
+   "sight": "Long corridors run on over marble, tall windows on one side and tapestries to the ceiling on the other. Two guards stand at each door, and footsteps carry to the far end, so a person is heard before being seen. Those who whisper keep to the window alcoves."
   },
   {
    "id": "academy",
    "name": "Royal Academy of Magic",
-   "text": "Admission costs 50 gold, and only three students a year get a scholarship. Teaching assistant Clemence (her professor steals her papers), the librarian Theophile (knows the list of forbidden books by heart), the scholarship student Benjamin Tissot (younger brother of Noel the tax collector; lost his eyebrows in an explosion), and Octave, a caretaker who pilfers the reagents."
+   "text": "Admission costs 50 gold, and only three students a year get a scholarship. Teaching assistant Clemence (her professor steals her papers), the librarian Theophile (knows the list of forbidden books by heart), the scholarship student Benjamin Tissot (younger brother of Noel the tax collector; lost his eyebrows in an explosion), and Octave, a caretaker who pilfers the reagents.",
+   "sight": "Large circles and letters in chalk lie layer over layer on the stone floor, and the shelves are packed with brass instruments and crystal globes. One wall was blown open, and wind comes through the scorched hole. Burnt air and chalk dust catch in the throat."
   },
   {
    "id": "rocher",
    "name": "Rochere Mansion",
-   "text": "The house where the Regent conducts his business. The lamps burn all night. His secretary Agathe Durand (can copy the Regent's handwriting exactly), his head of security Xavier (early Aurablade, a man of few words), the spymaster Ignace, a priest, and the kitchen servant Nicolas (sells news to Celine)."
+   "text": "The house where the Regent conducts his business. The lamps burn all night. His secretary Agathe Durand (can copy the Regent's handwriting exactly), his head of security Xavier (early Aurablade, a man of few words), the spymaster Ignace, a priest, and the kitchen servant Nicolas (sells news to Celine).",
+   "sight": "A stone mansion with a black roof stands inside a high wall. The courtyard is gravel and sounds under any foot, with no tree to stand behind on the way to the door. Inside, carpets keep it quiet, and light shows under one closed door after another."
   },
   {
    "id": "lists",
    "name": "The Roibelle Lists",
-   "text": "The Knighting Tourney is held here in March. Even a commoner can enter with a recommendation. Henri de Montfort, chief judge of the lists (lives and dies by the rules), the twin sisters Lisette and Lucile, who run the betting, the challenger Gaspard Lenoir from the North (started later than you and is improving fast), and Therese, a widow who rents out armor."
+   "text": "The Knighting Tourney is held here in March. Even a commoner can enter with a recommendation. Henri de Montfort, chief judge of the lists (lives and dies by the rules), the twin sisters Lisette and Lucile, who run the betting, the challenger Gaspard Lenoir from the North (started later than you and is improving fast), and Therese, a widow who rents out armor.",
+   "sight": "A long field of sand is split down the middle by a wooden barrier at waist height. Stepped stands rise on both sides, each house with its own banner. At the ends are the fighters' tents and the horse lines, with hammering on steel and the smell of dung."
   },
   {
    "id": "abbey",
    "name": "Saint-Clement Abbey",
-   "text": "The mountain abbey where Arnaud, a Sword Saint of the kingdom, makes his home. Abbess Pauline (puts guests to work before she decides to let them in), Brother Celestin (guards the herb garden), and Jehan and Eugene, two swordsmen who came to challenge the Sword Saint and never left."
+   "text": "The mountain abbey where Arnaud, a Sword Saint of the kingdom, makes his home. Abbess Pauline (puts guests to work before she decides to let them in), Brother Celestin (guards the herb garden), and Jehan and Eugene, two swordsmen who came to challenge the Sword Saint and never left.",
+   "sight": "Gray stone buildings hold to the side of a rocky mountain, and vegetable plots step down below them. The walls are low, and the valley is in view from everywhere. Apart from the wind and a hoe it is quiet, and an ordinary voice carries across the yard."
   },
   {
    "id": "marsal",
    "name": "Marsal, the Southern Port",
-   "text": "A big port, warm and noisy. Name the right ship and there's nothing you can't get. Shipowner Edmond Labat (three ships, four creditors), the lighthouse keeper Aimee (writes down the ships that come and go by night), Chloe of The Wet Sail tavern, the smuggler Balthazar, and the shipwright Isaac and his daughter Nora (thirty)."
+   "text": "A big port, warm and noisy. Name the right ship and there's nothing you can't get. Shipowner Edmond Labat (three ships, four creditors), the lighthouse keeper Aimee (writes down the ships that come and go by night), Chloe of The Wet Sail tavern, the smuggler Balthazar, and the shipwright Isaac and his daughter Nora (thirty).",
+   "sight": "White houses with red roofs ring a curved harbor, and a lighthouse stands at the end of the quay. Boats are moored so close that masts block the view, and people pick their way around crates and coils of rope. Gulls and bargaining make a din, and fish and spice smell together."
   },
   {
    "id": "league",
    "name": "Council Hall of the Merchants' League",
-   "text": "A building put up by the merchants of the Seven Cities. People joke that they have more money than the King, and nobody laughs when they say it. The Chairman, Honore de Laval (seventy, pretends to be deaf), the assayer Colette Bourdon (can tell where silver was mined by the taste), the warehouse master Louison (steers clear of any talk about the southern warehouse), and the debt collector Eugenie."
+   "text": "A building put up by the merchants of the Seven Cities. People joke that they have more money than the King, and nobody laughs when they say it. The Chairman, Honore de Laval (seventy, pretends to be deaf), the assayer Colette Bourdon (can tell where silver was mined by the taste), the warehouse master Louison (steers clear of any talk about the southern warehouse), and the debt collector Eugenie.",
+   "sight": "A round table with room for more than twelve fills the middle of the hall, ringed by high-backed chairs. Masts in the harbor show through the arched windows. Sacks and chests of samples along the wall smell of pepper and leather, and seals and scales lie on the table."
   },
   {
    "id": "egret",
    "name": "The Dayan Merchantman White Egret",
-   "text": "A huge ship whose sails fold like the ribs of a fan. There are chickens and tea plants on deck. Captain Guo Zhen (won't show anyone his charts), the interpreter Yang Suyi (speaks both languages and sometimes mistranslates on purpose), the ship's cook Shi Wanfu (looks down on western bread), and the guard swordsman Nangong Xuan (Pinnacle, bored)."
+   "text": "A huge ship whose sails fold like the ribs of a fan. There are chickens and tea plants on deck. Captain Guo Zhen (won't show anyone his charts), the interpreter Yang Suyi (speaks both languages and sometimes mistranslates on purpose), the ship's cook Shi Wanfu (looks down on western bread), and the guard swordsman Nangong Xuan (Pinnacle, bored).",
+   "sight": "Brown sails that fold like a fan hang overhead, and hen coops and potted tea bushes are lashed to the deck. Between baskets and coiled rope there is room for one person to pass. With each roll of the ship the masts creak and the hens complain."
   },
   {
    "id": "imhae",
    "name": "Linhai, Southern Port of Dayan",
-   "text": "A port where westerners are called \"sea goblins.\" Nobody here has heard of your title or your Fame. Port official Xu Wenjing (one stamp takes three days), the innkeeper Zhao Sanniang (gives you credit, then works you to the bone for the interest), Fang Dahu, head of an escort agency (short of hands), the tea merchant Lu Chen (takes only silver), and the brawler Ma Qi."
+   "text": "A port where westerners are called \"sea goblins.\" Nobody here has heard of your title or your Fame. Port official Xu Wenjing (one stamp takes three days), the innkeeper Zhao Sanniang (gives you credit, then works you to the bone for the interest), Fang Dahu, head of an escort agency (short of hands), the tea merchant Lu Chen (takes only silver), and the brawler Ma Qi.",
+   "sight": "Ships with fan-ribbed sails lie side by side at the wharf, and tiled roofs with lifted corners run on behind. Tea tubs and crates of porcelain are stacked shoulder high, with lanes left between them. Every sign is in Dayan script, and the air smells of tea and wet wood."
   },
   {
    "id": "cloud",
    "name": "The Azure Cloud Sect",
-   "text": "A sword sect on a mountain wrapped in mist. Three hundred disciples. Sect Leader Wei Daoqian (Wei Qinghe's uncle; will sell anything to save the sect), Eldest Senior Brother Han Bai (First-Rate, has never broken the sect rules), Granny Zheng, an old master who cooks the meals (nobody knows the name she went by when she was young), and the outer disciple Yu Jin."
+   "text": "A sword sect on a mountain wrapped in mist. Three hundred disciples. Sect Leader Wei Daoqian (Wei Qinghe's uncle; will sell anything to save the sect), Eldest Senior Brother Han Bai (First-Rate, has never broken the sect rules), Granny Zheng, an old master who cooks the meals (nobody knows the name she went by when she was young), and the outer disciple Yu Jin.",
+   "sight": "A steep stone stair climbs a long way through pines to a gate with red pillars. Mist comes often and hides the steps below. The court inside is paved and kept bare, and the knock of wooden swords and shouted counts come back off the mountain."
   },
   {
    "id": "capital",
    "name": "Shangjing, Imperial Capital of Dayan",
-   "text": "Population: one million. The Emperor is twelve, so the Empress Dowager and the eunuchs fight over who rules in his place. Imperial censor Lu Qiong (collects bribery ledgers), the Empress Dowager's brother Shen Kui, Du Wen, a clerk of the Silver Treasury, and Ge Ping, an artisan who makes and sells copies of western goods."
+   "text": "Population: one million. The Emperor is twelve, so the Empress Dowager and the eunuchs fight over who rules in his place. Imperial censor Lu Qiong (collects bribery ledgers), the Empress Dowager's brother Shen Kui, Du Wen, a clerk of the Silver Treasury, and Ge Ping, an artisan who makes and sells copies of western goods.",
+   "sight": "Black tiled roofs go on without end, cut by canals with arched stone bridges over them. Sedan chairs, porters and peddlers squeeze past one another on every bridge while cargo boats pass below. At the end of the avenue is a red wall, and only roofs show above it."
   }
  ],
  "facts": [

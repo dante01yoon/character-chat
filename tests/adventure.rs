@@ -1,6 +1,6 @@
 //! Adventure rules. The code does the counting, and the narrator doesn't know the secrets.
 mod common;
-use storyajar::{model::*, schema::*, sheet, store, story::*, turn::*};
+use storyajar::{model::*, notice, schema::*, sheet, store, story::*, turn::*};
 use common::*;
 use serde_json::json;
 
@@ -522,4 +522,52 @@ async fn an_old_bond_in_the_ledger_is_there_when_bonds_are_written() {
     let _ = storyajar::memory::jot(&g, &plain("I wave at Mara"), &m).await;
     let seen = seen.lock().unwrap();
     assert!(seen.contains("- Mara and the player became lovers") && !seen.contains("Otto"));
+}
+
+#[test]
+fn a_notice_stands_after_the_paragraph_it_happened_in_and_says_what_the_code_counted() {
+    let story = Turn { lines: vec![line("moonsun", "One.\n\nTwo."), Line { speaker: None, text: "A clue".into(), fact: Some("two-days-early".into()) }, line("moonsun", "Three.")], ..t("I buy it", j(), Review::default()) };
+    let told = |x: Tally| { let g = free(rules(), vec![Turn { review: Some(tally(x)), ..story.clone() }]); let l = replay(&Game { turns: vec![], ..g.clone() }); notice::notices(&g, &l, &replay(&g), &g.turns[0]) };
+    let at = |name: &str, after| Spot { name: name.into(), after };
+    let all = told(Tally { coins: vec![count("silver", -1), count("cinder", 30)], items: vec![count("bread", 2)], goals: xs(&["eat"]), spots: vec![at("silver", 1), at("Cinder", 2), at("bread", 3), at("eat", 9)], ..Default::default() });
+    let short: Vec<_> = all.iter().map(|n| (n.kind, n.line, n.after)).collect();
+    assert_eq!(short, [("money", Some(0), Some(1)), ("item", Some(2), Some(0)), ("goal", None, None)]); // the last payment, past the clue, and a paragraph that isn't there
+    assert!(all[1].text.contains("bread"));
+    let rolled = Turn { judgement: Judgement { ruling: Some(Ruling { stat: "might".into(), difficulty: Difficulty::Hard, chance: 40, roll: 90, tier: Tier::Fail, hurt: 0 }), ..j() }, review: Some(tally(Tally { spots: vec![at("Roll might, hard · failure", 2)], ..Default::default() })), ..story.clone() };
+    let g = free(rules(), vec![rolled]);
+    let n = &notice::notices(&g, &replay(&Game { turns: vec![], ..g.clone() }), &replay(&g), &g.turns[0])[0];
+    assert_eq!((n.kind, n.text.as_str(), n.after), ("ruling", "might, hard · failure", Some(1)));
+    assert!(told(Tally { coins: vec![count("silver", -3)], spots: vec![at("silver", 1)], ..Default::default() }).is_empty()); // the player can't pay, so nothing was paid
+}
+#[test]
+fn a_goal_that_was_given_up_is_not_called_done() {
+    let g = |won: &[&str]| free(rules(), vec![t("I take it", j(), tally(Tally { goals: xs(&["carry the crates"]), ..Default::default() })), t("Enough", j(), tally(Tally { done: xs(&["carry the crates"]), won: xs(won), ..Default::default() }))]);
+    let kind = |g: Game| { let before = replay(&Game { turns: g.turns[..1].to_vec(), ..g.clone() }); notice::notices(&g, &before, &replay(&g), &g.turns[1])[0].kind };
+    assert_eq!((kind(g(&["carry the crates"])), kind(g(&[]))), ("done", "ended"));
+}
+#[test]
+fn a_world_without_rules_has_no_notices_and_a_world_can_name_its_own() {
+    let g = game(vec![plain("Hi")]);
+    assert!(notice::notices(&g, &replay(&game(vec![])), &replay(&g), &g.turns[0]).is_empty());
+    let named = |k: &str| { let mut r = rules(); r.play = Some(Play { labels: [(k.to_string(), "Quest".to_string())].into(), ..Default::default() }); free(r, vec![t("I take it", j(), tally(Tally { goals: xs(&["eat"]), ..Default::default() }))]) };
+    let g = named("goal");
+    assert_eq!(notice::notices(&g, &replay(&Game { turns: vec![], ..g.clone() }), &replay(&g), &g.turns[0])[0].label, "Quest");
+    assert!(g.world.problems().is_empty() && !named("gaol").world.problems().is_empty());
+}
+#[tokio::test]
+async fn what_a_place_looks_like_is_shown_on_arrival_and_the_judge_never_gets_it() {
+    let world = |r| { let mut w = World { rules: r, ..letters() }; for p in &mut w.places { p.sight = Some("Sorting shelves to the ceiling.".into()); } w };
+    let (seen, judge) = (std::sync::Mutex::new(String::new()), std::sync::Mutex::new(String::new()));
+    let here = letters().places[0].id.clone(); let there = letters().places[1].id.clone();
+    let been = |p: &str| vec![judged("I walk in", Judgement { place: p.into(), ..j() }), plain("I go back")];
+    for (place, new, turns) in [(there.clone(), true, vec![]), (here, false, vec![]), (there.clone(), false, been(&there))] {
+        let g = on(world(Some(rules())), turns);
+        let place = &place;
+        let m = Ask(|c: &Call| Ok(if c.schema.is_some() { *judge.lock().unwrap() += &format!("{}{}", c.system, c.prompt); json!(Judgement { place: place.clone(), ..j() }).to_string() } else { *seen.lock().unwrap() = format!("{}{}", c.system, c.prompt); "Fine.".into() }));
+        say(&g, "I walk in", &m).await;
+        let s = seen.lock().unwrap();
+        assert!(s.contains("Sorting shelves"));
+        assert_eq!((s.contains("What one sees on walking in here"), s.lines().last().unwrap().contains("comes to")), (new, new), "{place}");
+    }
+    assert!(!judge.lock().unwrap().contains("Sorting shelves"));
 }
