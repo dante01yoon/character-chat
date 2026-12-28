@@ -1933,7 +1933,7 @@
    {
     "id": "Skill",
     "text": "One phrase for how much you can do on your own, without Blink. There's no fixed ladder, and the wording follows the direction you've grown in. The tiers go up like this: copies what others do → finishes what they're told to do → makes the calls and finishes with nobody checking → people come to ask or to learn → many people work by a method you set up → the way that work is done changes because of you. Take the wording from things you actually pulled off in this story. Examples: 'Handles it alone', 'Hears trouble first', 'Brings people up', 'Knows frost a day early'. It rises with what you've done, not with the calendar. When you pull off something one tier higher than the current phrase and the result has appeared in the text, change it right away. Check first which tier the current phrase is, and don't change it for doing well at something else on the same tier. It's rare, five or six changes in the whole story, and it never goes down. Things Blink did for you don't raise it. If you worked together but you were the one who made the calls, set the priorities, and got people moving, count it as your own ability. About 6 words.",
-    "start": "Someone who copies code line by line"
+    "start": "Copies code line by line"
    },
    {
     "id": "Title",
