@@ -30,6 +30,7 @@ Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. B
 ## Plugging in your own screen
 
 - **The easy way.** Make a folder with an `index.html` and start with `UI=folder storyajar`. Try it: `UI=examples/mini-ui storyajar`.
+- **To start from.** `examples/mini-ui` is the smallest screen, `examples/visual-novel` shows one line at a time, and `examples/manga` lays each turn out as a page of a comic, with a form for a new story and a page for `sheet`.
 - **With a framework.** React, Vue, Svelte and the like work once built: `UI=my-app/dist storyajar`. Folders inside are served too. File names may hold only English letters, digits, `.`, `_` and `-`.
 - **With a separate dev server.** Start with `ORIGINS=http://localhost:5173 storyajar`.
 
@@ -46,6 +47,8 @@ for await (const piece of res.body.pipeThrough(new TextDecoderStream())) {
 ```
 
 Only the engine's own pages and those in `ORIGINS` may show a screen in a frame. A screen served by the engine can load only its own files, so put fonts and libraries in the folder instead of linking to other sites. The engine keeps everything that has to last, so a screen can be reloaded or swapped in the middle of a story: ask for the session again, and if it has `answering`, read `live`.
+
+To draw how people see the player, turn by turn, use the component in [examples/relationships](../examples/relationships/README.md).
 
 Put text from models and worlds on the page with `textContent`, never as HTML. The world may come from a stranger.
 
@@ -106,7 +109,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | Field | Meaning |
 |---|---|
 | `id`, `title`, `opening`, `place` | |
-| `lang` | The language of the story: `en`, `ko` or `zh` |
+| `lang` | The language of the story: `en`, `ko`, `zh` or `ja` |
 | `present` | Characters who are here, `{ id, name, portrait }` |
 | `me` | The character you play, or `null` |
 | `found` | Facts you have found, `{ id, text }` |
@@ -119,11 +122,13 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `over` | `true` once the last act has ended. The player can still go on, and then a new act may open |
 | `crisis` | An emergency going on now, `{ title, left, of }`. `left` is how many turns remain |
 | `sheet` | Adventure only, otherwise `null`: `clock`, `spot`, `body`, `bodyMax`, `money`, `stats`, `items`, `gauges` (`{ id, now, max }`, and `moves: true` if it rises and falls with events), `traits` and `skills` (`{ name, text }`), `marks` (condition), `goals`, `ties` (`{ who, text, bond }`: how each person sees you now, and what the two of you are to each other). If `bodyMax` is 0 or `money` is `null`, this world doesn't count it |
-| `turns[]` | `{ player, lines, clock, ruling, growth, changes, notices }` |
+| `turns[]` | `{ player, lines, clock, ruling, growth, changes, ties, present, notices }` |
 | `turns[].lines[]` | `{ speaker, name, text, portrait, fact? }`. `speaker` `null` is narration. With `fact` it is a newly found fact. A line in parentheses is a gesture |
 | `turns[].ruling` | What the dice decided: `stat`, `difficulty` (`easy` `normal` `hard` `reckless`), `tier` (`great` `success` `cost` `fail`) |
 | `turns[].growth` | Abilities, limits, ranks, skills and values that rise and fall, whenever they changed, each with what made it happen, ready to show |
 | `turns[].changes` | Everything else that changed that turn, ready to show |
+| `turns[].ties` | Adventure only, otherwise empty: entries that are new or changed after that turn, in `bond`, in `text` or in both, `{ who, text, bond }` as in `sheet.ties`. Both values are the ones that hold after the turn, so the one before is in an earlier turn. Empty in `done` for the newest turn, because the answer hasn't been reread yet |
+| `turns[].present` | The characters who were there during that turn, also those who left in it, `{ id, name, portrait }`. `who` in `ties` is the name as the story wrote it. It may be someone who isn't in the world file, or a longer form of a name here, such as "Jacques Ferrand" for "Jacques" |
 | `turns[].notices` | Adventure only, otherwise empty. What the code counted that turn, each to show where it happened: `{ kind, label, text, why?, line, after }`. `kind` is `act`, `ruling`, `crisis`, `growth`, `gauge`, `skill`, `body`, `money`, `item`, `loss`, `mark`, `goal`, `done`, `ended` (a goal dropped or replaced) or `tie`. `line` is the index in `lines` and `after` the paragraph in it, both from 0 and counting only paragraphs that aren't blank. Both are `null` when nobody could tell where. They arrive with the last `session` of the turn. Says the same things as `ruling`, `growth`, `changes` and `crisis`, so show one or the other |
 | `turns[].scene` | A picture of the event that happened on that turn, or of the place, on the turn the player arrives there |
 | `turns[].act` | `{ n, title }` on the turn a new act opens |

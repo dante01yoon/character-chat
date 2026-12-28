@@ -489,13 +489,13 @@ pub struct Recall {
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Difficulty {
-    #[serde(rename = "easy", alias = "쉬움", alias = "容易")]
+    #[serde(rename = "easy", alias = "쉬움", alias = "容易", alias = "易しい")]
     Easy,
-    #[serde(rename = "normal", alias = "보통", alias = "一般")]
+    #[serde(rename = "normal", alias = "보통", alias = "一般", alias = "普通")]
     Normal,
-    #[serde(rename = "hard", alias = "어려움", alias = "困难")]
+    #[serde(rename = "hard", alias = "어려움", alias = "困难", alias = "難しい")]
     Hard,
-    #[serde(rename = "reckless", alias = "무모함", alias = "莽撞")]
+    #[serde(rename = "reckless", alias = "무모함", alias = "莽撞", alias = "無謀")]
     Reckless,
 }
 /// Something that can fail. The judge only names its kind; the code decides whether it works.
@@ -614,17 +614,17 @@ pub struct Move {
 /// Earlier kinds are kept longest when room runs out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum NoteKind {
-    #[serde(rename = "promise", alias = "약속", alias = "约定")]
+    #[serde(rename = "promise", alias = "약속", alias = "约定", alias = "約束")]
     Promise,
-    #[serde(rename = "bond", alias = "관계", alias = "关系")]
+    #[serde(rename = "bond", alias = "관계", alias = "关系", alias = "関係")]
     Bond,
     #[serde(rename = "secret", alias = "비밀", alias = "秘密")]
     Secret,
-    #[serde(rename = "person", alias = "신상", alias = "底细")]
+    #[serde(rename = "person", alias = "신상", alias = "底细", alias = "素性")]
     Person,
-    #[serde(rename = "thing", alias = "물건", alias = "物品")]
+    #[serde(rename = "thing", alias = "물건", alias = "物品", alias = "品物")]
     Thing,
-    #[serde(rename = "event", alias = "사건", alias = "事件")]
+    #[serde(rename = "event", alias = "사건", alias = "事件", alias = "出来事")]
     Event,
 }
 /// One line of the memory ledger. Only ever added, never edited or removed. line is -1 if it came from the player's words.
@@ -638,11 +638,11 @@ pub struct Note {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub enum Rest {
     #[default]
-    #[serde(rename = "none", alias = "없음", alias = "无")]
+    #[serde(rename = "none", alias = "없음", alias = "无", alias = "なし")]
     None,
-    #[serde(rename = "some", alias = "잠깐", alias = "片刻")]
+    #[serde(rename = "some", alias = "잠깐", alias = "片刻", alias = "少し")]
     Some,
-    #[serde(rename = "full", alias = "푹", alias = "充分")]
+    #[serde(rename = "full", alias = "푹", alias = "充分", alias = "十分")]
     Full,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

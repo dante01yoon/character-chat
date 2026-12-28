@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Manga</title>
+<!-- A third screen for the same engine, written from docs/API.md alone. One turn is one page of a black and white comic.
+     UI=examples/manga ./target/release/storyajar
+     ?lang=ko picks a language, #begin/<world> sets up a story, #<session id> goes on with a saved one. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  :root { --ink: #0b0b0b; --red: #c4161c; --dots: radial-gradient(circle, #0b0b0b 27%, #0000 33%) 0 0/5px 5px, radial-gradient(circle, #0b0b0b 27%, #0000 33%) 2.5px 2.5px/5px 5px; --loud: Impact, "Anton", "Arial Black", sans-serif; }
+  body { min-height: 100dvh; color: var(--ink); background: radial-gradient(circle, #a9a9a9 24%, #0000 30%) 0 0/8px 8px, #cfcfcf; font: 600 17px/1.42 "Comic Neue", "Chalkboard SE", "Comic Sans MS", "Trebuchet MS", sans-serif; overflow-wrap: anywhere; line-break: strict; }
+  :lang(ko) { word-break: keep-all; --loud: "Black Han Sans", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  :lang(zh) { --loud: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+  .short:lang(ja), .loud:lang(ja), .title:lang(ja), .stamp:lang(ja) { word-break: auto-phrase; }
+  :lang(ja) { --loud: "Hiragino Kaku Gothic StdN", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", sans-serif; }
+  body:lang(ko), main:lang(ko) { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  body:lang(zh), main:lang(zh) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+  body:lang(ja), main:lang(ja) { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", sans-serif; }
+  button, textarea, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 4px solid var(--red); outline-offset: 2px; }
+  #page:focus { outline: 0; }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--loud); font-weight: 900; line-height: 1.12; }
+
+  /* The bar above the paper */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; max-width: 57rem; margin: 0 auto; padding: .7rem 1rem .5rem; }
+  .bar h1 { flex: 1 1 12rem; font-size: 1.15rem; }
+  .btn { padding: .4rem .85rem; min-height: 2.6rem; border: 3px solid var(--ink); border-radius: 0; background: #fff; text-decoration: none; cursor: pointer; }
+  .btn:hover:not(:disabled) { background: var(--ink); color: #fff; }
+  .btn.main { background: var(--ink); color: #fff; } .btn.main:hover:not(:disabled) { background: var(--red); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .leaf { display: flex; align-items: center; gap: .4rem; }
+
+  /* The paper, its rows and its panels. --l0 --l1 --r0 --r1 lean the sides of a panel, top and bottom */
+  .paper { max-width: 57rem; margin: 0 auto 2.5rem; padding: 1.6rem 1.5rem 1.2rem; background: #fff; box-shadow: 0 2px 0 #0003, 8px 10px 0 #0002; }
+  .row { display: flex; gap: 10px; margin-bottom: 11px; }
+  .panel { --edge: polygon(var(--l0, 0px) 0, calc(100% - var(--r0, 0px)) 0, calc(100% - var(--r1, 0px)) 100%, var(--l1, 0px) 100%); position: relative; display: grid; flex: var(--need) 1 0; min-width: 27%; padding: 3.5px; background: var(--ink); clip-path: var(--edge); container-type: inline-size; }
+  .in { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 8.5rem; gap: .55rem; padding: .7rem calc(.7rem + max(var(--r0, 0px), var(--r1, 0px))) .8rem calc(.7rem + max(var(--l0, 0px), var(--l1, 0px))); background: #fff; clip-path: var(--edge); overflow: hidden; }
+  .in > * { position: relative; }
+  .new { animation: inked .35s ease-out; } @keyframes inked { from { opacity: 0; } }
+
+  /* Pictures become ink and screentone */
+  .shot { overflow: hidden; background: #fff; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; filter: url(#ink); }
+  .shot::after { content: ""; position: absolute; inset: 0; background: var(--dots); mix-blend-mode: overlay; opacity: .55; }
+  .shot.near img { transform: scale(1.55); transform-origin: 50% 24%; }
+  .shot.eyes img { transform: scale(2); transform-origin: 50% 30%; }
+  .back { position: absolute !important; inset: 0; }
+  .back.shot img { object-position: 50% 40%; }
+  .back.shot.at1 img { transform: scale(1.7); transform-origin: 15% 45%; } .back.shot.at2 img { transform: scale(1.8); transform-origin: 88% 40%; }
+  .back.shot.set1 img { object-position: 50% 12%; } .back.shot.set2 img { object-position: 50% 78%; }
+  .opens { justify-content: space-between; min-height: clamp(9rem, 26vw, 15rem); }
+  .shade { position: absolute; left: 0; bottom: 0; width: 100%; height: min(100%, 12rem); } .stage .shade { height: 100%; }
+
+  /* Words */
+  .cap { align-self: flex-start; max-width: 94%; padding: .4rem .65rem; border: 2px solid var(--ink); background: #fff; text-wrap: pretty; }
+  .cap:nth-of-type(even) { align-self: flex-end; }
+  .talk { display: flex; flex-direction: column; gap: .6rem; align-items: center; z-index: 1; }
+  .said { position: relative; max-width: 100%; padding: .75rem 1.15rem; border: 2.5px solid var(--ink); border-radius: 1.9rem / 1.7rem; background: #fff; text-wrap: pretty; }
+  .said.short { border-radius: 50%; max-width: min(100%, 21rem); padding: 1.2rem 2rem; text-align: center; text-wrap: balance; }
+  .said b { display: block; width: fit-content; margin: 0 0 .15rem; padding: 0 .5rem; background: var(--ink); color: #fff; font-size: .78rem; letter-spacing: .02em; }
+  .said.short b { margin-inline: auto; }
+  .said + .said { align-self: flex-end; } .said:has(+ .said) { align-self: flex-start; }
+  .loud { border: 0; background: none; min-width: min(100%, 11rem); max-width: 16rem; padding: 1.9rem 13%; text-align: center; font-size: 1.08em; font-weight: 800; text-wrap: balance; }
+  .loud b { margin-inline: auto; }
+  .loud::before, .loud::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ink); clip-path: var(--spikes); } .loud::after { inset: 4px 5px; background: #fff; }
+  .tail { position: absolute; width: 26px; height: 24px; overflow: visible; } .tail path { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
+  .tail.up { bottom: calc(100% - 2.5px); left: calc(50% - 13px); transform: scaleY(-1); } .tail.down { top: calc(100% - 2.5px); left: calc(50% - 13px); }
+  .tail.left { right: calc(100% - 3px); top: calc(50% - 12px); transform: rotate(90deg); } .tail.right { left: calc(100% - 3px); top: calc(50% - 12px); transform: rotate(-90deg); }
+  .loud .tail { display: none; }
+
+  /* Someone speaks: the face over the words, under them, or beside them when the panel is as wide as the page */
+  .talks .shot { flex: 1 0 11.5rem; margin: 0 calc(-.7rem - max(var(--r0, 0px), var(--r1, 0px))) -.8rem calc(-.7rem - max(var(--l0, 0px), var(--l1, 0px))); }
+  .stage { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; margin: 0 calc(-.7rem - max(var(--r0, 0px), var(--r1, 0px))) -.8rem calc(-.7rem - max(var(--l0, 0px), var(--l1, 0px))); padding: 10.5rem calc(.7rem + max(var(--r0, 0px), var(--r1, 0px))) .8rem calc(.7rem + max(var(--l0, 0px), var(--l1, 0px))); } .stage .shot { position: absolute; inset: 0; margin: 0; } .stage:has(.said + .said) .shot { bottom: auto; height: max(14.5rem, 100% - 8.5rem); }
+  .talks.over .talk { margin-bottom: -1.5rem; } .talks.over .shot { padding-top: .6rem; }
+  .talks.beside { display: grid; grid-template-columns: calc(56% - .2rem) 1fr; column-gap: .5rem; align-content: center; min-height: 17.5rem; }
+  .talks.beside .shot { position: absolute; inset: 0 44% 0 0; margin: 0; border-right: 3.5px solid var(--ink); } .talks.beside > :not(.shot) { grid-column: 2; } .talks.beside .cap { align-self: auto; justify-self: start; max-width: 100%; } .talks.beside .talk { margin-left: -2.2rem; align-items: flex-start; }
+  .talks.beside.flip { grid-template-columns: 1fr calc(56% - .2rem); } .talks.beside.flip .shot { inset: 0 0 0 44%; border: 0; border-left: 3.5px solid var(--ink); } .talks.beside.flip > :not(.shot) { grid-column: 1; } .talks.beside.flip .talk { margin: 0 -2.2rem 0 0; align-items: flex-end; }
+
+  /* The story is told: what lies behind the words changes from panel to panel */
+  .tells { justify-content: space-between; } .tells:has(.cap:only-of-type) { justify-content: center; }
+  .tone { background: linear-gradient(#fff 25%, #fff0), var(--dots); } .tone.low { background: linear-gradient(#fff0, #fff 75%), var(--dots); }
+  .rays { background: radial-gradient(circle at 78% 20%, #fff 2.5rem, #fff0 6rem), repeating-conic-gradient(from 3deg at 78% 20%, #0b0b0b 0 .5deg, #fff 1.1deg 3.4deg, #0b0b0b 3.9deg 4.1deg, #fff 4.6deg 7deg); }
+  .night { background: var(--ink); } .night .cap { border: 0; background: none; color: #fff; font-size: 1.08em; text-align: center; align-self: center; }
+  .bang { min-height: max(8.5rem, min(10.5rem, var(--fit) * 1.6)); align-items: center; justify-content: center; background: repeating-conic-gradient(from 0deg, #0b0b0b 0 1.4deg, #fff 2.2deg 5deg, #0b0b0b 5.6deg 6deg, #fff 7deg 11deg); } .bang::before { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, #fff 45%, #fff0); }
+  .bang span { font: 900 min(6.5rem, var(--fit))/1 var(--loud); text-transform: uppercase; white-space: nowrap; transform: rotate(-9deg) skewX(-10deg); -webkit-text-stroke: .16em #fff; paint-order: stroke fill; filter: drop-shadow(2px 0 #0b0b0b) drop-shadow(-2px 0 #0b0b0b) drop-shadow(0 2px #0b0b0b) drop-shadow(0 -2px #0b0b0b); }
+  .note { border: 0; } .note strong { display: block; font: 900 1.05rem/1.2 var(--loud); }
+
+  /* The last panels of a page: where you came to, how the try went, what changed */
+  .view { min-height: clamp(13rem, 38vw, 24rem); }
+  .stamp { align-self: center; padding: .35rem 1rem .4rem; border: 5px double var(--red); background: #fffd; color: var(--red); font: 900 1.9rem/1.1 var(--loud); text-align: center; text-transform: uppercase; transform: rotate(-5deg); } .stamp small { display: block; font-size: .95rem; text-transform: none; }
+  .tags { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; list-style: none; } .tags li { padding: .25rem .6rem; border: 2px solid var(--ink); background: #fff; font-size: .92rem; } .tags .up { background: var(--ink); color: #fff; }
+  .title { align-items: center; justify-content: center; background: var(--ink); color: #fff; text-align: center; } .title strong { font: 900 clamp(1.7rem, 7cqi, 3rem)/1.1 var(--loud); text-wrap: balance; }
+  .folio { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem .1rem 0; font-size: .82rem; }
+
+  /* The next panel is empty, and the reader fills it */
+  .blank { border: 3px dashed var(--ink); padding: .8rem; background: #fff; }
+  #wait { display: flex; align-items: center; justify-content: center; gap: .8rem; min-height: 8rem; } #wait i { width: 3rem; height: 3rem; background: repeating-linear-gradient(-45deg, #0b0b0b 0 2px, #fff 2px 7px); clip-path: polygon(0 30%, 100% 0, 80% 100%, 10% 85%); animation: hatch 1s steps(4) infinite; } @keyframes hatch { to { background-position: 28px 0; } }
+  #next { margin-top: 1rem; } #next h2 { margin-bottom: .5rem; font-size: 1.25rem; }
+  #form { display: flex; gap: .6rem; align-items: stretch; } #form textarea { flex: 1; min-width: 0; resize: vertical; min-height: 4.4rem; }
+  textarea, input[type=number], select { padding: .5rem .7rem; border: 2.5px solid var(--ink); border-radius: 0; background: #fff; } textarea::placeholder { color: #555; opacity: 1; }
+  #choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 10px; margin-top: .8rem; }
+  #choices button { padding: .7rem .8rem; border: 3px solid var(--ink); background: linear-gradient(#fff 70%, #fff0 150%), var(--dots); text-align: left; cursor: pointer; } #choices button:hover { background: #fff; box-shadow: inset 0 0 0 4px var(--red); }
+  #choices span { display: block; } #choices .words { margin-top: .5rem; padding: .5rem .9rem; border: 2px solid var(--ink); border-radius: 1.3rem; background: #fff; }
+  .rush { margin: 0 0 .8rem; padding: .5rem .8rem; background: var(--ink); color: #fff; }
+  .bad { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .8rem; padding: .6rem .8rem; border: 4px solid var(--red); } .bad p { flex: 1 1 14rem; }
+
+  /* The shelf and the first form */
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.2rem 1rem; padding: 0; list-style: none; } .shelf a { display: grid; height: 100%; align-content: start; text-decoration: none; border: 3.5px solid var(--ink); } .shelf a:hover { box-shadow: 7px 7px 0 var(--ink); } .shelf .shot { position: relative; height: 11rem; border-bottom: 3.5px solid var(--ink); } .shelf .text { padding: .7rem .8rem .8rem; } .shelf h3 { font-size: 1.3rem; } .shelf p { margin-top: .35rem; font-size: .94rem; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .home > h2 { margin: 1.6rem 0 .8rem; font-size: 1.5rem; } .mast { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; border-bottom: 8px solid var(--ink); padding-bottom: .6rem; } .mast h1 { font-size: clamp(2.6rem, 11vw, 5.4rem); letter-spacing: -.02em; text-transform: uppercase; transform: skewX(-7deg); }
+  .kept { padding: 0; list-style: none; } .kept a { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem .2rem; border-bottom: 2.5px solid var(--ink); text-decoration: none; } .kept a:hover { background: var(--ink); color: #fff; }
+  #begin form { display: grid; gap: 1rem; margin-top: 1rem; } #begin fieldset { border: 3px solid var(--ink); padding: .6rem 1rem 1rem; display: grid; gap: .5rem; } #begin legend { padding: 0 .4rem; font: 900 1.1rem var(--loud); } #begin label { display: grid; gap: .3rem; } #begin .pick { grid-template-columns: auto 1fr; gap: 0 .6rem; } .pick small { grid-column: 2; font-weight: 500; } .pick input { accent-color: var(--ink); width: 1.15rem; height: 1.15rem; margin-top: .15rem; } #begin .shot { position: relative; height: 15rem; border: 3.5px solid var(--ink); margin-bottom: 1rem; } #people { max-height: 21rem; overflow: auto; display: grid; gap: .5rem; padding: 4px; } .stat { grid-template-columns: 1fr 5rem !important; align-items: center; } .stat small { font-weight: 500; }
+
+  dialog { width: min(44rem, 100% - 1.5rem); max-height: 88dvh; margin: auto; padding: 1.2rem 1.3rem; border: 4px solid var(--ink); color: inherit; background: #fff; box-shadow: 9px 9px 0 #0007; } dialog::backdrop { background: #fffb; }
+  dialog h3 { margin: 1.1rem 0 .4rem; padding: .1rem .5rem; background: var(--ink); color: #fff; width: fit-content; font-size: 1.05rem; } dialog dl div { display: flex; gap: 1rem; justify-content: space-between; padding: .3rem 0; border-bottom: 1.5px solid #0004; } dialog dt { flex: none; max-width: 45%; } dialog dd { text-align: right; font-weight: 500; } dialog ul { padding-left: 1.2rem; font-weight: 500; }
+  .gauge { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: .8rem; align-items: center; padding: .25rem 0; } .gauge i { height: 1.05rem; border: 2.5px solid var(--ink); background: linear-gradient(var(--ink) 0 0) 0/var(--full) 100% no-repeat, var(--dots); }
+  .sheet-top { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+  .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 40rem) { .paper { padding: .75rem .7rem 1rem; } .bar { padding-inline: .8rem; } .bar h1 { flex-basis: 100%; } .bar .btn { padding-inline: .6rem; } .leaf { margin-left: auto; } body { font-size: 16px; } .row { gap: 7px; margin-bottom: 8px; } .panel { min-width: 40%; } #form { flex-direction: column; } .stamp { font-size: 1.55rem; } }
+  @media (prefers-reduced-motion: reduce) { .new, #wait i { animation: none; } }
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0 .03 .3 .66 .85 1 1 1"/><feFuncG type="table" tableValues="0 .03 .3 .66 .85 1 1 1"/><feFuncB type="table" tableValues="0 .03 .3 .66 .85 1 1 1"/></feComponentTransfer></filter></svg>
+<main id="home" class="paper home" hidden></main>
+<main id="begin" class="paper" hidden></main>
+<div id="read" hidden>
+  <header class="bar"><h1 id="title"></h1><a class="btn" href="#" id="shelf"></a><button class="btn" type="button" id="more"></button><nav class="leaf"><button class="btn" type="button" id="prev">◀</button><span id="leaf"></span><button class="btn" type="button" id="fore">▶</button></nav></header>
+  <main class="paper"><article id="page" tabindex="-1"></article>
+    <div class="blank" id="wait" hidden><i aria-hidden="true"></i><span></span></div>
+    <div class="folio" aria-hidden="true"><span id="foot"></span><span id="number"></span></div>
+    <section id="next" hidden>
+      <div class="bad" role="alert" id="failed" hidden><p></p><button class="btn main" type="button"></button></div>
+      <p class="rush" id="rush" hidden></p>
+      <div class="blank"><h2></h2><form id="form"><textarea id="input" maxlength="8000" rows="2"></textarea><button class="btn main"></button></form><div id="choices" role="group"></div></div>
+    </section></main>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<p class="sr" role="status" id="live"></p>
+<script type="module">
+/** Words of this screen: English, then Korean, Chinese and Japanese. What a story says comes in its own language. */
+const words = {
+  "Read on": ["이어 읽기", "继续阅读", "続きを読む"], "Stories": ["이야기 고르기", "选择故事", "物語を選ぶ"], "Shelf": ["책장", "书架", "本棚"], "Your state": ["내 형편", "我的状况", "いまの状況"], "Close": ["닫기", "关闭", "閉じる"],
+  "Page {n}": ["{n}쪽", "第{n}页", "{n}ページ"], "Previous page": ["앞쪽", "上一页", "前のページ"], "Next page": ["다음 쪽", "下一页", "次のページ"], "Pages: {n}": ["{n}쪽", "共{n}页", "全{n}ページ"],
+  "The next panel is yours": ["다음 칸은 당신 차례", "下一格由你来画", "次のコマはあなたの番"], "Say something, or (do something)": ["말을 쓰거나 (행동을 쓰세요)", "说点什么，或（做点什么）", "話す、または（行動する）"], "What you say or do": ["할 말이나 행동", "你要说的话或做的事", "話すことや行動"], "Send": ["보내기", "发送", "送る"], "Things you can do": ["할 수 있는 행동", "你可以做的事", "できること"],
+  "Drawing the next panels": ["다음 칸을 그리는 중", "正在画下一格", "次のコマを描いています"], "No answer came. {why} Your words are still below.": ["답을 받지 못했습니다. {why} 쓴 말은 아래에 그대로 있습니다.", "没有收到回答。{why} 你写的内容还在下面。", "答えが届きませんでした。{why} 書いた言葉は下に残っています。"], "Try again": ["다시 받기", "重试", "もう一度"], "The connection was lost.": ["연결이 끊겼습니다.", "连接已断开。", "接続が切れました。"],
+  "Found": ["찾은 것", "发现", "見つけたこと"], "Act {n}": ["{n}막", "第{n}幕", "第{n}幕"], "The end": ["끝", "完", "おわり"], "I come back to this place": ["이곳에 다시 찾아간다", "我又回到这个地方", "この場所に戻ってくる"], "The story line has ended. Stop here, or go on until a new one begins.": ["큰 이야기가 끝났습니다. 여기서 덮어도 되고, 이어 가면 새 이야기가 열립니다.", "主线已经结束。可以停在这里，也可以继续，直到新的故事开始。", "大きな物語は終わりました。ここで閉じても、続けて新しい物語を待っても構いません。"],
+  "Emergency": ["돌발상황", "突发状况", "緊急事態"], "You got past it": ["돌발상황을 넘겼다", "化解了危机", "切り抜けた"], "Too late": ["늦었다", "太迟了", "間に合わなかった"], "Chances left: {n}": ["남은 기회 {n}번", "剩余机会：{n}", "残りの機会：{n}"],
+  "great": ["대성공", "大成功", "大成功"], "success": ["성공", "成功", "成功"], "cost": ["대가를 치름", "付出代价", "代償つき"], "fail": ["실패", "失败", "失敗"], "easy": ["쉬운 일", "容易", "たやすい"], "normal": ["해 볼 만한 일", "可以一试", "手が届く"], "hard": ["어려운 일", "困难", "難しい"], "reckless": ["무모한 일", "近乎不可能", "無謀"],
+  "How will you enter?": ["어떻게 들어갈까요", "你要怎样进入？", "どう入りますか"], "As myself": ["나로", "作为自己", "自分として"], "As a character": ["인물이 되어", "成为故事中的人物", "登場人物として"], "Call someone to me": ["인물을 불러내기", "把人物叫来", "誰かを呼ぶ"], "Who will you be?": ["누가 될까요", "你要成为谁？", "誰になりますか"], "Who will you call?": ["누구를 부를까요", "你要叫谁来？", "誰を呼びますか"], "Where will you meet? (may stay empty)": ["어디서 만날까요 (비워도 됩니다)", "在哪里见面？（可以留空）", "どこで会いますか（空でも可）"], "Points left: {n}": ["남은 점수 {n}점", "剩余点数：{n}", "残りポイント：{n}"], "Begin": ["시작", "开始", "はじめる"], "Pick someone to call.": ["부를 인물을 고르세요.", "请选择要叫来的人物。", "呼ぶ人を選んでください。"], "Language": ["언어", "语言", "言語"],
+  "Body": ["몸", "身体", "体"], "Money": ["돈", "钱", "お金"], "Condition": ["상태", "状态", "状態"], "Goals": ["하려는 일", "目标", "目標"], "People": ["사람들", "人物", "人々"], "Abilities": ["능력", "能力", "能力"], "Skills": ["기술", "技能", "技"], "Belongings": ["가진 것", "物品", "持ち物"], "Here": ["함께 있는 사람", "在场的人", "ここにいる人"], "Nobody is here.": ["아무도 없다.", "没有人在这里。", "誰もいない。"], "You": ["나", "你", "あなた"], "Nothing yet.": ["아직 없습니다.", "还没有。", "まだありません。"],
+};
+const asked = new URLSearchParams(location.search).get("lang"); if (asked) localStorage.setItem("lang", asked);
+const lang = (localStorage.getItem("lang") ?? navigator.language).slice(0, 2), column = ["ko", "zh", "ja"].indexOf(lang);
+const t = (text, args = {}) => (words[text]?.[column] ?? ({ great: "Brilliant!", success: "Success", cost: "At a price", fail: "Failed", easy: "easy", normal: "within reach", hard: "hard", reckless: "close to impossible" }[text] ?? text)).replace(/\{(\w+)\}/g, (_, k) => args[k]);
+const $ = id => document.getElementById(id), wide = matchMedia("(min-width: 44rem)");
+const el = (tag, cls, ...inside) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside.filter(x => x != null)); return e; };
+const post = (path, body) => fetch("/api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const json = async answer => { const r = await answer, x = await r.json(); if (!r.ok) throw new Error(x.error); return x; };
+const get = path => json(fetch("/api/" + path));
+let session, leaf = 0, busy = false, drawn = [], ear = 0; // leaf 0 is the opening, leaf n is turn n
+
+/* From text to beats, from beats to panels, from panels to rows. Each step reads from the front only, so what arrives later never changes a row that is already closed. */
+/** How much room words take. A Korean, Chinese or Japanese letter is as wide as two Latin ones. */
+const room = text => [...text].reduce((n, c) => n + (/[\u1100-\u11ff\u2e80-\ud7a3\uf900-\ufaff\uff00-\uff60]/.test(c) ? 2 : 1), 0);
+const all = xs => xs.reduce((n, x) => n + room(x), 0);
+/** Cuts long text between sentences. */
+function cut(text, most) {
+  const out = [""];
+  for (const s of text.match(/.+?(?:[.!?…]["”’']?\s+|[。！？]["”’」』]?|$)/g) ?? [text]) out.at(-1) && room(out.at(-1) + s) > most ? out.push(s) : (out[out.length - 1] += s);
+  return out.map(x => x.trim());
+}
+const bare = text => /^["“「][^"“”「」]*["”」]$/.test(text) ? text.slice(1, -1) : text; // a bubble needs no quotation marks
+const isSound = text => /^[^"“”「」『』|｜()（）.。,，:?？]{1,24}[!！]+$/.test(text) && text.split(" ").length < 4 && room(text) < 25;
+function beats(line) {
+  if (line.fact) return [{ is: "fact", text: line.text }];
+  return line.text.split("\n").map(x => x.trim()).filter(Boolean).flatMap(row => {
+    const act = row.match(/^[(（]([^()（）]*)[)）]\s*(.*)$/), voice = row.match(/^([^|｜"“]{1,40}?)\s*[|｜]\s*(.+)$/);
+    if (act) return [{ is: "told", text: act[1] }, ...(act[2] ? [{ is: "said", text: act[2], name: line.speaker && line.name, face: line.portrait }] : [])];
+    if (voice) {
+      const one = session.cast?.find(c => voice[1] === c.name || voice[1].startsWith(c.name) && /^\s*[(（].*[)）]$/.test(voice[1].slice(c.name.length)));
+      const name = one?.name ?? voice[1].replace(/\s*[(（].*$/, ""), mood = one && voice[1].slice(name.length).replace(/[\s()（）]/g, ""), extra = Object.keys(session.extras ?? {}).filter(x => name.includes(x)).sort((a, b) => b.length - a.length)[0];
+      return [{ is: "said", text: bare(voice[2]), name, face: one ? one.moods?.[mood] ?? one.portrait : session.extras?.[extra], loud: /^(anger|surprise|pain)$/.test(mood) }];
+    }
+    if (line.speaker) return [{ is: "said", text: bare(row), name: line.name, face: line.portrait }];
+    return [{ is: isSound(row) ? "sound" : "told", text: row }];
+  });
+}
+/** What the player wrote: (what they do) what they say. Without brackets, words in quotation marks are what they say. */
+function own(text) {
+  const acts = /[(（][^()（）]*[)）]/.test(text), quotes = !acts && /["“「][^"”」]+["”」]/.test(text);
+  if (!acts && !quotes) return [{ said: true, text }];
+  return [...text.matchAll(acts ? /[(（]([^()（）]*)[)）]|([^(（]+|[(（])/g : /([^"“「]+)|["“「]([^"”」]*)["”」]?/g)].map(m => ({ said: m[2] != null, text: bare((m[1] ?? m[2]).trim()) })).filter(x => /[\p{L}\p{N}]/u.test(x.text));
+}
+function panels(list) {
+  const out = []; let told = [], last = null;
+  const flush = () => { if (told.length) out.push({ is: "tells", told }); told = []; };
+  for (const b of list) {
+    if (b.is === "told") { if (told.length && all(told) + room(b.text) > 260) flush(); told.push(...cut(b.text, 230)); last = null; continue; }
+    if (b.is !== "said") { flush(); out.push(b); last = null; continue; }
+    if (last?.name === b.name && last.face === b.face && all(last.said) + room(b.text) < 240) { last.said.push(b.text); continue; }
+    if (all(told) > 200) flush();
+    const parts = cut(b.text, 200);
+    for (let i = 0; i < parts.length; i += 2) { out.push(last = { is: "talks", told, said: parts.slice(i, i + 2), name: b.name, face: b.face, loud: b.loud }); told = []; }
+  }
+  flush();
+  return out.map((p, i) => ({ ...p, i, nth: out.slice(0, i).filter(x => x.name && x.name === p.name).length, need: p.is === "sound" ? 80 : 60 + all(p.told ?? []) + all(p.said ?? [p.text ?? ""]) + (p.is === "talks" && wide.matches ? 40 : 0) }));
+}
+/** Fills each row from the left until the words would be cramped. */
+function rows(list) {
+  const most = wide.matches ? 640 : 270, out = [];
+  for (const p of list) { const row = out.at(-1); row && row.length < (wide.matches ? 3 : 2) && row.reduce((n, x) => n + x.need, p.need) <= most ? row.push(p) : out.push([p]); }
+  return out;
+}
+
+/* From rows to the page */
+const spikes = `polygon(${Array.from({ length: 44 }, (_, i) => { const a = i / 44 * 2 * Math.PI, r = i % 2 ? 41 : 50 - (i * 7 % 5); return `${(50 + r * Math.cos(a)).toFixed(1)}% ${(50 + r * Math.sin(a)).toFixed(1)}%`; })})`;
+document.documentElement.style.setProperty("--spikes", spikes);
+const svg = (cls, box, d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("class", cls); s.setAttribute("viewBox", box); if (cls === "shade") s.setAttribute("preserveAspectRatio", "xMidYMax meet"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", d); s.append(p); return s; };
+/** A person without a picture stands there as a shadow, one of three, so that two people who talk look different. */
+const shade = name => svg("shade", "0 0 200 160", ["M8 160Q14 122 62 112L86 104L85 92Q70 82 66 60Q58 52 60 38L54 34Q66 28 72 18Q84 6 98 10Q112 2 124 14Q138 16 138 30L146 34Q142 46 135 60Q131 82 116 93L117 104L140 112Q186 122 192 160Z", "M12 160Q18 126 58 114Q44 92 52 58Q54 14 98 10Q146 8 148 56Q156 94 144 113Q184 124 188 160Z", "M8 160Q14 122 62 112L86 104L85 92Q70 80 68 56L38 54Q40 44 66 42L72 14Q100 -2 128 14L134 42Q162 44 164 54L134 56Q132 80 116 92L117 104L140 112Q186 122 192 160Z"][(i => i < 0 ? [...name].reduce((n, c) => n + c.codePointAt(0), 0) : i)(session.cast?.findIndex(c => c.name === name) ?? -1) % 3]);
+function shot(src, cls = "", none = null, alt = "") {
+  const box = el("div", "shot " + cls), stand = () => { box.className = "shot tone"; box.replaceChildren(none); }; if (!src) { if (none) stand(); return box; }
+  const i = el("img"); i.alt = alt; i.src = src; i.onerror = () => none ? stand() : box.remove(); box.append(i); return box;
+}
+const cap = text => el("p", "cap", text);
+function bubbles(p, tail) {
+  return el("div", "talk", ...p.said.map((text, k) => {
+    const small = room(text) < 70, e = el("div", "said" + (p.said.length === 1 && room(text) < 38 && (p.loud || /[!！]$/.test(text)) ? " loud" : small && p.said.length === 1 ? " short" : ""), k || !p.name ? null : el("b", "", p.name), text);
+    if (k === (tail === "down" ? p.said.length - 1 : 0)) e.append(svg("tail " + tail, "0 0 26 24", "M3 0Q7 14 20 23Q19 11 23 0")); return e;
+  }));
+}
+/** The picture of the place the page begins in. */
+const place = n => session.turns.slice(0, Math.max(0, n - 1)).findLast(x => x.scene)?.scene ?? session.cover;
+function panel(p, alone, n) {
+  const box = el("div", "in " + p.is); let e;
+  if (p.is === "talks") {
+    const way = alone && wide.matches ? "beside" + (p.i % 2 ? " flip" : "") : p.i % 2 ? "over" : "under"; box.classList.add(...way.split(" "));
+    const tail = way === "beside" ? "left" : way === "over" ? "down" : way === "under" ? "up" : "right";
+    const face = shot(p.face, ["", "near", "eyes"][p.nth % 3], shade(p.name || "?")), talk = bubbles(p, tail);
+    box.append(...p.told.map(cap), ...(way === "under" ? [el("div", "stage", face, talk)] : [talk, face]));
+  } else if (p.is === "tells") {
+    const back = place(n), short = all(p.told) < 110;
+    if (short && p.i % 2) box.classList.add("night"); else if (back && p.i % 3 !== 1) box.append(shot(back, `back at${p.i % 3}`)); else box.append(el("div", "back " + ["tone", "rays", "tone low"][p.i % 3]));
+    box.append(...p.told.map(cap)); if (alone && wide.matches && !short) box.style.minHeight = "13rem";
+  } else if (p.is === "sound") { box.classList.add("bang"); e = el("span", "", p.text.replaceAll("！", "!")); box.style.setProperty("--fit", `${Math.min(46, 125 / room(p.text))}cqi`); box.append(e); }
+  else if (p.is === "fact") { box.append(el("div", "back tone low"), el("p", "cap note", el("strong", "", t("Found")), p.text)); }
+  else box.append(...p.inside);
+  return box;
+}
+function row(list, n, k) {
+  const lean = wide.matches ? 26 : 12, e = el("div", "row"), boxes = list.map(p => { const x = el("div", "panel", panel(p, list.length === 1, n)); x.style.setProperty("--need", p.need); return x; });
+  for (let i = 1; i < boxes.length; i++) { // two neighbours share a leaning gutter
+    const side = (n + k + i) % 3; if (side === 2) continue;
+    boxes[i - 1].style.setProperty(side ? "--r1" : "--r0", lean + "px"); boxes[i].style.setProperty(side ? "--l0" : "--l1", lean + "px"); boxes[i].style.marginLeft = -lean + "px";
+  }
+  e.append(...boxes); return e;
+}
+/** The first panel of a turn: where and when, and what you do and say. */
+function mine(text, n, clock) {
+  const inside = [shot(place(n), `back set${n % 3}`)], face = session.cast?.find(c => c.name === session.me?.name)?.portrait; if (!place(n)) inside[0].classList.add("tone");
+  if (clock) inside.push(cap(clock)); if (face) inside.push(shot(face, "mine-face"));
+  for (const x of own(text)) x.said ? inside.push(bubbles({ said: cut(x.text, 260), name: session.me?.name ?? t("You") }, "down")) : inside.push(...cut(x.text, 260).map(cap));
+  return [{ is: "opens", inside, need: 1 }];
+}
+/** The last panels of a turn. They are known only when the turn is over, so they stand at the end. */
+function ends(turn) {
+  const out = [], one = (is, ...inside) => out.push([{ is, inside: inside.filter(Boolean), need: 1 }]), tags = [...(turn.growth ?? []).map(x => el("li", "up", x)), ...(turn.changes ?? []).map(x => el("li", "", x))];
+  const facts = session.sheet ? turn.lines.filter(l => l.fact) : [], mark = turn.ruling && el("p", "stamp", t(turn.ruling.tier), el("small", "", `${turn.ruling.stat}: ${t(turn.ruling.difficulty)}`)), list = tags.length ? el("ul", "tags", ...tags) : null;
+  if (turn.scene) one("view", shot(turn.scene, "back"));
+  if (facts.length) out.push(facts.map(f => ({ is: "fact", text: f.text, need: 60 + room(f.text) })));
+  if (mark || list) one("result", el("div", "back tone low"), mark, list);
+  if (turn.crisis) one("title", el("span", "", t({ began: "Emergency", met: "You got past it", lost: "Too late" }[turn.crisis.how])), el("strong", "", turn.crisis.title));
+  if (turn.act) one("title", el("span", "", t("Act {n}", turn.act)), el("strong", "", turn.act.title));
+  if (turn.over) one("title", el("span", "", t("The story line has ended. Stop here, or go on until a new one begins.")));
+  return out;
+}
+const told = lines => rows(panels(lines.filter(l => !session.sheet || !l.fact).flatMap(beats)));
+function whole(n) {
+  if (!n) return [...(session.cover ? [[{ is: "view", inside: [shot(session.cover, "back")], need: 1 }]] : []), ...told([{ speaker: null, text: session.opening }])];
+  const turn = session.turns[n - 1]; return [mine(turn.player, n, turn.clock), ...told(turn.lines), ...ends(turn), ...(session.ended && n === session.turns.length ? [[{ is: "title", inside: [el("strong", "", t("The end"))], need: 1 }]] : [])];
+}
+/** Adds the rows that are not on the page yet. If one that is there would differ, the page is drawn anew. */
+const key = list => JSON.stringify(list.map(({ inside, ...p }) => p));
+function ink(list, n) {
+  const keys = list.map(key), fresh = !drawn.length || drawn.some((k, i) => k !== keys[i]);
+  if (fresh) { $("page").replaceChildren(); drawn = []; }
+  list.slice(drawn.length).forEach((r, i) => { const e = row(r, n, drawn.length + i); if (busy) e.classList.add("new"); $("page").append(e); }); drawn = keys;
+}
+function turnTo(n, top = true) { leaf = n; drawn = []; ink(whole(n), n); frame(); if (top) scrollTo(0, 0); }
+
+/** Everything around the page. */
+function frame() {
+  const last = session.turns.length + (busy ? 1 : 0), here = leaf === last, s = session.sheet;
+  document.title = session.title; $("title").textContent = session.title; $("read").querySelector("main").lang = $("title").lang = $("sheet").lang = session.lang;
+  $("page").setAttribute("aria-label", t("Page {n}", { n: leaf + 1 })); $("leaf").textContent = `${leaf + 1} / ${last + 1}`; $("number").textContent = leaf + 1; $("foot").textContent = here && session.act ? `${t("Act {n}", session.act)}. ${session.act.title}` : session.title;
+  $("prev").disabled = busy || !leaf; $("fore").disabled = busy || here; $("more").disabled = busy; $("wait").hidden = !busy; $("next").hidden = busy || !here;
+  $("rush").hidden = !session.crisis; if (session.crisis) $("rush").textContent = `${t("Emergency")}: ${session.crisis.title}. ${t("Chances left: {n}", { n: session.crisis.left })}`;
+  $("choices").replaceChildren(...(session.ended ? [`(${t("I come back to this place")})`] : session.choices).map(text => { const b = el("button", "", ...own(text).map(x => el("span", x.said ? "words" : "", x.text))); b.type = "button"; b.onclick = () => say(text); return b; }));
+}
+function state() {
+  const s = session.sheet, top = el("div", "sheet-top", el("div", "", el("h2", "", s?.spot || session.place), s?.clock)), close = el("button", "btn", t("Close")), out = [top]; close.type = "button"; close.onclick = () => $("sheet").close(); top.append(close); top.querySelector("h2").id = "sheetTitle";
+  const part = (name, inside) => inside && out.push(el("h3", "", t(name)), inside), list = xs => xs?.length ? el("ul", "", ...xs.map(x => el("li", "", x))) : null, pairs = xs => xs?.length ? el("dl", "", ...xs.map(([k, v]) => el("div", "", el("dt", "", k), el("dd", "", String(v))))) : null;
+  if (s) {
+    for (const [name, now, max] of [[t("Body"), s.body, s.bodyMax], ...(s.gauges ?? []).map(g => [g.id, g.now, g.max])]) if (max) { const i = el("i"); i.style.setProperty("--full", `${Math.max(0, Math.min(100, now / max * 100))}%`); out.push(el("div", "gauge", el("span", "", name), i, `${now} / ${max}`)); }
+    const purse = pairs([...(s.money != null ? [[t("Money"), s.money]] : []), ...(s.traits ?? []).map(x => [x.name, x.text])]); if (purse) out.push(purse);
+    part("Condition", list(s.marks)); part("Goals", list([...s.goals].reverse()));
+  }
+  part("Here", list(session.present.map(p => p.name)) ?? el("p", "", t("Nobody is here.")));
+  if (s) { part("People", pairs([...s.ties].reverse().map(x => [x.who, [x.bond, x.text].filter(Boolean).join(". ")]))); part("Belongings", list(s.items.map(x => x.name + (x.count > 1 ? ` × ${x.count}` : "")))); part("Abilities", pairs(s.stats.map(x => [x.id, x.value]))); part("Skills", pairs((s.skills ?? []).map(x => [x.name, x.text]))); }
+  if (session.me) part("You", list([`${session.me.name}. ${session.me.role}`, session.me.wants, ...(session.me.secrets ?? [])].filter(Boolean)));
+  part("Found", list(session.found.map(f => f.text)) ?? el("p", "", t("Nothing yet.")));
+  $("sheet").replaceChildren(...out); $("sheet").showModal();
+}
+
+/* Saying something */
+const say = text => { text = text.trim(); if (busy || !text) return; $("input").value = ""; listen(text, session.turns.length, () => post(`sessions/${session.id}/say`, { text, after: session.turns.length })); };
+/** The engine goes on without us. If the connection breaks or the page is loaded again, the answer is picked up from its beginning. */
+async function listen(text, after, ask) {
+  const id = session.id, n = after + 1, again = leaf === n && busy, mark = ++ear, here = () => mark === ear; busy = true; leaf = n; session.turns.length = after; $("failed").hidden = true; $("live").textContent = t("Drawing the next panels");
+  const first = mine(text, n), lines = []; let rest = "", done = false, reached = false;
+  if (!again) { drawn = []; ink([first], n); frame(); scrollTo(0, 0); $("page").focus({ preventScroll: true }); }
+  const failed = async why => {
+    const saved = await get("sessions/" + id).catch(() => session); if (!here()) return; busy = false; session = saved; // the saved story is as it was
+    $("input").value ||= text; $("failed").hidden = false; $("failed").firstChild.textContent = t("No answer came. {why} Your words are still below.", { why }); $("live").textContent = ""; turnTo(session.turns.length, false); $("next").scrollIntoView({ block: "center" });
+  };
+  const resume = async () => {
+    for (let i = 0; i < 5 && here(); i++) {
+      const now = await get("sessions/" + id).catch(() => null);
+      if (now?.answering) { session = now; return listen(now.answering.text, now.answering.after, () => fetch(`/api/sessions/${id}/live`)); }
+      if (now?.turns[after]?.player === text) { busy = false; session = now; return turnTo(n, false); }
+      if (now) break; await new Promise(r => setTimeout(r, 2000));
+    }
+    if (here()) await failed(t("The connection was lost."));
+  };
+  try {
+    const r = await ask(); if (r.status === 404) return resume(); if (!r.ok) throw new Error((await r.json()).error); reached = true;
+    const read = r.body.pipeThrough(new TextDecoderStream()).getReader(); // Safari has no "for await" here
+    for (;;) {
+      const { value, done: end } = await read.read(); if (end) break;
+      const list = (rest + value).split("\n"); rest = list.pop();
+      for (const e of list.map(x => JSON.parse(x))) {
+        if (e.type === "found") lines.push(...e.facts.map(f => ({ speaker: null, text: f.text, fact: f.id })));
+        if (e.type === "speaker") lines.push({ speaker: e.speaker, name: e.name, portrait: e.portrait, text: "" });
+        if (e.type === "text") lines.at(-1).text += e.text;
+        if (e.type === "error") return await failed(e.message);
+        if (!here()) continue;
+        if (e.type === "done") { done = true; session = e.session; const turn = session.turns.at(-1); ink([first, ...whole(n).slice(1)], n); busy = false; $("input").value ||= e.rest; frame(); $("live").textContent = turn.lines.map(l => l.text).join(" "); }
+        if (e.type === "session" && !busy && e.session.turns.length === session.turns.length) { session = e.session; frame(); }
+      }
+      if (!done && here()) ink([first, ...told(lines.map((l, i) => i < lines.length - 1 || l.fact ? l : { ...l, text: l.text.slice(0, l.text.lastIndexOf("\n") + 1) })).slice(0, -1)], n); // the last row may still take another panel
+    }
+    if (!done) await resume();
+  } catch (e) { if (!done) await (reached ? resume() : failed(e.message)); }
+}
+
+/* The shelf and the beginning of a story */
+async function home() {
+  const [kept, worlds] = await Promise.all([get("sessions"), get("worlds?lang=" + encodeURIComponent(lang))]), pick = el("select"); pick.setAttribute("aria-label", t("Language"));
+  pick.append(...Object.entries({ en: "English", ko: "한국어", zh: "中文", ja: "日本語" }).map(([v, x]) => { const o = el("option", "", x); o.value = v; return o; })); pick.value = column < 0 ? "en" : lang; pick.onchange = () => { localStorage.setItem("lang", pick.value); location.href = location.pathname; };
+  const on = kept.filter(s => s.turns), link = (hash, ...inside) => { const a = el("a", "", ...inside); a.href = "#" + hash; return el("li", "", a); };
+  $("home").replaceChildren(el("header", "mast", el("h1", "", "StoryAjar"), pick), ...(on.length ? [el("h2", "", t("Read on")), el("ul", "kept", ...on.map(s => link(s.id, el("span", "", s.title), el("span", "", t("Pages: {n}", { n: s.turns + 1 })))))] : []), el("h2", "", t("Stories")),
+    el("ul", "shelf", ...worlds.map(w => { if (w.errors.length) return el("li", "", el("h3", "", w.title), ...w.errors.map(x => el("p", "", x))); const li = link("begin/" + w.id, shot(w.cover, w.cover ? "" : "tone", null), el("div", "text", el("h3", "", w.title), el("p", "", w.about?.text ?? w.opening))); li.lang = w.lang; return li; })));
+  document.title = "StoryAjar"; view("home");
+}
+async function begin(id) {
+  const w = (await get("worlds?lang=" + encodeURIComponent(lang))).find(x => x.id === id && !x.errors.length); if (!w) return home();
+  const f = el("form"), r = w.rules, bad = el("p"), go = el("button", "btn main", t("Begin")), modes = el("fieldset", "", el("legend", "", t("How will you enter?"))), who = el("fieldset"), points = el("fieldset"), back = el("a", "btn", t("Shelf")); back.href = "#"; bad.setAttribute("role", "alert");
+  const option = (type, name, value, title, note, on) => { const i = el("input"); Object.assign(i, { type, name, value, checked: on }); return el("label", "pick", i, el("span", "", title), note && el("small", "", note)); };
+  const area = (name, title, most) => { const x = el("textarea"); Object.assign(x, { name, maxLength: most, rows: 3 }); return el("label", "", title, x); };
+  modes.append(option("radio", "mode", "me", t("As myself"), "", true), ...(w.characters.length > 1 ? [option("radio", "mode", "as", t("As a character"))] : []), option("radio", "mode", "with", t("Call someone to me")));
+  const me = area("me", r?.hero ?? "", 1500), scene = area("scene", t("Where will you meet? (may stay empty)"), 1000), left = el("legend");
+  points.append(left, ...(r?.stats ?? []).map(s => { const i = el("input"); Object.assign(i, { type: "number", name: s.id, min: 0, max: r.points, value: 0 }); return el("label", "stat", el("span", "", `${s.id} ${s.start} `, el("small", "", s.text)), i); }));
+  const given = () => [...points.querySelectorAll("input")].map(i => [i.name, Math.max(0, Math.trunc(+i.value) || 0)]).filter(x => x[1]);
+  const fill = () => { const m = f.elements.mode.value; me.hidden = m !== "me" || !r?.hero; scene.hidden = m !== "with"; who.hidden = m === "me"; const box = el("div", "", ...w.characters.map((c, i) => option(m === "with" ? "checkbox" : "radio", "who", c.id, c.name, c.role, !i))); box.id = "people"; who.replaceChildren(el("legend", "", t(m === "as" ? "Who will you be?" : "Who will you call?")), box); };
+  points.oninput = () => (left.textContent = t("Points left: {n}", { n: r.points - given().reduce((n, x) => n + x[1], 0) })); points.hidden = !r?.points; if (r?.points) points.oninput(); modes.onchange = fill;
+  f.append(modes, who, me, scene, points, bad, go);
+  f.onsubmit = async e => {
+    e.preventDefault(); const d = new FormData(f), m = d.get("mode"), ids = d.getAll("who"); if (m === "with" && !ids.length) return (bad.textContent = t("Pick someone to call.")); go.disabled = true;
+    try { session = await json(post("sessions", { world: w.id, lang, ...(m === "as" ? { as: ids[0] } : {}), ...(m === "with" ? { with: ids, scene: d.get("scene").trim() || null } : {}), ...(m === "me" && d.get("me").trim() ? { me: d.get("me") } : {}), ...(r?.points ? { points: Object.fromEntries(given()) } : {}) })); history.pushState(null, "", "#" + session.id); view("read"); turnTo(0); $("page").focus({ preventScroll: true }); }
+    catch (x) { bad.textContent = x.message; go.disabled = false; }
+  };
+  $("begin").replaceChildren(...(w.cover ? [shot(w.cover)] : []), el("div", "sheet-top", el("h1", "", w.title), back), el("p", "", w.about?.text), f); $("begin").lang = w.lang; fill(); document.title = w.title; view("begin");
+}
+const view = name => { for (const x of ["home", "begin", "read"]) $(x).hidden = x !== name; scrollTo(0, 0); };
+async function route() {
+  const [id, world] = decodeURIComponent(location.hash.slice(1)).split("/"); if ($("sheet").open) $("sheet").close(); busy = false; ear++; // an answer that is still being read belongs to the page we left
+ 
+  try {
+    if (!id) return await home(); if (id === "begin") return await begin(world);
+    session = await get("sessions/" + id); $("input").value = ""; $("failed").hidden = true; view("read"); const on = session.answering;
+    if (on) listen(on.text, on.after, () => fetch(`/api/sessions/${id}/live`)); else turnTo(session.turns.length);
+  } catch (e) { $("home").replaceChildren(el("p", "bad", e.message), el("p", "", (() => { const a = el("a", "btn", t("Shelf")); a.href = "#"; return a; })())); view("home"); }
+}
+document.documentElement.lang = lang;
+$("shelf").textContent = t("Shelf"); $("more").textContent = t("Your state"); $("prev").setAttribute("aria-label", t("Previous page")); $("fore").setAttribute("aria-label", t("Next page")); $("wait").lastChild.textContent = t("Drawing the next panels");
+$("next").querySelector("h2").textContent = t("The next panel is yours"); $("input").placeholder = t("Say something, or (do something)"); $("input").setAttribute("aria-label", t("What you say or do")); $("form").lastChild.textContent = t("Send"); $("choices").setAttribute("aria-label", t("Things you can do")); $("failed").lastChild.textContent = t("Try again");
+$("more").onclick = state; $("prev").onclick = () => turnTo(leaf - 1); $("fore").onclick = () => turnTo(leaf + 1); $("failed").lastChild.onclick = () => say($("input").value);
+$("form").onsubmit = e => { e.preventDefault(); say($("input").value); };
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); say($("input").value); } };
+addEventListener("keydown", e => { if ($("read").hidden || $("sheet").open || e.target.closest("textarea, input, select") || e.altKey || e.metaKey || e.ctrlKey) return; if (e.key === "ArrowLeft") $("prev").click(); if (e.key === "ArrowRight") $("fore").click(); });
+wide.onchange = () => { if (!$("read").hidden && !busy) turnTo(leaf, false); };
+addEventListener("hashchange", route); route();
+</script>
+</html>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 633" width="360" height="633" role="img" aria-label="Above, what the engine keeps: you in the middle and one line of words to each person. Below, what an ontology would add: typed links between the people themselves, such as sister of and serves, and a rule about them." lang="en" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif">
+<rect x=".5" y=".5" width="359" height="632" rx="12" fill="#fbf8f1" stroke="#d9cfbc"/>
+<text x="16" y="30.5" font-size="14.5" fill="#241f18" font-weight="700">What the engine keeps</text>
+<text x="16" y="49.5" font-size="12.5" fill="#5f574b">You and each person, in words</text>
+<path d="M180 146L56 88" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 146L304 88" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 146L180 248" fill="none" stroke="#8b8272" stroke-width="2" />
+<circle cx="180" cy="146" r="25" fill="#241f18" stroke="#241f18" stroke-width="2"/>
+<text x="180" y="149.5" font-size="12.5" fill="#fbf8f1" font-weight="700" text-anchor="middle">You</text>
+<circle cx="56" cy="88" r="25" fill="#fbf8f1" stroke="#8b8272" stroke-width="2"/>
+<text x="56" y="91.5" font-size="12.5" fill="#241f18" font-weight="700" text-anchor="middle">Mara</text>
+<circle cx="304" cy="88" r="25" fill="#fbf8f1" stroke="#8b8272" stroke-width="2"/>
+<text x="304" y="91.5" font-size="12.5" fill="#241f18" font-weight="700" text-anchor="middle">Rosa</text>
+<circle cx="180" cy="248" r="25" fill="#fbf8f1" stroke="#8b8272" stroke-width="2"/>
+<text x="180" y="251.5" font-size="12.5" fill="#241f18" font-weight="700" text-anchor="middle">Otto</text>
+<rect x="39.0625" y="122" width="105.875" height="20" rx="4" fill="#fbf8f1"/>
+<text x="92" y="135.5" font-size="12.5" fill="#241f18" text-anchor="middle">owes you a boat</text>
+<rect x="222.875" y="122" width="90.25" height="20" rx="4" fill="#fbf8f1"/>
+<text x="268" y="135.5" font-size="12.5" fill="#241f18" text-anchor="middle">thinks you lie</text>
+<rect x="136.9375" y="190" width="86.12500000000001" height="20" rx="4" fill="#fbf8f1"/>
+<text x="180" y="203.5" font-size="12.5" fill="#241f18" text-anchor="middle">old shipmate</text>
+<path d="M16 282H344" fill="none" stroke="#d9cfbc" stroke-width="2" />
+<text x="16" y="308.5" font-size="14.5" fill="#241f18" font-weight="700">What an ontology would add</text>
+<text x="16" y="327.5" font-size="12.5" fill="#5f574b">Typed links between people, and rules about them</text>
+<path d="M180 424L56 366" fill="none" stroke="#8b8272" stroke-width="2" opacity=".5"/>
+<path d="M180 424L304 366" fill="none" stroke="#8b8272" stroke-width="2" opacity=".5"/>
+<path d="M180 424L180 526" fill="none" stroke="#8b8272" stroke-width="2" opacity=".5"/>
+<path d="M56 366L304 366" fill="none" stroke="#a86400" stroke-width="3"/>
+<path d="M304 366L180 526" fill="none" stroke="#a86400" stroke-width="3"/>
+<circle cx="180" cy="424" r="25" fill="#241f18" stroke="#241f18" stroke-width="2"/>
+<text x="180" y="427.5" font-size="12.5" fill="#fbf8f1" font-weight="700" text-anchor="middle">You</text>
+<circle cx="56" cy="366" r="25" fill="#fbf8f1" stroke="#8b8272" stroke-width="2"/>
+<text x="56" y="369.5" font-size="12.5" fill="#241f18" font-weight="700" text-anchor="middle">Mara</text>
+<circle cx="304" cy="366" r="25" fill="#fbf8f1" stroke="#8b8272" stroke-width="2"/>
+<text x="304" y="369.5" font-size="12.5" fill="#241f18" font-weight="700" text-anchor="middle">Rosa</text>
+<circle cx="180" cy="526" r="25" fill="#fbf8f1" stroke="#8b8272" stroke-width="2"/>
+<text x="180" y="529.5" font-size="12.5" fill="#241f18" font-weight="700" text-anchor="middle">Otto</text>
+<rect x="150.6875" y="356" width="58.625" height="20" rx="4" fill="#fbf8f1"/>
+<text x="180" y="369.5" font-size="12.5" fill="#a86400" font-weight="700" text-anchor="middle">sister of</text>
+<rect x="217.375" y="436" width="49.25000000000001" height="20" rx="4" fill="#fbf8f1"/>
+<text x="242" y="449.5" font-size="12.5" fill="#a86400" font-weight="700" text-anchor="middle">serves</text>
+<rect x="16" y="564" width="328" height="57" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="27" y="587.5" font-size="14.5" fill="#241f18" font-weight="700">Rule: “sister of” goes both ways</text>
+<text x="27" y="607.5" font-size="12.5" fill="#241f18">So if Mara is Rosa's sister, Rosa is Mara's.</text>
+</svg>

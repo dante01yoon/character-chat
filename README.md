@@ -25,7 +25,7 @@ What do you do? There is no list of right answers. Write what you say or do, and
 
 <img src="docs/media/play-phones.webp" width="100%" alt="Three phone screens of the same moment in English, Chinese and Korean. A soldier who was playing dead opens his eyes in fright and complains, each time in different words">
 
-These are real games, one played in each language with Claude Opus 5.6. The soldier who was playing dead has just been noticed. His face changes with his mood, and he answers what each player really wrote.
+The screen, the storyteller and the four stories in the box also come in Japanese. These are real games, one played in each language with Claude Opus 5.6. The soldier who was playing dead has just been noticed. His face changes with his mood, and he answers what each player really wrote.
 
 <img src="docs/media/play-en.webp" width="100%" alt="The game in English on a computer. A frightened Bastien speaks, three possible actions wait below, and a panel lists health, money, wounds, goals and what each person thinks of you">
 
@@ -64,10 +64,15 @@ These four pictures are ideas for stories, not stories in the box. The [stories 
 ## What makes it different from a long prompt
 
 - **The rules are code.** A model judges what you meant. Code decides whether a belief falls, whether a blow lands and how much money is left. Eloquent nonsense doesn't win an argument.
-- **Secrets stay secret.** A character's prompt holds only what that character has seen and heard. Something you whispered to one person is never sent to the call that plays another.
-- **Nothing is thrown away.** The whole conversation stays on disk. When it no longer fits in the prompt, a ledger of what happened stays, and the lines that matter now are put in front of the character who heard them.
+- **Secrets stay secret.** A character who speaks in a call of their own gets only what that character knows, has seen and has heard. In an adventure one narrator plays everyone else. It reads all you did, but the hidden facts of the story are never sent to it.
+- **Nothing is thrown away.** The whole conversation stays on disk unless you rewind it. When it no longer fits in the prompt, a ledger of what happened stays, and the engine looks for the old turns that matter now and puts back what fits.
 
-[DESIGN.md](docs/DESIGN.md) explains how a turn works, what has been measured and what hasn't.
+<p align="center"><a href="docs/HOW.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/how/turn-dark.svg">
+  <img src="docs/media/how/turn-light.svg" width="400" alt="One turn from top to bottom. You write, a model judges, code applies the rules and picks what the speaker may know, a model writes the words, code saves the turn, and more model calls reread it and take notes">
+</picture></a></p>
+
+[HOW.md](docs/HOW.md) explains it in pictures: a turn, the memory, the secrets, rewinding, and how this compares to RAG and ontologies. [DESIGN.md](docs/DESIGN.md) says what has been measured and what hasn't.
 
 ## Start playing
 
@@ -107,19 +112,35 @@ Each person signs in with their own account. This project never sees your login,
 
 ## Change the screen
 
-The engine speaks plain HTTP, and a screen is only a web page. Here is the English game from above, the same saved story, in a visual novel screen. The second picture is one turn later, played there.
+**The look and the controls are yours to change.** The engine keeps the story and speaks plain HTTP. A screen is only a web page, so you can replace all of it: the layout, the lettering, how a turn is read and how you answer. Here is one moment of one saved story in three of the screens that come with the project:
 
-<img src="docs/media/visual-novel.webp" width="100%" alt="The same story as a visual novel: the frightened soldier fills the screen in front of the battlefield, with his words in a dialogue box">
+<table>
+<tr>
+<td width="33%"><a href="docs/media/screen-default.webp"><img src="docs/media/screen-default.webp" width="100%" alt="The bundled screen: dark, with a color portrait of a shouting soldier and his words set like a novel"></a></td>
+<td width="33%"><a href="docs/media/screen-visual-novel.webp"><img src="docs/media/screen-visual-novel.webp" width="100%" alt="The visual novel screen: the same soldier fills the window, with the same words in a dialogue box"></a></td>
+<td width="33%"><a href="docs/media/screen-manga.webp"><img src="docs/media/screen-manga.webp" width="100%" alt="The manga screen: white paper with black panels, where the same soldier shouts the same words in a speech bubble"></a></td>
+</tr>
+<tr>
+<td align="center"><b>The bundled screen</b><br>reads like a novel</td>
+<td align="center"><b>Visual novel</b><br>one line at a time</td>
+<td align="center"><b>Manga</b><br>one turn, one page</td>
+</tr>
+</table>
 
-<img src="docs/media/visual-novel-choices.webp" width="100%" alt="The visual novel screen at the end of a turn: three possible actions, a box to write your own, and the last line of the captain">
+In the manga screen each turn becomes a page of a comic. The length of the words decides the panels, sounds turn into lettering, and a filter turns the color pictures of any story into ink and screentone:
 
-That is [one HTML file](examples/visual-novel/index.html) of about 140 lines with no libraries. Play it:
+<p align="center"><img src="docs/media/manga.webp" width="760" alt="The upper part of a manga page: the player grabs a halberd, the soldier looks aside, a panel with the sound CRUNCH, and two men shouting in speech bubbles"></p>
+
+Play them:
 
 ```sh
+UI=examples/manga ./target/release/storyajar
 UI=examples/visual-novel ./target/release/storyajar
 ```
 
-The smallest screen, [examples/mini-ui](examples/mini-ui/index.html), is 37 lines. Copy either one, or build your own with React, Vue or anything else that makes a web page. [API.md](docs/API.md) has every address, and the bundled screen uses nothing beyond it.
+You can switch in the middle of a story, because the engine saves it and not the screen. Stop the engine and start it with another `UI`. The bundled screen and the manga list your saved stories. For the visual novel, add `#` and the id of the story to the address.
+
+Each screen is one HTML file with no libraries: [the manga](examples/manga/index.html) is about 400 lines, [the visual novel](examples/visual-novel/index.html) about 140, and the smallest, [examples/mini-ui](examples/mini-ui/index.html), 37. Copy one, or build your own with React, Vue or anything else that makes a web page. [API.md](docs/API.md) has every address, and the bundled screen uses nothing beyond it.
 
 ## Stories in the box
 
@@ -177,6 +198,7 @@ Still to build: screens you can share the way you share a story. The guides are 
 | You want to | You write | Read |
 |---|---|---|
 | make your own screen | anything that speaks HTTP | [API.md](docs/API.md) |
+| show how people see the player, turn by turn | one file, [relation-graph.js](examples/relationships/relation-graph.js), and one HTML tag you hand the session to | [examples/relationships](examples/relationships/README.md) |
 | use another model, or a different one per job | a few lines of `chat.toml`, or a command in any language like [examples/adapter.py](examples/adapter.py) | [ADAPTERS.md](docs/ADAPTERS.md) |
 | draw portraits | a command that turns JSON into an image | [IMAGES.md](docs/IMAGES.md) |
 | store sessions elsewhere | the Rust trait `Storage` | [ADAPTERS.md](docs/ADAPTERS.md) |

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 419" width="360" height="419" role="img" aria-label="How a tie changes. The answer is written. A clerk model that knows no secrets writes that Gaston now sees you as someone he is proud of, and that you two are teacher and pupil. Code puts this over the old entry. A part left empty keeps its old value." lang="en" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif">
+<rect x=".5" y=".5" width="359" height="418" rx="12" fill="#fbf8f1" stroke="#d9cfbc"/>
+<text x="16" y="30.5" font-size="14.5" fill="#241f18" font-weight="700">Before</text>
+<rect x="16" y="40" width="328" height="66" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="27" y="60" font-size="14" fill="#241f18" font-weight="700">Gaston</text>
+<text x="27" y="77.5" font-size="12.5" fill="#241f18">Bond: captain and sworn witness</text>
+<text x="27" y="95.5" font-size="12.5" fill="#241f18">View of you: disarmed by your honesty</text>
+<path d="M180 108L180.0 120.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 126L184.3 117.0L175.7 117.0Z" fill="#8b8272"/>
+<rect x="16" y="127" width="328" height="74" rx="7" fill="#f8e3b8" stroke="#a86400" stroke-width="1.5" />
+<text x="27" y="150.5" font-size="14.5" fill="#241f18" font-weight="700">The clerk reads the answer</text>
+<text x="334" y="148" font-size="11" fill="#a86400" font-weight="700" text-anchor="end">model</text>
+<text x="27" y="170.5" font-size="12.5" fill="#241f18">It is never given the secrets. It writes who</text>
+<text x="27" y="187.5" font-size="12.5" fill="#241f18">changed. An empty bond means the same as before.</text>
+<path d="M180 203L180.0 215.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 221L184.3 212.0L175.7 212.0Z" fill="#8b8272"/>
+<rect x="16" y="222" width="328" height="74" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="27" y="245.5" font-size="14.5" fill="#241f18" font-weight="700">Code puts it over the old entry</text>
+<text x="334" y="243" font-size="11" fill="#35687a" font-weight="700" text-anchor="end">code</text>
+<text x="27" y="265.5" font-size="12.5" fill="#241f18">One entry per name. Empty parts keep their old</text>
+<text x="27" y="282.5" font-size="12.5" fill="#241f18">words.</text>
+<path d="M180 298L180.0 310.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 316L184.3 307.0L175.7 307.0Z" fill="#8b8272"/>
+<text x="16" y="331.5" font-size="14.5" fill="#241f18" font-weight="700">After</text>
+<rect x="16" y="341" width="328" height="66" rx="7" fill="#fbf8f1" stroke="#a86400" stroke-width="1.5" />
+<text x="27" y="361" font-size="14" fill="#241f18" font-weight="700">Gaston</text>
+<text x="27" y="378.5" font-size="12.5" fill="#241f18" font-weight="700">Bond: spear teacher and pupil</text>
+<text x="27" y="396.5" font-size="12.5" fill="#241f18" font-weight="700">View of you: proud of you</text>
+</svg>

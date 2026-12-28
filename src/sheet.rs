@@ -62,8 +62,10 @@ fn lines(l: &Lang, xs: &[String], most: usize) -> Vec<String> {
 }
 
 /// The minutes that went by. If the answer names the date it ends on, that settles which day it is and `minutes` only the hour.
+/// Not in a turn under an hour: long jumps are counted badly, short turns are counted well and get a wrong date now and then.
 fn passed(r: &Rules, s: &Sheet, t: &Tally) -> i64 {
     let minutes = t.minutes.clamp(1, 366 * DAY);
+    if minutes < 60 { return minutes; }
     let Some((first, date)) = r.starts_on.as_deref().and_then(year_day).zip(year_day(&t.date)) else { return minutes };
     let day = |m: i64| (r.starts().unwrap_or(0) + m) / DAY;
     let off = (date - first - day(s.minutes + minutes) + YEAR / 2).rem_euclid(YEAR) - YEAR / 2; // to the nearest such date, so a jump over a year stays one
@@ -178,7 +180,7 @@ pub struct Change { pub kind: &'static str, pub name: String, pub label: String,
 pub fn grown(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<String> { lasting(l, a, b, t).into_iter().map(|x| x.full).collect() }
 pub fn lasting(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<Change> {
     let why = |name: &str, plain: &str| {
-        let why = t.and_then(|t| t.whys.iter().find(|x| x.name.trim() == name)).map_or("", |x| x.text.trim().trim_end_matches(['.', ',', ':'])).chars().take(l.room(90)).collect::<String>();
+        let why = t.and_then(|t| t.whys.iter().find(|x| x.name.trim() == name)).map_or("", |x| x.text.trim().trim_end_matches(['.', ',', ':', '。', '，', '、'])).chars().take(l.room(90)).collect::<String>();
         if why.is_empty() { plain.to_string() } else { why }
     };
     let new = |kind, name: &str, label: &str, text: String, why: String, full: String| Change { kind, name: name.into(), label: label.into(), text, full: if why.is_empty() { full } else { l.say("why", &[("why", &why)]) + &full }, why };
@@ -191,6 +193,8 @@ pub fn lasting(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<Change>
     for x in b.skills.iter().filter(|x| !a.skills.contains(x)) { out.push(new("skill", &x.name, l.word("notice_skill"), label(x), why(&x.name, ""), l.say(if a.skills.iter().any(|y| y.name == x.name) { "grew_skill" } else { "new_skill" }, &[("what", &label(x))]))); }
     out
 }
+/// The people who see the player differently than before, or for the first time.
+pub fn tied<'a>(a: &'a Sheet, b: &'a Sheet) -> impl Iterator<Item = &'a Tie> { b.ties.iter().filter(|t| !a.ties.contains(t)) }
 /// Turns the other differences between two moments into words for the screen.
 pub fn diff(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<String> { passing(l, r, a, b).into_iter().map(|x| x.full).collect() }
 pub fn passing(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<Change> {
@@ -202,7 +206,7 @@ pub fn passing(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<Change> {
     let have = |s: &Sheet, name: &str| s.items.iter().find(|x| x.name == name).map_or(0, |x| x.count);
     for i in &b.items { let had = have(a, &i.name); if i.count > had { let what = count(l, &i.name, i.count - had); out.push(new("item", &i.name, l.word("notice_item"), what.clone(), l.say("diff_gain", &[("what", &what)]))); } }
     for i in &a.items { let has = have(b, &i.name); if has < i.count { let what = count(l, &i.name, i.count - has); out.push(new("loss", &i.name, l.word("notice_loss"), what.clone(), l.say("diff_lose", &[("what", &what)]))); } }
-    out.extend(b.ties.iter().filter(|t| !a.ties.contains(t)).map(|t| new("tie", &t.who, &t.who, t.full(), format!("{}: {}", t.who, t.full()))));
+    out.extend(tied(a, b).map(|t| new("tie", &t.who, &t.who, t.full(), format!("{}: {}", t.who, t.full()))));
     out.extend(b.goals.iter().filter(|g| !a.goals.contains(g)).map(|g| new("goal", g, l.word("notice_goal"), g.clone(), l.say("diff_goal", &[("what", g)]))));
     out.extend(a.goals.iter().filter(|g| !b.goals.contains(g)).map(|g| new("ended", g, l.word("notice_ended"), g.clone(), l.say("diff_done", &[("what", g)]))));
     out

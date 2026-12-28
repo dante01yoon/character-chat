@@ -81,6 +81,10 @@ impl App {
         let changes = |i: usize| match (&w.rules, &states[i].sheet, &states[i + 1].sheet) { (Some(r), Some(a), Some(b)) => sheet::diff(l, r, a, b), _ => vec![] };
         let growth = |i: usize| match (&states[i].sheet, &states[i + 1].sheet) { (Some(a), Some(b)) => sheet::grown(l, a, b, g.turns[i].review.as_ref().and_then(|r| r.tally.as_ref())), _ => vec![] };
         let notices = |i: usize| notice::notices(g, &states[i], &states[i + 1], &g.turns[i]);
+        let ties = |i: usize| match (&states[i].sheet, &states[i + 1].sheet) { (Some(a), Some(b)) => sheet::tied(a, b).map(|t| json!({ "who": t.who, "bond": t.bond, "text": t.text })).collect(), _ => vec![] };
+        let people = |xs: &[String]| xs.iter().map(|x| json!({ "id": x, "name": g.name_of(Some(x)), "portrait": face(Some(x)) })).collect::<Vec<_>>();
+        // the screen has been shown everyone who was there before this turn or stayed after it. Someone only the judge saw come and go stays unnamed
+        let there = |i: usize, j: &Judgement| people(&j.present.iter().filter(|x| states[i].present.contains(x) || !j.exit && !j.gone.contains(x)).cloned().collect::<Vec<_>>());
         let titled = |d: &Danger, how: &str| w.event(&d.event).and_then(|e| e.crisis.as_ref()).map(|c| json!({ "title": c.title, "how": how }));
         let crisis = |a: &State, b: &State, t: &Turn| match (&a.crisis, crisis_end(a, &t.judgement), &b.crisis) {
             (Some(d), Some(met), _) => titled(d, if met { "met" } else { "lost" }),
@@ -90,7 +94,7 @@ impl App {
         let clock = |s: &State| w.rules.as_ref().zip(s.sheet.as_ref()).map(|(r, x)| format!("{}, {}", sheet::clock(l, r, x), x.spot));
         json!({
             "id": id, "lang": l.id, "title": w.title, "opening": w.opening, "place": w.place(&s.place).map(|p| &p.name),
-            "present": s.present.iter().map(|x| json!({ "id": x, "name": g.name_of(Some(x)), "portrait": face(Some(x)) })).collect::<Vec<_>>(),
+            "present": people(&s.present),
             "me": g.as_.as_ref().and_then(|x| w.character(x)).map(|c| json!({ "id": c.id, "name": c.name, "portrait": face(Some(&c.id)), "role": c.role, "wants": c.wants, "voice": c.voice, "secrets": c.lies.iter().map(|l| &l.truth).collect::<Vec<_>>() })),
             "found": s.found.iter().filter_map(|x| w.fact(x)).map(|f| json!({ "id": f.id, "text": f.text })).collect::<Vec<_>>(),
             "cast": g.cast().map(|c| json!({ "name": c.name, "portrait": face(Some(&c.id)), "moods": c.moods.iter().map(|m| (m.clone(), face(Some(&format!("{}~{m}", c.id))))).filter(|x| !x.1.is_null()).collect::<serde_json::Map<_, _>>() })).collect::<Vec<_>>(),
@@ -102,7 +106,7 @@ impl App {
             "turns": g.turns.iter().enumerate().map(|(i, t)| json!({
                 "player": t.player, "clock": clock(&states[i]), "act": g.opens(&states[i], &states[i + 1]).map(|a| json!({ "n": states[i + 1].act + 1, "title": a.title })), "over": g.over(&states[i + 1]) && !g.over(&states[i]),
                 "crisis": crisis(&states[i], &states[i + 1], t),
-                "scene": scene(&face, t.judgement.event.as_deref(), (states[i].place != states[i + 1].place).then_some(t.place.as_str())), "ruling": t.judgement.ruling.as_ref().map(|r| json!({ "stat": r.stat, "difficulty": r.difficulty, "tier": r.tier })), "growth": growth(i), "changes": changes(i), "notices": notices(i),
+                "scene": scene(&face, t.judgement.event.as_deref(), (states[i].place != states[i + 1].place).then_some(t.place.as_str())), "ruling": t.judgement.ruling.as_ref().map(|r| json!({ "stat": r.stat, "difficulty": r.difficulty, "tier": r.tier })), "growth": growth(i), "changes": changes(i), "ties": ties(i), "present": there(i, &t.judgement), "notices": notices(i),
                 "lines": t.lines.iter().map(|l| { let mut v = json!({ "speaker": l.speaker, "text": l.text, "name": g.name_of(l.speaker.as_deref()), "portrait": face(l.speaker.as_deref()) }); if let Some(f) = &l.fact { v["fact"] = json!(f); } v }).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
         })

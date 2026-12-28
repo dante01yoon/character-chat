@@ -156,7 +156,7 @@ pub fn trim(g: &Game, who: Option<&str>, text: &str) -> String {
 /// What follows the name in `Name | "words"` or `Name(mood) | "words"`.
 fn is_spoken(rest: &str) -> bool {
     let rest = rest.trim_start();
-    rest.strip_prefix('(').and_then(|x| x.split_once(')')).map_or(rest, |x| x.1).trim_start().starts_with('|')
+    rest.strip_prefix(['(', '（']).and_then(|x| x.split_once([')', '）'])).map_or(rest, |x| x.1).trim_start().starts_with(['|', '｜'])
 }
 
 pub struct Played {
@@ -303,7 +303,7 @@ pub async fn offer(g: &Game, t: &Turn, model: &dyn Model) -> Result<Vec<String>>
     if s.out { return Ok(vec![]); }
     let seen = visible(&now, &[]);
     let log = format!("{}{}", if seen.len() <= 6 { first(g, None, true) } else { String::new() }, transcript(&now, &seen[seen.len().saturating_sub(6)..]));
-    let clean = |x: &str| x.trim_matches(|c: char| c.is_whitespace() || c == '(' || c == ')').to_string();
+    let clean = |x: &str| x.trim_matches(|c: char| c.is_whitespace() || "()（）".contains(c)).to_string();
     if let (Some(r), Some(sheet)) = (&g.world.rules, &s.sheet) {
         let act = now.act(&s).map_or(String::new(), |a| format!("\n\n{}", l.say("moves_act", &[("title", &a.title), ("text", &a.text)])));
         let rush = s.crisis.as_ref().and_then(|d| g.world.event(&d.event)).and_then(|e| e.crisis.as_ref()).map_or(String::new(), |c| format!("\n\n{}", l.say("moves_crisis", &[("title", &c.title)])));

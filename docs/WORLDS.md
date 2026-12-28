@@ -194,7 +194,7 @@ These tests call the model many times and use your quota. One run of `eval lette
 
 ## Languages
 
-A world says nowhere which language it is in. If enough of `common` is Hangul, the Korean instructions are used. If it is mostly Han characters with no Hangul or kana, the Chinese ones are. Everything else gets the English ones. The model answers in the language the player writes, so other languages work with the English instructions, though nobody has tested how well.
+A world says nowhere which language it is in. If enough of `common` is Hangul, the Korean instructions are used. If it is mostly Han characters with next to no Hangul or kana, the Chinese ones are. If it has kana, the Japanese ones are. Everything else gets the English ones. The model answers in the language the player writes, so other languages work with the English instructions, though nobody has tested how well.
 
 The Chinese instructions are written in simplified characters.
 
@@ -207,6 +207,7 @@ duke-ransom/
   world.json        the original, in any language
   world.en.json
   world.zh.json
+  world.ja.json
   art/              shared by all of them
 ```
 
