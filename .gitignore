@@ -10,6 +10,7 @@ sessions/
 !/worlds/duke-ransom
 !/worlds/only-my-ai
 !/worlds/five-proposals
+!/worlds/paper-director
 /worlds/*/art/
 !/worlds/letters/art/
 !/worlds/harbor/art/
@@ -17,6 +18,7 @@ sessions/
 !/worlds/duke-ransom/art/
 !/worlds/only-my-ai/art/
 !/worlds/five-proposals/art/
+!/worlds/paper-director/art/
 /ui/*.woff2
 /ui/stories.local*.json
 # Working notes, not part of the project
