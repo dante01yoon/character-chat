@@ -106,7 +106,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | Field | Meaning |
 |---|---|
 | `id`, `title`, `opening`, `place` | |
-| `lang` | The language of the story: `en`, `ko` or `zh` |
+| `lang` | The language of the story: `en`, `ko`, `zh` or `ja` |
 | `present` | Characters who are here, `{ id, name, portrait }` |
 | `me` | The character you play, or `null` |
 | `found` | Facts you have found, `{ id, text }` |
