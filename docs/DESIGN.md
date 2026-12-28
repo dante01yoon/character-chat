@@ -53,13 +53,16 @@ With Claude Opus 5.6, December 2026.
 
 - `letters` 14 of 14, `harbor` 6 of 6, `coliseum` 4 of 5 (`eval`, one run each). The one that failed looks for repeated phrases; after a fix it passed 4 of 5 more runs. It still trips over long names such as "the one-sandalled disciple". The first letter took a median of 7 seconds in the story and 11 in the adventures.
 - Memory over 1,000 turns in Korean: 17 of 17 questions in the last run. Two repeated measurements before it gave 39 of 42 and 25 of 28. This is one world and one record.
+- Whole playthroughs of `duke-ransom` in Korean, with a model as the player: 102 turns to an ending across the sea, 42 to one in the north, and one stopped by the player at turn 13. Over 211 turns, the median was 52 seconds to the end of the reread and the longest 113, and later turns were no slower than early ones. Tokens per turn grew from about 50,000 to 350,000 at turn 85, where the record reached the default budget, and stayed there.
+- The shortened record in an adventure: one 40-turn record sent with a budget of 20,000 letters instead of 120,000. 4 of 4 questions about the first fourteen turns were answered right.
+- Things out of reach, claimed as done in one line (killing a ruler, becoming king, the richest man, a mastery that takes decades): 5 tries in one record, none came true at a stroke, and nobody who had died came back.
 
 ## What hasn't
 
 - Memory over a long English record.
 - Local models over a whole story. The contract is tested, the quality isn't.
 - Finding by embeddings against finding by a model. The cost of reading the ledger grows with its length, and nothing longer than 1,000 turns has been measured.
-- Dozens of turns in an adventure.
+- An adventure much past a hundred turns, where most of the record is cut.
 - Memory and quality in Chinese. One story has been played for a few turns in it, at the start and late on. Other languages haven't been tried.
 
 ## Where things are
