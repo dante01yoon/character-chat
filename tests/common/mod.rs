@@ -3,7 +3,7 @@
 use std::sync::Mutex;
 
 use anyhow::Result;
-use character_chat::{model::*, schema::*, story::*, turn::*};
+use storyajar::{model::*, schema::*, story::*, turn::*};
 use futures::future::BoxFuture;
 use serde_json::json;
 

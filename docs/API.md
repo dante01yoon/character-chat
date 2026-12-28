@@ -6,10 +6,10 @@ The bundled screen in `ui/` uses only what is on this page, so a screen of your 
 
 ```sh
 cargo build --release
-./target/release/character-chat      # http://127.0.0.1:4317
+./target/release/storyajar      # http://127.0.0.1:4317
 ```
 
-Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. Below, `character-chat` means this binary.
+Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. Below, `storyajar` means this binary.
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -28,9 +28,9 @@ Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. B
 
 ## Plugging in your own screen
 
-- **The easy way.** Make a folder with an `index.html` and start with `UI=folder character-chat`. Try it: `UI=examples/mini-ui character-chat`.
-- **With a framework.** React, Vue, Svelte and the like work once built: `UI=my-app/dist character-chat`. Folders inside are served too. File names may hold only English letters, digits, `.`, `_` and `-`.
-- **With a separate dev server.** Start with `ORIGINS=http://localhost:5173 character-chat`.
+- **The easy way.** Make a folder with an `index.html` and start with `UI=folder storyajar`. Try it: `UI=examples/mini-ui storyajar`.
+- **With a framework.** React, Vue, Svelte and the like work once built: `UI=my-app/dist storyajar`. Folders inside are served too. File names may hold only English letters, digits, `.`, `_` and `-`.
+- **With a separate dev server.** Start with `ORIGINS=http://localhost:5173 storyajar`.
 
 ```js
 const post = (path, body) => fetch("/api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

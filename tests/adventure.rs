@@ -1,6 +1,6 @@
 //! Adventure rules. The code does the counting, and the narrator doesn't know the secrets.
 mod common;
-use character_chat::{model::*, schema::*, sheet, store, story::*, turn::*};
+use storyajar::{model::*, schema::*, sheet, store, story::*, turn::*};
 use common::*;
 use serde_json::json;
 
@@ -118,7 +118,7 @@ async fn growth_comes_with_its_reason_and_the_narrator_shows_it_happening() {
     let seen = std::sync::Mutex::new(String::new());
     let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
     let hit = judged("I charge", Judgement { ruling: Some(Ruling { stat: "might".into(), difficulty: Difficulty::Hard, chance: 40, roll: 10, tier: Tier::Success, hurt: 0 }), ..j() });
-    let _ = character_chat::memory::jot(&free(rules(), vec![]), &hit, &m).await;
+    let _ = storyajar::memory::jot(&free(rules(), vec![]), &hit, &m).await;
     assert!(seen.lock().unwrap().contains("give its reason in whys): might"));
 }
 #[test]
@@ -288,7 +288,7 @@ async fn money_counted_in_the_last_turn_is_shown_as_counted() {
     let g = free(rich(), vec![t("I win", j(), tally(Tally { items: vec![count("medal", 1)], ..Default::default() }))]);
     let seen = std::sync::Mutex::new(String::new());
     let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
-    let _ = character_chat::memory::jot(&g, &plain("I pocket it"), &m).await;
+    let _ = storyajar::memory::jot(&g, &plain("I pocket it"), &m).await;
     let seen = seen.lock().unwrap();
     assert!(seen.contains("Already counted in the turn before") && seen.split("Already counted").nth(1).unwrap().contains("medal"));
 }
@@ -404,7 +404,7 @@ async fn what_the_maker_wrote_reaches_each_step_and_the_fixed_rules_stay() {
         let seen = std::sync::Mutex::new(String::new());
         let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.system; Ok(json!({ "choices": [], "notes": [] }).to_string()) });
         let _ = offer(&g, &plain("I look"), &m).await;
-        let _ = character_chat::memory::jot(&g, &plain("I look"), &m).await;
+        let _ = storyajar::memory::jot(&g, &plain("I look"), &m).await;
         (act_rules(&g, &replay(&g), None), seen.into_inner().unwrap())
     };
     let (told, counted) = said(romance(true)).await;
@@ -509,7 +509,7 @@ async fn someone_without_a_bond_is_asked_about_once_they_show_up() {
     let g = free(rich(), vec![see("Mara", ""), see("Rosa", "sister"), see("Otto", "")]);
     let seen = std::sync::Mutex::new(String::new());
     let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
-    let _ = character_chat::memory::jot(&g, &plain("I wave at Mara and Rosa"), &m).await;
+    let _ = storyajar::memory::jot(&g, &plain("I wave at Mara and Rosa"), &m).await;
     assert!(seen.lock().unwrap().contains("not written down yet: Mara. "));
 }
 #[tokio::test]
@@ -518,7 +518,7 @@ async fn an_old_bond_in_the_ledger_is_there_when_bonds_are_written() {
     let g = free(rich(), [vec![old], vec![plain("ok"); 6]].concat());
     let seen = std::sync::Mutex::new(String::new());
     let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
-    let _ = character_chat::memory::jot(&g, &plain("I wave at Mara"), &m).await;
+    let _ = storyajar::memory::jot(&g, &plain("I wave at Mara"), &m).await;
     let seen = seen.lock().unwrap();
     assert!(seen.contains("- Mara and the player became lovers") && !seen.contains("Otto"));
 }

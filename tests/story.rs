@@ -1,6 +1,6 @@
 //! The rules of a story and the flow of one turn.
 mod common;
-use character_chat::{memory::*, model::*, schema::*, server::epilogue, store, story::*, turn::*};
+use storyajar::{memory::*, model::*, schema::*, server::epilogue, store, story::*, turn::*};
 use common::*;
 use serde_json::json;
 

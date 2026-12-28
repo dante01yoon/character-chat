@@ -1,9 +1,9 @@
 [package]
-name = "character-chat"
+name = "storyajar"
 version = "0.1.0"
 edition = "2024"
 description = "A story chat engine and server"
-repository = "https://github.com/dante01yoon/character-chat"
+repository = "https://github.com/dante01yoon/storyajar"
 license = "AGPL-3.0-only"
 publish = false
 

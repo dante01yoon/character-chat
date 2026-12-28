@@ -8,11 +8,11 @@ A screen is not an adapter: anything that speaks the HTTP of [API.md](API.md) wi
 
 | You want | Start with |
 |---|---|
-| Claude, through the Claude Code you installed and signed in to. If `ANTHROPIC_API_KEY` is set, it is used and billed | `character-chat` |
-| your ChatGPT subscription | `MODEL=codex character-chat` |
-| a local model | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 character-chat` |
-| portraits from your ChatGPT subscription | `IMAGE=codex character-chat` |
-| portraits from your own command | `IMAGE_COMMAND="python3 my-image.py" character-chat` |
+| Claude, through the Claude Code you installed and signed in to. If `ANTHROPIC_API_KEY` is set, it is used and billed | `storyajar` |
+| your ChatGPT subscription | `MODEL=codex storyajar` |
+| a local model | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 storyajar` |
+| portraits from your ChatGPT subscription | `IMAGE=codex storyajar` |
+| portraits from your own command | `IMAGE_COMMAND="python3 my-image.py" storyajar` |
 
 Subscriptions work through Claude Code or Codex, which must be installed and logged in. Check that the terms of your plan allow what you do with it.
 
@@ -47,9 +47,9 @@ A model is exactly one of `claude`, `codex`, `url` (with `model`) or `command`.
 | `review` | Rereads the answer for new facts and who went where, and suggests actions | Runs after the answer |
 | `note` | Writes what to remember in the ledger | Runs after the answer |
 
-A smaller model isn't always faster. On the Korean island world, moving judge, review and note to Haiku 5.5 made the first letter take 9.5 seconds instead of 5.3 (four runs each, 2026-12-24). Compare with `character-chat eval` before and after.
+A smaller model isn't always faster. On the Korean island world, moving judge, review and note to Haiku 5.5 made the first letter take 9.5 seconds instead of 5.3 (four runs each, 2026-12-24). Compare with `storyajar eval` before and after.
 
-After any change run `character-chat doctor` (`--image` also draws one picture). It checks the contract. Whether the model plays well is what `character-chat eval letters` is for.
+After any change run `storyajar doctor` (`--image` also draws one picture). It checks the contract. Whether the model plays well is what `storyajar eval letters` is for.
 
 ## The model menu
 

@@ -2,12 +2,14 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg">
-  <img src="docs/media/logo-light.svg" width="88" alt="Character Chat logo: a door opening between two quotation brackets">
+  <img src="docs/media/logo-light.svg" width="88" alt="StoryAjar logo: a door opening between two quotation brackets">
 </picture>
 
-# Character Chat
+# StoryAjar
 
 **Step into a story and say anything. Any story, on the model you choose, in a screen you can redesign.**
+
+StoryAjar is an open source character chat engine. *Ajar* means slightly open, like the door in the logo.
 
 [Start playing](#start-playing) · [Choose a model](#choose-your-model) · [Change the screen](#change-the-screen) · [The goal](#the-goal-one-platform-for-stories)
 
@@ -57,7 +59,7 @@ Pick one of the suggested actions or write your own. Here is one whole turn:
 </tr>
 </table>
 
-These four pictures are ideas for stories, not stories in the box. The [stories you can play now](#stories-in-the-box) are further down. To make your own, describe it in a text file and run `character-chat make`, or write the JSON by hand. The world decides its own pace, what can fail and whether numbers exist at all. [WORLDS.md](docs/WORLDS.md) shows how.
+These four pictures are ideas for stories, not stories in the box. The [stories you can play now](#stories-in-the-box) are further down. To make your own, describe it in a text file and run `storyajar make`, or write the JSON by hand. The world decides its own pace, what can fail and whether numbers exist at all. [WORLDS.md](docs/WORLDS.md) shows how.
 
 ## What makes it different from a long prompt
 
@@ -72,10 +74,10 @@ These four pictures are ideas for stories, not stories in the box. The [stories 
 You need [Rust](https://rustup.rs) and one text model. By default that is [Claude Code](https://code.claude.com/docs), installed on this computer and signed in by you.
 
 ```sh
-git clone https://github.com/dante01yoon/character-chat.git
-cd character-chat
+git clone https://github.com/dante01yoon/storyajar.git
+cd storyajar
 cargo build --release
-./target/release/character-chat
+./target/release/storyajar
 ```
 
 1. Open <http://127.0.0.1:4317>.
@@ -90,13 +92,13 @@ You can enter as yourself, as one of the characters, or call characters to a pla
 
 | You have | Start with |
 |---|---|
-| a Claude subscription, through Claude Code | `./target/release/character-chat` |
+| a Claude subscription, through Claude Code | `./target/release/storyajar` |
 | an Anthropic API key | the same, with `ANTHROPIC_API_KEY` set. You pay per use |
-| a ChatGPT subscription, through Codex | `MODEL=codex ./target/release/character-chat` |
-| a local model in LM Studio, Ollama, llama.cpp or vLLM | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 ./target/release/character-chat` |
+| a ChatGPT subscription, through Codex | `MODEL=codex ./target/release/storyajar` |
+| a local model in LM Studio, Ollama, llama.cpp or vLLM | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 ./target/release/storyajar` |
 | another service that speaks the OpenAI API | the same, with its address in `MODEL_URL` and its key in `MODEL_KEY` |
 
-Then `./target/release/character-chat doctor` tells you whether the model keeps the contract. That is a check of the format. How well a model writes is for you to judge: the quality of local models over a whole story hasn't been measured. You can also give each job a different model. See [ADAPTERS.md](docs/ADAPTERS.md).
+Then `./target/release/storyajar doctor` tells you whether the model keeps the contract. That is a check of the format. How well a model writes is for you to judge: the quality of local models over a whole story hasn't been measured. You can also give each job a different model. See [ADAPTERS.md](docs/ADAPTERS.md).
 
 Each person signs in with their own account. This project never sees your login, and a key you set goes only to the service you set it for. Nobody may use the project to serve other people from one subscription: [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) ask for API keys there. It is not made or endorsed by Anthropic, OpenAI or Google.
 
@@ -114,7 +116,7 @@ The engine speaks plain HTTP, and a screen is only a web page. Here is the Engli
 That is [one HTML file](examples/visual-novel/index.html) of about 140 lines with no libraries. Play it:
 
 ```sh
-UI=examples/visual-novel ./target/release/character-chat
+UI=examples/visual-novel ./target/release/storyajar
 ```
 
 The smallest screen, [examples/mini-ui](examples/mini-ui/index.html), is 37 lines. Copy either one, or build your own with React, Vue or anything else that makes a web page. [API.md](docs/API.md) has every address, and the bundled screen uses nothing beyond it.
@@ -136,7 +138,7 @@ Each story opens with a page about its people and its first scene:
 
 <img src="docs/media/story.webp" width="100%" alt="The introduction page of My Captive Was the Grand Duke, with its cover, tags, a Start button, a summary and tips on how to enjoy it">
 
-Six more worlds in Korean are in `examples/ko`. Play them with `ROOT=examples/ko UI=ui ./target/release/character-chat`.
+Six more worlds in Korean are in `examples/ko`. Play them with `ROOT=examples/ko UI=ui ./target/release/storyajar`.
 
 ## The goal: one platform for stories
 
@@ -154,8 +156,8 @@ We want one platform where people publish stories and other people play them. Th
 The left column is already enough to share a story by hand:
 
 ```sh
-./target/release/character-chat export letters        # writes letters.zip
-./target/release/character-chat import letters.zip    # adds it to your worlds
+./target/release/storyajar export letters        # writes letters.zip
+./target/release/storyajar import letters.zip    # adds it to your worlds
 ```
 
 The buttons on the screen do the same. A world file holds its secrets, so whoever opens the zip can read them.
@@ -168,7 +170,7 @@ The buttons on the screen do the same. A world file holds its secrets, so whoeve
 | use another model, or a different one per job | a few lines of `chat.toml`, or a command in any language like [examples/adapter.py](examples/adapter.py) | [ADAPTERS.md](docs/ADAPTERS.md) |
 | draw portraits | a command that turns JSON into an image | [IMAGES.md](docs/IMAGES.md) |
 | store sessions elsewhere | the Rust trait `Storage` | [ADAPTERS.md](docs/ADAPTERS.md) |
-| make a world | a text file and `character-chat make`, or JSON by hand | [WORLDS.md](docs/WORLDS.md) |
+| make a world | a text file and `storyajar make`, or JSON by hand | [WORLDS.md](docs/WORLDS.md) |
 | make a genre | `rules.play` in the world: pace, choices, what can fail, what counts, whether events wait. Write only what differs | [WORLDS.md](docs/WORLDS.md#making-your-own-genre) |
 | translate a story | `world.<language>.json` next to the original | [WORLDS.md](docs/WORLDS.md#one-story-in-several-languages) |
 | add a language | a copy of the folder `src/prompts/en` | [WORLDS.md](docs/WORLDS.md#languages) |
@@ -177,7 +179,7 @@ The buttons on the screen do the same. A world file holds its secrets, so whoeve
 
 ```sh
 cargo test                                          # the rules, no model involved
-./target/release/character-chat eval letters        # a real model plays the world and is graded
+./target/release/storyajar eval letters        # a real model plays the world and is graded
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to send a change, [SECURITY.md](SECURITY.md) how to report a hole.

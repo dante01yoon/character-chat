@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Character Chat</title>
+<title>StoryAjar</title>
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="play.css">
 <style>
@@ -19,7 +19,7 @@
 <div id="backdrop" aria-hidden="true" hidden></div>
 <main>
   <section id="home">
-    <header class="site"><h1>Character Chat</h1>
+    <header class="site"><h1>StoryAjar</h1>
       <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option></select></label><button class="link" type="button" id="bring">Add a template</button></div></details>
       <input type="file" id="template" accept=".zip,application/zip" hidden></header>
     <p class="broken" id="bringError" role="alert"></p>
@@ -140,7 +140,7 @@ let homeY = 0; // coming back to the list keeps the place in it
 function show(name) {
   if (!$("home").hidden) homeY = scrollY;
   for (const id of ["home", "story", "begin", "talk", "curtain"]) $(id).hidden = id !== name;
-  document.body.toggleAttribute("data-wide", name === "home" || name === "story"); if (name !== "talk" && name !== "curtain") { document.body.removeAttribute("data-sheet"); document.title = t("Character Chat"); }
+  document.body.toggleAttribute("data-wide", name === "home" || name === "story"); if (name !== "talk" && name !== "curtain") { document.body.removeAttribute("data-sheet"); document.title = "StoryAjar"; }
   document.body.toggleAttribute("data-curtain", name === "curtain"); stage(name === "talk"); scrollTo(0, 0);
 }
 /** A world with a cover is played in the dark, with the place it is in behind the page, so that its pictures and the screen belong together. */

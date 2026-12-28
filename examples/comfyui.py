@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drawing command for a local ComfyUI with Z-Image Turbo (see docs/IMAGES.md).
 
-    IMAGE_COMMAND="python3 examples/comfyui.py" character-chat
+    IMAGE_COMMAND="python3 examples/comfyui.py" storyajar
 
 COMFYUI_URL   server address (default http://127.0.0.1:8188)
 COMFYUI_SEED  fixed seed (default: random)

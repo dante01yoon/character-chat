@@ -102,7 +102,7 @@ impl Model for Claude {
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
             static EMPTY: OnceLock<tempfile::TempDir> = OnceLock::new();
-            let empty = match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("character-chat-").tempdir()?; EMPTY.get_or_init(|| d) } };
+            let empty = match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("storyajar-").tempdir()?; EMPTY.get_or_init(|| d) } };
             let mut cmd = Command::new("claude");
             cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--system-prompt", &call.system, "--output-format", "stream-json", "--verbose", "--include-partial-messages"])
                 .current_dir(empty.path());
@@ -132,7 +132,7 @@ impl Model for Codex {
     fn efforts(&self) -> Vec<String> { levels() }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
-            let dir = tempfile::Builder::new().prefix("character-chat-").tempdir()?;
+            let dir = tempfile::Builder::new().prefix("storyajar-").tempdir()?;
             let (system, schema) = (dir.path().join("system.md"), dir.path().join("schema.json"));
             tokio::fs::write(&system, &call.system).await?;
             let mut cmd = Command::new("codex");

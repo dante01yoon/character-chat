@@ -2,7 +2,7 @@
 
 chat.toml:   [text]
              command = "python3 examples/adapter.py"
-Then check:  character-chat doctor
+Then check:  storyajar doctor
 """
 import json, subprocess, sys, tempfile
 

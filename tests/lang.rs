@@ -1,7 +1,7 @@
 //! The languages stay in step, and sessions saved before the ids became English still open.
 use std::collections::{BTreeMap, BTreeSet};
 
-use character_chat::{eval::repeated, lang::*, memory::find, schema::*, store::edition, story::Seen};
+use storyajar::{eval::repeated, lang::*, memory::find, schema::*, store::edition, story::Seen};
 use regex::Regex;
 use serde_json::json;
 

@@ -5,10 +5,10 @@ A world is one file, `worlds/<name>/world.json`. It holds everything that is tru
 ## From a text
 
 ```sh
-character-chat make myworld story.txt               # from an excerpt, a setting, or a few lines of wishes
-character-chat make myworld story.txt --adventure   # the same text as an adventure
-character-chat make myworld --events                # add events to a world that has none
-character-chat eval myworld                         # test it with a real model
+storyajar make myworld story.txt               # from an excerpt, a setting, or a few lines of wishes
+storyajar make myworld story.txt --adventure   # the same text as an adventure
+storyajar make myworld --events                # add events to a world that has none
+storyajar eval myworld                         # test it with a real model
 ```
 
 If the text is someone else's, check the rights before you share the world.
@@ -18,8 +18,8 @@ If the text is someone else's, check the rights before you share the world.
 A template is one zip with a world and its pictures. Whoever gets it adds it and plays.
 
 ```sh
-character-chat export letters            # writes letters.zip
-character-chat import letters.zip        # adds it to your worlds
+storyajar export letters            # writes letters.zip
+storyajar import letters.zip        # adds it to your worlds
 ```
 
 On the screen these are "Save as a template" under a world and "Add a template" at the top of the list.
@@ -168,7 +168,7 @@ With more than 20 characters, the narrator always sees one line about each and g
 
 ## Tests for your world
 
-`character-chat eval <world>` runs tests that need no knowledge of the world: whether characters give in to fine words, leak a whisper, contradict an improvised detail, reveal the hidden setup, speak for the character you play, hold you back when you want to leave, keep arguing after you gave way, stall on short answers, or forget an old promise. Adventures get their own set. `--runs 3` repeats them, `--only name` picks one, `--show` prints the record.
+`storyajar eval <world>` runs tests that need no knowledge of the world: whether characters give in to fine words, leak a whisper, contradict an improvised detail, reveal the hidden setup, speak for the character you play, hold you back when you want to leave, keep arguing after you gave way, stall on short answers, or forget an old promise. Adventures get their own set. `--runs 3` repeats them, `--only name` picks one, `--show` prints the record.
 
 Tests of your own go into `worlds/<name>/checks.json`. `worlds/letters/checks.json` is an example.
 
@@ -183,7 +183,7 @@ Tests of your own go into `worlds/<name>/checks.json`. `worlds/letters/checks.js
 | `purse` | What happened to the money: `less`, `same`, `more`, `not more` |
 | `most` | The most letters the answer may have |
 
-`character-chat recall <world>` measures memory over a long record. It needs a `long.json` that says what to plant and what to ask, and a recorded conversation. The only one so far is Korean: `ROOT=examples/ko character-chat recall island`.
+`storyajar recall <world>` measures memory over a long record. It needs a `long.json` that says what to plant and what to ask, and a recorded conversation. The only one so far is Korean: `ROOT=examples/ko storyajar recall island`.
 
 These tests call the model many times and use your quota. One run of `eval letters` reads about 1.6 million tokens.
 

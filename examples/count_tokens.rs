@@ -3,7 +3,7 @@
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::Result;
-use character_chat::{config::Choice, model::*, server::{Options, serve}, store::Files, turn::BUDGET};
+use storyajar::{config::Choice, model::*, server::{Options, serve}, store::Files, turn::BUDGET};
 use futures::future::BoxFuture;
 
 struct Counted(Claude);

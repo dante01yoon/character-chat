@@ -1,10 +1,10 @@
 use std::{path::{Path, PathBuf}, sync::Arc};
 
 use anyhow::{Context, Result, bail};
-use character_chat::{art, author, config, eval, model::*, pack, schema::World, server, store};
+use storyajar::{art, author, config, eval, model::*, pack, schema::World, server, store};
 use serde_json::{Value, json};
 
-const HELP: &str = "Usage: character-chat [command]
+const HELP: &str = "Usage: storyajar [command]
   serve                                     start the server (also the default)
   make <new name> <text file> [--adventure]   write a world from a text
   make <existing world> --events            add events to a world that has none
@@ -93,7 +93,7 @@ async fn make(root: &Path, id: Option<&str>, file: Option<&str>, adventure: bool
     if dir.join("world.json").exists() { bail!("Already exists: {}", dir.display()); }
     let w = author::make(&std::fs::read_to_string(file)?, adventure, &*model).await?;
     author::save(&dir, &w)?;
-    println!("Made \"{}\": {} characters, {} places, {} facts, {} events\nTest it: character-chat eval {id}", w.title, w.characters.len(), w.places.len(), w.facts.len(), w.events.len());
+    println!("Made \"{}\": {} characters, {} places, {} facts, {} events\nTest it: storyajar eval {id}", w.title, w.characters.len(), w.places.len(), w.facts.len(), w.events.len());
     Ok(())
 }
 

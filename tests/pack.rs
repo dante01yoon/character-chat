@@ -2,7 +2,7 @@
 mod common;
 use std::io::{Cursor, Write};
 
-use character_chat::{pack::*, store::worlds, turn::act_rules};
+use storyajar::{pack::*, store::worlds, turn::act_rules};
 use common::*;
 use serde_json::json;
 use zip::{ZipWriter, write::SimpleFileOptions};
@@ -58,6 +58,6 @@ fn a_note_reaches_whoever_plays_the_character_and_about_never_does() {
     w.characters[0].note = Some("Never laughs.".into());
     w.about = Some(serde_json::from_value(json!({ "author": "Somebody", "rating": "15+" })).unwrap());
     let g = on(w, vec![]);
-    let text = act_rules(&g, &character_chat::story::replay(&g), Some(&g.world.characters[0].id));
+    let text = act_rules(&g, &storyajar::story::replay(&g), Some(&g.world.characters[0].id));
     assert!(text.contains("Never laughs.") && !text.contains("Somebody"));
 }

@@ -42,7 +42,7 @@ worlds/letters/
 ## A drawing command
 
 ```sh
-IMAGE_COMMAND="python3 my-image.py" character-chat
+IMAGE_COMMAND="python3 my-image.py" storyajar
 ```
 
 | | Contract |

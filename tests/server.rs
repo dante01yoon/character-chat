@@ -3,7 +3,7 @@ mod common;
 use std::{path::Path, sync::{Arc, Mutex}};
 
 use anyhow::Result;
-use character_chat::{art::*, config::Choice, model::*, schema::*, server::{Options, serve}, store::*};
+use storyajar::{art::*, config::Choice, model::*, schema::*, server::{Options, serve}, store::*};
 use common::*;
 use futures::future::BoxFuture;
 use serde_json::{Value, json};
