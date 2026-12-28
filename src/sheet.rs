@@ -173,35 +173,41 @@ pub fn verdict(l: &Lang, r: &Ruling, s: &Sheet) -> String {
     format!("{}\n{how}{hurt}", l.say("verdict", &[("stat", &r.stat)]))
 }
 
+/// One thing that changed: in full for a list, and in short for a notice inside the story.
+pub struct Change { pub kind: &'static str, pub name: String, pub label: String, pub text: String, pub why: String, pub full: String }
+
 /// What lasts: abilities, limits, ranks, skills and moving values that changed, each with what made it happen.
-pub fn grown(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<String> {
-    let because = |name: &str, plain: &str| {
+pub fn grown(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<String> { lasting(l, a, b, t).into_iter().map(|x| x.full).collect() }
+pub fn lasting(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<Change> {
+    let why = |name: &str, plain: &str| {
         let why = t.and_then(|t| t.whys.iter().find(|x| x.name.trim() == name)).map_or("", |x| x.text.trim().trim_end_matches(['.', ',', ':', '。', '，', '、'])).chars().take(l.room(90)).collect::<String>();
-        let why = if why.is_empty() { plain.to_string() } else { why };
-        if why.is_empty() { why } else { l.say("why", &[("why", &why)]) }
+        if why.is_empty() { plain.to_string() } else { why }
     };
+    let new = |kind, name: &str, label: &str, text: String, why: String, full: String| Change { kind, name: name.into(), label: label.into(), text, full: if why.is_empty() { full } else { l.say("why", &[("why", &why)]) + &full }, why };
     let mut out = Vec::new();
-    for ((k, x), (_, y)) in a.stats.iter().zip(&b.stats) { if x != y { out.push(because(k, if t.is_some_and(|t| t.grows.iter().any(|x| &x.name == k)) { "" } else { l.word("practised") }) + &l.say("grew_stat", &[("name", k), ("by", &(y - x)), ("a", x), ("b", y)])); } }
+    for ((k, x), (_, y)) in a.stats.iter().zip(&b.stats) { if x != y { out.push(new("growth", k, l.word("notice_growth"), format!("{k} {x} → {y}"), why(k, if t.is_some_and(|t| t.grows.iter().any(|x| &x.name == k)) { "" } else { l.word("practised") }), l.say("grew_stat", &[("name", k), ("by", &(y - x)), ("a", x), ("b", y)]))); } }
     let limits = std::iter::once((l.word("body_name"), a.body_max, b.body_max)).chain(a.gauges.iter().zip(&b.gauges).map(|(x, y)| (x.id.as_str(), x.max, y.max)));
-    for (name, x, y) in limits { if x != y { out.push(because(name, "") + &l.say("grew_max", &[("name", &name), ("by", &(y - x)), ("a", &x), ("b", &y)])); } }
-    for (x, y) in a.traits.iter().zip(&b.traits) { if x != y { out.push(because(&y.name, "") + &if x.text.is_empty() { format!("{}: {}", y.name, y.text) } else { format!("{}: {} → {}", y.name, x.text, y.text) }); } }
-    for (x, y) in a.gauges.iter().zip(&b.gauges) { if y.moves && x.now != y.now { out.push(because(&y.id, "") + &format!("{} {} → {}", y.id, x.now, y.now)); } }
-    for x in b.skills.iter().filter(|x| !a.skills.contains(x)) { out.push(because(&x.name, "") + &l.say(if a.skills.iter().any(|y| y.name == x.name) { "grew_skill" } else { "new_skill" }, &[("what", &label(x))])); }
+    for (name, x, y) in limits { if x != y { out.push(new("growth", name, l.word("notice_growth"), l.say("notice_max", &[("name", &name), ("a", &x), ("b", &y)]), why(name, ""), l.say("grew_max", &[("name", &name), ("by", &(y - x)), ("a", &x), ("b", &y)]))); } }
+    for (x, y) in a.traits.iter().zip(&b.traits) { if x != y { out.push(new("growth", &y.name, &y.name, y.text.clone(), why(&y.name, ""), if x.text.is_empty() { format!("{}: {}", y.name, y.text) } else { format!("{}: {} → {}", y.name, x.text, y.text) })); } }
+    for (x, y) in a.gauges.iter().zip(&b.gauges) { if y.moves && x.now != y.now { out.push(new("gauge", &y.id, &y.id, format!("{} → {}", x.now, y.now), why(&y.id, ""), format!("{} {} → {}", y.id, x.now, y.now))); } }
+    for x in b.skills.iter().filter(|x| !a.skills.contains(x)) { out.push(new("skill", &x.name, l.word("notice_skill"), label(x), why(&x.name, ""), l.say(if a.skills.iter().any(|y| y.name == x.name) { "grew_skill" } else { "new_skill" }, &[("what", &label(x))]))); }
     out
 }
 /// The people who see the player differently than before, or for the first time.
 pub fn tied<'a>(a: &'a Sheet, b: &'a Sheet) -> impl Iterator<Item = &'a Tie> { b.ties.iter().filter(|t| !a.ties.contains(t)) }
 /// Turns the other differences between two moments into words for the screen.
-pub fn diff(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<String> {
+pub fn diff(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<String> { passing(l, r, a, b).into_iter().map(|x| x.full).collect() }
+pub fn passing(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<Change> {
+    let new = |kind, name: &str, label: &str, text: String, full: String| Change { kind, name: name.into(), label: label.into(), text, why: String::new(), full };
     let mut out = Vec::new();
-    if a.body != b.body && a.body_max == b.body_max { out.push(l.say("diff_body", &[("a", &a.body), ("b", &b.body)])); }
-    for (x, y) in a.gauges.iter().zip(&b.gauges) { if !y.moves && x.max == y.max && x.now != y.now { out.push(format!("{} {} → {}", x.id, x.now, y.now)); } }
-    if a.purse != b.purse { out.push(l.say(if b.purse > a.purse { "diff_gain" } else { "diff_spend" }, &[("what", &money(l, r, (b.purse - a.purse).abs()))])); }
+    if a.body != b.body && a.body_max == b.body_max { out.push(new("body", l.word("body_name"), l.word("body_name"), format!("{} → {}", a.body, b.body), l.say("diff_body", &[("a", &a.body), ("b", &b.body)]))); }
+    for (x, y) in a.gauges.iter().zip(&b.gauges) { if !y.moves && x.max == y.max && x.now != y.now { out.push(new("gauge", &y.id, &y.id, format!("{} → {}", x.now, y.now), format!("{} {} → {}", x.id, x.now, y.now))); } }
+    if a.purse != b.purse { let (more, sum) = (b.purse > a.purse, money(l, r, (b.purse - a.purse).abs())); out.push(new("money", "", l.word("notice_money"), format!("{}{sum}", if more { '+' } else { '−' }), l.say(if more { "diff_gain" } else { "diff_spend" }, &[("what", &sum)]))); }
     let have = |s: &Sheet, name: &str| s.items.iter().find(|x| x.name == name).map_or(0, |x| x.count);
-    for i in &b.items { let had = have(a, &i.name); if i.count > had { out.push(l.say("diff_gain", &[("what", &count(l, &i.name, i.count - had))])); } }
-    for i in &a.items { let has = have(b, &i.name); if has < i.count { out.push(l.say("diff_lose", &[("what", &count(l, &i.name, i.count - has))])); } }
-    out.extend(tied(a, b).map(|t| format!("{}: {}", t.who, t.full())));
-    out.extend(b.goals.iter().filter(|g| !a.goals.contains(g)).map(|g| l.say("diff_goal", &[("what", g)])));
-    out.extend(a.goals.iter().filter(|g| !b.goals.contains(g)).map(|g| l.say("diff_done", &[("what", g)])));
+    for i in &b.items { let had = have(a, &i.name); if i.count > had { let what = count(l, &i.name, i.count - had); out.push(new("item", &i.name, l.word("notice_item"), what.clone(), l.say("diff_gain", &[("what", &what)]))); } }
+    for i in &a.items { let has = have(b, &i.name); if has < i.count { let what = count(l, &i.name, i.count - has); out.push(new("loss", &i.name, l.word("notice_loss"), what.clone(), l.say("diff_lose", &[("what", &what)]))); } }
+    out.extend(tied(a, b).map(|t| new("tie", &t.who, &t.who, t.full(), format!("{}: {}", t.who, t.full()))));
+    out.extend(b.goals.iter().filter(|g| !a.goals.contains(g)).map(|g| new("goal", g, l.word("notice_goal"), g.clone(), l.say("diff_goal", &[("what", g)]))));
+    out.extend(a.goals.iter().filter(|g| !b.goals.contains(g)).map(|g| new("ended", g, l.word("notice_ended"), g.clone(), l.say("diff_done", &[("what", g)]))));
     out
 }

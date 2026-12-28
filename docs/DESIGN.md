@@ -76,6 +76,7 @@ With Claude Opus 5.6, December 2026.
 | `turn.rs` | the order of a turn |
 | `memory.rs` | budget, ledger, search |
 | `sheet.rs` | dice, time, money, belongings |
+| `notice.rs` | what changed in a turn, and after which paragraph |
 | `lang.rs`, `prompts/` | every word a model or a player reads |
 | `model.rs`, `art.rs`, `store.rs`, `config.rs` | adapters |
 | `server.rs` | HTTP |

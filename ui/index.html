@@ -374,9 +374,10 @@ $("beginForm").onsubmit = async e => {
 function picture(src, alt, cls = "face") {
   const i = el("img", cls); i.loading = "lazy"; i.src = src; i.alt = alt; i.onerror = () => i.remove(); i.classList.toggle("wide", !!session?.cover); i.onload = () => i.classList.toggle("wide", i.naturalWidth > i.naturalHeight * 1.2); return i; // a world with a cover has wide pictures, so the room is kept before they load
 }
-function say(text, of = session) {
+/** `notes` are the notices to put between the paragraphs. */
+function say(text, of = session, notes = []) {
   const box = el("div", "say");
-  for (const part of text.split("\n").filter(x => x.trim())) {
+  text.split("\n").filter(x => x.trim()).forEach((part, i) => {
     const act = part.trim().match(/^[(（]([^()（）]*)[)）]\s*(.*)$/s), voice = part.trim().match(/^([^|｜"“]{1,40}?)\s*[|｜]\s*(.+)$/s);
     if (act) { box.append(el("span", "act", act[1])); if (act[2]) box.append(el("span", "", act[2]), "\n"); }
     else if (voice) {
@@ -385,8 +386,14 @@ function say(text, of = session) {
       if (face && met.get(name) !== face) { met.set(name, face); p.append(picture(face, name)); }
       p.append(el("b", "", name), el("span", "", voice[2])); box.append(p);
     } else box.append(el("p", "", part));
-  }
+    box.append(...chips(notes.filter(n => n.after === i)));
+  });
   return box;
+}
+/** What the code counted, said in colour and in words. A new act is a heading rather than a chip. */
+function chips(notes) {
+  const box = el("p", "notices"); box.append(...notes.map(n => { const x = el("span", "notice"); x.dataset.kind = n.kind; x.append(el("b", "", n.label), ` ${n.text}`); return x; }));
+  return notes.length ? [box] : [];
 }
 function choices() {
   const box = $("choices"), on = !busy && cut === null && !pending, list = on ? (session.ended ? [[t("I come back to this place"), () => send(`(${t("I come back to this place")})`)], [t("Choose another story"), leave]] : session.choices.map(c => [c, () => send(c), true])) : [];
@@ -406,19 +413,19 @@ let met = new Map(); // name -> the picture last shown. In the narrator's text a
 let faced = null; // a face is shown only when the speaker changes
 /** In an adventure the narrator shows how something came to light, so the note about it waits until after the scene. */
 const inOrder = lines => session.sheet ? [...lines.filter(l => !l.fact), ...lines.filter(l => l.fact)] : lines;
-function lineRow(l) {
+function lineRow(l, notes) {
   if (l.fact) return row("note", t("Found"), el("div", "say", l.text));
-  const body = say(l.text);
+  const body = say(l.text, session, notes);
   if (l.portrait && l.speaker !== faced) body.prepend(picture(l.portrait, l.name));
   if (l.speaker !== null) faced = l.speaker;
   return row("", l.speaker === null ? "" : l.name, body);
 }
-/** What happened in a turn, after the story of it: how the try went, what grew and why, and the rest in small print. */
-const told = r => el("p", "ruled", `${r.stat}: ${t({ easy: "It was an easy thing to do.", normal: "It was within reach.", hard: "It was a hard thing to do.", reckless: "It was close to impossible." }[r.difficulty])} ${t({ great: "It went even better than hoped.", success: "It worked.", cost: "It worked, at a price.", fail: "It failed and made things worse." }[r.tier])}`);
-function after(turn) {
-  const box = el("div"); if (turn.ruling) box.append(told(turn.ruling));
-  if (turn.growth?.length) { const u = listed(turn.growth); u.className = "growth"; box.append(u); }
-  if (turn.changes?.length) box.append(listed(turn.changes));
+const small = n => n.kind === "tie" || n.kind === "ended" || n.why;
+/** Under the story of a turn: the notices that found no place in it, and in small print who feels differently and why things grew. */
+function after(notes) {
+  const box = el("div"), rest = notes.filter(small);
+  box.append(...chips(notes.filter(n => n.line === null && n.kind !== "act" && n.kind !== "tie" && n.kind !== "ended")));
+  if (rest.length) box.append(listed(rest.map(n => n.why ? `${n.label} ${n.text}: ${n.why}` : `${n.label}: ${n.text}`)));
   return box.children.length ? [row("change", "", box)] : [];
 }
 function state() {
@@ -445,13 +452,14 @@ function draw(next) {
     if (i < from) return;
     const first = list.length;
     const box = mine(turn.player, () => { cut = i; $("input").value = turn.player; note(); draw(); $("input").focus(); });
-    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(turn.act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : []), ...inOrder(turn.lines).map(lineRow), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...(turn.crisis ? [row(`crisis ${turn.crisis.how}`, "", el("p", "", t({ began: "Emergency: {title}", met: "You got past it: {title}", lost: "Too late: {title}" }[turn.crisis.how], turn.crisis)))] : []), ...after(turn));
+    const notes = settling && i === shown.length - 1 ? [] : turn.notices, act = turn.act && !settling && !notes.some(n => n.kind === "act" && n.line !== null);
+    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : []), ...inOrder(turn.lines).map(l => lineRow(l, notes.filter(n => n.line === turn.lines.indexOf(l) && n.kind !== "ended"))), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...after(notes));
     list.slice(first).forEach((li, k) => (li.dataset.at = `${i}.${k}`));
   });
   if (pending) {
     met = new Map();
     const now = session.sheet ? pending.lines.filter(l => !l.fact) : pending.lines;
-    list.push(row("mine", session.me?.name ?? t("Me"), mine(pending.text)), ...now.map(lineRow));
+    list.push(row("mine", session.me?.name ?? t("Me"), mine(pending.text)), ...(pending.scene ? [row("scene", "", picture(pending.scene, "", "view"))] : []), ...now.map(l => lineRow(l)));
     if (!now.at(-1)?.text || now.at(-1).fact) list.push(row("wait", "", el("div", "say", t("Waiting for an answer"))));
   }
   if (session.ended && !pending && cut === null) list.push(row("end", "", el("p", "say", t("The end"))));
@@ -470,6 +478,15 @@ function draw(next) {
   $("facts").replaceChildren(...(facts.length ? facts : [el("li", "", t("Nothing yet. What you find by looking around or asking gathers here."))]));
   $("rewound").hidden = cut === null; $("rewoundText").textContent = cut === null ? "" : t("Turns rewound: {n}. Sending something new makes it final.", { n: session.turns.length - cut });
   $("send").disabled = busy; $("end").disabled = busy;
+}
+let settling = false; // the answer is written, but what it changed isn't counted yet
+/** Draws the finished answer without moving the paragraph being read. */
+function steady(next) {
+  const all = () => [...document.querySelectorAll("#script .say > :not(.notices)")], x = all().find(x => x.getBoundingClientRect().bottom > 60), text = x?.textContent, top = x?.getBoundingClientRect().top;
+  draw(next); const now = x && all().findLast(x => x.textContent === text); if (!now) return;
+  const y = now.getBoundingClientRect().top + scrollY - top, box = $("script"), short = y + innerHeight - document.documentElement.scrollHeight;
+  if (short > 0) box.style.paddingBottom = `${parseFloat(getComputedStyle(box).paddingBottom) + short}px`;
+  scrollTo(0, y);
 }
 /** While an answer is short, empty space below lets what was sent reach the top of the screen. */
 function room() {
@@ -508,7 +525,7 @@ async function send(picked) {
 }
 /** Shows an answer while it is being made. If the connection breaks or the page was reloaded, it is picked up again, because the server goes on without us. */
 async function listen(text, after, whole, was, ask) {
-  const resumed = busy; busy = true; cut = null; note(); session = { ...whole, turns: whole.turns.slice(0, after) }; pending = { text, lines: [] }; draw(); if (!resumed) toLast();
+  const resumed = busy; busy = true; settling = false; cut = null; note(); session = { ...whole, turns: whole.turns.slice(0, after) }; pending = { text, lines: [] }; draw(); if (!resumed) toLast();
   let done = false, reached = false;
   const failed = why => { busy = false; pending = null; session = whole; cut = was; $("input").value ||= text; note(why); draw(); down(); };
   const again = async () => {
@@ -533,15 +550,16 @@ async function listen(text, after, whole, was, ask) {
       for (const x of rows) {
         const e = JSON.parse(x);
         if (e.type === "found") pending.lines.push(...e.facts.map(f => ({ speaker: null, text: f.text, fact: f.id })));
+        if (e.type === "scene") pending.scene = e.scene;
         if (e.type === "speaker") pending.lines.push({ speaker: e.speaker, name: e.name, portrait: e.portrait, text: "" });
         if (e.type === "text") pending.lines.at(-1).text += e.text;
         if (e.type === "error") return failed(e.message);
-        if (e.type === "done") { done = true; busy = false; pending = null; $("input").value ||= e.rest; note("", !!e.rest); $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); draw(e.session); if (!touch.matches) $("input").focus({ preventScroll: true }); }
-        else if (e.type === "session") { if (session.id === e.session.id && !busy && cut === null) draw(e.session); }
+        if (e.type === "done") { done = true; busy = false; pending = null; settling = !!e.session.sheet; $("input").value ||= e.rest; note("", !!e.rest); $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); steady(e.session); if (!touch.matches) $("input").focus({ preventScroll: true }); }
+        else if (e.type === "session") { if (session.id === e.session.id && !busy) { settling = false; if (cut === null) steady(e.session); } }
         else draw();
       }
     }
-    if (!done) await again();
+    if (!done) await again(); else if (settling && !busy && session.id === whole.id) { settling = false; steady(); }
   } catch (e) { if (!done) await (reached ? again() : failed(e.message)); }
 }
 $("form").onsubmit = e => { e.preventDefault(); send(); };
@@ -551,7 +569,7 @@ $("undo").onclick = () => { cut = null; $("input").value = ""; draw(); };
 $("menu").onclick = e => { if (e.target.closest("button")) $("menu").open = false; };
 document.querySelectorAll("[data-home]").forEach(b => (b.onclick = leave));
 async function open(id) {
-  cut = null; note(); const now = await api("sessions/" + id), last = JSON.parse(localStorage.getItem("read:" + id) ?? "{}"), was = last.n === now.turns.length ? last : {}; // an answer that came meanwhile is shown instead
+  cut = null; settling = false; note(); const now = await api("sessions/" + id), last = JSON.parse(localStorage.getItem("read:" + id) ?? "{}"), was = last.n === now.turns.length ? last : {}; // an answer that came meanwhile is shown instead
   localStorage.setItem("last", id);
   from = Math.max(0, Math.min(now.turns.length - PAGE, was.at ? parseInt(was.at) - 2 : Infinity)); draw(now); show("talk");
   const place = () => {

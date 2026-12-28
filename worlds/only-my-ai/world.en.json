@@ -34,122 +34,146 @@
   {
    "id": "office",
    "name": "Streetcorner Soft Office",
-   "text": "Second floor of an old commercial building. Six desks, one potted plant, and an air conditioner that breathes like a person. On the big wall screen, a row of green lights shows whether the app is running okay. In the evening the market lights come in through the window."
+   "text": "Second floor of an old commercial building. Six desks, one potted plant, and an air conditioner that breathes like a person. On the big wall screen, a row of green lights shows whether the app is running okay. In the evening the market lights come in through the window.",
+   "sight": "Six desks stand in two rows, so close that a chair pushed back bumps the one behind. Green dots glow on the big wall screen, and the air conditioner swells and fades. The window is right over the market, with its awnings below and the bargaining coming up."
   },
   {
    "id": "meeting",
    "name": "Meeting Room",
-   "text": "A small room with half-erased scribbles on its glass walls. One of the chairs tilts when you sit in it. Everyone outside can hear every word of every fight."
+   "text": "A small room with half-erased scribbles on its glass walls. One of the chairs tilts when you sit in it. Everyone outside can hear every word of every fight.",
+   "sight": "One round table and four chairs fill the room. Half-wiped arrows and numbers remain on the glass wall, and the people in the office show between them. A shaded lamp hangs low over the table, easy to hit when standing up."
   },
   {
    "id": "basement",
    "name": "Basement Storeroom",
-   "text": "Under the old commercial building. The company servers hum away on a beat-up rack, and in the corner a single yellowed computer runs all by itself, wearing a sticker that says DO NOT TURN OFF. Noh Sanggu keeps his chair and his paper logbook down here."
+   "text": "Under the old commercial building. The company servers hum away on a beat-up rack, and in the corner a single yellowed computer runs all by itself, wearing a sticker that says DO NOT TURN OFF. Noh Sanggu keeps his chair and his paper logbook down here.",
+   "sight": "A concrete room with no window. Green lights blink on the racked servers, and the fans make people raise their voices a little. Pipes cross the ceiling, and a yellowed old computer and a lamp sit on a desk in the corner. The air is dry and smells of warm dust."
   },
   {
    "id": "rooftop",
    "name": "The Rooftop",
-   "text": "A water tank, a low wooden platform to sit on, and some potted chili peppers nobody admits to growing. It looks down on the market alley. Whatever people couldn't say in the meeting room, they usually say up here."
+   "text": "A water tank, a low wooden platform to sit on, and some potted chili peppers nobody admits to growing. It looks down on the market alley. Whatever people couldn't say in the meeting room, they usually say up here.",
+   "sight": "A water tank and a low wooden platform stand on the green-painted roof, with pots of chili plants along the railing. The railing comes to the chest, and beyond it lie market awnings and power lines. There is wind, and any paper not held down is gone."
   },
   {
    "id": "market",
    "name": "Dalmuri Market",
-   "text": "Forty-three shops packed along an alley under a canvas roof. When the app is slow, the merchants don't call the office. They come over in person."
+   "text": "Forty-three shops packed along an alley under a canvas roof. When the app is slow, the merchants don't call the office. They come over in person.",
+   "sight": "A long lane, just wide enough for three to squeeze past, runs under awnings that meet overhead. Stalls spill into the walkway beneath a tangle of bulbs and wires. The floor shines with water, and every few steps the smell changes from fish to sesame oil to frying."
   },
   {
    "id": "jeotgal",
    "name": "Sunja's Jeotgal",
-   "text": "A shop in the dead center of the market that sells jeotgal, salted seafood by the tub. It's also where the secretary of the merchants' association is based, so all the alley's news passes through here. Her reading glasses and tab notebook are always within arm's reach."
+   "text": "A shop in the dead center of the market that sells jeotgal, salted seafood by the tub. It's also where the secretary of the merchants' association is based, so all the alley's news passes through here. Her reading glasses and tab notebook are always within arm's reach.",
+   "sight": "In a shop a few steps across, basins of salted seafood rise in tiers, and crocks crowd the wall shelves. A low stool sits right under the bulb, with a notebook and a magnifying glass beside it. The salt smell is strong and stays in clothes."
   },
   {
    "id": "snack",
    "name": "Late-Night Snack Bar",
-   "text": "A cheap-eats joint on the first floor of the old commercial building, open until four in the morning. Put a cup of hot fish cake broth in front of people getting off overtime and they start talking."
+   "text": "A cheap-eats joint on the first floor of the old commercial building, open until four in the morning. Put a cup of hot fish cake broth in front of people getting off overtime and they start talking.",
+   "sight": "Steam from the fish-cake pot fogs the glass door. A few round stools stand close at a narrow counter with a pan of rice cakes and baskets of fritters, and elbows touch. Green plates and steel cups are stacked within reach."
   },
   {
    "id": "home",
    "name": "Your Room",
-   "text": "A few bus stops from work. There's bedding and a small desk. Open your laptop and Blink wanders around the desktop, the wooden one. A good place to study alone or get a full night's sleep."
+   "text": "A few bus stops from work. There's bedding and a small desk. Open your laptop and Blink wanders around the desktop, the wooden one. A good place to study alone or get a full night's sleep.",
+   "sight": "With the bed and a low desk in place, the floor has room for one person to sit. A laptop is on the desk, and beyond the roofs outside the window the lights of a tower show. The wall is thin, and the neighbor's tap can be heard."
   },
   {
    "id": "hall",
    "name": "Community Center Auditorium",
-   "text": "Where the market merchants and the people from the district office get together. Presentations and public demos happen here. Every so often the microphone lets out a squeal."
+   "text": "Where the market merchants and the people from the district office get together. Presentations and public demos happen here. Every so often the microphone lets out a squeal.",
+   "sight": "Hundreds of folding chairs face a stage with worn curtains, a large screen and one microphone. The ceiling is high, voices echo, and a dragged chair is very loud. From under the stage lights, faces past the second row are hard to see."
   },
   {
    "id": "taeryung",
    "name": "Taeryung Systems",
-   "text": "Thirty-eight stories on the riverbank. Every floor is quiet and the coffee is free. Visitors wear badges around their necks, and the elevator button for the basement doesn't light up."
+   "text": "Thirty-eight stories on the riverbank. Every floor is quiet and the coffee is free. Visitors wear badges around their necks, and the elevator button for the basement doesn't light up.",
+   "sight": "A revolving door opens into a bright lobby three floors high. The stone floor is polished to a shine, and four badge gates close off the inside. The river shows through the glass, and for all the people there is only the sound of shoes and the elevator chime."
   },
   {
    "id": "icehouse",
    "name": "The Icehouse",
-   "text": "An empty storehouse at the far end of Dalmuri Market. They used to freeze crates of fish here, so the walls are thick and it stays cool even in summer. If you start your own company, this is your first office. The door sticks. Give it a kick and it opens."
+   "text": "An empty storehouse at the far end of Dalmuri Market. They used to freeze crates of fish here, so the walls are thick and it stays cool even in summer. If you start your own company, this is your first office. The door sticks. Give it a kick and it opens.",
+   "sight": "Behind a thick iron door that takes a shoulder to open is a concrete room with no window. The walls keep nearly all sound out, and voices echo a little. There is a drain in the floor, and a faint smell of fish has never left."
   },
   {
    "id": "tae-basement",
    "name": "Taeryung Basement Archive",
-   "text": "The very bottom of the Taeryung building. The elevator only goes down there with an authorized badge. Shelves of old files stand in rows, and from behind a glass door at the back comes the sound of machines running."
+   "text": "The very bottom of the Taeryung building. The elevator only goes down there with an authorized badge. Shelves of old files stand in rows, and from behind a glass door at the back comes the sound of machines running.",
+   "sight": "Gray steel shelves reach the ceiling, and the aisles between them fit one person. The overhead lights come on only in the row being walked and go off again. It smells of old paper, and at the end of the aisle are a desk and a glass door."
   },
   {
    "id": "haram-home",
    "name": "Haram's Place",
-   "text": "Third floor of an old walk-up apartment building. The shoes by the door are lined up neatly, and a chart on the fridge lists which medicine to take and when. Haram lives here with his mother, just the two of them."
+   "text": "Third floor of an old walk-up apartment building. The shoes by the door are lined up neatly, and a chart on the fridge lists which medicine to take and when. Haram lives here with his mother, just the two of them.",
+   "sight": "The front door opens straight into the kitchen, where a table for two sits against the refrigerator. A medicine timetable and notes are held to its door with magnets. Even the top of the shoe cabinet is wiped clean, and neighbors can be heard on the stairs."
   },
   {
    "id": "nairobi",
    "name": "Kinu Market, Nairobi",
-   "text": "A huge market, more than a thousand shops packed together under tin roofs. The power goes out once or twice a day. Merchants hand over the goods first, write it down in a notebook, and settle up on market day."
+   "text": "A huge market, more than a thousand shops packed together under tin roofs. The power goes out once or twice a day. Merchants hand over the goods first, write it down in a notebook, and settle up on market day.",
+   "sight": "Cloth, fruit and sacks are piled shoulder high on both sides of a lane whose tin eaves meet overhead. Where light gets through it falls in stripes on the dirt, and cart men shout for room. Roasting peanuts and diesel smell together, and the shops' radios play over one another."
   },
   {
    "id": "nairobi-yard",
    "name": "Amani's Grandmother's Yard",
-   "text": "A dirt yard in the back alleys of Kinu Market. There are low chairs and a charcoal stove under the tin eaves, and in the evening the whole family and the neighbors gather here to eat."
+   "text": "A dirt yard in the back alleys of Kinu Market. There are low chairs and a charcoal stove under the tin eaves, and in the evening the whole family and the neighbors gather here to eat.",
+   "sight": "Turquoise and yellow walls close in a yard of packed red earth. A charcoal stove and low chairs stand under the eaves, and people duck beneath the washing to cross. A bicycle leans on the wall, and a string of bulbs runs along the roof edge."
   },
   {
    "id": "nairobi-clinic",
    "name": "The Hospital above Kinu Market",
-   "text": "The pharmacy of the hospital on the hill above Kinu Market. The little clinic at the edge of the market is part of the hospital too. Tall medicine cabinets rise behind a wooden counter, and the window looks down on the market's tin roofs."
+   "text": "The pharmacy of the hospital on the hill above Kinu Market. The little clinic at the edge of the market is part of the hospital too. Tall medicine cabinets rise behind a wooden counter, and the window looks down on the market's tin roofs.",
+   "sight": "A wooden counter long enough for three people divides the room, and behind it the medicine cabinets reach the ceiling. The top shelves need a ladder. It smells of disinfectant, and the market's tin roofs spread out below the window."
   },
   {
    "id": "singapore",
    "name": "World Tech Championship Arena, Singapore",
-   "text": "A gigantic glass exhibition hall by the sea. Every country has a workstation flying its flag, and a giant screen counts down the time left. The stands seat twenty thousand."
+   "text": "A gigantic glass exhibition hall by the sea. Every country has a workstation flying its flag, and a giant screen counts down the time left. The stands seat twenty thousand.",
+   "sight": "Under a glass roof, workbenches stand in bays across a floor the size of a football field, each bay with its country's flag. Tiers of seats rise on all sides, and stamping feet carry down into the floor. The big screen ahead shows the time left, and cold air blows down on the neck."
   },
   {
    "id": "sanfran",
    "name": "Orbane Headquarters, San Francisco",
-   "text": "A low, wide building on a foggy hill. One entire wall is a map of the world, and every light on it is a city. The employees go around barefoot and keep their voices down."
+   "text": "A low, wide building on a foggy hill. One entire wall is a map of the world, and every light on it is a city. The employees go around barefoot and keep their voices down.",
+   "sight": "One whole wall of the lobby is a dark map of the world with a small light for each city. Low sofas stand far apart on a wide wood floor, and through the glass walls the streets drop away downhill. Many people go without shoes, and no one's steps are heard."
   },
   {
    "id": "war-room",
    "name": "The War Room",
-   "text": "A place that exists only when the world has stopped. Phones and a clock for every country line up under fluorescent lights, and each wall screen shows a tired face from a different country. Cables and empty cups litter the floor."
+   "text": "A place that exists only when the world has stopped. Phones and a clock for every country line up under fluorescent lights, and each wall screen shows a tired face from a different country. Cables and empty cups litter the floor.",
+   "sight": "Desks have been shoved together under fluorescent light, two or three telephones to each. Clocks labeled by country and a row of screens line the wall, and the floor is so full of cables and paper cups that people watch their feet. Phones and several languages go at once."
   },
   {
    "id": "geneva",
    "name": "Geneva International Assembly Hall",
-   "text": "An assembly hall with the nameplates of sixty nations set out under a domed ceiling. In the middle is one small desk with a microphone and a glass of water. The lights are on behind the glass of the interpreters' booths."
+   "text": "An assembly hall with the nameplates of sixty nations set out under a domed ceiling. In the middle is one small desk with a microphone and a glass of water. The lights are on behind the glass of the interpreters' booths.",
+   "sight": "Beneath a domed ceiling, desks move back in ring after ring, each seat with a country's nameplate and a glass of water. One small desk with a microphone stands alone on the floor in the center. The lake shows through high windows, and even a cleared throat echoes in the dome."
   },
   {
    "id": "cafe",
    "name": "The All-Nighter Workspace",
-   "text": "A 24-hour coworking space on the third floor of a building across from the market. People who work alone keep a light on in every cubicle. The coffee is free and tastes like it. Freelance gigs go up on the bulletin board on scraps of paper."
+   "text": "A 24-hour coworking space on the third floor of a building across from the market. People who work alone keep a light on in every cubicle. The coffee is free and tastes like it. Freelance gigs go up on the bulletin board on scraps of paper.",
+   "sight": "Chest-high partitions divide the desks, each with its own lamp, and with the ceiling lights off only the occupied places are bright. A coffee machine and a notice board stand by the door, and the big window looks across to the market. Apart from keys and the coffee machine it is quiet."
   },
   {
    "id": "lab",
    "name": "Hanbitgol University Intelligence Lab",
-   "text": "Fourth floor of the old engineering building on the hill. The blackboard has equations marked DO NOT ERASE, and a ramyeon pot shares the windowsill with a cactus. On the bookcase at the back, old research notebooks are shelved by year."
+   "text": "Fourth floor of the old engineering building on the hill. The blackboard has equations marked DO NOT ERASE, and a ramyeon pot shares the windowsill with a cactus. On the bookcase at the back, old research notebooks are shelved by year.",
+   "sight": "A blackboard takes up one wall, dense with formulas, with DO NOT ERASE along the edge. Opened machines and wires cover the bench, leaving room for a single laptop. A ramen pot and a cactus sit on the windowsill, and it smells of chalk and solder."
   },
   {
    "id": "den",
    "name": "The Empty Nest Arcade",
-   "text": "A shuttered basement video arcade. Hackers meet here at desks set up between the dead game cabinets. They go by handles only, and phones go in the fridge on the way in."
+   "text": "A shuttered basement video arcade. Hackers meet here at desks set up between the dead game cabinets. They go by handles only, and phones go in the fridge on the way in.",
+   "sight": "In a low basement, dead arcade cabinets stand in rows like walls, with desks and screens wedged between them. The green text on the screens is the only light and shows just the lower half of each face. A white refrigerator is by the door, and the floor is sticky from old spills."
   },
   {
    "id": "newcity",
    "name": "A Rented Room in a Strange City",
-   "text": "A small room in whatever city you picked when you emigrated. Streetcars go by outside the window, and the kitchen is shared. The name on your mailbox is yours, spelled slightly wrong."
+   "text": "A small room in whatever city you picked when you emigrated. Streetcars go by outside the window, and the kitchen is shared. The name on your mailbox is yours, spelled slightly wrong.",
+   "sight": "A small room with a bed, a desk and a suitcase not yet fully unpacked. A map of the city is on the wall, and the window glass shakes when a tram passes right below. From the shared kitchen beyond the door come unfamiliar words and unfamiliar spices."
   },
   {
    "id": "elsewhere",
