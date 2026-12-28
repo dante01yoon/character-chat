@@ -141,6 +141,9 @@ pub struct Place {
     pub id: String,
     pub name: String,
     pub text: String,
+    /// What one sees, hears and smells on walking in, in two or three sentences: the lie of the place, light, sounds, what is underfoot and within reach. True at any hour and in any season. No secrets
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sight: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -205,7 +208,12 @@ pub struct Play {
     /// true if nothing new begins after the last act. false if a player who plays on past the ending gets a new act made from what they left open
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub ends: bool,
+    /// Words of this world's own at the head of the notices in the story, by kind, like "goal" → "Quest"
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub labels: BTreeMap<String, String>,
 }
+/// The kinds of notices whose heading a world can put in its own words.
+pub const LABELS: [&str; 9] = ["goal", "done", "money", "item", "loss", "growth", "skill", "mark", "ruling"];
 
 /// A standing told in words instead of a number, like a rank or a guild.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -413,6 +421,7 @@ impl World {
             if r.coins.last().is_some_and(|c| c.worth != 1) || r.coins.windows(2).any(|w| w[0].worth <= w[1].worth) || r.coins.iter().any(|c| c.worth > 1_000_000_000) { bad.push("rules.coins must go from largest to smallest, and the last one must have worth 1".into()); }
             if r.stats.iter().any(|s| s.even.is_some_and(|n| !(1..=100).contains(&n))) || r.gauges.iter().any(|x| x.max.map_or(!(1..=10_000).contains(&x.start), |m| !(1..=10_000).contains(&m) || !(0..=m).contains(&x.start))) { bad.push("in rules, even is 1 to 100, gauges start at 1 to 10000, and a gauge with max starts between 0 and max".into()); }
             if let Some(p) = &r.play && [&p.tell, &p.choices, &p.rolls, &p.counts].into_iter().flatten().any(|x| x.trim().is_empty() || x.chars().count() > self.lang().room(4000)) { bad.push(format!("each text in rules.play has 1 to {} letters. Leave a field out to keep the default", self.lang().room(4000))); }
+            if let Some(p) = &r.play && p.labels.iter().any(|(k, v)| !LABELS.contains(&k.as_str()) || v.trim().is_empty() || v.chars().count() > self.lang().room(12)) { bad.push(format!("rules.play.labels takes {}, each with 1 to {} letters", LABELS.join(", "), self.lang().room(12))); }
             if r.gauges.iter().any(|x| r.stats.iter().any(|s| s.id == x.id) || x.id == self.lang().word("body_name")) { bad.push("in rules, a gauge can't share its name with a stat or the body".into()); }
             if !(0..=1_000_000_000_000).contains(&r.purse) { bad.push("rules.purse can't be negative".into()); }
         }
@@ -480,13 +489,13 @@ pub struct Recall {
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Difficulty {
-    #[serde(rename = "easy", alias = "쉬움", alias = "容易")]
+    #[serde(rename = "easy", alias = "쉬움", alias = "容易", alias = "易しい")]
     Easy,
-    #[serde(rename = "normal", alias = "보통", alias = "一般")]
+    #[serde(rename = "normal", alias = "보통", alias = "一般", alias = "普通")]
     Normal,
-    #[serde(rename = "hard", alias = "어려움", alias = "困难")]
+    #[serde(rename = "hard", alias = "어려움", alias = "困难", alias = "難しい")]
     Hard,
-    #[serde(rename = "reckless", alias = "무모함", alias = "莽撞")]
+    #[serde(rename = "reckless", alias = "무모함", alias = "莽撞", alias = "無謀")]
     Reckless,
 }
 /// Something that can fail. The judge only names its kind; the code decides whether it works.
@@ -605,17 +614,17 @@ pub struct Move {
 /// Earlier kinds are kept longest when room runs out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum NoteKind {
-    #[serde(rename = "promise", alias = "약속", alias = "约定")]
+    #[serde(rename = "promise", alias = "약속", alias = "约定", alias = "約束")]
     Promise,
-    #[serde(rename = "bond", alias = "관계", alias = "关系")]
+    #[serde(rename = "bond", alias = "관계", alias = "关系", alias = "関係")]
     Bond,
     #[serde(rename = "secret", alias = "비밀", alias = "秘密")]
     Secret,
-    #[serde(rename = "person", alias = "신상", alias = "底细")]
+    #[serde(rename = "person", alias = "신상", alias = "底细", alias = "素性")]
     Person,
-    #[serde(rename = "thing", alias = "물건", alias = "物品")]
+    #[serde(rename = "thing", alias = "물건", alias = "物品", alias = "品物")]
     Thing,
-    #[serde(rename = "event", alias = "사건", alias = "事件")]
+    #[serde(rename = "event", alias = "사건", alias = "事件", alias = "出来事")]
     Event,
 }
 /// One line of the memory ledger. Only ever added, never edited or removed. line is -1 if it came from the player's words.
@@ -629,17 +638,22 @@ pub struct Note {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub enum Rest {
     #[default]
-    #[serde(rename = "none", alias = "없음", alias = "无")]
+    #[serde(rename = "none", alias = "없음", alias = "无", alias = "なし")]
     None,
-    #[serde(rename = "some", alias = "잠깐", alias = "片刻")]
+    #[serde(rename = "some", alias = "잠깐", alias = "片刻", alias = "少し")]
     Some,
-    #[serde(rename = "full", alias = "푹", alias = "充分")]
+    #[serde(rename = "full", alias = "푹", alias = "充分", alias = "十分")]
     Full,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Count {
     pub name: String,
     pub by: i64,
+}
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Spot {
+    pub name: String,
+    pub after: i64,
 }
 /// How the player's situation changed, read from the answer by a call that doesn't know the secrets. The code does the adding and subtracting.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -654,6 +668,12 @@ pub struct Tally {
     pub marks: Vec<String>,
     pub goals: Vec<String>,
     pub done: Vec<String>,
+    /// Those of `done` that were really achieved. The rest lapsed or were replaced.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub won: Vec<String>,
+    /// The paragraph in which each of these things happened, counted from 1 over the whole turn.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spots: Vec<Spot>,
     #[serde(default)]
     pub ties: Vec<Tie>,
     pub rest: Rest,
@@ -910,7 +930,7 @@ pub fn notes_schema(l: &Lang, rules: Option<&Rules>) -> Value {
             "minutes": { "type": "integer" }, "spot": s,
             "coins": { "type": "array", "items": obj(json!({ "name": one(&coins), "by": { "type": "integer" } })) },
             "items": { "type": "array", "items": obj(json!({ "name": s, "by": { "type": "integer" } })) },
-            "marks": list, "goals": list, "done": list, "ties": { "type": "array", "items": obj(json!({ "who": s, "text": s, "bond": s })) }, "whys": { "type": "array", "items": obj(json!({ "name": s, "text": s })) }, "rest": { "type": "string", "enum": l.list("rest") },
+            "marks": list, "goals": list, "done": list, "won": list, "ties": { "type": "array", "items": obj(json!({ "who": s, "text": s, "bond": s })) }, "whys": { "type": "array", "items": obj(json!({ "name": s, "text": s })) }, "rest": { "type": "string", "enum": l.list("rest") },
         }));
         let mut more = json!({});
         if r.starts_on.is_some() { more["date"] = s.clone(); }
@@ -928,6 +948,7 @@ pub fn notes_schema(l: &Lang, rules: Option<&Rules>) -> Value {
         }
         let mut all = p["tally"]["properties"].clone();
         if let (Some(a), Value::Object(b)) = (all.as_object_mut(), more) { a.extend(b); }
+        all["spots"] = json!({ "type": "array", "items": obj(json!({ "name": s, "after": { "type": "integer" } })) });
         p["tally"] = obj(all);
     }
     obj(p)
@@ -986,6 +1007,7 @@ pub fn world_schema(l: &Lang, adventure: bool) -> Value {
             let full = p.get(k).and_then(|x| x["anyOf"].as_array()).and_then(|xs| xs.iter().find(|x| x["type"] == "object")).cloned();
             if let Some(full) = full { p.insert(k.into(), full); }
         }
+        if let Some(play) = p.get_mut("rules").and_then(|r| r["properties"]["play"]["properties"].as_object_mut()) { play.shift_remove("labels"); }
     }
     strict(l, &mut v);
     v

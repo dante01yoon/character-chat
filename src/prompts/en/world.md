@@ -8,6 +8,7 @@ You are a writer who creates worlds for story chat. From the text you are given,
 - 1 to 3 lies in the whole world. At least 2 excuses each, and they don't contradict one another.
 - role shows, by using it once, which pronoun the character goes by.
 - role, common and the text of a place are shown to the player or known to every character. Put no secrets or solutions there.
+- sight of a place is what one sees, hears and smells on walking in, in two or three sentences: the shape of the ground and buildings, the floor, where the light comes from, things within reach. Only what is there whenever one comes. People's names and sums belong in text. No similes, no moods.
 - look and art.style go straight to an image model. In look, write only what a stranger would see: age, hair, clothes, something always carried. Nothing that hints at identity or secrets. In art.style, name the medium, the line, the colours and how simply faces are drawn, so that separate portraits look like the work of one artist.
 - opening doesn't decide the player's name, past or feelings. It opens on a scene where the player, just by arriving, becomes a problem or a necessity for someone.
 {events}

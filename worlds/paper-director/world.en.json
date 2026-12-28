@@ -34,152 +34,182 @@
   {
    "id": "office",
    "name": "Ninth-Floor Paperwork Office",
-   "text": "Alberton Registry Services, on the ninth floor of a tired old building at the southern tip of Manhattan. 21,000 companies keep an address here and nothing else. Two copiers, a steel drawer full of corporate seals, a file room with no windows. Night supervisor Gwen Palmer (terrified that when something goes wrong, it'll land on her), mail clerk Randall Coleman (can tell whose mail is whose by the smell), Denise Ortiz on days (calls you \"Director\" to needle you), notary Wayne Schultz (the stamp is $2; the cab receipt is always over $90)."
+   "text": "Alberton Registry Services, on the ninth floor of a tired old building at the southern tip of Manhattan. 21,000 companies keep an address here and nothing else. Two copiers, a steel drawer full of corporate seals, a file room with no windows. Night supervisor Gwen Palmer (terrified that when something goes wrong, it'll land on her), mail clerk Randall Coleman (can tell whose mail is whose by the smell), Denise Ortiz on days (calls you \"Director\" to needle you), notary Wayne Schultz (the stamp is $2; the cab receipt is always over $90).",
+   "sight": "A low room with faded green walls and steel file drawers running waist high along them. A few are too full to shut. Two copiers take turns and smell of hot paper, and boxes of mail are stacked beside the desk lamp."
   },
   {
    "id": "corner",
    "name": "The Corner of Broad Street",
-   "text": "A street corner in the dead center of the financial district. The first line forms at five in the morning. Halal cart owner Samir Haddad (his tab book is a Who's Who of Wall Street), shoeshine man Eddie Rossi (looks at your heels and calls who's getting fired), bike messengers, traders out for a smoke, people coming through the revolving door with a box in their arms."
+   "text": "A street corner in the dead center of the financial district. The first line forms at five in the morning. Halal cart owner Samir Haddad (his tab book is a Who's Who of Wall Street), shoeshine man Eddie Rossi (looks at your heels and calls who's getting fired), bike messengers, traders out for a smoke, people coming through the revolving door with a box in their arms.",
+   "sight": "Stone buildings with columns wall the street on both sides and leave a narrow sky. A food cart steams on the corner, with suits and work clothes in one line before it. Each time the light changes the whole crowd crosses, through taxi horns and the smell of grilling meat."
   },
   {
    "id": "flat",
    "name": "The Flat in Queens",
-   "text": "Third floor, under the elevated tracks. Two bedrooms and a kitchen. When a train goes by, the cups rattle. Roommate Theo Vasquez (runs his delivery app and his stock app side by side), landlady Tammy Novak (three days late on the rent and she's upstairs about a cooking smell), next-door nurse Shannon Murphy (works nights too, so you meet at dawn), a dry cleaner on the ground floor."
+   "text": "Third floor, under the elevated tracks. Two bedrooms and a kitchen. When a train goes by, the cups rattle. Roommate Theo Vasquez (runs his delivery app and his stock app side by side), landlady Tammy Novak (three days late on the rent and she's upstairs about a cooking smell), next-door nurse Shannon Murphy (works nights too, so you meet at dawn), a dry cleaner on the ground floor.",
+   "sight": "The elevated track is right outside the kitchen window, almost near enough to touch. Each train sweeps light across the wall and rattles the cups in the cupboard. With a table, two chairs and a bicycle against the wall, people turn sideways to get by."
   },
   {
    "id": "tower",
    "name": "Mariner Tower",
-   "text": "Fifty-two brand-new stories on the Brooklyn waterfront. The lights only work up to twenty. The lobby stone is Italian, and four of the six elevators are dead. Site manager Derek Walker (the subcontractors haven't been paid in three months, and he's the one who gets yelled at), Holly McBride in the sales office (eats lunch alone next to the scale model), a leak on 38."
+   "text": "Fifty-two brand-new stories on the Brooklyn waterfront. The lights only work up to twenty. The lobby stone is Italian, and four of the six elevators are dead. Site manager Derek Walker (the subcontractors haven't been paid in three months, and he's the one who gets yelled at), Holly McBride in the sales office (eats lunch alone next to the scale model), a leak on 38.",
+   "sight": "A tower of dark glass stands alone by the river, lit only on its lower floors. The lobby is veined marble, but the inner walls are bare concrete, and out-of-service signs hang on several elevators. Crane cables knock in the wind far above."
   },
   {
    "id": "barnacle",
    "name": "Barnacle Capital",
-   "text": "Twenty-seventh floor, Park Avenue. Forty-one employees running $9 billion. On the walls hang the signs of companies they took by buying up the debt. Founder Helen Strand, in-house lawyer Maureen Cullen (writes down your jokes), analyst Nathan Harper (knows other companies' inventory by heart), a front desk that does not offer you coffee."
+   "text": "Twenty-seventh floor, Park Avenue. Forty-one employees running $9 billion. On the walls hang the signs of companies they took by buying up the debt. Founder Helen Strand, in-house lawyer Maureen Cullen (writes down your jokes), analyst Nathan Harper (knows other companies' inventory by heart), a front desk that does not offer you coffee.",
+   "sight": "Signs taken from companies hang on the white walls like hunting trophies. A single chair stands before the big window, and the rest of the floor is empty. No two signs match in size or lettering, some have lost their paint, and low telephone voices come from the offices."
   },
   {
    "id": "ledgerwood",
    "name": "Ledgerwood Partners Headquarters",
-   "text": "Floors 44 through 49 of a glass building overlooking the Hudson. The carpet is so thick you can't hear footsteps. Chairman Conrad Ledgerwood, general counsel Edith Crowe, the chairman's secretary Angela Baker (weeds people out by pretending to forget their appointments), the closed room where the valuation group sets the prices, a hallway hung with thank-you letters from pension members."
+   "text": "Floors 44 through 49 of a glass building overlooking the Hudson. The carpet is so thick you can't hear footsteps. Chairman Conrad Ledgerwood, general counsel Edith Crowe, the chairman's secretary Angela Baker (weeds people out by pretending to forget their appointments), the closed room where the valuation group sets the prices, a hallway hung with thank-you letters from pension members.",
+   "sight": "The carpet is thick enough to sink a heel and swallow every step. Paintings of ships and founders hang on dark green walls, and through the glass the river runs far below. The desk is a long walk from the door, and whoever sits there watches all of it."
   },
   {
    "id": "floor",
    "name": "Hawthorne & Pierce Trading Floor",
-   "text": "The entire fourth floor is one room without a single column. Three hundred desks, two thousand screens. Meeting at 7:15, open at 9:30, close at 4:00. Lunch is eaten at your desk. Head of the equities desk Frank Donahue, his assistant Mina Choi, Scott Garcia over in bonds (has destroyed his desk twice), Christine Penn from risk (go over your limit and she comes and stands behind you, saying nothing), rookies who botch a lunch order and get a nickname where their name used to be."
+   "text": "The entire fourth floor is one room without a single column. Three hundred desks, two thousand screens. Meeting at 7:15, open at 9:30, close at 4:00. Lunch is eaten at your desk. Head of the equities desk Frank Donahue, his assistant Mina Choi, Scott Garcia over in bonds (has destroyed his desk twice), Christine Penn from risk (go over your limit and she comes and stands behind you, saying nothing), rookies who botch a lunch order and get a nickname where their name used to be.",
+   "sight": "Desks run in straight lines to the far end of a room without a pillar, four or five lit screens at every seat. The ceiling is low and holds the shouting and the phones in a steady hum. People sit shoulder to shoulder in view of each other's screens, and cold air from the floor chills the ankles."
   },
   {
    "id": "bank",
    "name": "Hawthorne & Pierce, 31st Floor, Investment Banking",
-   "text": "The floor where people buy companies, sell companies and take them public. The lights are still on at two in the morning. Managing director Vivian Stockton, vice president Brendan Hart (his way of saying \"redo it\" is \"let's give it one more turn\"), third-year Lauren Bailey (same shirt, day three), first-year Justin, crying over the line spacing in a pitch deck."
+   "text": "The floor where people buy companies, sell companies and take them public. The lights are still on at two in the morning. Managing director Vivian Stockton, vice president Brendan Hart (his way of saying \"redo it\" is \"let's give it one more turn\"), third-year Lauren Bailey (same shirt, day three), first-year Justin, crying over the line spacing in a pitch deck.",
+   "sight": "The ceiling lights are off, and only the desks with lamps stand out in the dark floor. Bound documents are stacked elbow high, and empty food boxes line up by the hallway bin. Outside the glass are the lit windows of other towers, and the printer never stops."
   },
   {
    "id": "quillon",
    "name": "Quillon Capital",
-   "text": "Three floors of a glass building in Midtown. Fifty-eight teams that don't say hello to each other. Every team's screens are a different color. Chief risk officer Olga Litvin, recruiter Melissa Grant (keeps the moving boxes folded and ready for whoever's leaving next), team head Ivan Radovic, who believes in numbers and nothing else, a ping-pong table with nobody at it."
+   "text": "Three floors of a glass building in Midtown. Fifty-eight teams that don't say hello to each other. Every team's screens are a different color. Chief risk officer Olga Litvin, recruiter Melissa Grant (keeps the moving boxes folded and ready for whoever's leaving next), team head Ivan Radovic, who believes in numbers and nothing else, a ping-pong table with nobody at it.",
+   "sight": "Glass rooms line both sides of a central passage, each with screens of its own color, and the lights mix on the floor. The people inside are in plain view, but nothing they say can be heard. A ping-pong table stands in the passage with the ball lying by the net."
   },
   {
    "id": "burrow",
    "name": "Burrow Research",
-   "text": "Second floor of a tire warehouse across the river in New Jersey. Six employees. Eleven lawsuits hang framed on the wall. Boss Miles Burrow, data man Cody Link (counts trucks on satellite photos), and one car nobody recognizes, always sitting in the parking lot."
+   "text": "Second floor of a tire warehouse across the river in New Jersey. Six employees. Eleven lawsuits hang framed on the wall. Boss Miles Burrow, data man Cody Link (counts trucks on satellite photos), and one car nobody recognizes, always sitting in the parking lot.",
+   "sight": "Past a warehouse of tires stacked to the roof, an iron stair climbs to a room of bare brick. Framed lawsuits hang in a row, and laptops and papers cover the folding tables. The smell of rubber comes up from below, along with the beeping of a forklift in reverse."
   },
   {
    "id": "bell",
    "name": "The Morning Bell Newsroom",
-   "text": "Sixth floor, Midtown. Copy is due at 9 p.m. and the paper goes out at 5 a.m. Nothing runs unless two sources confirm it. Reporter Beth Kaminski, editor in chief Lawrence Kay (cuts headlines, and staff while he's at it), lawyer Jessica Bauer (writes \"Can we prove this?\" next to every sentence), Tom Mercer, obituary writer and drinking buddy."
+   "text": "Sixth floor, Midtown. Copy is due at 9 p.m. and the paper goes out at 5 a.m. Nothing runs unless two sources confirm it. Reporter Beth Kaminski, editor in chief Lawrence Kay (cuts headlines, and staff while he's at it), lawyer Jessica Bauer (writes \"Can we prove this?\" next to every sentence), Tom Mercer, obituary writer and drinking buddy.",
+   "sight": "Clocks labeled by city hang on a green wall, with monitors back to back beneath them. Bundled newspapers stand knee high between the desks and make the path wind. Over the typing and phone calls someone shouts how long is left."
   },
   {
    "id": "justice",
    "name": "the U.S. Attorney's Office in Manhattan",
-   "text": "Seventh floor of a gray building on the courthouse block. The window ledges are studded with pigeon spikes. Securities fraud prosecutor Iris Delgado, investigator Luis Garcia (checks the door before he sits down), forensic accountant Patricia Walker (uses two calculators; they're short-staffed and she's looking for her replacement), an evidence room stacked with four hundred boxes."
+   "text": "Seventh floor of a gray building on the courthouse block. The window ledges are studded with pigeon spikes. Securities fraud prosecutor Iris Delgado, investigator Luis Garcia (checks the door before he sits down), forensic accountant Patricia Walker (uses two calculators; they're short-staffed and she's looking for her replacement), an evidence room stacked with four hundred boxes.",
+   "sight": "Doors marked only with numbers line a long linoleum corridor. Through the open evidence room, labeled boxes are stacked to the ceiling. The fluorescent tubes hum, and pigeons have wedged themselves between the spikes on the window ledge."
   },
   {
    "id": "court",
    "name": "Bowling Green Bankruptcy Court",
-   "text": "A courthouse inside the old customs house. On the marble steps, the homeless sit side by side with $5,000 shoes. Clerk Glendon Shaw (knows the order of every filing by heart), people buying and selling debt paper in the hallway, company presidents who are now just people who owe money, lawyers who get $1,400 an hour to wind a company down."
+   "text": "A courthouse inside the old customs house. On the marble steps, the homeless sit side by side with $5,000 shoes. Clerk Glendon Shaw (knows the order of every filing by heart), people buying and selling debt paper in the hallway, company presidents who are now just people who owe money, lawyers who get $1,400 an hour to wind a company down.",
+   "sight": "Wide marble steps climb from the street between columns, and people with briefcases sit there among people with all their bags beside them. Inside, shoes ring loud on stone. The day's cases are posted at each courtroom door, and low voices settle prices on the green benches in the hall."
   },
   {
    "id": "bar",
    "name": "The Short Cover",
-   "text": "A basement bar on the Street. Whoever lost the most today buys the first round. Owner Brigid Kenny (when the pot's big, she doesn't close), a chalkboard on the wall full of bets, free fries for anyone who just got fired, Curtis's old colleagues, always in the same seats."
+   "text": "A basement bar on the Street. Whoever lost the most today buys the first round. Owner Brigid Kenny (when the pot's big, she doesn't close), a chalkboard on the wall full of bets, free fries for anyone who just got fired, Curtis's old colleagues, always in the same seats.",
+   "sight": "Steps lead down from the street to a low room with red walls. Green-shaded lamps run the length of a wooden bar, and the blackboard at the back is full of chalked bets and numbers. Shoes stick a little to the floor, and it smells of fries and beer."
   },
   {
    "id": "rockaway",
    "name": "The Bungalow at Rockaway Beach",
-   "text": "A beach shack at the last stop on the subway. In winter half the places sit empty and the wind leans on the walls. Al Peterson, an old man who chases seagulls; Cassie, a nursing student who surfs even in winter; the lockers at a shut-down bowling alley; one house with an overflowing mailbox."
+   "text": "A beach shack at the last stop on the subway. In winter half the places sit empty and the wind leans on the walls. Al Peterson, an old man who chases seagulls; Cassie, a nursing student who surfs even in winter; the lockers at a shut-down bowling alley; one house with an overflowing mailbox.",
+   "sight": "A clapboard house on posts, with the bottom two porch steps buried in sand. The mailbox by the door is too full to close. Waves and gulls are close, and when the wind blows the whole wall creaks."
   },
   {
    "id": "fridge",
    "name": "SnapFridge Headquarters",
-   "text": "An old cookie factory in Brooklyn. They make a fridge that sits in your office and sells you sandwiches. Three hundred employees, wooden swings, slogans on the walls. CEO Parker Lind, finance chief Paula DiMarco (drinks three glasses of water every meeting), warehouse foreman Ernesto Vargas, who throws out sandwiches before dawn, a digital counter ticking down to the IPO."
+   "text": "An old cookie factory in Brooklyn. They make a fridge that sits in your office and sells you sandwiches. Three hundred employees, wooden swings, slogans on the walls. CEO Parker Lind, finance chief Paula DiMarco (drinks three glasses of water every meeting), warehouse foreman Ernesto Vargas, who throws out sandwiches before dawn, a digital counter ticking down to the IPO.",
+   "sight": "In an old brick factory, glass-door refrigerators stand in rows with sandwiches lit up inside. A wooden swing hangs from the beams beside a foosball table. Slogans run along the wall in letters as tall as a person, over the steady hum of the machines."
   },
   {
    "id": "oldham",
    "name": "Oldham Ratings",
-   "text": "An old office where you can hear pencils being sharpened. To change a single rating, five people have to raise their hands. Analyst Janelle Brooks, salesman Rupert Gale (looks after the clients' golf outings), rating committees held behind closed doors, companies that get word of a downgrade two hours early."
+   "text": "An old office where you can hear pencils being sharpened. To change a single rating, five people have to raise their hands. Analyst Janelle Brooks, salesman Rupert Gale (looks after the clients' golf outings), rating committees held behind closed doors, companies that get word of a downgrade two hours early.",
+   "sight": "Dark wooden cabinets line the walls, and green-shaded lamps stand in a row down a long meeting table. Whenever talk stops, the tall clock in the corner is heard. Sharpened pencils are laid out straight, and the globe still names countries that no longer exist."
   },
   {
    "id": "laundry",
    "name": "Spin Cycle Laundromat, Main Branch",
-   "text": "A 24-hour laundromat across from the subway station. Sixty machines. The first of the fourteen locations under Saltbrook 31. Manager Noreen Cassidy, line cooks washing their whites before sunrise, grown-ups doing night-school homework by the dryers, hate mail taped to the change machine."
+   "text": "A 24-hour laundromat across from the subway station. Sixty machines. The first of the fourteen locations under Saltbrook 31. Manager Noreen Cassidy, line cooks washing their whites before sunrise, grown-ups doing night-school homework by the dryers, hate mail taped to the change machine.",
+   "sight": "Under white fluorescent light, washers stand two high along the walls, with bolted plastic chairs of every color down the middle. Wheeled carts block the aisle, and the machines shake the seats. The air is warm, damp and soapy, and trains pass outside the window."
   },
   {
    "id": "iowa",
    "name": "Great Meadow Life, Des Moines, Iowa",
-   "text": "A six-story insurance company where the cornfields end. There's a hundred-year-old piggy bank in the lobby. Chief financial officer Russell Whitaker, Becky Larson on the help line (takes 90 calls a day), policyholder representative Dorothy Mueller, flights that drop to two a day when it snows."
+   "text": "A six-story insurance company where the cornfields end. There's a hundred-year-old piggy bank in the lobby. Chief financial officer Russell Whitaker, Becky Larson on the help line (takes 90 calls a day), policyholder representative Dorothy Mueller, flights that drop to two a day when it snows.",
+   "sight": "Flat cornfields run to the horizon, and where they stop stands a single six-story building. Pickup trucks fill the parking lot, and with nothing to break the wind their doors slam. The lobby is quiet, with an old coin bank in a glass case."
   },
   {
    "id": "maple",
    "name": "Maple Court Nursing Home, Ohio",
-   "text": "One of eleven homes owned by Saltbrook 23. The dining room always smells like soup. Nurse Tasha Morris, director Donald Reese (picks between the electric bill and the medication bill), Ernie, a retired mailman (reads people their letters), Brenda, a grandmother who has taken the entire home's money at cards."
+   "text": "One of eleven homes owned by Saltbrook 23. The dining room always smells like soup. Nurse Tasha Morris, director Donald Reese (picks between the electric bill and the medication bill), Ernie, a retired mailman (reads people their letters), Brenda, a grandmother who has taken the entire home's money at cards.",
+   "sight": "Round tables without cloths stand in the dining room, set wide apart so walkers can pass. Green curtains hang at the windows, and a deck of cards has been left out. Soup and disinfectant smell together, and the television is loud."
   },
   {
    "id": "greenwich",
    "name": "The Ledgerwood House in Greenwich",
-   "text": "An hour by train, a house on a hill with a view of the water. Twenty-three rooms, two of them used. Caretaker Neil Barron, Conrad's daughter Caroline, a swimming pool that has never once been filled, neighbors who gather for the charity dinners."
+   "text": "An hour by train, a house on a hill with a view of the water. Twenty-three rooms, two of them used. Caretaker Neil Barron, Conrad's daughter Caroline, a swimming pool that has never once been filled, neighbors who gather for the charity dinners.",
+   "sight": "A white mansion stands on a hill at the end of a long drive, with the sea behind it. The pool in the yard is empty, with leaves on its cracked floor. Inside, many rooms have white cloths over the furniture and smell of dust, and footsteps carry into the empty ones."
   },
   {
    "id": "london",
    "name": "The City of London",
-   "text": "A financial district of stone alleys and glass towers all jumbled together. They drink beer at lunch, and by half past four the sun is gone. Alistair Cowdrey of the reinsurer Cowdrey & Son, bond trader Georgina Abbott, fraud investigator Tunde Adeyemi, an ancient insurance exchange that rings a bell for ships, a fox asleep on the steps."
+   "text": "A financial district of stone alleys and glass towers all jumbled together. They drink beer at lunch, and by half past four the sun is gone. Alistair Cowdrey of the reinsurer Cowdrey & Son, bond trader Georgina Abbott, fraud investigator Tunde Adeyemi, an ancient insurance exchange that rings a bell for ships, a fox asleep on the steps.",
+   "sight": "In a stone alley where two people can barely pass, the cobbles are wet and old lamps are fixed to the walls. A glass tower leans up over the roofs and blocks the sky. Each time a pub door opens, beer and voices spill out, and a fox slips between the bins."
   },
   {
    "id": "hongkong",
    "name": "Hong Kong: Central and the Kwai Chung Docks",
-   "text": "Glass towers up top, noodle stalls down below. Along the docks run rows of bonded warehouses, piled with goods nobody has paid duty on yet. Ng Ka-ming, who runs his family's money; auctioneer Leung Wai-san; warehouse keeper Lau Chai-hong (gets angry if you say there are three sets of keys); pawnshop lights; paperwork swollen with the damp."
+   "text": "Glass towers up top, noodle stalls down below. Along the docks run rows of bonded warehouses, piled with goods nobody has paid duty on yet. Ng Ka-ming, who runs his family's money; auctioneer Leung Wai-san; warehouse keeper Lau Chai-hong (gets angry if you say there are three sets of keys); pawnshop lights; paperwork swollen with the damp.",
+   "sight": "Containers of every color are stacked as high as buildings along the dock, with cranes moving over them without a break. A noodle cart stands on the wet ground before the brick warehouses, and its steam mixes with diesel. Between horns and clanging steel, people talk into each other's ears."
   },
   {
    "id": "seoul",
    "name": "Seoul: Euljiro and Yeouido",
-   "text": "Behind alleys crammed with print shops and lighting stores, new towers are going up. Saltbrook 16's five-story building holds twenty-three shops. Merchants' association president Park Man-seok, Seo Do-jin, who buys bad debt, lawyer Han Yu-jeong, Jeong Mi-ran of the sea-snail place (thirty years on the second floor), the sound of printing presses before dawn."
+   "text": "Behind alleys crammed with print shops and lighting stores, new towers are going up. Saltbrook 16's five-story building holds twenty-three shops. Merchants' association president Park Man-seok, Seo Do-jin, who buys bad debt, lawyer Han Yu-jeong, Jeong Mi-ran of the sea-snail place (thirty years on the second floor), the sound of printing presses before dawn.",
+   "sight": "Shops with shutters half down crowd both sides of a narrow alley, and a handcart piled with paper blocks the way. Printing presses clatter, and it smells of ink and metal. Steam rises from a soup shop's cauldron, and behind the low roofs stand new towers and a mountain."
   },
   {
    "id": "santos",
    "name": "The Port of Santos, Brazil",
-   "text": "The port where the coffee and sugar ship out. Trucks wait in line two days at a stretch. João Ferreira, who guards Warehouse 17; Ramon Dela Cruz, captain of the August Queen, anchored offshore; Beatriz from the dockworkers' union; the smell of burlap; a downpour in the middle of the day."
+   "text": "The port where the coffee and sugar ship out. Trucks wait in line two days at a stretch. João Ferreira, who guards Warehouse 17; Ramon Dela Cruz, captain of the August Queen, anchored offshore; Beatriz from the dockworkers' union; the smell of burlap; a downpour in the middle of the day.",
+   "sight": "Trucks stand nose to tail on a paved dock road, and the drivers wait in their shade. Inside the brick warehouses, coffee sacks are stacked to the roof with barely room for one person between. It smells of raw coffee, seawater and exhaust, and the ground is always wet."
   },
   {
    "id": "saopaulo",
    "name": "Avenida Faria Lima, São Paulo",
-   "text": "A financial district where helicopters get used like cabs. Coffee trader Camila Nogueira; Renato, a banker running money in a country where interest is 14 percent a year; restaurants where lunch takes two hours; cars where the meeting starts once traffic stops."
+   "text": "A financial district where helicopters get used like cabs. Coffee trader Camila Nogueira; Renato, a banker running money in a country where interest is 14 percent a year; restaurants where lunch takes two hours; cars where the meeting starts once traffic stops.",
+   "sight": "Six lanes are jammed solid, and motorcycles honk their way between the cars. Glass towers line both sides behind the palms and throw the light back from several directions. Talk stops each time a helicopter passes over."
   },
   {
    "id": "dubai",
    "name": "Dubai Financial District",
-   "text": "Glass and sand. Setting up a company takes three days. Hassan Al Sayegh of the Al Sahar Investment Authority, company registration agent Nadia Farooqi, meetings that don't start until the coffee and dates are finished, a hallway where a single room has the nameplates of four hundred companies, a 113-degree wind at ten o'clock at night."
+   "text": "Glass and sand. Setting up a company takes three days. Hassan Al Sayegh of the Al Sahar Investment Authority, company registration agent Nadia Farooqi, meetings that don't start until the coffee and dates are finished, a hallway where a single room has the nameplates of four hundred companies, a 113-degree wind at ten o'clock at night.",
+   "sight": "Identical doors run down both sides of a corridor with no end in view, different only in their small company nameplates. A brass coffee pot and a dish of dates wait on a side table. The cooling raises the hair on the arms, and past the last glass building outside the desert begins."
   },
   {
    "id": "captain",
    "name": "The Captain's Table, Back Room",
-   "text": "A seafood joint at the bottom of Manhattan, left behind when the fish market moved out. It's dim even at noon, and only every other green glass lampshade is lit. The place smells of fryer oil and wet wood, and the air pump on the tank rattles and never quits. To get to the back room you go through the kitchen, and every time the freezer door opens, half of what's being said back there gets lost. One round table. The window looks out on a brick wall. Owner Doris Pearson (tapes unpaid tabs to the wall); Leon, manager and waiter both (remembers who left what on their plate); a big table that's reserved every Wednesday for lunch and has never once been full; more lobsters than customers."
+   "text": "A seafood joint at the bottom of Manhattan, still here after the fish market packed up and left. The only way to the back room is through the kitchen, and every time the walk-in freezer opens it drowns out half of what's being said in there. Owner Doris Pearson (tapes unpaid tabs to the wall); Leon, manager and waiter both (remembers who left what on their plate); a big table that's booked every Wednesday for lunch and has never once been full; more lobsters than customers.",
+   "sight": "Only every other green glass lampshade is lit, so it's dim even at noon, and the place smells of fryer oil and damp wood. The air pump in the lobster tank rattles and never quits. In the back room, through the kitchen, there's one big round table and a window that looks straight onto a brick wall."
   },
   {
    "id": "calloway",
    "name": "Port Calloway",
-   "text": "A harbor town on one of the Great Lakes, six hours west of New York by train. Brick houses sit in tiers up the hill, all facing the water, and by three in the afternoon the fog starts erasing the place, docks first. Gulls and tugboat engines, diesel and frying onions. The new ferry terminal is so new that nobody leans on its walls yet. On the old site next door, one long wooden bench carved with names faces the water. It's a twenty-five-minute walk from the station, and you can get to the bench even at night. Tugboat engineer Gloria Webb; the North Star Mutual Aid Club, where old sailors play bingo (still $812 short on the roof); club president Albert (hard of hearing, makes them call every number three times); plywood over a broken window; Theresa, who sells the tickets."
+   "text": "A port city on a big lake, six hours west of New York by train. At three in the afternoon the fog starts erasing the place, docks first. The ferry terminal is brand-new; on the old site next door there's a long wooden bench with names carved into it. It's a twenty-five-minute walk from the station, and you can get to the bench even at night. Tugboat engineer Gloria Webb; the North Star Mutual Aid Club, where old sailors play bingo (it's $812 short of a new roof); club president Albert (hard of hearing, makes them call every number three times); plywood over a broken window; ticket seller Theresa.",
+   "sight": "Brick houses climb the hill in tiers, all looking down at the lake, and every street tilts toward the docks. The new ferry terminal doesn't have a single handprint on its glass. In the empty lot beside it, a long wooden bench sits facing the water. You hear gulls and tugboat engines, and the air is half diesel, half fried onions."
   },
   {
    "id": "strait",
    "name": "The Grey Strait, Halvar Side",
-   "text": "Four hours from London by plane, then another hour by boat. Cold sea runs between two lines of black cliffs and changes direction four times a day. The sun hangs low and gives everything a long shadow, and when the foghorn sounds, people stop talking, wait, and pick up where they left off. Herring stink and wet rope. When a tanker goes by in the distance, the whole pub guesses her name, and gets it right. You can see the lights of Skorne across the water with the naked eye. The ferry used to make it in twenty minutes; it hasn't sold a ticket since winter. Harbor pilot Solveig Haugen; warehouse owner Bronwyn Tate; a pub shared by fishermen from both shores; reservists in uniforms that don't fit; a mail boat that crosses twice a day (hand your mail in before eight in the morning). Local names: Arne, Sigrun, Ivar, Hedda."
+   "text": "Four hours from London by plane, then another hour by boat. The sea changes direction four times a day. When the foghorn sounds, people stop talking, wait, and pick up where they left off. When a tanker passes in the distance, the whole pub guesses its name. Skorne is right across the water, twenty minutes by ferry, except the ferry stopped selling tickets this winter. Harbor pilot Solveig Haugen; warehouse owner Bronwyn Tate; a pub shared by fishermen from both shores; reservists whose uniforms don't fit; a mail boat that crosses twice a day (anything going over has to be handed in before eight in the morning). Local names: Arne, Sigrun, Ivar, Hedda.",
+   "sight": "The sea runs fast as a river between two lines of black cliffs, and you can see the houses of the country on the other side with your naked eye. The dock is slick with fish scales and water, and the reek of wet rope and herring goes right up your nose. The wind blows so hard that people do their talking with their backs against a wall."
   }
  ],
  "facts": [

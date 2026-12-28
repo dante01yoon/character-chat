@@ -29,6 +29,8 @@ pub enum Emit {
     Ruling { stat: String, difficulty: Difficulty, tier: Tier },
     Speaker { speaker: Option<String>, name: String },
     Text { text: String },
+    /// Where this answer takes place, if the player has just come there, and the event in it. The server turns it into a picture.
+    Scene { place: Option<String>, event: Option<String> },
 }
 
 /// With more characters than this, the narrator gets one line on everyone and full cards of only those who matter this turn.
@@ -102,6 +104,7 @@ fn world_text(g: &Game, s: &State) -> String {
     let on: Vec<&String> = g.on_stage(s).map(|c| &c.id).chain(&g.as_).collect();
     w.characters.retain(|c| on.contains(&&c.id));
     w.facts.retain(|f| g.in_play(s, f));
+    for p in &mut w.places { p.sight = None; } // only the narrator paints
     if crowded(&g.world) { for c in &mut w.characters { c.voice.clear(); c.lines.clear(); (c.look, c.note) = (None, None); } } // how someone talks is for whoever plays them
     let mut v = serde_json::to_value(w).unwrap_or(Value::Null);
     if let Some(m) = v.as_object_mut() { for k in ["about", "opening", "start", "events", "acts", "rules"] { m.shift_remove(k); } }
@@ -153,7 +156,7 @@ pub fn trim(g: &Game, who: Option<&str>, text: &str) -> String {
 /// What follows the name in `Name | "words"` or `Name(mood) | "words"`.
 fn is_spoken(rest: &str) -> bool {
     let rest = rest.trim_start();
-    rest.strip_prefix('(').and_then(|x| x.split_once(')')).map_or(rest, |x| x.1).trim_start().starts_with('|')
+    rest.strip_prefix(['(', '（']).and_then(|x| x.split_once([')', '）'])).map_or(rest, |x| x.1).trim_start().starts_with(['|', '｜'])
 }
 
 pub struct Played {
@@ -193,6 +196,7 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
     let s = step(g, &before, &j);
     let mut lines: Vec<Line> = j.observed.iter().filter_map(|id| g.world.fact(id)).map(|f| Line { speaker: None, text: f.text.clone(), fact: Some(f.id.clone()) }).collect();
     if !lines.is_empty() { emit(Emit::Found { facts: lines.iter().map(|l| Found { id: l.fact.clone().unwrap_or_default(), text: l.text.clone() }).collect() }); }
+    emit(Emit::Scene { place: (before.place != s.place).then(|| s.place.clone()), event: j.event.clone() });
     if let Some(r) = &j.ruling { emit(Emit::Ruling { stat: r.stat.clone(), difficulty: r.difficulty, tier: r.tier }); }
 
     // on leaving: a farewell, then the narrator's ending. In an adventure, a character touched by words alone answers first and the narrator carries on. After an action, the narrator shows the result before anyone reacts
@@ -215,7 +219,7 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
         let seen = visible(g, &me);
         // pace and length stand last, next to this turn: among the general rules they aren't kept
         let size = if closing { String::new() } else { match (who, free) {
-            (None, true) => format!("\n{}\n{}", l.word("pace"), l.word(match length { None => "length_own", Some(Length::Short) => "length_short", Some(Length::Normal) => "length_normal", Some(Length::Long) => "length_long" })),
+            (None, true) => format!("\n{}\n{}", l.word("pace"), l.word(match length { None => "length_own", Some(Length::Short) => "length_short", Some(Length::Normal) => "length_normal", Some(Length::Long) => "length_long" })) + &if !g.first_time(&before, &s) { String::new() } else { format!("\n{}", l.say("arrive", &[("name", &g.world.place(&s.place).map_or("", |p| &p.name))])) },
             (Some(_), false) => length.map_or(String::new(), |x| format!("\n{}", l.word(match x { Length::Short => "talk_short", Length::Normal => "talk_normal", Length::Long => "talk_long" }))),
             _ => String::new(),
         } };
@@ -299,7 +303,7 @@ pub async fn offer(g: &Game, t: &Turn, model: &dyn Model) -> Result<Vec<String>>
     if s.out { return Ok(vec![]); }
     let seen = visible(&now, &[]);
     let log = format!("{}{}", if seen.len() <= 6 { first(g, None, true) } else { String::new() }, transcript(&now, &seen[seen.len().saturating_sub(6)..]));
-    let clean = |x: &str| x.trim_matches(|c: char| c.is_whitespace() || c == '(' || c == ')').to_string();
+    let clean = |x: &str| x.trim_matches(|c: char| c.is_whitespace() || "()（）".contains(c)).to_string();
     if let (Some(r), Some(sheet)) = (&g.world.rules, &s.sheet) {
         let act = now.act(&s).map_or(String::new(), |a| format!("\n\n{}", l.say("moves_act", &[("title", &a.title), ("text", &a.text)])));
         let rush = s.crisis.as_ref().and_then(|d| g.world.event(&d.event)).and_then(|e| e.crisis.as_ref()).map_or(String::new(), |c| format!("\n\n{}", l.say("moves_crisis", &[("title", &c.title)])));

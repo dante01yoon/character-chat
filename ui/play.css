@@ -9,6 +9,7 @@
 
   --bg: var(--fog-bg); --raised: var(--fog-raised); --ink: var(--fog-ink); --dim: var(--fog-dim); --line: var(--fog-line);
   --mine: var(--fog-mine); --found: var(--fog-found); --bad: var(--fog-bad);
+  --note-goal: light-dark(#9c2a1c, #f0957f); --note-money: light-dark(#6b4c00, #e2ba5c); --note-item: light-dark(#0f5268, #7cc3dc); --note-grow: light-dark(#1f5a2c, #8fce95); --note-body: light-dark(#8c2560, #ec9cc6); --note-roll: light-dark(#4f3d94, #b9acf0);
 
   --story: "MaruBuri", "Iowan Old Style", Charter, Georgia, "Nanum Myeongjo", AppleMyungjo, serif;
   --tool: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
@@ -33,6 +34,13 @@
   --tool: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
   font-family: var(--tool); word-break: normal; line-break: strict;
 }
+/* Japanese breaks between characters too, with shapes and quotation marks of its own. Titles and buttons break between phrases where the browser can. */
+.play:lang(ja), .play [lang="ja"] {
+  --story: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Source Han Serif JP", serif;
+  --tool: "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", "Source Han Sans JP", system-ui, sans-serif;
+  font-family: var(--tool); word-break: normal; line-break: strict;
+}
+.play :is(h1, h2, h3):lang(ja) { word-break: auto-phrase; }
 .play *, .play *::before { box-sizing: border-box; }
 .play :where(h1, h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; padding: 0; }
 .play :where(ol, ul) { list-style: none; }
@@ -69,6 +77,7 @@
 .script .voice .face { margin-top: 1rem; }
 .view { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; }
 .script .scene .view { aspect-ratio: 21 / 9; object-position: 50% 20%; }
+.script li + .scene .view { aspect-ratio: 3 / 1; object-position: 50% 30%; }
 .script .act { display: block; color: var(--dim); font-size: 16px; }
 .script .mine { margin-top: 2.25rem; color: var(--mine); }
 .script .mine .say { font: 500 16px/1.7 var(--tool); }
@@ -100,6 +109,7 @@
 .curtain dl > div { display: grid; grid-template-columns: var(--margin) minmax(0, 36rem); column-gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
 .curtain dt { font-weight: 600; text-align: right; }
 .curtain q { font-family: var(--story); font-size: 17px; quotes: "“" "”"; }
+.play q:lang(ja) { quotes: "「" "」"; }
 .curtain small { display: block; color: var(--dim); font-size: 14px; }
 
 @container play (max-width: 34rem) {
@@ -133,18 +143,30 @@
 /* Adventure: sheet, rulings, many voices */
 .script .voice { margin: .35em 0; }
 .script .voice b { margin-right: .6rem; font: 600 14px/1.8 var(--tool); color: var(--dim); }
-.script .ruled { font-size: 14px; color: var(--ink); }
 .script .change { margin-top: .9rem; }
 .script .change > div { display: grid; gap: .6rem; padding-top: .8rem; border-top: 1px solid var(--line); }
 .script .change ul { display: flex; flex-wrap: wrap; gap: .15rem 1.1rem; color: var(--dim); font-size: 13px; }
-.script .change .growth { display: grid; gap: .4rem; color: var(--found); font: 500 16px/1.65 var(--story); }
-.growth li::before { content: "["; } .growth li::after { content: "]"; }
 /* Story line and emergencies */
 .head .act-now { color: var(--found); font-size: 13px; font-weight: 600; }
 .script .act-row { margin-top: 2.5rem; }
 .script .act-row p { padding-bottom: .5rem; border-bottom: 1px solid var(--line); font: 400 22px/1.5 var(--story); color: var(--found); }
-.script .crisis p { justify-self: start; font-size: 14px; font-weight: 600; color: var(--bad); }
-.script .crisis.met p { color: var(--mine); }
+/* A notice comes after the answer was read, so it takes most of its height from the room between paragraphs and pushes the text below it down only a little. */
+.play[data-sheet] .script .say > p { margin: 0; }
+.play[data-sheet] .script .say > :is(p, .act) + p:not(.notices) { margin-top: 28px; }
+.play[data-sheet] .script .say > .notices { min-height: 22px; }
+.play[data-sheet] .script .say > .notices + p:not(.notices) { margin-top: 12px; }
+.notices { display: flex; flex-wrap: wrap; gap: 4px 6px; font: 500 13px/20px var(--tool); white-space: normal; }
+.notice { --c: var(--ink); padding: 1px 8px; border-radius: 4px; background: color-mix(in srgb, var(--c) 13%, var(--bg)); color: var(--c); }
+.notice b { margin-right: .3rem; font-weight: 700; }
+.notice:is([data-kind="goal"], [data-kind="done"]) { --c: var(--note-goal); }
+.notice[data-kind="done"]::before { content: "✓ "; }
+.notice[data-kind="money"] { --c: var(--note-money); }
+.notice:is([data-kind="item"], [data-kind="loss"]) { --c: var(--note-item); }
+.notice:is([data-kind="growth"], [data-kind="skill"]) { --c: var(--note-grow); }
+.notice:is([data-kind="body"], [data-kind="gauge"], [data-kind="mark"]) { --c: var(--note-body); }
+.notice[data-kind="ruling"] { --c: var(--note-roll); }
+.notice[data-kind="crisis"] { background: var(--note-goal); color: var(--bg); }
+.notice[data-kind="act"] { padding-inline: 0; background: none; color: var(--found); font-size: 15px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .5rem; }
 .start .stats label { grid-template-columns: minmax(0, 1fr) 4.5rem; cursor: default; }
 .start .stats label small { grid-column: 1 / -1; }
@@ -226,6 +248,9 @@
   .state > summary .gauge { display: flex; align-items: center; gap: .4rem; font-size: 12px; line-height: 1.3; }
   .state > summary .gauge i { order: 1; flex: 1; }
   .state > summary .gauge > span { order: 2; }
+  .state > summary .gauge:is(:lang(ja), :lang(zh)) { gap: .3rem; white-space: nowrap; } /* 体力 broke in the middle */
+  .state > summary .gauges:is(:lang(ja), :lang(zh)) { gap: .5rem; }
+  @media (max-width: 24rem) { .state > summary .gauge:is(:lang(ja), :lang(zh)) i { display: none; } }
   .state[open] .panel { position: absolute; top: 100%; left: 0; right: 0; max-height: 70dvh; overflow: auto; border-bottom: 1px solid var(--line); background: var(--raised); }
   .script .mine { scroll-margin-top: 4rem; }
 }

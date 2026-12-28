@@ -55,7 +55,8 @@ You can also zip the folder yourself. Say who made it in `about`:
 | Field | What to write |
 |---|---|
 | `common` | What everyone here knows. No secrets. Its language decides the language of the instructions |
-| `places` | Where one can go |
+| `places` | Where one can go. `text` is what the place is and who is there |
+| `places[].sight` | Optional. What one sees, hears and smells on walking in, in two or three sentences: the lie of the place, the light, what is underfoot and within reach. The narrator shows it on arrival and later brings up only what matters. Keep to what is there at any hour and in any season, and leave out secrets and people's names |
 | `facts` | Things one can find. `places` is where, `knownBy` who already knows. `open` (optional) is the question without the answer, such as "whose seal is on the letter". The narrator never sees a hidden fact, so without `open` it may invent an answer that contradicts yours |
 | `characters[].beliefs` | Something the character firmly believes: a `reason`, `objections` they raise in order, facts that shake it (`contradictedBy`), and what they do when it falls (`whenBroken`) |
 | `characters[].lies` | What they say, the `truth`, the excuses in order (`covers`), and the facts that expose it (`exposedBy`) |
@@ -102,6 +103,7 @@ The engine has no list of genres. It keeps the things every story needs (memory,
 | `rolls` | What can fail and how hard it is. Only with `stats` | fights, lies, theft, haggling, dangerous roads |
 | `counts` | What money, growth and changes in your values are worth | only what the text says |
 | `eventsWait` | `true`: events and emergencies wait until the player goes toward them. `false`: they come when it has been quiet | `false` |
+| `labels` | Your own words at the head of the notices in the story, by kind: `goal` `done` `money` `item` `loss` `growth` `skill` `mark` `ruling`. `{ "goal": "Quest" }` | New goal, Goal complete, Money, Gained and so on |
 | `ends` | `true`: nothing new begins after the last act. `false`: a player who goes on gets a new act | `false` |
 
 `tell`, `rolls` and `counts` are added after the defaults and win where they differ. `choices` replaces its default. Four things can't be changed here, because a story breaks without them: the narrator never speaks or decides for the player, doesn't know the secrets, writes spoken lines as `Name | "words"`, and records only what really happened in the text.
@@ -192,7 +194,7 @@ These tests call the model many times and use your quota. One run of `eval lette
 
 ## Languages
 
-A world says nowhere which language it is in. If enough of `common` is Hangul, the Korean instructions are used. If it is mostly Han characters with no Hangul or kana, the Chinese ones are. Everything else gets the English ones. The model answers in the language the player writes, so other languages work with the English instructions, though nobody has tested how well.
+A world says nowhere which language it is in. If enough of `common` is Hangul, the Korean instructions are used. If it is mostly Han characters with next to no Hangul or kana, the Chinese ones are. If it has kana, the Japanese ones are. Everything else gets the English ones. The model answers in the language the player writes, so other languages work with the English instructions, though nobody has tested how well.
 
 The Chinese instructions are written in simplified characters.
 
@@ -205,6 +207,7 @@ duke-ransom/
   world.json        the original, in any language
   world.en.json
   world.zh.json
+  world.ja.json
   art/              shared by all of them
 ```
 

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 632" width="360" height="632" role="img" aria-label="One turn from top to bottom. You write. A model judges, code applies the rules, code puts together what this speaker may know, and a model writes the words, which you read as they come. Code saves the turn. Then up to three model calls run at once: a reread, a clerk and suggestions." lang="en" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif">
+<rect x=".5" y=".5" width="359" height="631" rx="12" fill="#fbf8f1" stroke="#d9cfbc"/>
+<rect x="16" y="16" width="328" height="38" rx="7" fill="#241f18" stroke="#241f18" stroke-width="1.5" />
+<text x="27" y="39.5" font-size="14.5" fill="#fbf8f1" font-weight="700">You write</text>
+<path d="M180 56L180.0 66.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 72L184.3 63.0L175.7 63.0Z" fill="#8b8272"/>
+<rect x="16" y="73" width="328" height="91" rx="7" fill="#f8e3b8" stroke="#a86400" stroke-width="1.5" />
+<text x="27" y="96.5" font-size="14.5" fill="#241f18" font-weight="700">Judge</text>
+<text x="334" y="94" font-size="11" fill="#a86400" font-weight="700" text-anchor="end">model</text>
+<text x="27" y="116.5" font-size="12.5" fill="#241f18">Reads the secrets in play and writes no story. Says</text>
+<text x="27" y="133.5" font-size="12.5" fill="#241f18">who hears you, what was tried and what may be</text>
+<text x="27" y="150.5" font-size="12.5" fill="#241f18">told.</text>
+<path d="M180 166L180.0 176.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 182L184.3 173.0L175.7 173.0Z" fill="#8b8272"/>
+<rect x="16" y="183" width="328" height="74" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="27" y="206.5" font-size="14.5" fill="#241f18" font-weight="700">Rules</text>
+<text x="334" y="204" font-size="11" fill="#35687a" font-weight="700" text-anchor="end">code</text>
+<text x="27" y="226.5" font-size="12.5" fill="#241f18">Drops what isn't allowed, rolls the dice, moves</text>
+<text x="27" y="243.5" font-size="12.5" fill="#241f18">beliefs one step.</text>
+<path d="M180 259L180.0 269.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 275L184.3 266.0L175.7 266.0Z" fill="#8b8272"/>
+<rect x="16" y="276" width="328" height="57" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="27" y="299.5" font-size="14.5" fill="#241f18" font-weight="700">This speaker's prompt</text>
+<text x="334" y="297" font-size="11" fill="#35687a" font-weight="700" text-anchor="end">code</text>
+<text x="27" y="319.5" font-size="12.5" fill="#241f18">Only what they may know, cut to fit the budget.</text>
+<path d="M16 345H344" fill="none" stroke="#a86400" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="180" y="363" font-size="13" fill="#a86400" font-weight="700" text-anchor="middle">You are reading from here on</text>
+<rect x="16" y="373" width="328" height="57" rx="7" fill="#f8e3b8" stroke="#a86400" stroke-width="1.5" />
+<text x="27" y="396.5" font-size="14.5" fill="#241f18" font-weight="700">Actor or narrator</text>
+<text x="334" y="394" font-size="11" fill="#a86400" font-weight="700" text-anchor="end">model</text>
+<text x="27" y="416.5" font-size="12.5" fill="#241f18">Writes the words. One call for each speaker.</text>
+<path d="M180 432L180.0 442.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 448L184.3 439.0L175.7 439.0Z" fill="#8b8272"/>
+<rect x="16" y="449" width="328" height="38" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="27" y="472.5" font-size="14.5" fill="#241f18" font-weight="700">Turn saved</text>
+<text x="334" y="470" font-size="11" fill="#35687a" font-weight="700" text-anchor="end">code</text>
+<rect x="16" y="509" width="104" height="88" rx="7" fill="#f8e3b8" stroke="#a86400" stroke-width="1.5" />
+<path d="M140 489L73.8 505.5" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M68 507L77.8 509.0L75.7 500.6Z" fill="#8b8272"/>
+<text x="25" y="532" font-size="14" fill="#241f18" font-weight="700">Reread</text>
+<text x="25" y="551" font-size="12" fill="#241f18">What was</text>
+<text x="25" y="567" font-size="12" fill="#241f18">really said?</text>
+<rect x="128" y="509" width="104" height="88" rx="7" fill="#f8e3b8" stroke="#a86400" stroke-width="1.5" />
+<path d="M180 489L180.0 501.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 507L184.3 498.0L175.7 498.0Z" fill="#8b8272"/>
+<text x="137" y="532" font-size="14" fill="#241f18" font-weight="700">Clerk</text>
+<text x="137" y="551" font-size="12" fill="#241f18">What to</text>
+<text x="137" y="567" font-size="12" fill="#241f18">remember,</text>
+<text x="137" y="583" font-size="12" fill="#241f18">what changed?</text>
+<rect x="240" y="509" width="104" height="88" rx="7" fill="#f8e3b8" stroke="#a86400" stroke-width="1.5" />
+<path d="M220 489L286.2 505.5" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M292 507L284.3 500.6L282.2 509.0Z" fill="#8b8272"/>
+<text x="249" y="532" font-size="14" fill="#241f18" font-weight="700">Ideas</text>
+<text x="249" y="551" font-size="12" fill="#241f18">What could you</text>
+<text x="249" y="567" font-size="12" fill="#241f18">do next?</text>
+<text x="180" y="615.5" font-size="12.5" fill="#5f574b" text-anchor="middle">Usually up to three model calls at once, while you read</text>
+</svg>

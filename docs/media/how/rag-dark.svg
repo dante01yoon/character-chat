@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 479" width="360" height="479" role="img" aria-label="Where an embedding index would go. First a model reads the ledger and names turns. Then code keeps only the turns this character heard. Among those, code matches pieces of words, and an embedding index would stand next to that. Last, code puts whole turns into the prompt, within the budget." lang="en" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif">
+<rect x=".5" y=".5" width="359" height="478" rx="12" fill="#141b22" stroke="#2f3a44"/>
+<rect x="16" y="16" width="328" height="57" rx="7" fill="#3d2b0c" stroke="#e09a2b" stroke-width="1.5" />
+<text x="27" y="39.5" font-size="14.5" fill="#ece5d8" font-weight="700">A model reads the ledger</text>
+<text x="334" y="37" font-size="11" fill="#e09a2b" font-weight="700" text-anchor="end">model</text>
+<text x="27" y="59.5" font-size="12.5" fill="#ece5d8">judge, seek()</text>
+<path d="M180 75L180.0 85.0" fill="none" stroke="#7d8890" stroke-width="2" />
+<path d="M180 91L184.3 82.0L175.7 82.0Z" fill="#7d8890"/>
+<rect x="16" y="92" width="328" height="57" rx="7" fill="#17323c" stroke="#6fb0c4" stroke-width="1.5" />
+<text x="27" y="115.5" font-size="14.5" fill="#ece5d8" font-weight="700">Only turns this character heard</text>
+<text x="334" y="113" font-size="11" fill="#6fb0c4" font-weight="700" text-anchor="end">code</text>
+<text x="27" y="135.5" font-size="12.5" fill="#ece5d8">visible()</text>
+<path d="M180 151L180.0 161.0" fill="none" stroke="#7d8890" stroke-width="2" />
+<path d="M180 167L184.3 158.0L175.7 158.0Z" fill="#7d8890"/>
+<text x="28" y="191.5" font-size="14.5" fill="#ece5d8" font-weight="700">Find among those</text>
+<rect x="28" y="202" width="304" height="57" rx="7" fill="#17323c" stroke="#6fb0c4" stroke-width="1.5" />
+<text x="39" y="225.5" font-size="14.5" fill="#ece5d8" font-weight="700">Matching pieces of words</text>
+<text x="322" y="223" font-size="11" fill="#6fb0c4" font-weight="700" text-anchor="end">code</text>
+<text x="39" y="245.5" font-size="12.5" fill="#ece5d8">find()</text>
+<rect x="28" y="266" width="304" height="57" rx="7" fill="#141b22" stroke="#7d8890" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="39" y="289.5" font-size="14.5" fill="#ece5d8" font-weight="700">An embedding index</text>
+<text x="39" y="309.5" font-size="12.5" fill="#ece5d8">Not there today. This is where it would go.</text>
+<rect x="16" y="168" width="328" height="166" rx="7" fill="none" stroke="#7d8890" stroke-width="1.5" />
+<path d="M180 336L180.0 346.0" fill="none" stroke="#7d8890" stroke-width="2" />
+<path d="M180 352L184.3 343.0L175.7 343.0Z" fill="#7d8890"/>
+<rect x="16" y="353" width="328" height="57" rx="7" fill="#17323c" stroke="#6fb0c4" stroke-width="1.5" />
+<text x="27" y="376.5" font-size="14.5" fill="#ece5d8" font-weight="700">Whole turns, within the budget</text>
+<text x="334" y="374" font-size="11" fill="#6fb0c4" font-weight="700" text-anchor="end">code</text>
+<text x="27" y="396.5" font-size="12.5" fill="#ece5d8">pack()</text>
+<path d="M180 412L180.0 422.0" fill="none" stroke="#7d8890" stroke-width="2" />
+<path d="M180 428L184.3 419.0L175.7 419.0Z" fill="#7d8890"/>
+<rect x="16" y="429" width="328" height="38" rx="7" fill="#141b22" stroke="#7d8890" stroke-width="1.5" />
+<text x="27" y="452.5" font-size="14.5" fill="#ece5d8" font-weight="700">The prompt</text>
+</svg>
