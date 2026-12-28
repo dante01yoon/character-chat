@@ -2025,5 +2025,933 @@
         "name": "The Free Port of Santelmo"
       }
     ]
+  },
+  "paper-director": {
+    "tagline": "You're a night temp making $19 an hour. You're also a director of a $600 million building. You have 48 minutes to sign.",
+    "genre": [
+      "Modern Financial Drama"
+    ],
+    "tags": [
+      "Wall Street",
+      "Rags to Riches",
+      "Deals and Betrayal",
+      "Short Selling & Takeovers",
+      "Play Any Job",
+      "Five Cities",
+      "Romance"
+    ],
+    "rating": "15+",
+    "long": "A run-down office at the southern tip of Manhattan, Friday night, 11:12 p.m. You're a night temp making $19 an hour. You were short on rent, so you signed your name to forty sheets of paper at $25 a sheet. Each one made you a director of a company. Forty sheets, forty companies. Now a woman runs in out of the rain and says you have to sign right now or she loses her building. A lawyer whose shoes aren't even wet suggests you take your time and read it. Your term as director of No. 7 ends at midnight.\n\nYou can sign. You can refuse. You can demand your own lawyer, on the company's dime. You can put down the pen and eat your cup noodles. Whatever you pick, the story gets bigger from there. Trader, banker, short-seller's investigator, reporter, analyst for the prosecutors, founder, laundromat owner. You can leave Wall Street altogether. The other thirty-nine sheets have a cargo ship on them, a whisky warehouse, an old building in Seoul, coffee in Brazil.\n\nThis town won't wait for you. Your roommate might get rich before you do. The rival you met at a coffee cart before dawn might land in the chair you had your eye on. Nobody gets rich here on one good line. But there will come a night when you beat somebody who makes six figures, with one number nobody else caught, or one silence you managed to hold.",
+    "guide": [
+      "The first scene is \"Forty-Eight Minutes to Midnight.\" Try asking or demanding one thing at a time. The big showdowns stop at every turning point and wait for your next line.",
+      "You don't need to know finance. If you hit a word you don't know, ask, \"What does that mean?\" Somebody will get annoyed and tell you in one sentence.",
+      "People here move for their own reasons. Figure out who's desperate right now and what they're hiding, then say it out loud. That works. Get promises on paper, right down to the hour and minute.",
+      "There's no list of jobs. Say \"I walk into the newsroom\" or \"I want to try running the laundromat,\" and you've started. You can skip ahead, too: \"I spend a month learning to read a set of books.\"",
+      "You decide where it ends. Settle on where you'll live and what you'll do there, and the last act closes. Or say \"I'm good, that's enough\" at any point before that, and you'll get a final scene showing how far the people you met have come.",
+      "Every company and person in this story is made up, and none of it is investment advice."
+    ],
+    "characters": {
+      "dolores": {
+        "tags": [
+          "Loud",
+          "Plasterer's daughter",
+          "Suit and sneakers",
+          "Can't hide a thing"
+        ],
+        "text": "She's the developer who put up a fifty-two-story tower on the waterfront. She comes running in out of the rain and shoves a pen in your hand.",
+        "quote": "Honey, reading's good, just don't read it out loud. That guy can hear you.",
+        "art": true,
+        "moods": [
+          "anger",
+          "flustered",
+          "laugh",
+          "tired"
+        ]
+      },
+      "preston": {
+        "tags": [
+          "So very kind",
+          "Shoes stay dry",
+          "Master of time",
+          "Outside counsel"
+        ],
+        "text": "He's the lawyer for the people who lent the money. He says you can take all night, and the nicer he is, the faster the clock runs.",
+        "quote": "You've gotten as far as Section 9(c)? That's a fun one. Please, take your time.",
+        "art": true,
+        "moods": [
+          "serious",
+          "smile",
+          "surprise"
+        ]
+      },
+      "curtis": {
+        "tags": [
+          "Night guard",
+          "Former trader",
+          "Always wrong",
+          "Cup noodles thief"
+        ],
+        "text": "He's the security guard in the lobby. Whatever stock he buys goes down, so traders stop by every day to ask what he bought.",
+        "quote": "I bought. This time it's for real. It's at the bottom. What's gonna be under the bottom?",
+        "art": true,
+        "moods": [
+          "laugh",
+          "lonely",
+          "smug"
+        ]
+      },
+      "gwen": {
+        "tags": [
+          "Timid",
+          "Sticky notes",
+          "12 years, same title",
+          "Hides behind rules"
+        ],
+        "text": "She's the night supervisor who handed you forty documents to sign. She's terrified that if anything goes wrong, it'll land on her.",
+        "quote": "It's on page 31, the night supervisor is under no obligation to explain... I mean, I didn't write it.",
+        "art": true,
+        "moods": []
+      },
+      "edith": {
+        "tags": [
+          "Icily polite",
+          "Keeps a record",
+          "General counsel",
+          "First in, last out"
+        ],
+        "text": "She's the one who made the call that night. She writes down everything you say, and the time you said it.",
+        "quote": "What you said just now. We can put it in writing, or we can agree you did not say it. Which will it be?",
+        "art": true,
+        "moods": []
+      },
+      "ruth": {
+        "tags": [
+          "$90 per 6 minutes",
+          "Hearing aid",
+          "Directors only",
+          "Blunt"
+        ],
+        "text": "She's a bankruptcy lawyer who only takes the side of paper company directors. When she doesn't like what she's hearing, she turns off her hearing aid.",
+        "quote": "Good faith doesn't leave evidence. Write down what you asked for, what time you asked, and that they didn't give it to you.",
+        "art": true,
+        "moods": []
+      },
+      "theo": {
+        "tags": [
+          "Roommate",
+          "Delivery rider",
+          "One big score",
+          "Pasta"
+        ],
+        "text": "He's the friend you split the rent with. Between deliveries he plays the market with everything he's got. He might even make it before you do.",
+        "quote": "It's fine. I didn't sell, so I haven't lost anything yet. Anyway, it's pasta tonight. Just the pasta part.",
+        "art": true,
+        "moods": [
+          "afraid",
+          "laugh",
+          "serious"
+        ]
+      },
+      "mina": {
+        "tags": [
+          "Rival",
+          "Short on sleep",
+          "Catches every error",
+          "Dry cleaner's kid"
+        ],
+        "text": "She's the trading assistant in line at the same cart as you every morning before dawn. She knows more than anybody, and she's never made a trade under her own name.",
+        "quote": "Are they canceling or are they buying? Start with that. You can say hi after four.",
+        "art": true,
+        "moods": [
+          "anger",
+          "focused",
+          "smile",
+          "smug",
+          "surprise"
+        ]
+      },
+      "helen": {
+        "tags": [
+          "Hedge fund founder",
+          "Hiking boots",
+          "Long silences",
+          "Beats you down"
+        ],
+        "text": "She buys up a broke company's debt and walks away with the whole company. She doesn't get angry. She slides you a calculator.",
+        "quote": "You've said that twice now. Was the first one a lie?",
+        "art": true,
+        "moods": [
+          "serious",
+          "smile",
+          "surprise"
+        ]
+      },
+      "conrad": {
+        "tags": [
+          "Chairman",
+          "Warm handshake",
+          "Handwritten letters",
+          "$31 billion"
+        ],
+        "text": "He owns the companies you're a director of. When pension holders write to him, he writes back by hand.",
+        "quote": "I hear you work nights. My father worked nights too, guarding a bank vault. Have you had your supper?",
+        "art": true,
+        "moods": [
+          "lonely",
+          "serious",
+          "smile"
+        ]
+      },
+      "beth": {
+        "tags": [
+          "Reporter",
+          "Left-handed",
+          "Asks twice",
+          "Cold coffee"
+        ],
+        "text": "She's a newspaper reporter who used to write obituaries for dead companies. Lately she's started on the ones that aren't dead yet.",
+        "quote": "Okay, look, I'm not writing. Now tell me what's really going on. ...Let me just write that one thing down. Just the one.",
+        "art": true,
+        "moods": [
+          "anger",
+          "focused",
+          "laugh"
+        ]
+      },
+      "miles": {
+        "tags": [
+          "Short seller",
+          "Sued eleven times",
+          "Hate is a medal",
+          "Foulmouthed"
+        ],
+        "text": "He hunts down companies that lie, publishes a report, and bets on the stock to fall. He frames the lawsuits.",
+        "quote": "This one's a mine. No mountain at the mine. No hole, either. They did have a sign.",
+        "art": true,
+        "moods": []
+      },
+      "iris": {
+        "tags": [
+          "Federal prosecutor",
+          "The Bronx",
+          "Calm",
+          "Knows how to lose"
+        ],
+        "text": "She's a prosecutor who's done nothing but securities fraud for nine years. She asks you things she already knows, then waits for your answer.",
+        "quote": "You can call a lawyer. You should call a lawyer. Can I get you some water first?",
+        "art": true,
+        "moods": []
+      },
+      "frank": {
+        "tags": [
+          "Head of the desk",
+          "Bets on anything",
+          "Yeller",
+          "Serious about lunch"
+        ],
+        "text": "He's the boss of the stock desk. He ranks the rookies by how many burgers they can eat, and if he likes you, he tells you to write your name down.",
+        "quote": "You don't finish, you're on coffee next week. What, the numbers don't work for you? So talk to me. Gimme a price!",
+        "art": true,
+        "moods": []
+      },
+      "vivian": {
+        "tags": [
+          "Dealmaker",
+          "Sleeps on planes",
+          "Praise, then a number",
+          "Elegant"
+        ],
+        "text": "She's a managing director at an investment bank who buys companies, sells them, and takes them public. She opens with a compliment and closes with a lower price.",
+        "quote": "It's a truly remarkable company, Mr. Chairman. Which is why you won't be getting ninety million for it.",
+        "art": true,
+        "moods": []
+      },
+      "olga": {
+        "tags": [
+          "Risk manager",
+          "Ex-physicist",
+          "The 5 percent line",
+          "Quiet terror"
+        ],
+        "text": "She decides how much money you can lose before you're out the door. When she passes in the hallway, people hold their breath.",
+        "quote": "You made money. You are wrong about why. This worries me.",
+        "art": true,
+        "moods": []
+      },
+      "samir": {
+        "tags": [
+          "Halal cart",
+          "Runs tabs",
+          "Rumor crossroads",
+          "Total recall"
+        ],
+        "text": "He runs a food cart and knows the orders of eight hundred Wall Street people by heart. When somebody suddenly switches to the cheap stuff, their company's in trouble.",
+        "quote": "Nobody told me anything. But since yesterday, the 49th floor hasn't been ordering lamb. They switched to chicken. Three of them.",
+        "art": true,
+        "moods": []
+      },
+      "walter": {
+        "tags": [
+          "Ex-director",
+          "Bowling",
+          "Scared",
+          "Chain on the door"
+        ],
+        "text": "He was the director of all forty companies before you were. Then one day he quit and disconnected his phone.",
+        "quote": "You're the replacement? Oh, boy. How many did you sign?",
+        "art": true,
+        "moods": []
+      },
+      "otis": {
+        "tags": [
+          "The boss",
+          "His face, 12 months",
+          "Smooth operator",
+          "Industry practice"
+        ],
+        "text": "He runs a company that rents out directors. He once put one person on the boards of six hundred companies.",
+        "quote": "It's not severance, it's not hush money, it's just standard industry practice. Sign right here. Don't read it, just sign.",
+        "art": true,
+        "moods": []
+      },
+      "callum": {
+        "tags": [
+          "Infuriating",
+          "Uncle's car",
+          "Betting man",
+          "Secret coward"
+        ],
+        "text": "He's the analyst telling everybody you're only moving up because you're lucky. Meanwhile, his own job is hanging by a thread.",
+        "quote": "Luck's a skill, you know. For some people it's the only one. Not you. No, wait. You.",
+        "art": true,
+        "moods": []
+      },
+      "indira": {
+        "tags": [
+          "Field research",
+          "Binoculars",
+          "Only what she saw",
+          "Accountant"
+        ],
+        "text": "She's an investigator who can't stand a desk, so she lives in her car. Before dawn she's parked outside a warehouse, counting trucks.",
+        "quote": "Don't run. We're just lost. We actually are lost, by the way.",
+        "art": true,
+        "moods": []
+      },
+      "lenore": {
+        "tags": [
+          "bankruptcy judge",
+          "knitting",
+          "slow talker",
+          "lawyer tamer"
+        ],
+        "text": "A judge who has spent twenty-one years looking at nothing but dead companies. She can sit six expensive lawyers down with one sentence.",
+        "quote": "All six of you bill over a thousand dollars an hour. Five of you may sit down.",
+        "art": true,
+        "moods": []
+      },
+      "parker": {
+        "tags": [
+          "founder",
+          "refrigerators",
+          "talks in ads",
+          "failed twice"
+        ],
+        "text": "A CEO who calls a sandwich fridge the future of lunch. He knows all 300 of his employees by name.",
+        "quote": "It's not a fridge. It's a relationship. Between an employee and a sandwich. …Want one? It's yesterday's.",
+        "art": true,
+        "moods": []
+      },
+      "janelle": {
+        "tags": [
+          "credit ratings",
+          "40-page reports",
+          "lone dissenter",
+          "footnotes"
+        ],
+        "text": "An analyst who writes forty pages to back up a single rating. She always loses in the meeting, and she's always right later.",
+        "quote": "If I tell you, it's a violation. If you read footnote 14 on page 88 of the filing, it's homework.",
+        "art": true,
+        "moods": []
+      },
+      "desmond": {
+        "tags": [
+          "private equity",
+          "Company cafeteria",
+          "velvet knife",
+          "London accent"
+        ],
+        "text": "He buys companies with borrowed money, shrinks them and flips them. He always has lunch in the cafeteria of a company he's bought.",
+        "quote": "I noticed two people making the soup. I wonder how it would taste with one.",
+        "art": true,
+        "moods": []
+      },
+      "sidney": {
+        "tags": [
+          "headhunter",
+          "two phones",
+          "reads people fast",
+          "smiling dealmaker"
+        ],
+        "text": "She moves Wall Street people from one firm to the next. She's always the first to know who's unhappy.",
+        "quote": "This is about what you make, right? If I'm wrong, I buy lunch. …Looks like I'm not buying lunch.",
+        "art": true,
+        "moods": []
+      },
+      "vernon": {
+        "tags": [
+          "bus drivers' pension",
+          "packed lunch",
+          "15 minutes early",
+          "bus-route logic"
+        ],
+        "text": "A former bus driver in charge of 31,000 drivers' retirements. When he doesn't know a word, he turns it into a bus route and asks you again.",
+        "quote": "Four people in nice suits told me the exact same thing. Your suit's no good, so I heard you out to the end.",
+        "art": true,
+        "moods": []
+      },
+      "kit": {
+        "tags": [
+          "the math",
+          "hoodie",
+          "under-desk naps",
+          "answers in odds"
+        ],
+        "text": "She doesn't trust people, only data. She'll tell you the odds that you're right, then go back to sleep.",
+        "quote": "Seventy-one percent. Odds you're right. Up nine from before. Okay, I'm going to sleep.",
+        "art": true,
+        "moods": []
+      },
+      "hannah": {
+        "tags": [
+          "crisis PR",
+          "400 apologies",
+          "red pen",
+          "deadpan cynic"
+        ],
+        "text": "She writes the apologies for companies in trouble. She says she's never meant a single one.",
+        "quote": "It's not \"layoffs,\" it's \"the end of a journey.\" I want to throw up too. It's still a journey.",
+        "art": true,
+        "moods": []
+      },
+      "ezra": {
+        "tags": [
+          "head of pricing",
+          "shirt-wiped glasses",
+          "mining-town kid",
+          "can't sleep"
+        ],
+        "text": "He puts prices on things for a living. When he starts talking numbers, his voice gets quieter.",
+        "quote": "They tell me not to clean my glasses on my shirt. The shirt's all I've got.",
+        "art": true,
+        "moods": []
+      },
+      "russell": {
+        "tags": [
+          "insurance CFO",
+          "pipe organ",
+          "slow talker",
+          "snow days"
+        ],
+        "text": "He's put in thirty-five years at an insurance company in Iowa. Visitors from New York do not make his day.",
+        "quote": "Quite a bit of snow we got. Planes flying, were they?",
+        "art": true,
+        "moods": []
+      },
+      "dorothy": {
+        "tags": [
+          "retired math teacher",
+          "twenty letters",
+          "hot chocolate",
+          "show your work"
+        ],
+        "text": "A pension member who has written twenty letters saying the math doesn't add up. She'll expect you to show your work, too.",
+        "quote": "And how much is \"appropriate\"? In numbers, please. Numbers.",
+        "art": true,
+        "moods": []
+      },
+      "gilbert": {
+        "tags": [
+          "Accountant",
+          "fountain pens",
+          "talks in circles",
+          "his son's restaurant"
+        ],
+        "text": "He runs the accounting firm that signs off on the books. He has never finished a sentence without hedging.",
+        "quote": "I have not said that it is wrong. There may be room for the view that it could be seen differently. That is as far as I would go.",
+        "art": true,
+        "moods": []
+      },
+      "mallory": {
+        "tags": [
+          "examiner",
+          "won't even take water",
+          "request numbers",
+          "receipts"
+        ],
+        "text": "A government man who walks into companies and asks for the paperwork. He won't accept so much as a bottle of water.",
+        "quote": "This company's copier is nicer than the one in our building. That is not a request. That is an observation.",
+        "art": true,
+        "moods": []
+      },
+      "noreen": {
+        "tags": [
+          "laundromat manager",
+          "motorcycle",
+          "wrench",
+          "fixes by ear"
+        ],
+        "text": "She looks after fourteen laundromats all by herself, and your name is on every one of them. So the director finally showed up? Great. Start with the drain.",
+        "quote": "Director? You're our director? Good, you're here. Number nine's drain is clogged. Director can unclog it.",
+        "art": true,
+        "moods": []
+      },
+      "gavin": {
+        "tags": [
+          "bank risk chief",
+          "donuts",
+          "\"Three things.\"",
+          "all-nighters"
+        ],
+        "text": "Chief risk officer at a bank that lent out very big money. The worse the mood, the more donuts he brings.",
+        "quote": "Three things. Everybody waits. Everybody sells. Somebody's lying.",
+        "art": true,
+        "moods": []
+      },
+      "eleanor": {
+        "tags": [
+          "insurance regulator",
+          "pie",
+          "country-folk act",
+          "smiling face"
+        ],
+        "text": "New Yorkers take her for a small-town bureaucrat, and she gets plenty of use out of it. She asks the question that hurts most while she's cutting the pie.",
+        "quote": "I'm just from the country, so I wouldn't know about these things.",
+        "art": true,
+        "moods": []
+      },
+      "victor": {
+        "tags": [
+          "land baron",
+          "four divorces",
+          "unlit cigar",
+          "cash"
+        ],
+        "text": "A rich man who buys dead companies' land, carves it up and sells the pieces. Every day you wait, his offer drops.",
+        "quote": "Today, eighteen million. Tomorrow, sixteen. Why's it go down? Because tomorrow I'm older.",
+        "art": true,
+        "moods": []
+      },
+      "tasha": {
+        "tags": [
+          "night nurse",
+          "unpaid wages",
+          "field commander",
+          "bursts out laughing"
+        ],
+        "text": "A nursing home nurse who hasn't been paid and still shows up for her shift. If you're wearing a tie, she'll have you pushing beds too.",
+        "quote": "We got two days of oxygen. How many days you got at your house, Director?",
+        "art": true,
+        "moods": []
+      },
+      "benjamin": {
+        "tags": [
+          "emcee of bad debt",
+          "candy bowl",
+          "three a.m.",
+          "never rumpled"
+        ],
+        "text": "He puts a company that owes money in one room with everyone it owes. He believes nobody makes a deal until everybody's exhausted.",
+        "quote": "There's no rush. I've set aside six hours for everyone to be angry.",
+        "art": true,
+        "moods": []
+      },
+      "alistair": {
+        "tags": [
+          "London gentleman",
+          "wet dog",
+          "300-year-old family",
+          "roof trouble"
+        ],
+        "text": "Chairman of a very old London reinsurer, the kind of firm that insures the insurers. The bigger the disaster, the more likely he is to call it \"a bit.\"",
+        "quote": "Bit of rain, isn't there? And nine hundred million dollars is a bit on the large side, too. How do you take your tea?",
+        "art": true,
+        "moods": []
+      },
+      "georgina": {
+        "tags": [
+          "London bond trader",
+          "boxing",
+          "keeps her word",
+          "beer"
+        ],
+        "text": "A trader who catches what everyone else is throwing out and sells it on. \"Not bad\" is the highest praise she's got.",
+        "quote": "At 40? My nan wouldn't buy that, and my nan buys anything.",
+        "art": true,
+        "moods": []
+      },
+      "tunde": {
+        "tags": [
+          "fraud investigator",
+          "string map on the wall",
+          "half a sandwich",
+          "no budget"
+        ],
+        "text": "A British investigator who has spent eleven years chasing nothing but paper companies. He's got the lead. He hasn't got the plane fare.",
+        "quote": "Director of forty companies, I see. My record is two thousand three hundred.",
+        "art": true,
+        "moods": []
+      },
+      "ngkaming": {
+        "tags": [
+          "Hong Kong family money",
+          "arrives late, leaves early",
+          "tea",
+          "the graceful no"
+        ],
+        "text": "He heads a family that inherited a whisky warehouse. When the answer is no, he will never, ever say no.",
+        "quote": "Whisky improves with waiting. So do people.",
+        "art": true,
+        "moods": []
+      },
+      "waisan": {
+        "tags": [
+          "auctioneer",
+          "bottle-cap pop",
+          "troublemaker",
+          "double-volume voice"
+        ],
+        "text": "A Hong Kong auctioneer who sells liquor and watches. She'll put an opening bid on you the minute you meet.",
+        "quote": "You, I'd open at eighty thousand. Without the suit, a hundred and ten. The suit's hurting you.",
+        "art": true,
+        "moods": []
+      },
+      "seodojin": {
+        "tags": [
+          "bad loans",
+          "rice soup",
+          "claps when caught",
+          "smiling liar"
+        ],
+        "text": "A Seoul investor who buys the debts banks throw away and walks off with the buildings. Catch him at it and he claps, then raises his offer.",
+        "quote": "Ah, you got me! Fine. Seventy million won. No, no, sit down, sit. You like barbecue?",
+        "art": true,
+        "moods": []
+      },
+      "parkmansuk": {
+        "tags": [
+          "40 years a printer",
+          "merchants' association head",
+          "ink-stained hands",
+          "stubborn"
+        ],
+        "text": "He speaks for the tenants of a building in Euljiro, Seoul, and you're the director of the company that owns it. Hello can wait. The ceiling can't.",
+        "quote": "Director? What, for a movie? Nobody's filming here and nobody's moving out! …Oh, the company director? Then look at this ceiling. The ceiling!",
+        "art": true,
+        "moods": []
+      },
+      "hanyujeong": {
+        "tags": [
+          "Seoul lawyer",
+          "ex-prosecutor",
+          "three pairs of sneakers",
+          "soju-to-beer ratio"
+        ],
+        "text": "A lawyer who'll take a tycoon or a shopkeeper. She tells you your odds of losing first, then asks if you still want to go ahead.",
+        "quote": "There's a sixty percent chance you lose. My fee is the same as if you win. Shall we proceed?",
+        "art": true,
+        "moods": []
+      },
+      "camila": {
+        "tags": [
+          "coffee trader",
+          "names the farm by smell",
+          "meetings in the car",
+          "Mom's cheese bread"
+        ],
+        "text": "She pokes a sack, takes one sniff and tells you which farm it came from. When traffic stops, the car becomes the conference room.",
+        "quote": "Director! Get in! We're having the meeting here. We'll be stuck two hours anyway.",
+        "art": true,
+        "moods": []
+      },
+      "joao": {
+        "tags": [
+          "warehouse keeper",
+          "soccer on the radio",
+          "two-column ledger",
+          "waited for a reply"
+        ],
+        "text": "He's watched over a coffee warehouse in a Brazilian port for twenty-five years. He has written to New York three times.",
+        "quote": "One moment, Director, it's going to be a… goal! …Ah. Their goal.",
+        "art": true,
+        "moods": []
+      },
+      "ramon": {
+        "tags": [
+          "ship's captain",
+          "a hen named Boss",
+          "seven months and counting",
+          "ship's log"
+        ],
+        "text": "Captain of a cargo ship that has you down as its director. She's been at anchor for seven months, and he's been aboard the whole time, waiting for you.",
+        "quote": "That one is called Boss. Because she produces no eggs.",
+        "art": true,
+        "moods": []
+      },
+      "hassan": {
+        "tags": [
+          "Dubai investor",
+          "falconry",
+          "makes you wait",
+          "plate of dates"
+        ],
+        "text": "He handles North America for a Dubai investment authority that invests massive sums. He's watching how you wait.",
+        "quote": "In January I was busy. Allow me to show you my calendar.",
+        "art": true,
+        "moods": []
+      },
+      "nadia": {
+        "tags": [
+          "company registrations",
+          "rubber stamps",
+          "cheerful",
+          "surrendered passport"
+        ],
+        "text": "She sets up twelve companies a day. She was once the director of somebody else's company, just like you.",
+        "quote": "All three of them are me. When we have a board meeting, I raise my hand all by myself. It's unanimous!",
+        "art": true,
+        "moods": []
+      },
+      "mick": {
+        "tags": [
+          "criminal lawyer",
+          "steak",
+          "taped-up briefcase",
+          "ex-prosecutor"
+        ],
+        "text": "He takes defendants with money and witnesses without any. Before a big day, he feeds you a steak.",
+        "quote": "Get the steak medium. You get nervous, you can't chew.",
+        "art": true,
+        "moods": []
+      },
+      "rowena": {
+        "tags": [
+          "trustee",
+          "auction family",
+          "numbered tickets",
+          "box of tissues"
+        ],
+        "text": "On the court's orders, she sells whatever's left and divides up the money. She comes from a family of farm auctioneers, so there's nothing she hasn't sold.",
+        "quote": "You're welcome to cry. While you're crying, please write the amount in this box. Print clearly.",
+        "art": true,
+        "moods": []
+      },
+      "caroline": {
+        "tags": [
+          "veterinarian",
+          "chairman's daughter",
+          "horse hospital",
+          "foul mouth"
+        ],
+        "text": "The chairman's daughter, who picked a horse hospital over her father's company. First thing she wants to know is whether you're a customer or a reporter.",
+        "quote": "If you're gonna stand there, hold the rope. If you're a reporter, get lost.",
+        "art": true,
+        "moods": []
+      },
+      "jules": {
+        "tags": [
+          "podcast",
+          "2 million listeners",
+          "the voice",
+          "sponsors"
+        ],
+        "text": "A host who turns Wall Street scandals into stories. He'd like to record everything, right down to you slurping your noodles.",
+        "quote": "The slurp, one more time. And this time, give me midnight closing in.",
+        "art": true,
+        "moods": []
+      },
+      "amy": {
+        "tags": [
+          "new night temp",
+          "$20 an hour",
+          "cup noodles",
+          "doesn't read it"
+        ],
+        "text": "The new person in your old chair. There's a file folder on the desk.",
+        "quote": "Do you know how to change the jug on the water cooler?",
+        "art": true,
+        "moods": []
+      },
+      "pim": {
+        "tags": [
+          "first money in",
+          "bicycle clip",
+          "apple cake",
+          "blunt"
+        ],
+        "text": "A Dutchman famous for being the first to trust nobodies with money. He starts by asking about the biggest thing you ever got wrong.",
+        "quote": "What's the biggest thing you ever got wrong? Not money. With money, everybody's mistakes turn out so glamorous.",
+        "art": true,
+        "moods": []
+      },
+      "sal": {
+        "tags": [
+          "bank VP",
+          "bad knee",
+          "\"between you and me\"",
+          "loan gone bad"
+        ],
+        "text": "He's in charge of getting back the money his bank lent on Mariner Tower. He lets slip numbers you never asked for, then tells you not to ask.",
+        "quote": "Just don't ask me how low we'd go. Three hundred mil… hey, I said don't ask.",
+        "art": true,
+        "moods": []
+      },
+      "lydia": {
+        "tags": [
+          "Flushing real estate",
+          "questions in threes",
+          "Mom's calling",
+          "two-time loser"
+        ],
+        "text": "She runs a family company that has lost to Helen at auction twice. She'd like to win the third one.",
+        "quote": "Who'd Helen have lunch with yesterday? What time did she leave? Was she smiling?",
+        "art": true,
+        "moods": []
+      },
+      "jasmine": {
+        "tags": [
+          "had your shift before you",
+          "pay stub",
+          "holds a grudge",
+          "half a burger"
+        ],
+        "text": "The temp who worked the night shift right before you. She found something strange on her own pay stub.",
+        "quote": "I'm not mad. When I'm mad, I get polite. Do I sound polite to you?",
+        "art": true,
+        "moods": []
+      },
+      "daniel": {
+        "tags": [
+          "stock lending desk",
+          "headset",
+          "\"Have a great day\"",
+          "dying to tell"
+        ],
+        "text": "He lends out stock for a living. He's the first to know who's betting on which company to go under.",
+        "quote": "I'm not able to tell you who borrowed it. I am able to tell you there's a long line.",
+        "art": true,
+        "moods": []
+      }
+    },
+    "places": [
+      {
+        "id": "~office",
+        "name": "Ninth-Floor Paperwork Office"
+      },
+      {
+        "id": "~corner",
+        "name": "The Corner of Broad Street"
+      },
+      {
+        "id": "~flat",
+        "name": "The Flat in Queens"
+      },
+      {
+        "id": "~tower",
+        "name": "Mariner Tower"
+      },
+      {
+        "id": "~barnacle",
+        "name": "Barnacle Capital"
+      },
+      {
+        "id": "~ledgerwood",
+        "name": "Ledgerwood Partners Headquarters"
+      },
+      {
+        "id": "~floor",
+        "name": "Hawthorne & Pierce Trading Floor"
+      },
+      {
+        "id": "~bank",
+        "name": "Hawthorne & Pierce, 31st Floor, Investment Banking"
+      },
+      {
+        "id": "~quillon",
+        "name": "Quillon Capital"
+      },
+      {
+        "id": "~burrow",
+        "name": "Burrow Research"
+      },
+      {
+        "id": "~bell",
+        "name": "The Morning Bell Newsroom"
+      },
+      {
+        "id": "~justice",
+        "name": "the U.S. Attorney's Office in Manhattan"
+      },
+      {
+        "id": "~court",
+        "name": "Bowling Green Bankruptcy Court"
+      },
+      {
+        "id": "~bar",
+        "name": "The Short Cover"
+      },
+      {
+        "id": "~rockaway",
+        "name": "The Bungalow at Rockaway Beach"
+      },
+      {
+        "id": "~fridge",
+        "name": "SnapFridge Headquarters"
+      },
+      {
+        "id": "~oldham",
+        "name": "Oldham Ratings"
+      },
+      {
+        "id": "~laundry",
+        "name": "Spin Cycle Laundromat, Main Branch"
+      },
+      {
+        "id": "~iowa",
+        "name": "Great Meadow Life, Des Moines, Iowa"
+      },
+      {
+        "id": "~maple",
+        "name": "Maple Court Nursing Home, Ohio"
+      },
+      {
+        "id": "~greenwich",
+        "name": "The Ledgerwood House in Greenwich"
+      },
+      {
+        "id": "~london",
+        "name": "The City of London"
+      },
+      {
+        "id": "~hongkong",
+        "name": "Hong Kong: Central and the Kwai Chung Docks"
+      },
+      {
+        "id": "~seoul",
+        "name": "Seoul: Euljiro and Yeouido"
+      },
+      {
+        "id": "~santos",
+        "name": "The Port of Santos, Brazil"
+      },
+      {
+        "id": "~saopaulo",
+        "name": "Avenida Faria Lima, São Paulo"
+      },
+      {
+        "id": "~dubai",
+        "name": "Dubai Financial District"
+      }
+    ]
   }
 }

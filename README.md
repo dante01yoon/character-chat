@@ -84,7 +84,7 @@ cargo build --release
 2. Choose a story and press **Start**, then **Begin**.
 3. Write what you say. Put actions in brackets: `(I pick up the glove) Whose is this?`
 
-<img src="docs/media/stories.webp" width="100%" alt="The first screen: a large picture of the featured story, and below it the covers of the four stories in the box">
+<img src="docs/media/stories.webp" width="100%" alt="The first screen: a large picture of the featured story, and below it the covers of stories in the box">
 
 You can enter as yourself, as one of the characters, or call characters to a place of your choosing. While you play you can rewind, change how long the answers are, and switch models between turns. The language is under **Settings**.
 
@@ -130,10 +130,13 @@ The smallest screen, [examples/mini-ui](examples/mini-ui/index.html), is 37 line
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="worlds/five-proposals/art/~cover.webp" width="100%" alt="A figure in a black mourning veil holds a white egg while five hands reach in with a key, a flower, a card and two letters"><br><b>Five Proposals at My Husband's Funeral</b><br>English, 中文, 한국어<br>Your husband is dead, you never saw his face, and five people propose before the coffin is shut. Every one of them wants something. Sign the register, or take the carriage and live your own life.</td>
-<td width="50%" valign="top"><img src="worlds/letters/art/~cover.webp" width="100%" alt="Two women read letters by lamplight in a small post office while it rains"><br><b>Letters from No One</b><br>English<br>A small island where letters arrive with no sender. People hold beliefs, lie, and change their minds only for a reason.</td>
+<td width="50%" valign="top"><img src="worlds/paper-director/art/~cover.webp" width="100%" alt="Seen from above on a rainy night, one lit window shows a temp with noodles and a stack of papers, while people wait on the street by a red taxi"><br><b>The $19-an-Hour Director</b><br>English, 中文, 한국어<br>You sold your signature forty times to make rent, and now you sit on the boards of forty companies. It's 11:12 on Friday night, and a $600 million building needs your name before midnight.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="worlds/letters/art/~cover.webp" width="100%" alt="Two women read letters by lamplight in a small post office while it rains"><br><b>Letters from No One</b><br>English<br>A small island where letters arrive with no sender. People hold beliefs, lie, and change their minds only for a reason.</td>
 <td width="50%" valign="top"><img src="worlds/harbor/art/~cover.webp" width="100%" alt="Two people with a lantern on stone steps under falling ash"><br><b>Ashmouth</b><br>English<br>Survive in a port under falling ash. What is close to impossible stays hard, however strong you get.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="worlds/coliseum/art/~cover.webp" width="100%" alt="An old master leans into the registration booth of a tournament"><br><b>The Cloud Gate Tournament</b><br>English<br>A martial arts tournament where you write your own power, however silly, and it is true.</td>
 </tr>
 </table>
