@@ -229,7 +229,7 @@
   .state[open] .panel { position: absolute; top: 100%; left: 0; right: 0; max-height: 70dvh; overflow: auto; border-bottom: 1px solid var(--line); background: var(--raised); }
   .script .mine { scroll-margin-top: 4rem; }
 }
-@media (min-width: 68rem) { .panel .then { display: none; } }
+@media (min-width: 68rem) { .panel .then { display: none; } .say-box { position: static; } } /* so that #latest sits above the choices, not on them */
 @media (min-width: 68rem) {
   .play[data-sheet] main:has(#talk:not([hidden])) { max-width: 68rem; }
   .play[data-sheet] #talk { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) 20rem; }
