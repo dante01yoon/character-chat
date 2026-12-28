@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "A story chat engine and server"
 repository = "https://github.com/dante01yoon/character-chat"
+license = "AGPL-3.0-only"
 publish = false
 
 [dependencies]

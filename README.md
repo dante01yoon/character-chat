@@ -184,4 +184,8 @@ cargo test                                          # the rules, no model involv
 
 ## Status
 
-Early. Single player only. Error messages are English only. No license has been chosen yet, so for now all rights are reserved.
+Early. Single player only. Error messages are English only.
+
+## License
+
+[AGPL-3.0](LICENSE), for the code, the stories and the pictures in this repository. You may use, change and share them, also for money. If you share a changed version, or let people use one over a network, give them its source under the same license.
