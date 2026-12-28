@@ -1270,5 +1270,760 @@
         "name": "A Place of Your Choosing"
       }
     ]
+  },
+  "five-proposals": {
+    "tagline": "Your husband's funeral. You never met him. Five people propose before the coffin is even shut",
+    "genre": [
+      "Romance Fantasy"
+    ],
+    "tags": [
+      "Romance Fantasy",
+      "Year in Black",
+      "Five Proposals",
+      "Salon Sparring",
+      "Secret Love",
+      "Restoring the House",
+      "Love Anyone",
+      "Or Marry No One"
+    ],
+    "rating": "15+",
+    "long": "You dyed your wedding clothes black overnight and wore them to the funeral. The husband in the coffin is a man you're seeing for the first time today. Sign the Mournkeeper's Register, and for a year and a day you are the master of this house. That means seven glasshouses full of glowing flowers. It also means a debt of 150,000 sols. But the coffin lid isn't even down when the man beside you, with the solemn look of someone deep in prayer, asks: \"Would you consider marrying me, about this time next year?\" \"Amen,\" says the priest. And that was only the first.\n\nA brother-in-law who never looks up from his ledgers. The deceased's lover of ten years. A Crown Princess who has come to get her proposal approved like a budget. A banker who carries his own sardines in a lunch tin. A hostage prince who's selling off the furniture. Every one of them is after something, and not one of them came because they love you. Not yet. The trouble is the rules. If anyone finds proof of a love affair before the Mournkeeper is out of mourning, the Mournkeeper is out of the house. There's a watcher who follows you around with a folding rule, measuring the distance.\n\nYou don't have to fall in love. Pay off the debt and put the house back on its feet. Make streaky mourning black the height of fashion and go into the clothing trade. Take the stage, go into politics, board a ship and never look back. You can even take their parting offer, climb back into the carriage and leave, and the story will carry on from there. Your name, your gender and who gets your heart are all up to you.",
+    "guide": [
+      "Words are your weapon. Put what you want to say in quotation marks, in your own words. The other person will seize on a single one of them and refuse to let go.",
+      "Hearts aren't numbers. One gift or one confession won't win anybody, and you can be turned down. Watch what embarrasses a person, and what makes them laugh.",
+      "One-on-one scenes go slowly; business goes fast. Feel free to skip whole weeks: \"I spend the winter learning the ledgers,\" or \"I make clothes and sell them until February.\"",
+      "Three things count as proof of a love affair: a handwritten love letter, a kiss seen by two people, and a declaration made in front of a witness. During the three days of Carnival, wear a mask and no one asks questions.",
+      "You decide where it ends. The story goes on even after the Year in Black is over, and whenever you say \"Let's end it here,\" you get a closing scene that shows how far the people you met at the funeral have come."
+    ],
+    "characters": {
+      "diogo": {
+        "tags": [
+          "man of ledgers",
+          "deadpan jokes",
+          "bastard son",
+          "proposal no. 1"
+        ],
+        "text": "The half brother of the deceased. For nine years he has balanced this house's ledgers alone, and he proposes to you at the coffin while pretending to pray.",
+        "quote": "Would you, by any chance, consider marrying me about this time next year?",
+        "art": true,
+        "moods": [
+          "anger",
+          "flustered",
+          "smile",
+          "tired"
+        ]
+      },
+      "mafalda": {
+        "tags": [
+          "soprano",
+          "red dress",
+          "big voice",
+          "laughs when sad"
+        ],
+        "text": "The opera singer who spent ten years with the deceased. In the eyes of the law she's a stranger, so she has come to win the right to lay flowers on his grave.",
+        "quote": "So I came in red, and not one of you is smiling.",
+        "art": true,
+        "moods": [
+          "anger",
+          "laugh",
+          "smug",
+          "tearful"
+        ]
+      },
+      "leonor": {
+        "tags": [
+          "Crown Princess",
+          "knows when to yield",
+          "counts on fingers",
+          "piles of paperwork"
+        ],
+        "text": "The next ruler of this country. She heads the review of the glasshouses' monopoly license, and she proposes as if it were one more paper to sign. She'll tell you to bring a coat, then ask why you brought one.",
+        "quote": "First, my condolences. Second, marry me.",
+        "art": true,
+        "moods": [
+          "flustered",
+          "serious",
+          "smile",
+          "surprise"
+        ]
+      },
+      "bento": {
+        "tags": [
+          "banker",
+          "sardine lunch tin",
+          "rough-edged",
+          "hates empty talk"
+        ],
+        "text": "Born a dockhand's son, he now owns the bank. He has arrived with a promissory note in one hand and marriage terms in the other.",
+        "quote": "They're sardines. Want one?",
+        "art": true,
+        "moods": [
+          "anger",
+          "flustered",
+          "serious",
+          "smile"
+        ]
+      },
+      "miklos": {
+        "tags": [
+          "hostage prince",
+          "card sharp",
+          "sells his furniture",
+          "softhearted bluffer"
+        ],
+        "text": "Third prince of the kingdom next door, and four years a hostage. He's the best card player in the capital, and he is down to one chair.",
+        "quote": "If I win, you take a walk with me. If you win, Mournkeeper, you get my chair.",
+        "art": true,
+        "moods": [
+          "laugh",
+          "lonely",
+          "serious",
+          "smug"
+        ]
+      },
+      "tome": {
+        "tags": [
+          "gardener",
+          "can't lie",
+          "dirt on his hands",
+          "ears go red"
+        ],
+        "text": "The gardener of the Seven Glasshouses. Whenever his heart flutters, the nearest flower bursts into bloom. He is the one who hasn't proposed to you.",
+        "quote": "Hey. Back in, you. …Not you, Mournkeeper.",
+        "art": true,
+        "moods": [
+          "flustered",
+          "smile",
+          "surprise",
+          "tearful"
+        ]
+      },
+      "beatriz": {
+        "tags": [
+          "magistrate",
+          "Long silences",
+          "fierce without coffee",
+          "Notebook"
+        ],
+        "text": "She is investigating the late marquis's death. She begins by writing down who was where on the night of the accident. You are no exception.",
+        "quote": "I dozed off during your answer yesterday. The trouble is, I don't know at which part.",
+        "art": true,
+        "moods": [
+          "serious",
+          "smile",
+          "surprise",
+          "tired"
+        ]
+      },
+      "elvira": {
+        "tags": [
+          "the aunt",
+          "candy, silver cane",
+          "honeyed words",
+          "eleven House votes"
+        ],
+        "text": "If it weren't for you, this house would be hers. The angrier she gets, the more candy she offers, and her price for you to leave goes up every time she names it.",
+        "quote": "Winter is long, my dear. In this house, especially so.",
+        "art": true
+      },
+      "graca": {
+        "tags": [
+          "housekeeper",
+          "ring of keys",
+          "sparing with words"
+        ],
+        "text": "She opens and shuts every door in this house. She is waiting to see how many days she'll be serving its new owner.",
+        "quote": "This room is allotted one candle. If you require two, I'll take it out of my wages. The ones I haven't been paid for two months.",
+        "art": true
+      },
+      "juju": {
+        "tags": [
+          "eight years old",
+          "full of questions",
+          "child of the house"
+        ],
+        "text": "A child who lives in the mansion. When grown-ups dodge a question, she asks it again.",
+        "quote": "Are you the new marquis? Yesterday's marquis died. When are you going to die?"
+      },
+      "azevedo": {
+        "tags": [
+          "priest",
+          "sweats a lot",
+          "120-sol roof"
+        ],
+        "text": "The priest in charge of the funeral. With every new proposal, he starts crossing himself all over again.",
+        "quote": "Er, Mournkeeper. So far we've had… two proposals. At a funeral. I've been doing this for twenty-five years, and my record was one fistfight.",
+        "art": true
+      },
+      "gilda": {
+        "tags": [
+          "from back home",
+          "black-stained hands",
+          "on your side"
+        ],
+        "text": "She came with you from Vinhora. Hers are the hands that dyed your wedding clothes black in a single night.",
+        "quote": "Don't cry, you'll get it all over your face. No, I mean actual black, it's dripping! There wasn't any salt, all right? It was two in the morning!",
+        "art": true
+      },
+      "constanca": {
+        "tags": [
+          "star of society",
+          "perfect tears",
+          "black lace"
+        ],
+        "text": "At the funeral she weeps more prettily than the Mournkeeper. In the capital, her fan decides what's in fashion.",
+        "quote": "Oh, Mournkeeper, you're dripping. I suppose that's how everyone wears it in Vinhora. How rustic.",
+        "art": true
+      },
+      "feliciano": {
+        "tags": [
+          "gossip paper",
+          "tiny pencil",
+          "fan"
+        ],
+        "text": "He puts out the most widely read gossip paper in the capital. He has come to cover the funeral, too.",
+        "quote": "'The Monteclaro of the Black Drip Did Not Weep at the Coffin.' What do you think? Or should 'Did' be 'Could'? One little word, three thousand copies' difference.",
+        "art": true
+      },
+      "teofilo": {
+        "tags": [
+          "old lawyer",
+          "half-shut eyes",
+          "long documents"
+        ],
+        "text": "The lawyer who has long handled this house's affairs. He looks asleep, but he knows every clause by heart.",
+        "quote": "It's nothing much, but, Mournkeeper, if you sign, the debts come along too. A hundred and fifty thousand. …Zzzz. …And the glasshouses.",
+        "art": true
+      },
+      "pilar": {
+        "tags": [
+          "Mourning Warden",
+          "folding rule",
+          "three paces"
+        ],
+        "text": "The official who measures the distance between you and everyone else. Come within three paces and it goes on the record.",
+        "quote": "Two and a half paces. Half a pace short. Kindly stand aside. So recorded.",
+        "art": true
+      },
+      "bartolomeu": {
+        "tags": [
+          "head gardener",
+          "sees by smell",
+          "fifty-five years"
+        ],
+        "text": "His eyes have grown dim, so now he sees the flowers by their scent.",
+        "quote": "I meant the flower. You, you haven't eaten. Go and eat.",
+        "art": true
+      },
+      "carlota": {
+        "tags": [
+          "tenants' spokeswoman",
+          "uses the front door",
+          "orange arithmetic"
+        ],
+        "text": "She speaks for a hundred and twenty households, and she's here to argue about the rent. She does her sums in oranges.",
+        "quote": "And you want three tenths of this. This! Taste how sour it is!",
+        "art": true
+      },
+      "nuno": {
+        "tags": [
+          "raised with you",
+          "shameless charm",
+          "new shoes"
+        ],
+        "text": "The brother you grew up with. He fixed the roof and bought a horse with the money from your marriage, and the first thing he asks about is dinner.",
+        "quote": "Oh, the money. Let's talk about that after we eat.",
+        "art": true
+      },
+      "vasconcelo": {
+        "tags": [
+          "Count",
+          "gambling",
+          "weather talk"
+        ],
+        "text": "He is owed nine thousand sols and holds one vote in the House of Peers. When he's losing, he talks about the weather.",
+        "quote": "It's only that the nine thousand sols… My, it is coming down out there.",
+        "art": true
+      },
+      "dulce": {
+        "tags": [
+          "whale-oil merchant",
+          "barefoot",
+          "always humming"
+        ],
+        "text": "For twenty years she has lit nothing but the back alleys. Now she'd like to light the main streets, too.",
+        "quote": "My oil stinks, love, but it stinks honestly.",
+        "art": true
+      },
+      "raimundo": {
+        "tags": [
+          "shipping broker",
+          "toothpick",
+          "remembers by date"
+        ],
+        "text": "He handles all the noble houses' cargo, and their people, and he says very little. He claims he has a score to settle with this house.",
+        "quote": "I don't ask names. Ask, and somebody tells you.",
+        "art": true
+      },
+      "augusta": {
+        "tags": [
+          "governess",
+          "splendid references",
+          "can't abide errors"
+        ],
+        "text": "She has come to teach the child. She has six letters of reference, and every one of them is splendid.",
+        "quote": "Juju, 'Breach Penalty' is not a person's name.",
+        "art": true
+      },
+      "inacio": {
+        "tags": [
+          "coachman",
+          "only talks horses",
+          "flinches"
+        ],
+        "text": "He drove the late marquis's carriage. No one has seen him since the accident.",
+        "art": true
+      },
+      "cesarina": {
+        "tags": [
+          "dressmaker",
+          "pins in her mouth",
+          "nobles' unpaid bills"
+        ],
+        "text": "She runs the finest dressmaker's shop in the capital. She never compliments the figure, only the fabric.",
+        "quote": "Hold still or I'll stick you.",
+        "art": true
+      },
+      "sergio": {
+        "tags": [
+          "King",
+          "green dressing gown",
+          "cello"
+        ],
+        "text": "A king who has hardly shown himself in public for two years. He receives his guests to the sound of music.",
+        "quote": "Ah, a new voice. Do sit. Not there. By the window.",
+        "art": true
+      },
+      "duarte": {
+        "tags": [
+          "Prince",
+          "memorized compliments",
+          "armful of roses"
+        ],
+        "text": "He's told every day that he's the handsomest man in the capital. His compliments come out smooth as silk, except when they tangle.",
+        "quote": "Your eyes are like… uh, stars. Is it stars? Hang on, I had this yesterday.",
+        "art": true
+      },
+      "isaura": {
+        "tags": [
+          "Queen of society",
+          "Forty years' mourning",
+          "Sugared violets"
+        ],
+        "text": "A Duchess who became Head of House on her own forty years ago and has never come out of mourning. When she's bored, she closes her eyes. When she likes you, she slides the sweets your way.",
+        "quote": "When it was my turn, I sneezed on the coffin. Sit down. You've won.",
+        "art": true
+      },
+      "flavio": {
+        "tags": [
+          "Dancing master",
+          "Keeping time",
+          "Not dancing"
+        ],
+        "text": "He teaches a Mournkeeper who isn't allowed to dance how not to dance.",
+        "quote": "You sat down like someone who can't dance. Sit like someone who won't.",
+        "art": true
+      },
+      "otavio": {
+        "tags": [
+          "Theater manager",
+          "Full house",
+          "Empty safe"
+        ],
+        "text": "He delivers good news and bad news with the exact same expression.",
+        "quote": "We're sold out! Sold out, and we're ruined.",
+        "art": true
+      },
+      "rafaela": {
+        "tags": [
+          "Royal Guard captain",
+          "Dueling second",
+          "Delivers jokes like reports"
+        ],
+        "text": "Duels stopped to date: thirty-one. She stops them while stifling a yawn.",
+        "quote": "Where did you leave your honor, Mournkeeper? You've still got it on you, haven't you?",
+        "art": true
+      },
+      "henrique": {
+        "tags": [
+          "Poet",
+          "Behind the curtain",
+          "Hungry"
+        ],
+        "text": "He'll dedicate a poem to anyone. His eyes fill easily and miss very little.",
+        "quote": "I was looking at the moon. From behind the curtain.",
+        "art": true
+      },
+      "martim": {
+        "tags": [
+          "Speaker of the House",
+          "Thirty horses",
+          "No straight answers"
+        ],
+        "text": "He knows horses' bloodlines better than people's. There is nothing he won't take under review.",
+        "quote": "As to when the review will be finished: I shall take it under review.",
+        "art": true
+      },
+      "clementina": {
+        "tags": [
+          "Chief accountant",
+          "Spectacles",
+          "Raps the desk"
+        ],
+        "text": "The very first employee of Cabral Bank. When the boss gets it wrong, she raps on the desk.",
+        "quote": "I don't dislike you. I dislike your paperwork.",
+        "art": true
+      },
+      "florbela": {
+        "tags": [
+          "The fan shop",
+          "Stage whispers",
+          "Little notes"
+        ],
+        "text": "Nearly every love affair in the capital begins in her shop, and ends there too.",
+        "quote": "It's a secret! That count over there bought four fans today.",
+        "art": true
+      },
+      "patricio": {
+        "tags": [
+          "Lord Chamberlain",
+          "Silent doors",
+          "White gloves"
+        ],
+        "text": "He opens and closes every door in the palace without a sound. He has twenty ways of saying no.",
+        "quote": "The cello? One plays it in one's sleep.",
+        "art": true
+      },
+      "analia": {
+        "tags": [
+          "Botany professor",
+          "Leaves on her clothes",
+          "Hopeless with names"
+        ],
+        "text": "She calls people by the names of plants. Get something wrong and she applauds.",
+        "quote": "Ah, the Mournkeeper. Yes. Don't move.",
+        "art": true
+      },
+      "ishima": {
+        "tags": [
+          "From across the sea",
+          "Means every word",
+          "Bookish speech"
+        ],
+        "text": "She comes from the island of Lumail. Use the word \"promise\" lightly and she turns dead serious.",
+        "quote": "That which I have to say to you is longer than that. Will you be seated?",
+        "art": true
+      },
+      "dallan": {
+        "tags": [
+          "Wayfinder",
+          "Stars and swell",
+          "Halting speech"
+        ],
+        "text": "He sailed here from the island. His hands draw the waves before he finds the words.",
+        "quote": "Your map, here is wrong. No island. But we are there.",
+        "art": true
+      },
+      "zeca": {
+        "tags": [
+          "Lamplighters' guildmaster",
+          "Throws his hat",
+          "Six thousand lamps"
+        ],
+        "text": "He leads the three hundred who light the capital's nights. When he's angry he throws his hat, then goes and picks it up again.",
+        "quote": "Turn the oil can upside down and you'll see for yourself! …It's an expensive hat, all right?",
+        "art": true
+      },
+      "ilona": {
+        "tags": [
+          "Foreign envoy",
+          "Gloves stay on",
+          "Compliments like warnings"
+        ],
+        "text": "She's here to win the gaslight contract. She doesn't pretend to be surprised.",
+        "quote": "I have never seen a dark city before. How atmospheric.",
+        "art": true
+      },
+      "zoltan": {
+        "tags": [
+          "Lamp engineer",
+          "Oranges",
+          "Notebook"
+        ],
+        "text": "Every time he puts up a lamp, he writes down the steps and how long it took. He has fallen hard for this country's oranges.",
+        "quote": "These just grow on trees? In winter?",
+        "art": true
+      },
+      "rosa": {
+        "tags": [
+          "Ship's captain",
+          "Late letters",
+          "Sharp banter"
+        ],
+        "text": "Owner of the sailing ship *Late Reply*. She says she never reads the letters. She knows what's in all of them.",
+        "quote": "'Course I didn't read it! The envelope was thin, that's all.",
+        "art": true
+      },
+      "eva": {
+        "tags": [
+          "Baker",
+          "Two a.m.",
+          "Sharp tongue"
+        ],
+        "text": "She's burned her hand twice for want of a lamp. She'll shout at you the whole time she's wrapping up your bread.",
+        "quote": "…Have some bread before you go. It's no good cold.",
+        "art": true
+      },
+      "francisco": {
+        "tags": [
+          "Senior judge",
+          "Asks twice",
+          "Long silences"
+        ],
+        "text": "He pretends to be hard of hearing and asks the same question twice. If the second answer is different, he writes it down.",
+        "quote": "Which is it?",
+        "art": true
+      },
+      "adriano": {
+        "tags": [
+          "Lawyer",
+          "Never lost",
+          "Two sugars"
+        ],
+        "text": "The most entertaining man in the capital, and he's on the other side. After he wins, he sends flowers.",
+        "quote": "I've come to destroy you, Mournkeeper. Might I have a cup of tea first?",
+        "art": true
+      },
+      "eusebio": {
+        "tags": [
+          "Scrivener",
+          "A hundred hands",
+          "The wrist"
+        ],
+        "text": "He'll write your shop signs, your contracts and your invitations for you. He's forgotten what his own handwriting looks like.",
+        "quote": "I don't write \"moon\" that way. I never look at the moon.",
+        "art": true
+      },
+      "vicente": {
+        "tags": [
+          "Dead man's valet",
+          "Obliging, with thorns",
+          "Another man's coat"
+        ],
+        "text": "He served the deceased. When he means money, he says \"decency.\"",
+        "art": true
+      },
+      "hortensia": {
+        "tags": [
+          "Six neutral votes",
+          "One candle",
+          "Plainspoken"
+        ],
+        "text": "A Marchioness who says she doesn't pick the winning side, she makes it. Ask her a favor and she'll first ask how your household is managing.",
+        "quote": "You ask me for votes, Mournkeeper. I ask you for supper.",
+        "art": true
+      },
+      "umai": {
+        "tags": [
+          "Island elder",
+          "Three teeth",
+          "Feeds everyone"
+        ],
+        "text": "She answers questions with questions. She puts food in your hand and won't say a word until you've finished it.",
+        "quote": "…Eat first. While it's hot.",
+        "art": true
+      },
+      "serikan": {
+        "tags": [
+          "Valley tender",
+          "Never praises",
+          "Powerful bloomhand"
+        ],
+        "text": "The strongest bloomhand on the island. He teaches the way other people scold.",
+        "quote": "This hand does not know soil. Put it to the earth.",
+        "art": true
+      },
+      "manuel": {
+        "tags": [
+          "Consul",
+          "Bottle in the drawer",
+          "Eleven years"
+        ],
+        "text": "He can recite the regulations by heart and leaves the work to his clerk.",
+        "quote": "Passport, passport… Ah. That's liquor.",
+        "art": true
+      },
+      "gregorio": {
+        "tags": [
+          "Plantation owner",
+          "Generous table",
+          "Doesn't know names"
+        ],
+        "text": "He is a splendid host. Refuse him, and he offers you more food.",
+        "quote": "Do have some more.",
+        "art": true
+      },
+      "panum": {
+        "tags": [
+          "Harbor trader",
+          "Four languages",
+          "Instant traditions"
+        ],
+        "text": "She haggles in four languages and swears in all four.",
+        "quote": "Buy two, it's tradition.",
+        "art": true
+      },
+      "andras": {
+        "tags": [
+          "Neighboring king",
+          "Snowball fights",
+          "Looks out the window"
+        ],
+        "text": "A warm, unhurried king. When he hears something he doesn't like, he looks out the window at the snow.",
+        "quote": "I dislike war. It's so expensive.",
+        "art": true
+      },
+      "katalin": {
+        "tags": [
+          "Chief lady-in-waiting",
+          "Drying plates",
+          "Quiet"
+        ],
+        "text": "For four years now she has been sending letters to the country next door. She says the things that matter most while drying a plate.",
+        "art": true
+      },
+      "imre": {
+        "tags": [
+          "Duel-of-words champion",
+          "Upturned coffee cup",
+          "Fired reporter"
+        ],
+        "text": "He has never lost, so he's bored. When he hears a good line, he writes it down.",
+        "quote": "That, just now. Again. Slowly.",
+        "art": true
+      },
+      "lidia": {
+        "tags": [
+          "The Floating Theater",
+          "Fourth name",
+          "Casting"
+        ],
+        "text": "Tell her your troubles and she'll cast you in a part. She's been married three times and stayed friends with all three spouses.",
+        "quote": "There's room in our company for all three of you. Only one wage, though.",
+        "art": true
+      }
+    },
+    "places": [
+      {
+        "id": "~chapel",
+        "name": "Santa Luzia Chapel"
+      },
+      {
+        "id": "~mansion",
+        "name": "Monteclaro Manor"
+      },
+      {
+        "id": "~study",
+        "name": "The Marquis's Study"
+      },
+      {
+        "id": "~green",
+        "name": "The Seven Glasshouses"
+      },
+      {
+        "id": "~bridge",
+        "name": "Threeways Bridge"
+      },
+      {
+        "id": "~grove",
+        "name": "Santo Amaro, the Orange Village"
+      },
+      {
+        "id": "~convent",
+        "name": "Santa Ines Convent"
+      },
+      {
+        "id": "~vinhora",
+        "name": "House Vinhora"
+      },
+      {
+        "id": "~town",
+        "name": "Monteclaro House"
+      },
+      {
+        "id": "~palace",
+        "name": "Ribeira Palace"
+      },
+      {
+        "id": "~opera",
+        "name": "Sao Jorge Theater"
+      },
+      {
+        "id": "~salon",
+        "name": "Duchess Isaura's Salon"
+      },
+      {
+        "id": "~bank",
+        "name": "Cabral Bank"
+      },
+      {
+        "id": "~hostage",
+        "name": "Hostage House"
+      },
+      {
+        "id": "~magistracy",
+        "name": "The Magistracy"
+      },
+      {
+        "id": "~botanic",
+        "name": "Royal Botanic Garden"
+      },
+      {
+        "id": "~house41",
+        "name": "House of Peers"
+      },
+      {
+        "id": "~lampward",
+        "name": "Lamplighters' Row"
+      },
+      {
+        "id": "~alba",
+        "name": "The Port of Porto Alba"
+      },
+      {
+        "id": "~ship",
+        "name": "The Sailing Ship *Late Reply*"
+      },
+      {
+        "id": "~harbor",
+        "name": "Lumail Harbor"
+      },
+      {
+        "id": "~garden",
+        "name": "Lanternbloom Valley"
+      },
+      {
+        "id": "~planta",
+        "name": "Gregorio Plantation"
+      },
+      {
+        "id": "~bellavar",
+        "name": "Bellavar, Capital of Hargon"
+      },
+      {
+        "id": "~freeport",
+        "name": "The Free Port of Santelmo"
+      }
+    ]
   }
 }

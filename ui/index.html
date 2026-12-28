@@ -404,6 +404,8 @@ const listed = xs => { const u = el("ul"); u.append(...xs.map(x => el("li", "", 
 const row = (cls, who, body) => { const li = el("li", cls); li.append(el("span", "who", who), body); return li; };
 let met = new Map(); // name -> the picture last shown. In the narrator's text a face appears the first time in a turn, and again when the expression changes
 let faced = null; // a face is shown only when the speaker changes
+/** In an adventure the narrator shows how something came to light, so the note about it waits until after the scene. */
+const inOrder = lines => session.sheet ? [...lines.filter(l => !l.fact), ...lines.filter(l => l.fact)] : lines;
 function lineRow(l) {
   if (l.fact) return row("note", t("Found"), el("div", "say", l.text));
   const body = say(l.text);
@@ -443,13 +445,14 @@ function draw(next) {
     if (i < from) return;
     const first = list.length;
     const box = mine(turn.player, () => { cut = i; $("input").value = turn.player; note(); draw(); $("input").focus(); });
-    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(turn.act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : []), ...turn.lines.map(lineRow), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...(turn.crisis ? [row(`crisis ${turn.crisis.how}`, "", el("p", "", t({ began: "Emergency: {title}", met: "You got past it: {title}", lost: "Too late: {title}" }[turn.crisis.how], turn.crisis)))] : []), ...after(turn));
+    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(turn.act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : []), ...inOrder(turn.lines).map(lineRow), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...(turn.crisis ? [row(`crisis ${turn.crisis.how}`, "", el("p", "", t({ began: "Emergency: {title}", met: "You got past it: {title}", lost: "Too late: {title}" }[turn.crisis.how], turn.crisis)))] : []), ...after(turn));
     list.slice(first).forEach((li, k) => (li.dataset.at = `${i}.${k}`));
   });
   if (pending) {
     met = new Map();
-    list.push(row("mine", session.me?.name ?? t("Me"), mine(pending.text)), ...pending.lines.map(lineRow));
-    if (!pending.lines.at(-1)?.text || pending.lines.at(-1).fact) list.push(row("wait", "", el("div", "say", t("Waiting for an answer"))));
+    const now = session.sheet ? pending.lines.filter(l => !l.fact) : pending.lines;
+    list.push(row("mine", session.me?.name ?? t("Me"), mine(pending.text)), ...now.map(lineRow));
+    if (!now.at(-1)?.text || now.at(-1).fact) list.push(row("wait", "", el("div", "say", t("Waiting for an answer"))));
   }
   if (session.ended && !pending && cut === null) list.push(row("end", "", el("p", "say", t("The end"))));
   const y = scrollY; $("script").replaceChildren(...list); choices(); room();
