@@ -466,6 +466,11 @@ async fn going_on_after_the_ending_opens_a_new_act() {
     assert!(g.over(&replay(&g)));
     let s = replay(&g);
     assert!(brief(&g, &s, &step(&g, &s, &j()), &j(), None, false).contains("days after the larger story"));
+    let told = |g: &Game| { let s = replay(g); brief(g, &s, &step(g, &s, &j()), &j(), None, false) };
+    let quit = plotted(vec![plain("ok"), judged("Let's end the story here", Judgement { exit: true, ..j() })]);
+    assert!(told(&quit).contains("days after the larger story") && !told(&quit).contains("About one")); // stopping midway is an ending too
+    let back = plotted([quit.turns, vec![plain("ok")]].concat());
+    assert!(told(&back).contains("About one")); // and going on picks the story up again
     let act = made(&g).await.expect("no new act");
     let mut last = g.clone();
     last.world.rules.as_mut().unwrap().play = Some(Play { ends: true, ..Default::default() });

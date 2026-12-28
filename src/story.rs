@@ -476,7 +476,8 @@ fn scene(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&str>, 
             let grew = if before.sheet.as_ref().and_then(of) < of(sheet) { format!("\n{}", l.say("grows_now", &[("stat", &r.stat)])) } else { String::new() };
             say(sheet::verdict(l, r, sheet) + &grew);
         }
-        if let Some(a) = g.act(s) { say(l.say(if g.opens(before, s).is_some() { "act_opens" } else if waits(w) { "act_waits" } else { "act_now" }, &[("title", &a.title), ("text", &a.text)]));
+        if before.out && g.opens(before, s).is_none() { say(l.word("acts_after").into()); } // the day after the player called it an end
+        else if let Some(a) = g.act(s) { say(l.say(if g.opens(before, s).is_some() { "act_opens" } else if waits(w) { "act_waits" } else { "act_now" }, &[("title", &a.title), ("text", &a.text)]));
             let missed = if g.opens(before, s).is_some() { g.missed(before, s, j) } else { vec![] };
             if !missed.is_empty() { say(l.say("act_missed", &[("list", &missed.iter().map(|x| format!("- {x}")).collect::<Vec<_>>().join("\n"))])); }
             if s.act_turns >= LONG_ACT && s.act_turns % 10 == 0 && s.crisis.is_none() { say(l.word("act_long").into()); }
