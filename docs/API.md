@@ -1,6 +1,6 @@
 # Server API
 
-The bundled screen in `ui/` uses only what is on this page, so a screen of your own can do everything it does.
+The bundled screen in `ui/` uses only what is on this page, so a screen of your own can do everything it does. The guides for players and makers are at <https://storyajar.com/docs/>.
 
 ## Starting the server
 
@@ -25,6 +25,7 @@ Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. B
 | `UI` | The folder of your own screen | `ROOT/ui` |
 | `ORIGINS` | Other origins allowed to call the server, separated by commas | none |
 | `HOSTS` | Other host names that point at this server, separated by commas | none |
+| `STORIES` | Where shared stories come from. Another host must use `https://`; only this computer may use `http://` | `https://storyajar.com` |
 
 ## Plugging in your own screen
 
@@ -44,7 +45,7 @@ for await (const piece of res.body.pipeThrough(new TextDecoderStream())) {
 }
 ```
 
-A screen served by the engine can load only its own files, so put fonts and libraries in the folder instead of linking to other sites. The engine keeps everything that has to last, so a screen can be reloaded or swapped in the middle of a story: ask for the session again, and if it has `answering`, read `live`.
+Only the engine's own pages and those in `ORIGINS` may show a screen in a frame. A screen served by the engine can load only its own files, so put fonts and libraries in the folder instead of linking to other sites. The engine keeps everything that has to last, so a screen can be reloaded or swapped in the middle of a story: ask for the session again, and if it has `answering`, read `live`.
 
 Put text from models and worlds on the page with `textContent`, never as HTML. The world may come from a stranger.
 
@@ -55,6 +56,8 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 | `GET /api/worlds` | The worlds. With `?lang=zh`, each one in that language if it has such an edition, otherwise the original. `lang` says which language you got. `places` has their ids and names. A broken one says why in `errors`. `art` counts its pictures |
 | `GET /api/worlds/:id/template` | The world and its pictures as one zip. **Spoilers** |
 | `POST /api/worlds` | Adds a template. The body is the zip, with `content-type: application/zip`. Returns `{ id, title, session }`. `session` is the id of the story that came with it, or `null` |
+| `GET /api/stories/:from` | What a shared story is, before you add it: `{ id, title, about, author: { name }, license, size }`, with `size` in bytes. `:from` is its id, or its whole address passed through `encodeURIComponent`. Adds nothing |
+| `POST /api/worlds` with `{ "from": "https://storyajar.com/stories/<id>" }` | Gets that story and adds it. Returns the same as the zip does |
 | `GET /api/sessions/:id/template` | The same zip with this story in it, conversation and all |
 | `GET /api/worlds/:id/art/:character` | A portrait, or 404 |
 | `POST /api/worlds/:id/art` | Draws missing portraits. Streams one JSON per line. See [IMAGES.md](IMAGES.md) |
@@ -68,6 +71,18 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 | `GET /api/sessions/:id/curtain` | Behind the curtain. **Spoilers** |
 
 A failure returns `{ "error": "reason" }`. Apart from a template, the body of every `POST` must be `application/json`.
+
+### A shared story
+
+`/#get=<id>` opens the bundled screen on what a story is, with a button that adds it. If your screen handles the same address, the links on storyajar.com work with it too. Ask before you add: anyone can make such a link.
+
+The engine takes only the id from the address you send and calls `STORIES` itself. It follows no redirects, stops at the published size (300 MB at most), and adds nothing unless the SHA-256 matches. Then the zip goes through the same checks as a file.
+
+| Status | Why |
+|---|---|
+| 400 | It isn't the address of a story on `STORIES`, or the zip isn't a sound template |
+| 404 | There is no such story |
+| 502 | `STORIES` couldn't be reached, or what it sent isn't what was published |
 
 ### A new story
 

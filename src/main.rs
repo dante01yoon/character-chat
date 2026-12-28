@@ -1,7 +1,7 @@
 use std::{path::{Path, PathBuf}, sync::Arc};
 
 use anyhow::{Context, Result, bail};
-use storyajar::{art, author, config, eval, model::*, pack, schema::World, server, store};
+use storyajar::{art, author, config, eval, get, model::*, pack, schema::World, server, store};
 use serde_json::{Value, json};
 
 const HELP: &str = "Usage: storyajar [command]
@@ -9,7 +9,7 @@ const HELP: &str = "Usage: storyajar [command]
   make <new name> <text file> [--adventure]   write a world from a text
   make <existing world> --events            add events to a world that has none
   export <world> [file.zip] [--story <id>]  put a world and its pictures in one file to share, and a played story if you say so
-  import <file.zip>                         add a shared world
+  import <address or file.zip>              add a shared world, from https://storyajar.com/stories or from a file
   eval <world> [--runs 3] [--only name] [--show]   test a world with a real model
   recall <world> [--runs 1] [--budget 12000] [--held]   measure memory over a long record
   doctor [--image]                          check that the plugged-in models and storage keep their contract";
@@ -38,7 +38,9 @@ async fn main() -> Result<()> {
             Ok(())
         }
         "import" => {
-            let (id, w, story) = pack::unpack(&worlds, &std::fs::read(arg(1).context(HELP)?)?)?;
+            let from = arg(1).context(HELP)?;
+            let data = if from.contains("://") { stories()?.fetch(from).await? } else { std::fs::read(from)? };
+            let (id, w, story) = pack::unpack(&worlds, &data)?;
             println!("Added \"{}\" as {id}.", w.title);
             if let Some(g) = story { println!("A played story came with it: {}", store::Store::new(config::load(&root)?.storage, worlds).add(g).await?.id); }
             Ok(())
@@ -57,6 +59,8 @@ async fn main() -> Result<()> {
     }
 }
 
+fn stories() -> Result<get::Stories> { get::Stories::new(&std::env::var("STORIES").unwrap_or(get::HOME.into())) }
+
 fn open(worlds: &Path, id: &str) -> Result<World> {
     let all = store::worlds(worlds, None)?;
     let names: Vec<String> = all.iter().map(|w| w.id.clone()).collect();
@@ -71,7 +75,7 @@ async fn serve(root: &Path) -> Result<()> {
     let finder = plugged.clone();
     let (port, run) = server::serve(server::Options {
         models: Box::new(move || { let p = finder.clone(); Box::pin(async move { p.models().await }) }), default, image: plugged.image.clone(), worlds: root.join("worlds"), storage: plugged.storage.clone(),
-        ui: std::env::var_os("UI").map(PathBuf::from).unwrap_or(root.join("ui")), hosts: list("HOSTS"), origins: list("ORIGINS"),
+        ui: std::env::var_os("UI").map(PathBuf::from).unwrap_or(root.join("ui")), hosts: list("HOSTS"), origins: list("ORIGINS"), stories: stories()?,
     }, port).await?;
     println!("http://127.0.0.1:{port}");
     run.await

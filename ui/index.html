@@ -20,15 +20,22 @@
 <main>
   <section id="home">
     <header class="site"><h1>StoryAjar</h1>
-      <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option></select></label><button class="link" type="button" id="bring">Add a template</button></div></details>
+      <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option></select></label><button class="link" type="button" id="bring">Add a template</button><form id="byAddress"><label for="address">Or paste the address of a story</label><div class="row"><input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" required placeholder="https://storyajar.com/stories/…"><button class="btn">Look</button></div></form></div></details>
       <input type="file" id="template" accept=".zip,application/zip" hidden></header>
     <p class="broken" id="bringError" role="alert"></p>
     <div id="hero"></div>
     <section id="resume" hidden><h2>Continue your story</h2><ul class="strip" id="saved"></ul></section>
-    <section><h2>Choose a story</h2><div class="chips" id="genres" role="group" aria-label="Genre"></div><ul class="shelf" id="worlds"></ul></section>
+    <section><div class="titled"><h2>Choose a story</h2><a class="link" href="https://storyajar.com/stories" target="_blank" rel="noopener">Find more stories on storyajar.com</a></div><div class="chips" id="genres" role="group" aria-label="Genre"></div><ul class="shelf" id="worlds"></ul></section>
   </section>
 
   <section id="story" hidden></section>
+
+  <section id="get" hidden>
+    <button class="link" type="button" data-home>All stories</button>
+    <div class="card" id="card"></div>
+    <p id="getSaid" role="status"></p>
+    <p class="broken" id="getError" role="alert"></p>
+  </section>
 
   <section id="begin" hidden>
     <header class="head"><h2 id="beginTitle"></h2><a class="link" id="beginBack">Back to the introduction</a></header>
@@ -139,7 +146,7 @@ document.querySelectorAll("[data-length]").forEach(s => {
 let homeY = 0; // coming back to the list keeps the place in it
 function show(name) {
   if (!$("home").hidden) homeY = scrollY;
-  for (const id of ["home", "story", "begin", "talk", "curtain"]) $(id).hidden = id !== name;
+  for (const id of ["home", "story", "get", "begin", "talk", "curtain"]) $(id).hidden = id !== name;
   document.body.toggleAttribute("data-wide", name === "home" || name === "story"); if (name !== "talk" && name !== "curtain") { document.body.removeAttribute("data-sheet"); document.title = "StoryAjar"; }
   document.body.toggleAttribute("data-curtain", name === "curtain"); stage(name === "talk"); scrollTo(0, 0);
 }
@@ -255,7 +262,8 @@ async function story(id) {
   const extra = el("div", "part extra");
   if (mine.length) extra.append(el("h2", "", t("Your saved stories")), ...mine.map(s => { const d = el("p"), a = el("a", "link", t("Save with the story")); a.href = `/api/sessions/${s.id}/template`; a.download = ""; a.onclick = () => confirm(t("The file will hold this whole conversation: everything you wrote, your own story and what the characters remember. Whoever gets it can read it all. Save it?")); d.append(link("", `${s.title} (${t("Turns: {n}", { n: s.turns })})`, s.id), a, remover(s, async () => { await load(); await story(w.id); })); return d; }));
   const save = el("a", "link", t("Save as a template")); save.href = `/api/worlds/${encodeURIComponent(w.id)}/template`; save.download = "";
-  if (w.art.canDraw && (w.art.ready < w.art.total || w.art.stale)) extra.append(painter(w)); extra.append(save);
+  if (w.art.canDraw && (w.art.ready < w.art.total || w.art.stale)) extra.append(painter(w)); const share = el("a", "link", t("Publish it on storyajar.com")); share.href = "https://storyajar.com/publish"; share.target = "_blank"; share.rel = "noopener";
+  const out = el("p"); out.append(save, share); extra.append(out);
   if (w.about) extra.append(el("small", "", [w.about.author && t("By {author}", w.about), w.about.license].filter(Boolean).join(" · ")));
   const nav = el("nav", "tabs"); nav.setAttribute("aria-label", t("On this page")); nav.append(...parts.map(([name, s]) => { const b = el("button", "", t(name)); b.type = "button"; b.onclick = () => s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return b; }));
   const back = el("button", "link", t("All stories")); back.type = "button"; back.onclick = leave;
@@ -272,10 +280,11 @@ $("viewPrev").onclick = () => view(viewing, seen - 1); $("viewNext").onclick = (
 $("viewer").onclick = e => { if (e.target === $("viewer")) $("viewer").close(); };
 $("viewer").onkeydown = e => { if (e.key === "ArrowLeft") view(viewing, seen - 1); if (e.key === "ArrowRight") view(viewing, seen + 1); };
 
-/** The address says what is on the screen, so the browser's own back button works: nothing, #story/<world>, #begin/<world>, or #<session>. */
+/** The address says what is on the screen, so the browser's own back button works: nothing, #get=<id or address of a shared story>, #story/<world>, #begin/<world>, or #<session>. */
 function route() {
   if ($("viewer").open) $("viewer").close();
   if (busy) return history.pushState(null, "", "#" + session.id); // an answer is being written
+  const from = new URLSearchParams(location.hash.slice(1)).get("get"); if (from) return get(from);
   const [kind, id] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (!kind) return home();
   if (kind === "story") return story(id).catch(leave);
@@ -295,6 +304,22 @@ $("template").onchange = async () => {
   } catch (e) { $("bringError").textContent = t("Could not add it. {why}", { why: e.message }); }
   $("bring").disabled = false;
 };
+/** What a shared story is, before it is added. The engine asks for it, and nothing is added without a click. */
+async function get(from) {
+  const at = location.hash, here = () => location.hash === at && !$("get").hidden;
+  $("card").replaceChildren(); $("getError").textContent = ""; $("getSaid").textContent = t("Looking for the story"); show("get");
+  let x; try { x = await api("stories/" + encodeURIComponent(from)); } catch (e) { if (here()) { $("getSaid").textContent = ""; $("getError").textContent = t(e.message); } return; }
+  if (!here()) return;
+  const facts = el("dl", "lines"), row = el("div", "row"), add = el("button", "btn main", t("Add this story")), no = el("button", "btn", t("Not now")); add.type = no.type = "button"; no.onclick = leave;
+  facts.append(...[["Made by", x.author.name], ["Size", `${Math.max(.1, x.size / 1e6).toFixed(1)} MB`], ["License", x.license]].map(([k, v]) => { const d = el("div"); d.append(el("dt", "", t(k)), el("dd", "", v)); return d; }));
+  row.append(add, no); $("card").append(el("h2", "", x.title), el("p", "about-it", x.about), facts, row); $("getSaid").textContent = "";
+  add.onclick = async () => {
+    add.disabled = no.hidden = true; $("getError").textContent = ""; $("getSaid").textContent = t("Getting the story. This can take a few minutes.");
+    try { const made = await api("worlds", { from }); await load(); if (here()) { history.replaceState(null, "", "#story/" + made.id); route(); } }
+    catch (e) { if (here()) { add.disabled = no.hidden = false; $("getSaid").textContent = ""; $("getError").textContent = t("Could not add it. {why}", { why: t(e.message) }); } }
+  };
+}
+$("byAddress").onsubmit = e => { e.preventDefault(); location.hash = "get=" + encodeURIComponent($("address").value.trim()); $("address").value = ""; $("settings").open = false; };
 function painter(w) {
   const n = w.art.total - w.art.ready + w.art.stale, b = el("button", "link", t("Draw the characters (pictures: {n})", { n })); b.type = "button";
   b.onclick = async () => {

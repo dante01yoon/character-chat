@@ -1,6 +1,6 @@
 # Worlds
 
-A world is one file, `worlds/<name>/world.json`. It holds everything that is true, including what players must find out, so don't read a world you want to play.
+A world is one file, `worlds/<name>/world.json`. It holds everything that is true, including what players must find out, so don't read a world you want to play. There is also a shorter guide at <https://storyajar.com/docs/>.
 
 ## From a text
 
@@ -20,9 +20,12 @@ A template is one zip with a world and its pictures. Whoever gets it adds it and
 ```sh
 storyajar export letters            # writes letters.zip
 storyajar import letters.zip        # adds it to your worlds
+storyajar import https://storyajar.com/stories/<id>   # the same, straight from storyajar.com
 ```
 
-On the screen these are "Save as a template" under a world and "Add a template" at the top of the list.
+On the screen these are "Save as a template" under a world, and "Add a template" under Settings on the first screen. The box below it takes the address of a story.
+
+To publish a world, export it and upload the zip at <https://storyajar.com/publish>. Other people's stories are at <https://storyajar.com/stories>.
 
 ```
 letters/

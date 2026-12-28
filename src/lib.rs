@@ -3,6 +3,7 @@ pub mod art;
 pub mod author;
 pub mod config;
 pub mod eval;
+pub mod get;
 pub mod lang;
 pub mod memory;
 pub mod model;

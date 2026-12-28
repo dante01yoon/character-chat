@@ -142,25 +142,28 @@ Six more worlds in Korean are in `examples/ko`. Play them with `ROOT=examples/ko
 
 ## The goal: one platform for stories
 
-We want one platform where people publish stories and other people play them. The platform provides the stories. You bring the engine, the model you like and the screen you like.
+One platform where people publish stories and other people play them. The platform provides the stories. You bring the engine, the model you like and the screen you like.
 
-**That platform doesn't exist yet.** This repository is the engine it will stand on.
+**It is open at [storyajar.com](https://storyajar.com).** This repository is the engine it stands on.
 
-| Works today | Still to build |
-|---|---|
-| Playing the stories in this repository | A place to browse and publish stories |
-| Exporting a world and its pictures as one zip, and importing someone else's | Getting a story from that place straight into the engine |
-| Sending a played story along with its world, if you choose to | Accounts, ratings and reports |
-| Your own model and your own screen | Screens you can share the way you share a story |
+- **Find a story.** [Browse](https://storyajar.com/stories) by language or tag, and sort by new, likes or stars. The pages have no spoilers.
+- **Add it.** The story's page opens your running engine, which shows what the story is and asks before it adds anything. You don't need an account. Or use its address:
 
-The left column is already enough to share a story by hand:
+  ```sh
+  ./target/release/storyajar import https://storyajar.com/stories/<id>
+  ```
 
-```sh
-./target/release/storyajar export letters        # writes letters.zip
-./target/release/storyajar import letters.zip    # adds it to your worlds
-```
+- **Publish your own.** Export it and [upload the zip](https://storyajar.com/publish):
 
-The buttons on the screen do the same. A world file holds its secrets, so whoever opens the zip can read them.
+  ```sh
+  ./target/release/storyajar export letters        # writes letters.zip
+  ```
+
+- **Star and like.** A star keeps a story on your own shelf. A like says you enjoyed it.
+
+You can still hand someone the zip yourself, and `import letters.zip` adds it. A world file holds its secrets, so whoever opens the zip can read them.
+
+Still to build: screens you can share the way you share a story. The guides are at [storyajar.com/docs](https://storyajar.com/docs/).
 
 ## Extend it
 

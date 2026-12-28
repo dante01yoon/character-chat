@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use tokio::sync::{mpsc::{UnboundedSender, unbounded_channel}, watch};
 use tokio_stream::{StreamExt, wrappers::UnboundedReceiverStream};
 
-use crate::{art::*, config::Choice, model::{Model, Tuned}, pack, schema::*, sheet, store::*, story::*, turn::*};
+use crate::{art::*, config::Choice, get::{Refused, Stories}, model::{Model, Tuned}, pack, schema::*, sheet, store::*, story::*, turn::*};
 
 pub type Models = Box<dyn Fn() -> BoxFuture<'static, Vec<Choice>> + Send + Sync>;
 pub struct Options {
@@ -22,6 +22,7 @@ pub struct Options {
     pub ui: PathBuf,
     pub hosts: Vec<String>,
     pub origins: Vec<String>,
+    pub stories: Stories,
 }
 struct App { o: Options, port: u16, store: Store, known: Mutex<Vec<Choice>>, /// Many people run on a single graphics card, so only one world is drawn at a time
     drawing: AtomicBool }
@@ -31,6 +32,7 @@ struct Bad(StatusCode, String);
 fn bad<T>(why: impl Into<String>) -> Result<T, Bad> { Err(Bad(StatusCode::BAD_REQUEST, why.into())) }
 fn none<T>(why: &str) -> Result<T, Bad> { Err(Bad(StatusCode::NOT_FOUND, why.into())) }
 impl From<anyhow::Error> for Bad { fn from(e: anyhow::Error) -> Self { eprintln!("{e:#}"); Bad(StatusCode::INTERNAL_SERVER_ERROR, "Something went wrong on the server.".into()) } }
+impl From<Refused> for Bad { fn from(Refused(status, why): Refused) -> Self { Bad(status, why.into()) } }
 fn reply(status: StatusCode, x: Value) -> Response { (status, axum::Json(x)).into_response() }
 const COMPONENT: &AsciiSet = &NON_ALPHANUMERIC.remove(b'-').remove(b'_').remove(b'.').remove(b'!').remove(b'~').remove(b'*').remove(b'\'').remove(b'(').remove(b')');
 fn encode(x: &str) -> String { utf8_percent_encode(x, COMPONENT).to_string() }
@@ -202,12 +204,18 @@ impl App {
         Ok(([(header::CONTENT_TYPE, "application/zip".to_string()), (header::CONTENT_DISPOSITION, format!("attachment; filename*=UTF-8''{name}")), (header::CACHE_CONTROL, "no-store".into())], data).into_response())
     }
 
+    async fn add(&self, data: impl AsRef<[u8]> + Send + 'static) -> Result<Response, Bad> {
+        let dir = self.o.worlds.clone();
+        let (id, w, story) = tokio::task::spawn_blocking(move || pack::unpack(&dir, data.as_ref())).await.map_err(anyhow::Error::from)?.or_else(|e| bad(format!("{e:#}")))?;
+        Ok(reply(StatusCode::CREATED, json!({ "id": id, "title": w.title, "session": match story { Some(g) => Some(self.store.add(g).await?.id.clone()), None => None } })))
+    }
+
     async fn file(&self, path: &str) -> Response {
         let name = if path == "/" { "index.html" } else { &path[1..] };
         let safe = name.contains('.') && !name.contains("..") && name.split('/').all(|x| !x.is_empty() && !x.starts_with('.') && x.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))); // built screens keep their files in folders
         let Some(bytes) = (if safe { tokio::fs::read(self.o.ui.join(name)).await.ok() } else { None }) else { return (StatusCode::NOT_FOUND, "Not found").into_response() };
         let kind = match name.rsplit('.').next() { Some("html") => "text/html; charset=utf-8", Some("css") => "text/css; charset=utf-8", Some("js" | "mjs") => "text/javascript; charset=utf-8", Some("json" | "map") => "application/json", Some("svg") => "image/svg+xml", Some("png") => "image/png", Some("jpg" | "jpeg") => "image/jpeg", Some("webp") => "image/webp", Some("gif") => "image/gif", Some("mp3") => "audio/mpeg", Some("wasm") => "application/wasm", Some("ico") => "image/x-icon", Some("woff2") => "font/woff2", _ => "application/octet-stream" };
-        ([(header::CONTENT_TYPE, kind), (header::CACHE_CONTROL, "no-store"), (header::CONTENT_SECURITY_POLICY, "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:")], bytes).into_response()
+        ([(header::CONTENT_TYPE, kind), (header::CACHE_CONTROL, "no-store"), (header::CONTENT_SECURITY_POLICY, &format!("default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self' {}", self.o.origins.join(" ")))], bytes).into_response()
     }
 
     async fn route(self: &Arc<Self>, req: Request) -> Result<Response, Bad> {
@@ -225,9 +233,7 @@ impl App {
         let zip = post && parts.headers.get(header::CONTENT_TYPE).is_some_and(|x| x == "application/zip");
         if zip && path == "/api/worlds" {
             let Ok(data) = to_bytes(body, pack::MAX).await else { return Err(Bad(StatusCode::PAYLOAD_TOO_LARGE, "The template is too large.".into())) };
-            let dir = self.o.worlds.clone();
-            let (id, w, story) = tokio::task::spawn_blocking(move || pack::unpack(&dir, &data)).await.map_err(anyhow::Error::from)?.or_else(|e| bad(format!("{e:#}")))?;
-            return Ok(reply(StatusCode::CREATED, json!({ "id": id, "title": w.title, "session": match story { Some(g) => Some(self.store.add(g).await?.id.clone()), None => None } })));
+            return self.add(data).await;
         }
         let body: Value = if !post { Value::Null } else {
             if !parts.headers.get(header::CONTENT_TYPE).is_some_and(|x| x.to_str().is_ok_and(|x| x.starts_with("application/json"))) { return Err(Bad(StatusCode::UNSUPPORTED_MEDIA_TYPE, "content-type must be application/json.".into())); }
@@ -241,6 +247,15 @@ impl App {
                 Ok(w) => json!({ "id": f.id, "lang": w.lang().id, "title": w.title, "about": w.about, "opening": w.opening, "characters": w.characters.iter().map(|c| json!({ "id": c.id, "name": c.name, "role": c.role })).collect::<Vec<_>>(), "places": w.places.iter().map(|p| json!({ "id": p.id, "name": p.name })).collect::<Vec<_>>(), "art": art_of(&self.o.worlds.join(&f.id), w, self.o.image.is_some()), "cover": portraits(&self.o.worlds.join(&f.id)).get("~cover").map(|p| format!("/api/worlds/{}/art/~cover?v={}", encode(&f.id), p.1)), "rules": w.rules.as_ref().map(|r| json!({ "points": r.points, "stats": r.stats, "hero": r.hero })), "errors": [] }),
                 Err(e) => json!({ "id": f.id, "lang": null, "title": f.id, "about": null, "opening": null, "characters": [], "places": [], "art": null, "rules": null, "errors": e }),
             }).collect()),
+            (true, ["worlds"]) => {
+                let Some(from) = body["from"].as_str() else { return bad("from must be the address of a story.") };
+                self.add(self.o.stories.fetch(from).await?).await
+            }
+            (false, ["stories", from]) => {
+                // a picture or a link on another site sends no Origin, and this one makes the engine call out
+                if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") { return Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())); }
+                ok(json!(self.o.stories.about(from).await?))
+            }
             (false, ["models"]) => ok(self.models().await.iter().map(|m| json!({ "id": m.id, "name": m.name, "group": m.group, "efforts": m.model.efforts() })).collect()),
             (false, ["sessions"]) => {
                 let mut out = Vec::new();

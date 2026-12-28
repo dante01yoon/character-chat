@@ -3,7 +3,7 @@ mod common;
 use std::{path::Path, sync::{Arc, Mutex}};
 
 use anyhow::Result;
-use storyajar::{art::*, config::Choice, model::*, schema::*, server::{Options, serve}, store::*};
+use storyajar::{art::*, config::Choice, get::{HOME, Stories}, model::*, pack::{MAX, pack}, schema::*, server::{Options, serve}, store::*};
 use common::*;
 use futures::future::BoxFuture;
 use serde_json::{Value, json};
@@ -26,7 +26,8 @@ fn drawn() -> World {
     w
 }
 struct App { at: String, port: u16, model: Arc<Swap>, dir: tempfile::TempDir, http: reqwest::Client }
-async fn app(image: Option<Arc<dyn ImageModel>>, more: Vec<Choice>) -> App {
+async fn app(image: Option<Arc<dyn ImageModel>>, more: Vec<Choice>) -> App { app_with(image, more, HOME).await }
+async fn app_with(image: Option<Arc<dyn ImageModel>>, more: Vec<Choice>, stories: &str) -> App {
     let dir = tempfile::tempdir().unwrap();
     std::fs::create_dir_all(dir.path().join("worlds/letters")).unwrap();
     std::fs::write(dir.path().join("worlds/letters/world.json"), json!(drawn()).to_string()).unwrap();
@@ -37,7 +38,7 @@ async fn app(image: Option<Arc<dyn ImageModel>>, more: Vec<Choice>) -> App {
     let all: Vec<Choice> = std::iter::once(default.clone()).chain(more).collect();
     let (port, run) = serve(Options {
         models: Box::new(move || { let all = all.clone(); Box::pin(async move { all }) }), default, image, worlds: dir.path().join("worlds"), storage: Arc::new(Files(dir.path().join("sessions"))),
-        ui: dir.path().join("ui"), hosts: vec![], origins: vec!["http://my-ui.test".into()],
+        ui: dir.path().join("ui"), hosts: vec![], origins: vec!["http://my-ui.test".into()], stories: Stories::new(stories).unwrap(),
     }, 0).await.unwrap();
     tokio::spawn(run);
     App { at: format!("http://127.0.0.1:{port}"), port, model, dir, http: reqwest::Client::new() }
@@ -58,6 +59,7 @@ impl App {
     }
 }
 async fn rows(r: reqwest::Response) -> Vec<Value> { r.text().await.unwrap().lines().map(|x| serde_json::from_str(x).unwrap()).collect() }
+fn sha(x: &[u8]) -> String { use sha2::Digest; sha2::Sha256::digest(x).iter().map(|b| format!("{b:02x}")).collect() }
 fn players(v: &Value) -> Vec<&str> { v["turns"].as_array().unwrap().iter().map(|t| t["player"].as_str().unwrap()).collect() }
 
 #[tokio::test]
@@ -228,6 +230,75 @@ async fn a_world_saved_as_a_template_can_be_added_and_played() {
     assert!(got["session"] != json!(id) && copy["turns"][0]["player"] == "My secret word");
     assert_eq!(add(b"not a zip".to_vec()).await.status(), 400);
     assert_eq!(a.get("/api/worlds/..%2Fsessions/template").await.status(), 404);
+}
+/// Answers every address with what `f` says, and remembers what was asked for.
+async fn far(f: impl Fn(&str) -> (u16, String, Vec<u8>) + Send + 'static) -> (String, Arc<Mutex<Vec<String>>>) {
+    let l = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (at, asked) = (format!("http://{}", l.local_addr().unwrap()), Arc::new(Mutex::new(Vec::new())));
+    let log = asked.clone();
+    tokio::spawn(async move { loop {
+        let (mut s, _) = l.accept().await.unwrap();
+        let mut got = Vec::new();
+        while !got.ends_with(b"\r\n\r\n") { let mut b = [0; 1024]; let n = s.read(&mut b).await.unwrap(); if n == 0 { break; } got.extend_from_slice(&b[..n]); }
+        let Some(path) = String::from_utf8_lossy(&got).split(' ').nth(1).map(str::to_string) else { continue };
+        log.lock().unwrap().push(path.clone());
+        let (status, head, body) = f(&path);
+        let _ = s.write_all(format!("HTTP/1.1 {status} x\r\n{head}Connection: close\r\n\r\n").as_bytes()).await;
+        let _ = s.write_all(&body).await;
+    } });
+    (at, asked)
+}
+#[tokio::test]
+async fn a_story_is_added_by_its_address_only_as_it_was_published() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(dir.path().join("letters")).unwrap();
+    std::fs::write(dir.path().join("letters/world.json"), json!(letters()).to_string()).unwrap();
+    let file = pack(&dir.path().join("letters"), None).unwrap();
+    let (other, other_asked) = far(|_| (200, String::new(), vec![])).await;
+    let (at, asked) = far(move |path| {
+        let (id, get) = path.strip_prefix("/api/stories/").map(|x| x.split_once('/').map_or((x, false), |x| (x.0, true))).unwrap();
+        if id == "none" { return (404, String::new(), b"{}".to_vec()); }
+        if id == "moved" || get && id == "moved-file" { return (302, format!("Location: {other}{path}\r\n"), vec![]); }
+        if get { return (200, String::new(), file.clone()); }
+        let size = match id { "huge" => MAX + 1, "more" => file.len() - 1, _ => file.len() };
+        let sum = if id == "changed" { "0".repeat(64) } else { sha(&file) };
+        (200, String::new(), json!({ "id": "../x", "title": "Letters", "about": "A page.", "author": { "name": "Ann", "url": null }, "license": "CC BY 4.0", "size": size, "sha256": sum, "download": "http://evil.test/x", "stars": 1 }).to_string().into_bytes())
+    }).await;
+    let a = app_with(None, vec![], &at).await;
+    let add = async |from: String| { let r = a.post("/api/worlds", json!({ "from": from })).await; (r.status().as_u16(), r.json::<Value>().await.unwrap()) };
+    let worlds = || std::fs::read_dir(a.dir.path().join("worlds")).unwrap().count();
+
+    let card = a.get("/api/stories/good-one").await.json::<Value>().await.unwrap();
+    assert_eq!((&card["id"], &card["title"], &card["author"]["name"], &card["license"]), (&json!("good-one"), &json!("Letters"), &json!("Ann"), &json!("CC BY 4.0")));
+    assert_eq!(a.get(&format!("/api/stories/{}", format!("{at}/stories/good-one").replace(':', "%3A").replace('/', "%2F"))).await.status(), 200);
+    assert_eq!(worlds(), 1); // looking adds nothing
+    asked.lock().unwrap().clear();
+    let (status, got) = add(format!("{at}/stories/good-one?from=friend#top")).await;
+    assert_eq!((status, &got["id"], &got["session"]), (201, &json!("letters-2"), &Value::Null));
+    assert_eq!(*asked.lock().unwrap(), ["/api/stories/good-one", "/api/stories/good-one/download"]);
+    assert_eq!(worlds(), 2);
+
+    for (id, status) in [("changed", 502), ("huge", 502), ("more", 502), ("moved", 502), ("moved-file", 502), ("none", 404)] { assert_eq!(add(format!("{at}/stories/{id}")).await.0, status, "{id}"); }
+    assert!(!asked.lock().unwrap().contains(&"/api/stories/huge/download".to_string()));
+    assert!(other_asked.lock().unwrap().is_empty());
+
+    asked.lock().unwrap().clear();
+    let host = at.trim_start_matches("http://");
+    for from in ["https://evil.test/stories/good-one".into(), format!("https://{host}/stories/good-one"), format!("http://me:pw@{host}/stories/good-one"), format!("http://{host}@evil.test/stories/good-one"), format!("{at}/stories/../api/good-one"), format!("{at}/stories/good-one/download"), format!("{at}/stories/%2e%2e%2fgood"), format!("{at}/stories/Good"), format!("{at}/stories/ab"), format!("{at}/publish"), "file:///etc/passwd".into(), "../good-one".into(), String::new()] { assert_eq!(add(from.clone()).await.0, 400, "{from}"); }
+    assert_eq!(a.post("/api/worlds", json!({})).await.status(), 400);
+    let from = |r: reqwest::RequestBuilder, k: &str, v: &str| r.header(k, v).send();
+    let body = json!({ "from": format!("{at}/stories/good-one") });
+    assert_eq!(from(a.http.post(format!("{}/api/worlds", a.at)).json(&body), "origin", "https://evil.test").await.unwrap().status(), 403);
+    assert_eq!(from(a.http.post(format!("{}/api/worlds", a.at)).body(body.to_string()), "content-type", "text/plain").await.unwrap().status(), 415); // what a plain form can send
+    assert_eq!(from(a.http.get(format!("{}/api/stories/good-one", a.at)), "sec-fetch-site", "cross-site").await.unwrap().status(), 403);
+    assert!(asked.lock().unwrap().is_empty()); // none of these left the engine
+    assert_eq!(worlds(), 2);
+    assert!(a.get("/").await.headers()["content-security-policy"].to_str().unwrap().contains("frame-ancestors 'self' http://my-ui.test")); // nor can a click be stolen
+}
+#[test]
+fn stories_come_over_https_or_from_this_computer() {
+    for x in [HOME, "http://127.0.0.1:8787", "http://localhost:1", "http://[::1]:1"] { assert!(Stories::new(x).is_ok(), "{x}"); }
+    for x in ["http://storyajar.com", "http://127.0.0.1.evil.test", "ftp://localhost", "https://a.test/x", "https://me@a.test", "x"] { assert!(Stories::new(x).is_err(), "{x}"); }
 }
 #[tokio::test]
 async fn once_drawn_the_speaker_comes_with_a_picture_address() {
