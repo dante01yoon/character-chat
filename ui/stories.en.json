@@ -30,7 +30,14 @@
           "Promises on paper"
         ],
         "text": "The Grand Duke of the North, and your captive. Even with a broken leg, he's haggling down his own ransom.",
-        "quote": "I said eight thousand. I never said today."
+        "quote": "I said eight thousand. I never said today.",
+        "art": true,
+        "moods": [
+          "laugh",
+          "serious",
+          "pain",
+          "surprise"
+        ]
       },
       "gaston": {
         "tags": [
@@ -40,7 +47,14 @@
           "Halberd"
         ],
         "text": "The centurion of your unit. If the Grand Duke lives, he collects the same eight thousand you do. He's bent on killing him anyway.",
-        "quote": "Move. I don't want to hit you. Don't move, and I'll hit you."
+        "quote": "Move. I don't want to hit you. Don't move, and I'll hit you.",
+        "art": true,
+        "moods": [
+          "anger",
+          "laugh",
+          "flustered",
+          "lonely"
+        ]
       },
       "bastien": {
         "tags": [
@@ -50,7 +64,13 @@
           "Ambitious"
         ],
         "text": "A soldier from your own squad who was busy playing dead. He's the only witness to the surrender, and his testimony has a price.",
-        "quote": "I'm dead. Don't talk to me. I'll come back to life once that guy's gone."
+        "quote": "I'm dead. Don't talk to me. I'll come back to life once that guy's gone.",
+        "art": true,
+        "moods": [
+          "afraid",
+          "smug",
+          "tearful"
+        ]
       },
       "madeleine": {
         "tags": [
@@ -60,7 +80,14 @@
           "Pay up front"
         ],
         "text": "A surgeon running a field hospital out of a watermill. Whichever side you're on, two silver gets you stitched up.",
-        "quote": "You can cry, just don't move. If you move, it's another silver."
+        "quote": "You can cry, just don't move. If you move, it's another silver.",
+        "art": true,
+        "moods": [
+          "smile",
+          "anger",
+          "tired",
+          "focused"
+        ]
       },
       "corinne": {
         "tags": [
@@ -70,7 +97,14 @@
           "Big dreams"
         ],
         "text": "A carter who hauls bread to the army. A credit ledger and two hundred pairs of boots are all she has in the world.",
-        "quote": "Two runs and we've cleared enough for a whole donkey! Only thing is, the first cartload's gotta be out of your pocket."
+        "quote": "Two runs and we've cleared enough for a whole donkey! Only thing is, the first cartload's gotta be out of your pocket.",
+        "art": true,
+        "moods": [
+          "laugh",
+          "anger",
+          "surprise",
+          "haggling"
+        ]
       },
       "isabelle": {
         "tags": [
@@ -80,7 +114,14 @@
           "Jokes fall flat"
         ],
         "text": "The Grand Duke's eldest daughter and commander of the Northern army. Her father's ransom would see a thousand soldiers through the winter.",
-        "quote": "That was a joke, just now. You may laugh."
+        "quote": "That was a joke, just now. You may laugh.",
+        "art": true,
+        "moods": [
+          "smile",
+          "anger",
+          "surprise",
+          "lonely"
+        ]
       },
       "lucien": {
         "tags": [
@@ -90,7 +131,8 @@
           "The Regent"
         ],
         "text": "The Regent, known across the whole country as the Throne Thief. He'll tell you what you want before you can ask.",
-        "quote": "How much did you spend getting here? Ah. Then you haven't the money to get home."
+        "quote": "How much did you spend getting here? Ah. Then you haven't the money to get home.",
+        "art": true
       },
       "charles": {
         "tags": [
@@ -100,7 +142,8 @@
           "Unreadable"
         ],
         "text": "The twenty-year-old King, who supposedly does nothing but hunt. Next summer, he rules in his own right.",
-        "quote": "I hear you were a serf. What does bread cost these days?"
+        "quote": "I hear you were a serf. What does bread cost these days?",
+        "art": true
       },
       "etienne": {
         "tags": [
@@ -110,7 +153,8 @@
           "Stingy with praise"
         ],
         "text": "Born a butcher's son, made a knight. If you want him to teach you, you'll be hauling beef at the slaughterhouse every dawn.",
-        "quote": "Not bad. …I mean it. I will not say it twice."
+        "quote": "Not bad. …I mean it. I will not say it twice.",
+        "art": true
       },
       "adele": {
         "tags": [
@@ -120,7 +164,8 @@
           "Pay up front"
         ],
         "text": "The fencing master of her own school of arms. Nineteen duels, and she's lost only one.",
-        "quote": "Don't watch the blade. Watch the shoulder. And what part of me are you watching now, exactly?"
+        "quote": "Don't watch the blade. Watch the shoulder. And what part of me are you watching now, exactly?",
+        "art": true
       },
       "bernard": {
         "tags": [
@@ -130,7 +175,8 @@
           "Serious about contracts"
         ],
         "text": "Company captain of the No-Credit Company. Despite the name, it's two months behind on wages.",
-        "quote": "Good news is, we won! Bad news is, the bastard who was paying us is dead!"
+        "quote": "Good news is, we won! Bad news is, the bastard who was paying us is dead!",
+        "art": true
       },
       "celine": {
         "tags": [
@@ -140,7 +186,8 @@
           "Dangerous"
         ],
         "text": "The friendly owner of a clothes shop. She sells rumors while she takes your measurements, and can put you in touch with more dangerous work.",
-        "quote": "My, what long arms you have. Lovely for a sword. Oh, for the sleeves, dear. I meant the sleeves."
+        "quote": "My, what long arms you have. Lovely for a sword. Oh, for the sleeves, dear. I meant the sleeves.",
+        "art": true
       },
       "jacques": {
         "tags": [
@@ -150,7 +197,8 @@
           "Vague on the rest"
         ],
         "text": "A moneychanger who buys ransom papers cheap and collects on them in full. He turns up before the rumors do.",
-        "quote": "Eight thousand on paper, yes. I, on the other hand, am offering you forty, right here, right now."
+        "quote": "Eight thousand on paper, yes. I, on the other hand, am offering you forty, right here, right now.",
+        "art": true
       },
       "clotilde": {
         "tags": [
@@ -160,7 +208,8 @@
           "Sweet tooth"
         ],
         "text": "A judge at the Court of Oaths. You thought she was asleep. She heard every word.",
-        "quote": "This is not a bribe. I bought these myself. …Would you care for one?"
+        "quote": "This is not a bribe. I bought these myself. …Would you care for one?",
+        "art": true
       },
       "hugues": {
         "tags": [
@@ -170,7 +219,8 @@
           "Knows the forest"
         ],
         "text": "The chief of a band of deserters who collect a toll in Saint-Elme Forest.",
-        "quote": "Toll. One silver a head, two for a horse, and nobles pay everything they've got. So what do I put you down as?"
+        "quote": "Toll. One silver a head, two for a horse, and nobles pay everything they've got. So what do I put you down as?",
+        "art": true
       },
       "auguste": {
         "tags": [
@@ -180,7 +230,8 @@
           "No money"
         ],
         "text": "A professor at the Royal Academy. His research funds have run dry, so he sells letters of recommendation on the side.",
-        "quote": "Thirty gold buys you a letter of recommendation. For fifty, I shall even say something nice in it."
+        "quote": "Thirty gold buys you a letter of recommendation. For fifty, I shall even say something nice in it.",
+        "art": true
       },
       "sigrid": {
         "tags": [
@@ -190,7 +241,8 @@
           "Hates lies"
         ],
         "text": "A ship's captain from Skalvik, across the Northern Sea. If she likes you, she says so on the spot.",
-        "quote": "Your talk is long. Give, or not give. Pick one."
+        "quote": "Your talk is long. Give, or not give. Pick one.",
+        "art": true
       },
       "duchil": {
         "tags": [
@@ -199,7 +251,8 @@
           "Met later on"
         ],
         "text": "An oarsman you'll meet later, in a southern port. You barely share a language, but he never gets the money wrong.",
-        "quote": "This not food. This rock. You people all have good teeth. Poor things."
+        "quote": "This not food. This rock. You people all have good teeth. Poor things.",
+        "art": true
       },
       "wicheongha": {
         "tags": [
@@ -209,7 +262,8 @@
           "Met later on"
         ],
         "text": "A swordswoman from across the sea. Nobody here has ever seen anything like the way she fights.",
-        "quote": "Here, one… holds the hand? One shakes it? Why does one shake it?"
+        "quote": "Here, one… holds the hand? One shakes it? Why does one shake it?",
+        "art": true
       },
       "goyun": {
         "tags": [
@@ -219,7 +273,8 @@
           "Met later on"
         ],
         "text": "An official from across the sea. He has never once said no.",
-        "quote": "That would be difficult."
+        "quote": "That would be difficult.",
+        "art": true
       },
       "maxence": {
         "tags": [
@@ -229,7 +284,8 @@
           "Met later on"
         ],
         "text": "24, male. Maxence de Rochere, the Regent's nephew. Early Ironbody. Wears the most expensive sword at La Rose Fencing School. When he loses, nobody dares speak to him for the rest of the day.",
-        "quote": "You there, what was your name again? Fourth?"
+        "quote": "You there, what was your name again? Fourth?",
+        "art": true
       },
       "julien": {
         "tags": [
@@ -239,7 +295,8 @@
           "Met later on"
         ],
         "text": "26, male. Julien de Valterre, the Grand Duke's son and heir. Mid Initiate. Knows every soldier by name but can't bring himself to put his seal on a written order. Holding Granval while his sister Isabelle is away at the front.",
-        "quote": "I'll seal it. I'm going to seal it, it's just… No, I mean, if I seal it, what happens to that village?"
+        "quote": "I'll seal it. I'm going to seal it, it's just… No, I mean, if I seal it, what happens to that village?",
+        "art": true
       },
       "audran": {
         "tags": [
@@ -249,7 +306,8 @@
           "Met later on"
         ],
         "text": "47, male. Audran de Becque, Commander of the Northern Knights. Early Aurablade. Frostbite has eaten a hollow in his left cheek. Lost fifty-two of his men at Lacroix and carries their names on a sheet of paper.",
-        "quote": "Fifty-two. Nearly fifty-three."
+        "quote": "Fifty-two. Nearly fifty-three.",
+        "art": true
       },
       "mathilde": {
         "tags": [
@@ -259,7 +317,8 @@
           "Met later on"
         ],
         "text": "23, female. A rider from the stables at Granval. She has no surname, but she knows forty horses by name. She's Mundane, yet no cavalryman has ever caught her in the snow.",
-        "quote": "Did you see that? You saw that, didn't you?"
+        "quote": "Did you see that? You saw that, didn't you?",
+        "art": true
       },
       "armand": {
         "tags": [
@@ -269,7 +328,8 @@
           "Met later on"
         ],
         "text": "58, male. Armand de Torcy, castellan of Granval. For twenty years he has kept the grand ducal house in order. Can't use a sword.",
-        "quote": "What a truly splendid idea. So young, and so very bright."
+        "quote": "What a truly splendid idea. So young, and so very bright.",
+        "art": true
       },
       "gagne": {
         "tags": [
@@ -279,7 +339,8 @@
           "Met later on"
         ],
         "text": "51, male. Gagne, head of the Miners' Guild at the Argent silver mine. One wave of his hand and nine hundred miners stop work. He's Mundane, but his voice carries to the far end of the shaft.",
-        "quote": "What? You're payin' us in PAPER?"
+        "quote": "What? You're payin' us in PAPER?",
+        "art": true
       },
       "irene": {
         "tags": [
@@ -289,7 +350,8 @@
           "Met later on"
         ],
         "text": "34, female. Irene, shaft listener of Argent. She puts her ear to the rock and tells you where it will come down. Right eleven times, wrong once.",
-        "quote": "That sound's a rat. That other one isn't."
+        "quote": "That sound's a rat. That other one isn't.",
+        "art": true
       },
       "hakon": {
         "tags": [
@@ -299,7 +361,8 @@
           "Met later on"
         ],
         "text": "36, male. Hakon Ulfsson, a Skalvik landholder and Sigrid's elder brother. Mid Ironbody. Wears a bearskin and brought four ships south, one of them taken from Sigrid. Wintering in Norvin.",
-        "quote": "You, I like! You are very dirty bastard!"
+        "quote": "You, I like! You are very dirty bastard!",
+        "art": true
       },
       "jocelyne": {
         "tags": [
@@ -309,7 +372,8 @@
           "Met later on"
         ],
         "text": "33, female. Jocelyne Dumont, company lieutenant of the No-Credit Company. Early Ironbody. Fights with two short spears. Knows the company's real books by heart. She's fond of the captain and thinks he's no good at being one.",
-        "quote": "One, we're out of money. Two, it's snowing."
+        "quote": "One, we're out of money. Two, it's snowing.",
+        "art": true
       },
       "gaspard": {
         "tags": [
@@ -319,7 +383,8 @@
           "Met later on"
         ],
         "text": "21, male. Gaspard Lenoir, a charcoal burner's son from the North. Late Initiate. He's held a sword for less than half a year, and he's entered the Knighting Tourney. Sees a move once and can do it that same night.",
-        "quote": "Whoa, how'd you do that just now? Could you hit me one more time? Please?"
+        "quote": "Whoa, how'd you do that just now? Could you hit me one more time? Please?",
+        "art": true
       },
       "valentin": {
         "tags": [
@@ -329,7 +394,8 @@
           "Met later on"
         ],
         "text": "42, male. Valentin de Rance, Captain of the Royal Guard at the palace. Mid Aurablade. Fewer than ten people in the kingdom could beat him in a duel. He swore his oath to the King, but the Regent pays his wages.",
-        "quote": "Admittance ends at six o'clock. It is now one minute past six."
+        "quote": "Admittance ends at six o'clock. It is now one minute past six.",
+        "art": true
       },
       "elodie": {
         "tags": [
@@ -339,7 +405,8 @@
           "Met later on"
         ],
         "text": "25, female. Elodie de Sancerre, the bishop's niece and the King's prospective bride. For three months strange rumors about her haven't let up, and she couldn't look less bothered. Her harp playing is genuinely terrible.",
-        "quote": "That coat is quite the statement. Now, I need a favor."
+        "quote": "That coat is quite the statement. Now, I need a favor.",
+        "art": true
       },
       "denis": {
         "tags": [
@@ -349,7 +416,8 @@
           "Met later on"
         ],
         "text": "53, male. Denis Latour, the kingdom's royal treasurer. He drinks every night, and every morning his sums come out right. Lately they don't come out right in the morning anymore.",
-        "quote": "Ask me now. I'm at my most accurate on the second glass."
+        "quote": "Ask me now. I'm at my most accurate on the second glass.",
+        "art": true
       },
       "ignace": {
         "tags": [
@@ -359,7 +427,8 @@
           "Met later on"
         ],
         "text": "49, male. Father Ignace, spymaster of House Rochere. Hearing confession is his specialty. His hands are always warm, and his shoes never make a sound.",
-        "quote": "Your hands are cold, brother. It does get so damp in the alley at Third Well."
+        "quote": "Your hands are cold, brother. It does get so damp in the alley at Third Well.",
+        "art": true
       },
       "agathe": {
         "tags": [
@@ -369,7 +438,8 @@
           "Met later on"
         ],
         "text": "39, female. Agathe Durand, the Regent's secretary. Her handwriting is identical to his. She writes half his documents; he reads them and just nods.",
-        "quote": "Strike 'earnestly.' Strike 'immediately,' too."
+        "quote": "Strike 'earnestly.' Strike 'immediately,' too.",
+        "art": true
       },
       "clemence": {
         "tags": [
@@ -379,7 +449,8 @@
           "Met later on"
         ],
         "text": "29, female. Clemence Verdier, teaching assistant at the Royal Academy. 3rd Circle mage. Has had four papers published under her professor's name. Scorch marks on her sleeves. Hums when she hasn't slept.",
-        "quote": "That's wrong, and this is wrong too, and, oh, this one's mine. It's right."
+        "quote": "That's wrong, and this is wrong too, and, oh, this one's mine. It's right.",
+        "art": true
       },
       "arno": {
         "tags": [
@@ -389,7 +460,8 @@
           "Met later on"
         ],
         "text": "66, male. Arnaud, a Sword Saint of the kingdom, one of only four. He hoes a bean field at Saint-Clement Abbey.",
-        "quote": "Leave the sword there. Hoe to the end of the row."
+        "quote": "Leave the sword there. Hoe to the end of the row.",
+        "art": true
       },
       "serge": {
         "tags": [
@@ -399,7 +471,8 @@
           "Met later on"
         ],
         "text": "44, male. Serge, head of the Porters' Guild in the royal capital. Four thousand porters set down their loads at his whistle. Early Initiate. The last union head taught him a breathing technique, and he spent twenty years brawling on the docks.",
-        "quote": "That favor weighs about two hundred pounds, friend. What you've carried in here weighs ten."
+        "quote": "That favor weighs about two hundred pounds, friend. What you've carried in here weighs ten.",
+        "art": true
       },
       "colette": {
         "tags": [
@@ -409,7 +482,8 @@
           "Met later on"
         ],
         "text": "59, female. Colette Bourdon, assayer for the Merchants' League. She touches silver to her tongue and knows which mountain it came from. When she finds a fake, she's so tickled she dances.",
-        "quote": "Argent, third shaft, touch of lead. Ugh, so bland!"
+        "quote": "Argent, third shaft, touch of lead. Ugh, so bland!",
+        "art": true
       },
       "eugenie": {
         "tags": [
@@ -419,7 +493,8 @@
           "Met later on"
         ],
         "text": "40, female. Eugenie Caron, debt collector for the Merchants' League. She has never failed to collect on a loan. She doesn't bring anyone with a sword along.",
-        "quote": "Good news! We're not taking the shop."
+        "quote": "Good news! We're not taking the shop.",
+        "art": true
       },
       "gwakjin": {
         "tags": [
@@ -428,7 +503,8 @@
           "From across the sea"
         ],
         "text": "51, male. Captain of the Dayan merchant ship White Egret. Inner Force, mid Second-Rate. Half his left ear is gone. Locks and unlocks his cabin himself, with a key he wears at his belt.",
-        "quote": "Hey, passenger! Watch your step!"
+        "quote": "Hey, passenger! Watch your step!",
+        "art": true
       },
       "yangsoi": {
         "tags": [
@@ -437,7 +513,8 @@
           "From across the sea"
         ],
         "text": "29, female. Interpreter aboard the White Egret, fluent in both Dayanese and Vermandish. She knows no martial arts, and both her sleeves are stuffed with slips of words, a different script in each sleeve.",
-        "quote": "'Not one copper!' And that's where the gentleman's own words end."
+        "quote": "'Not one copper!' And that's where the gentleman's own words end.",
+        "art": true
       },
       "namgung": {
         "tags": [
@@ -446,7 +523,8 @@
           "From across the sea"
         ],
         "text": "34, male. Guard swordsman on the White Egret. Inner Force: early Pinnacle. Sits by the chicken coop with a long sword across his knees, whittling bits of wood all day.",
-        "quote": "That makes seventeen chickens. Funny, there are only sixteen real ones over there."
+        "quote": "That makes seventeen chickens. Funny, there are only sixteen real ones over there.",
+        "art": true
       },
       "seokmanbok": {
         "tags": [
@@ -455,7 +533,8 @@
           "From across the sea"
         ],
         "text": "46, male. Ship's cook on the White Egret; feeds the crew. No martial arts. So big he has to turn sideways to get into the galley. Three ladles hang from his belt.",
-        "quote": "Who took the lid off my pot? Two-Bowls, it was you, wasn't it?"
+        "quote": "Who took the lid off my pot? Two-Bowls, it was you, wasn't it?",
+        "art": true
       },
       "nora": {
         "tags": [
@@ -464,7 +543,8 @@
           "Met later on"
         ],
         "text": "30, female. Nora Charpentier, a Vermand hull-builder, daughter of the Marsal shipwright Isaac. No Aura. Circles the White Egret in a small boat with just one trouser leg rolled to the knee.",
-        "quote": "Hey, did you see the belly on that ship? How'd she haul that much cargo with a bottom that flat?"
+        "quote": "Hey, did you see the belly on that ship? How'd she haul that much cargo with a bottom that flat?",
+        "art": true
       },
       "balthazar": {
         "tags": [
@@ -473,7 +553,8 @@
           "Met later on"
         ],
         "text": "43, male. Balthazar Coste, a smuggler from Vermand. Aura: early Initiate. Tells every tavern he walks into that he's the sole survivor of a ship that sailed for the Southern Sea ten years ago. Nobody believes him.",
-        "quote": "How far did I get? The bit with the waves?"
+        "quote": "How far did I get? The bit with the waves?",
+        "art": true
       },
       "honore": {
         "tags": [
@@ -482,7 +563,8 @@
           "Met later on"
         ],
         "text": "70, male. Honore de Laval, Chairman of the Merchants' League of the Seven Cities. No Aura. Sits with an ear trumpet to his ear and makes people repeat themselves three or four times at every meeting.",
-        "quote": "What's that? Five years is too long, you say?"
+        "quote": "What's that? Five years is too long, you say?",
+        "art": true
       },
       "aimee": {
         "tags": [
@@ -491,7 +573,8 @@
           "Met later on"
         ],
         "text": "36, female. Aimee Renaud, lighthouse keeper of Marsal. No Aura. For six years she has personally logged every ship that came or went at night. Hauls the oil cans up all 108 stone steps by herself.",
-        "quote": "Keep it down a little. What you just said? The woman shucking oysters downstairs will be selling it all over the market tomorrow."
+        "quote": "Keep it down a little. What you just said? The woman shucking oysters downstairs will be selling it all over the market tomorrow.",
+        "art": true
       },
       "maengseolhwa": {
         "tags": [
@@ -500,7 +583,8 @@
           "From across the sea"
         ],
         "text": "42, female. Admiral of the Dayan fleet. Inner Force: late First-Rate. Fights with a broad-bladed polearm. While Gao Yun drinks his tea, she stands in full armor counting the courses of stone in Marsal's walls.",
-        "quote": "So Steward Gao's off drinking tea again. Good."
+        "quote": "So Steward Gao's off drinking tea again. Good.",
+        "art": true
       },
       "somunhyeok": {
         "tags": [
@@ -509,7 +593,8 @@
           "From across the sea"
         ],
         "text": "23, male. A young clerk of Dayan's Imperial Silver Treasury, attending Gao Yun. No martial arts. Has a big callus on the middle finger of his right hand, where he grips the brush.",
-        "quote": "I'm so sorry, it's just that if you step there you'll leave footprints all down the hall, and then I'll have to follow along behind you wiping them up, so if you could wait one, ah, you've stepped in it."
+        "quote": "I'm so sorry, it's just that if you step there you'll leave footprints all down the hall, and then I'll have to follow along behind you wiping them up, so if you could wait one, ah, you've stepped in it.",
+        "art": true
       },
       "heomungyeong": {
         "tags": [
@@ -518,7 +603,8 @@
           "From across the sea"
         ],
         "text": "49, male. The official who enters people and cargo in the register at the port of Linhai. No martial arts. Has no fewer than eleven seals on his desk, all different sizes, yet whatever the paperwork, he tells you to come back in three days.",
-        "quote": "Appearance. Eyes, two. Nose, one..."
+        "quote": "Appearance. Eyes, two. Nose, one...",
+        "art": true
       },
       "josamnang": {
         "tags": [
@@ -527,7 +613,8 @@
           "From across the sea"
         ],
         "text": "39, female. Runs a twenty-room inn in Linhai. Inner Force: late Third-Rate. Always has an abacus cradled in her left hand; the right is for grabbing customers by the collar and throwing them out into the street.",
-        "quote": "My, my, look at you eat, little brother! Listen, I'm a bit short-handed tomorrow morning. You can get up early, can't you?"
+        "quote": "My, my, look at you eat, little brother! Listen, I'm a bit short-handed tomorrow morning. You can get up early, can't you?",
+        "art": true
       },
       "bangdaeho": {
         "tags": [
@@ -536,7 +623,8 @@
           "From across the sea"
         ],
         "text": "47, male. Head of a Linhai escort agency that guards cargo and people. Inner Force: early First-Rate. Carries a pair of iron cudgels and is looking for escorts to take out eight empty wagons.",
-        "quote": "Front wagon's on fire. Horses coming up behind."
+        "quote": "Front wagon's on fire. Horses coming up behind.",
+        "art": true
       },
       "machil": {
         "tags": [
@@ -545,7 +633,8 @@
           "From across the sea"
         ],
         "text": "28, male. A brawler who fights for money around the taverns and gambling dens of Linhai. Inner Force: early Second-Rate. Has a gap in his front teeth, and before every fight he takes off his shirt and folds it neatly.",
-        "quote": "All right, everybody watch close. See where Old Qi sticks that hatchet once he's taken it off 'em."
+        "quote": "All right, everybody watch close. See where Old Qi sticks that hatchet once he's taken it off 'em.",
+        "art": true
       },
       "hanbaek": {
         "tags": [
@@ -554,7 +643,8 @@
           "From across the sea"
         ],
         "text": "32, male. Eldest Senior Brother of the Azure Cloud Sect. Inner Force: late First-Rate. Hasn't broken a single sect rule in the twenty-one years since he joined, and calls roll for the disciples himself every day at dawn.",
-        "quote": "Both feet over the line and you have lost. And if it is only one foot?"
+        "quote": "Both feet over the line and you have lost. And if it is only one foot?",
+        "art": true
       },
       "jeonghalmeom": {
         "tags": [
@@ -563,7 +653,8 @@
           "From across the sea"
         ],
         "text": "73, female. An old master who cooks for the three hundred people of the Azure Cloud Sect. Inner Force: late Pinnacle. Her back is bent, but she hefts sacks of rice one-handed, and nobody knows what name she went by when she was young.",
-        "quote": "Oh, my aching back. You were swinging a sword around in that state?"
+        "quote": "Oh, my aching back. You were swinging a sword around in that state?",
+        "art": true
       },
       "widogyeom": {
         "tags": [
@@ -572,7 +663,8 @@
           "From across the sea"
         ],
         "text": "56, male. Sect Leader of the Azure Cloud Sect and Wei Qinghe's uncle. Inner Force at mid Pinnacle. The cuffs of his blue ceremonial robe have been mended three times, and merchants sit in a row outside the mountain gate, waiting to be paid for their rice.",
-        "quote": "You've come such a long way, you're as good as a nephew to me. So, nephew, before you sit down, would you mind getting rid of that rice merchant for me?"
+        "quote": "You've come such a long way, you're as good as a nephew to me. So, nephew, before you sit down, would you mind getting rid of that rice merchant for me?",
+        "art": true
       },
       "nogyeong": {
         "tags": [
@@ -581,7 +673,8 @@
           "From across the sea"
         ],
         "text": "41, female. Imperial censor who digs up officials' misdeeds in Shangjing, Imperial Capital of Dayan. Inner Force at mid Second-Rate. Goes about with a rain-soaked straw cape over her official robes, and has filled one whole wall of the yamen with ledgers of bribes.",
-        "quote": "Sure, sure. So someone took a little money. Where's the harm in that?"
+        "quote": "Sure, sure. So someone took a little money. Where's the harm in that?",
+        "art": true
       },
       "simgyu": {
         "tags": [
@@ -590,7 +683,8 @@
           "From across the sea"
         ],
         "text": "50, male. Brother to the Empress Dowager of Dayan. Receives the merchants who supply the imperial household at his great mansion in Shangjing. No martial arts. Even when he goes out, four servants walk beside his palanquin with a small game board in tow.",
-        "quote": "Pick it up. Oh, you really went straight for it."
+        "quote": "Pick it up. Oh, you really went straight for it.",
+        "art": true
       },
       "thierry": {
         "tags": [
@@ -599,7 +693,8 @@
           "From across the sea"
         ],
         "text": "38, male. Thierry Blanc, a Vermand sailor who washed ashore in Dayan and has lived in Linhai for ten years. Aura at mid Initiate. These days he runs a little ferryboat, and every time a ship is due to sail west he turns up at the harbor with a bundle packed.",
-        "quote": "You know, that thing. Back west, the thing you always want when you sit down to eat..."
+        "quote": "You know, that thing. Back west, the thing you always want when you sit down to eat...",
+        "art": true
       },
       "yukjin": {
         "tags": [
@@ -608,7 +703,8 @@
           "From across the sea"
         ],
         "text": "44, male. Tea merchant who buys up leaf in Linhai and sells it in Shangjing and across the sea. No martial arts. Won't take gold even when it's held out to him, and keeps two scales for weighing silver in front of his shop.",
-        "quote": "It's yellow. Moneychanger's over there."
+        "quote": "It's yellow. Moneychanger's over there.",
+        "art": true
       },
       "ugeum": {
         "tags": [
@@ -617,8 +713,119 @@
           "From across the sea"
         ],
         "text": "20, female. Outer disciple of the Azure Cloud Sect, late Third-Rate in Inner Force. She has to haul water during the hours the inner court learns the sword, so she goes about with a wooden sword tied to each end of her carrying pole.",
-        "quote": "Don't step on the third stone there. It's loose."
+        "quote": "Don't step on the third stone there. It's loose.",
+        "art": true
       }
-    }
+    },
+    "places": [
+      {
+        "id": "~wheat",
+        "name": "The Lacroix Wheatfield"
+      },
+      {
+        "id": "~camp",
+        "name": "Royal Army Camp on Saint-Jean Hill"
+      },
+      {
+        "id": "~hospital",
+        "name": "Madeleine's Field Hospital"
+      },
+      {
+        "id": "~combe",
+        "name": "Lacombe Village"
+      },
+      {
+        "id": "~gate",
+        "name": "Montclair Gate"
+      },
+      {
+        "id": "~inn",
+        "name": "The Broken Spear Inn"
+      },
+      {
+        "id": "~court",
+        "name": "Montclair Court of Oaths"
+      },
+      {
+        "id": "~market",
+        "name": "Captive Market and Moneychangers' Row"
+      },
+      {
+        "id": "~hall",
+        "name": "Hall of the No-Credit Company"
+      },
+      {
+        "id": "~alley",
+        "name": "Third Well Alley"
+      },
+      {
+        "id": "~salle",
+        "name": "La Rose Fencing School"
+      },
+      {
+        "id": "~forest",
+        "name": "The Saint-Elme Forest Hideout"
+      },
+      {
+        "id": "~granval",
+        "name": "Granval, Castle of the Valterres"
+      },
+      {
+        "id": "~mine",
+        "name": "Argent, the Silver-Mine Town"
+      },
+      {
+        "id": "~norvin",
+        "name": "Norvin, the North Port"
+      },
+      {
+        "id": "~royal",
+        "name": "Lower Town of Roibelle"
+      },
+      {
+        "id": "~palace",
+        "name": "Roibelle Palace"
+      },
+      {
+        "id": "~academy",
+        "name": "Royal Academy of Magic"
+      },
+      {
+        "id": "~rocher",
+        "name": "Rochere Mansion"
+      },
+      {
+        "id": "~lists",
+        "name": "The Roibelle Lists"
+      },
+      {
+        "id": "~abbey",
+        "name": "Saint-Clement Abbey"
+      },
+      {
+        "id": "~marsal",
+        "name": "Marsal, the Southern Port"
+      },
+      {
+        "id": "~league",
+        "name": "Council Hall of the Merchants' League"
+      },
+      {
+        "id": "~egret",
+        "name": "The Dayan Merchantman White Egret"
+      },
+      {
+        "id": "~imhae",
+        "name": "Linhai, Southern Port of Dayan"
+      },
+      {
+        "id": "~cloud",
+        "name": "The Azure Cloud Sect"
+      },
+      {
+        "id": "~capital",
+        "name": "Shangjing, Imperial Capital of Dayan"
+      }
+    ]
   }
 }

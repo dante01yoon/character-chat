@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Character Chat</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="play.css">
 <style>
   body { margin: 0; }
@@ -169,7 +169,7 @@ function intro(w) {
     cover: w.cover, poster: x.poster ? artOf(w, x.poster) : w.cover ?? people.find(p => p.face)?.face };
 }
 /** Every picture that can be shown before the story begins. */
-const pictures = (w, x) => [...(x.cover ? [{ src: x.cover, text: w.title }] : []), ...x.people.flatMap(p => [...(p.face ? [{ src: p.face, text: p.name, of: p.id }] : []), ...p.moods.map(m => ({ src: artOf(w, `${p.id}~${m}`), text: `${p.name} · ${m}`, of: p.id }))]), ...x.places.map(p => ({ src: artOf(w, p.id), text: p.name }))];
+const pictures = (w, x) => [...(x.cover ? [{ src: x.cover, text: w.title }] : []), ...x.people.flatMap(p => [...(p.face ? [{ src: p.face, text: p.name, of: p.id }] : []), ...p.moods.map(m => ({ src: artOf(w, `${p.id}~${m}`), text: `${p.name} · ${t(m)}`, of: p.id }))]), ...x.places.map(p => ({ src: artOf(w, p.id), text: p.name }))];
 /** The picture of a story, or its title on a colour of its own when it has none. */
 function poster(w, src) {
   const box = el("div", "poster"); box.append(el("span", "", w.title));

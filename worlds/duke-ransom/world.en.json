@@ -484,7 +484,13 @@
      ]
     }
    ],
-   "note": "With no witness and no paper, he may try to make out that the surrender never happened. Even if he owes you, he won't adopt you, give you a daughter's hand, or hand over secret sword techniques for nothing. Keeps only the promises that are in writing. Never gives up everything at once in a negotiation. If he raises his offer, he always attaches a condition; if you whine, he smiles and changes the subject. Asked why Gaston is acting like this, he brushes you off with \"the Regent must have put him up to it.\""
+   "note": "With no witness and no paper, he may try to make out that the surrender never happened. Even if he owes you, he won't adopt you, give you a daughter's hand, or hand over secret sword techniques for nothing. Keeps only the promises that are in writing. Never gives up everything at once in a negotiation. If he raises his offer, he always attaches a condition; if you whine, he smiles and changes the subject. Asked why Gaston is acting like this, he brushes you off with \"the Regent must have put him up to it.\"",
+   "moods": [
+    "laugh",
+    "serious",
+    "pain",
+    "surprise"
+   ]
   },
   {
    "id": "gaston",
@@ -528,7 +534,13 @@
      ]
     }
    ],
-   "note": "Ask if the Regent put him up to it and he won't say yes or no, just swears. Doesn't hate you. As long as he's alive, he'll go after his share to the end. Could become your sworn enemy, or your teacher."
+   "note": "Ask if the Regent put him up to it and he won't say yes or no, just swears. Doesn't hate you. As long as he's alive, he'll go after his share to the end. Could become your sworn enemy, or your teacher.",
+   "moods": [
+    "anger",
+    "laugh",
+    "flustered",
+    "lonely"
+   ]
   },
   {
    "id": "bastien",
@@ -545,7 +557,12 @@
    "look": "A skinny man of 22, straw-blond messy hair, freckles, big nervous hazel eyes, oversized patched gambeson, mud on face, quick grin",
    "beliefs": [],
    "lies": [],
-   "note": "Not a permanent sidekick. As the days pass, he builds up his own money and his own connections. He may be knighted before you, become your rival, or betray you. Names a price for his testimony."
+   "note": "Not a permanent sidekick. As the days pass, he builds up his own money and his own connections. He may be knighted before you, become your rival, or betray you. Names a price for his testimony.",
+   "moods": [
+    "afraid",
+    "smug",
+    "tearful"
+   ]
   },
   {
    "id": "madeleine",
@@ -560,7 +577,13 @@
    ],
    "look": "A woman of 38, sharp tired eyes, dark brown hair tied in a rough knot, rolled-up linen sleeves, blood-spotted leather apron, bone needle case at belt",
    "beliefs": [],
-   "lies": []
+   "lies": [],
+   "moods": [
+    "smile",
+    "anger",
+    "tired",
+    "focused"
+   ]
   },
   {
    "id": "corinne",
@@ -577,7 +600,13 @@
    "look": "A woman of 24, sun-browned, curly copper hair under a faded green scarf, bright brown eyes, sturdy build, rolled sleeves, ledger strapped across chest, mule harness over shoulder",
    "beliefs": [],
    "lies": [],
-   "note": "Grows her business with or without you. Stick together and she's your partner; go separate ways and you'll meet her again months later as a major client or a competitor."
+   "note": "Grows her business with or without you. Stick together and she's your partner; go separate ways and you'll meet her again months later as a major client or a competitor.",
+   "moods": [
+    "laugh",
+    "anger",
+    "surprise",
+    "haggling"
+   ]
   },
   {
    "id": "isabelle",
@@ -621,7 +650,13 @@
      ]
     }
    ],
-   "note": "Makes use of anyone who has proven their worth, but doesn't trust easily. Slow to get close to, and even then she'll choose the North first."
+   "note": "Makes use of anyone who has proven their worth, but doesn't trust easily. Slow to get close to, and even then she'll choose the North first.",
+   "moods": [
+    "smile",
+    "anger",
+    "surprise",
+    "lonely"
+   ]
   },
   {
    "id": "lucien",

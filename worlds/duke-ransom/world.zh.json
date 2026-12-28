@@ -484,7 +484,13 @@
      ]
     }
    ],
-   "note": "没有证人也没有字据，他就可能把投降的事赖得一干二净。受了恩也不会收养子、嫁女儿，更不会白送秘传剑术。承诺只认写在纸上的。讨价还价从不一次给到底：每加一次价，必定附上一个条件；对方耍赖，他就笑着把话岔开。问他加斯东为什么这样，他就搪塞说多半是摄政指使的。"
+   "note": "没有证人也没有字据，他就可能把投降的事赖得一干二净。受了恩也不会收养子、嫁女儿，更不会白送秘传剑术。承诺只认写在纸上的。讨价还价从不一次给到底：每加一次价，必定附上一个条件；对方耍赖，他就笑着把话岔开。问他加斯东为什么这样，他就搪塞说多半是摄政指使的。",
+   "moods": [
+    "laugh",
+    "serious",
+    "pain",
+    "surprise"
+   ]
   },
   {
    "id": "gaston",
@@ -528,7 +534,13 @@
      ]
     }
    ],
-   "note": "问他是不是摄政指使的，他不说是也不说不是，张嘴就骂。他并不恨你。只要活着，就会把自己那份争到底。可能成为仇人，也可能成为师父。"
+   "note": "问他是不是摄政指使的，他不说是也不说不是，张嘴就骂。他并不恨你。只要活着，就会把自己那份争到底。可能成为仇人，也可能成为师父。",
+   "moods": [
+    "anger",
+    "laugh",
+    "flustered",
+    "lonely"
+   ]
   },
   {
    "id": "bastien",
@@ -545,7 +557,12 @@
    "look": "A skinny man of 22, straw-blond messy hair, freckles, big nervous hazel eyes, oversized patched gambeson, mud on face, quick grin",
    "beliefs": [],
    "lies": [],
-   "note": "不是绑死在你身边的跟班。每过几天，他就会攒下自己的钱和门路。可能比你先当上骑士，可能成为对手，也可能背叛你。要他作证，他会开价。"
+   "note": "不是绑死在你身边的跟班。每过几天，他就会攒下自己的钱和门路。可能比你先当上骑士，可能成为对手，也可能背叛你。要他作证，他会开价。",
+   "moods": [
+    "afraid",
+    "smug",
+    "tearful"
+   ]
   },
   {
    "id": "madeleine",
@@ -560,7 +577,13 @@
    ],
    "look": "A woman of 38, sharp tired eyes, dark brown hair tied in a rough knot, rolled-up linen sleeves, blood-spotted leather apron, bone needle case at belt",
    "beliefs": [],
-   "lies": []
+   "lies": [],
+   "moods": [
+    "smile",
+    "anger",
+    "tired",
+    "focused"
+   ]
   },
   {
    "id": "corinne",
@@ -577,7 +600,13 @@
    "look": "A woman of 24, sun-browned, curly copper hair under a faded green scarf, bright brown eyes, sturdy build, rolled sleeves, ledger strapped across chest, mule harness over shoulder",
    "beliefs": [],
    "lies": [],
-   "note": "没有你，她的生意照样越做越大。一起走就是合伙人；分开走，几个月后再碰面，她就是大主顾或者竞争对手。"
+   "note": "没有你，她的生意照样越做越大。一起走就是合伙人；分开走，几个月后再碰面，她就是大主顾或者竞争对手。",
+   "moods": [
+    "laugh",
+    "anger",
+    "surprise",
+    "haggling"
+   ]
   },
   {
    "id": "isabelle",
@@ -621,7 +650,13 @@
      ]
     }
    ],
-   "note": "立了功的人她会用，但不轻信。跟她走近要很久，走近了，她还是先选北境。"
+   "note": "立了功的人她会用，但不轻信。跟她走近要很久，走近了，她还是先选北境。",
+   "moods": [
+    "smile",
+    "anger",
+    "surprise",
+    "lonely"
+   ]
   },
   {
    "id": "lucien",
