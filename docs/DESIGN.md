@@ -65,7 +65,7 @@ With Claude Opus 5.6, December 2026.
 - Local models over a whole story. The contract is tested, the quality isn't.
 - Finding by embeddings against finding by a model. The cost of reading the ledger grows with its length, and nothing longer than 1,000 turns has been measured.
 - An adventure much past a hundred turns, where most of the record is cut.
-- Memory and quality in Chinese. One story has been played for a few turns in it, at the start and late on. Other languages haven't been tried.
+- Memory and quality in Chinese and Japanese. Each has been played for a few turns at a time, never over a long record. Other languages haven't been tried.
 
 ## Where things are
 

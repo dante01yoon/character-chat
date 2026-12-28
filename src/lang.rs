@@ -36,7 +36,7 @@ macro_rules! lang {
     };
 }
 /// The first one is used for every world that no other language claims.
-pub static LANGS: LazyLock<[Lang; 3]> = LazyLock::new(|| [lang!("en"), lang!("ko"), lang!("zh")]);
+pub static LANGS: LazyLock<[Lang; 4]> = LazyLock::new(|| [lang!("en"), lang!("ko"), lang!("zh"), lang!("ja")]);
 
 /// Replaces {key} once, from left to right, so braces inside a value are never read as a key.
 fn fill(text: &str, args: &[(&str, &dyn Display)]) -> String {
@@ -60,8 +60,8 @@ impl Lang {
             letters += 1;
             match c { '가'..='힣' => hangul += 1, 'ぁ'..='ヿ' => kana += 1, '㐀'..='鿿' => han += 1, _ => {} }
         }
-        // Korean and Japanese are written with Han characters as well, Chinese never with Hangul or kana
-        let id = if hangul * 3 > letters { "ko" } else if han * 3 > letters && (hangul + kana) * 10 < han { "zh" } else { "en" };
+        // Korean and Japanese are written with Han characters as well. Chinese has Hangul or kana only in a name it quotes
+        let id = if hangul * 3 > letters { "ko" } else if han * 3 > letters && (hangul + kana) * 10 < han { "zh" } else if (kana + han) * 3 > letters && kana > hangul { "ja" } else { "en" };
         Lang::get(id).unwrap_or(&LANGS[0])
     }
     pub fn get(id: &str) -> Option<&'static Lang> {

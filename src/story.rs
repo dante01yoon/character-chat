@@ -446,7 +446,7 @@ pub fn brief(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&st
     list(&mut out, l.word("settled"), ended.iter().map(String::as_str));
     if fresh.is_some() { out.push(l.word("settled_now").into()); }
     if let Some(t) = &j.tension {
-        let same = |x: &str| x.chars().filter(|c| !c.is_whitespace() && !"\"'“”‘’".contains(*c)).collect::<String>();
+        let same = |x: &str| x.chars().filter(|c| !c.is_whitespace() && !"\"'“”‘’「」『』".contains(*c)).collect::<String>();
         let earlier = same(&t.earlier);
         if !earlier.is_empty() && visible(g, &me).iter().any(|x| same(&x.player).contains(&earlier)) { out.push(l.say("tension", &[("earlier", &t.earlier)])); }
     }
