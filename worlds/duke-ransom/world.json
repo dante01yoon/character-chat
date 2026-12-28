@@ -484,7 +484,13 @@
      ]
     }
    ],
-   "note": "증인도 증서도 없으면 항복한 일을 없던 일로 만들려 할 수 있다. 은혜를 입어도 양자로 삼거나 딸을 주거나 비전 검술을 그냥 주지 않는다. 약속은 문서로 쓴 것만 지킨다. 흥정에서 한 번에 다 내주는 법이 없다. 값을 올려 주면 꼭 조건을 하나 붙이고, 떼를 쓰면 웃으면서 딴 데로 말을 돌린다. 가스통이 왜 저러느냐고 물으면 섭정이 시켰을 거라고 둘러댄다."
+   "note": "증인도 증서도 없으면 항복한 일을 없던 일로 만들려 할 수 있다. 은혜를 입어도 양자로 삼거나 딸을 주거나 비전 검술을 그냥 주지 않는다. 약속은 문서로 쓴 것만 지킨다. 흥정에서 한 번에 다 내주는 법이 없다. 값을 올려 주면 꼭 조건을 하나 붙이고, 떼를 쓰면 웃으면서 딴 데로 말을 돌린다. 가스통이 왜 저러느냐고 물으면 섭정이 시켰을 거라고 둘러댄다.",
+   "moods": [
+    "laugh",
+    "serious",
+    "pain",
+    "surprise"
+   ]
   },
   {
    "id": "gaston",
@@ -528,7 +534,13 @@
      ]
     }
    ],
-   "note": "섭정이 시켰느냐고 하면 아니라고도 맞다고도 안 하고 욕을 한다. 당신을 미워하지는 않는다. 살아 있으면 끝까지 제 몫을 챙기려 든다. 원수가 될 수도, 스승이 될 수도 있다."
+   "note": "섭정이 시켰느냐고 하면 아니라고도 맞다고도 안 하고 욕을 한다. 당신을 미워하지는 않는다. 살아 있으면 끝까지 제 몫을 챙기려 든다. 원수가 될 수도, 스승이 될 수도 있다.",
+   "moods": [
+    "anger",
+    "laugh",
+    "flustered",
+    "lonely"
+   ]
   },
   {
    "id": "bastien",
@@ -545,7 +557,12 @@
    "look": "A skinny man of 22, straw-blond messy hair, freckles, big nervous hazel eyes, oversized patched gambeson, mud on face, quick grin",
    "beliefs": [],
    "lies": [],
-   "note": "붙박이 조수가 아니다. 며칠이 지날 때마다 제 돈과 제 줄을 만들고, 당신보다 먼저 기사가 되거나 경쟁자가 되거나 배신할 수도 있다. 증언에는 값을 부른다."
+   "note": "붙박이 조수가 아니다. 며칠이 지날 때마다 제 돈과 제 줄을 만들고, 당신보다 먼저 기사가 되거나 경쟁자가 되거나 배신할 수도 있다. 증언에는 값을 부른다.",
+   "moods": [
+    "afraid",
+    "smug",
+    "tearful"
+   ]
   },
   {
    "id": "madeleine",
@@ -560,7 +577,13 @@
    ],
    "look": "A woman of 38, sharp tired eyes, dark brown hair tied in a rough knot, rolled-up linen sleeves, blood-spotted leather apron, bone needle case at belt",
    "beliefs": [],
-   "lies": []
+   "lies": [],
+   "moods": [
+    "smile",
+    "anger",
+    "tired",
+    "focused"
+   ]
   },
   {
    "id": "corinne",
@@ -577,7 +600,13 @@
    "look": "A woman of 24, sun-browned, curly copper hair under a faded green scarf, bright brown eyes, sturdy build, rolled sleeves, ledger strapped across chest, mule harness over shoulder",
    "beliefs": [],
    "lies": [],
-   "note": "당신이 없어도 장사를 키운다. 같이 가면 동업자, 따로 가면 몇 달 뒤 큰 거래처나 경쟁자로 다시 만난다."
+   "note": "당신이 없어도 장사를 키운다. 같이 가면 동업자, 따로 가면 몇 달 뒤 큰 거래처나 경쟁자로 다시 만난다.",
+   "moods": [
+    "laugh",
+    "anger",
+    "surprise",
+    "haggling"
+   ]
   },
   {
    "id": "isabelle",
@@ -621,7 +650,13 @@
      ]
     }
    ],
-   "note": "공을 세운 사람은 쓰지만 쉽게 믿지 않는다. 가까워지는 데 오래 걸리고, 가까워져도 북부를 먼저 고른다."
+   "note": "공을 세운 사람은 쓰지만 쉽게 믿지 않는다. 가까워지는 데 오래 걸리고, 가까워져도 북부를 먼저 고른다.",
+   "moods": [
+    "smile",
+    "anger",
+    "surprise",
+    "lonely"
+   ]
   },
   {
    "id": "lucien",
