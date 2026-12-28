@@ -424,3 +424,45 @@ async fn a_screen_gets_the_act_the_crisis_and_the_pictures_that_exist() {
     assert!(scene.contains("fire"), "{scene}");
     assert_eq!(a.get(scene).await.status(), 200);
 }
+#[tokio::test]
+async fn each_turn_says_whose_view_changed_and_who_was_there() {
+    let a = app(None, vec![]).await;
+    let mut w = drawn();
+    w.rules = serde_json::from_value(json!({ "startsAt": "21:00", "stats": [], "points": 0, "body": 0, "coins": [], "purse": 0, "items": [], "hero": "Who are you?" })).unwrap();
+    std::fs::write(a.dir.path().join("worlds/letters/world.json"), json!(w).to_string()).unwrap();
+    let id = a.new_story().await;
+    // what the clerk reads from each answer, and who the judge puts in the scene
+    let turn = async |text: &str, after: usize, ties: Value, here: &[&str], hears: &[&str]| -> Value {
+        let judged = Judgement { present: xs(here), hearers: xs(hears), speakers: vec![], underlying: "what only the judge knows".into(), ..j() };
+        a.set(Ask(move |c: &Call| Ok(if c.system.contains("You are the judge") { json!(judged).to_string() }
+            else if c.system.contains("You are the clerk") { json!({ "notes": [], "tally": { "minutes": 5, "spot": "", "coins": [], "items": [], "marks": [], "goals": [], "done": [], "rest": "none", "ties": ties } }).to_string() }
+            else if c.system.contains("three things they could do next") { json!({ "choices": [] }).to_string() }
+            else if c.schema.is_some() { json!(Review::default()).to_string() } else { "Fine.".into() })));
+        a.say(&id, json!({ "text": text, "after": after })).await.pop().unwrap()["session"].clone()
+    };
+    let tie = |who: &str, bond: &str, text: &str| json!({ "who": who, "bond": bond, "text": text });
+    turn("one", 0, json!([tie("Moonsun", "stranger", "wary"), tie("a man in a hood", "stranger", "curious")]), &["moonsun", "jay"], &["moonsun"]).await;
+    turn("two", 1, json!([tie("Moonsun", "", "wary")]), &["jay"], &["jay"]).await;
+    let v = turn("three", 2, json!([tie("Moonsun", "", "amused")]), &["moonsun"], &["moonsun"]).await;
+    let ties = |v: &Value| v["turns"].as_array().unwrap().iter().map(|t| t["ties"].clone()).collect::<Vec<_>>();
+    let first = json!([tie("Moonsun", "stranger", "wary"), tie("a man in a hood", "stranger", "curious")]);
+    assert_eq!(ties(&v), [first.clone(), json!([]), json!([tie("Moonsun", "stranger", "amused")])]); // said again unchanged is no change, and the bond that stayed comes along
+    assert_eq!(v["turns"][2]["changes"], json!(["Moonsun: stranger; amused"])); // the words for people stay as they were
+    let here = |v: &Value, i: usize| v["turns"][i]["present"].as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    assert_eq!((here(&v, 0), here(&v, 1), here(&v, 2)), (xs(&["moonsun", "jay"]), xs(&["jay"]), xs(&["moonsun"])));
+    assert_eq!(v["turns"][0]["present"][0].as_object().unwrap().keys().collect::<Vec<_>>(), ["id", "name", "portrait"]); // not who overheard, and nothing else the judge wrote
+    assert!(!v.to_string().contains("what only the judge knows") && !v.to_string().contains("hearers"));
+    a.set(fake(Judgement { present: xs(&["moonsun", "jay"]), hearers: xs(&["moonsun"]), gone: xs(&["jay"]), ..j() }));
+    let v = a.say(&id, json!({ "text": "four" })).await.pop().unwrap()["session"].clone();
+    assert_eq!(here(&v, 3), xs(&["moonsun"])); // Jay wasn't there before or after, so only the judge knows he passed through
+    let v = turn("another two", 1, json!([tie("Jay", "neighbour", "glad")]), &["jay"], &["jay"]).await; // rewinding takes later changes with it
+    assert_eq!(ties(&v), [first, json!([tie("Jay", "neighbour", "glad")])]);
+    assert_eq!(v["sheet"]["ties"].as_array().unwrap().iter().map(|t| t["text"].as_str().unwrap()).collect::<Vec<_>>(), ["wary", "curious", "glad"]);
+}
+#[tokio::test]
+async fn a_story_without_adventure_rules_has_people_there_but_no_ties() {
+    let a = app(None, vec![]).await;
+    let id = a.new_story().await;
+    let v = a.say(&id, json!({ "text": "one" })).await.pop().unwrap()["session"].clone();
+    assert_eq!((&v["turns"][0]["ties"], v["turns"][0]["present"].as_array().unwrap().len()), (&json!([]), 2));
+}

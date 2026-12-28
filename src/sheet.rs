@@ -187,6 +187,8 @@ pub fn grown(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<String> {
     for x in b.skills.iter().filter(|x| !a.skills.contains(x)) { out.push(because(&x.name, "") + &l.say(if a.skills.iter().any(|y| y.name == x.name) { "grew_skill" } else { "new_skill" }, &[("what", &label(x))])); }
     out
 }
+/// The people who see the player differently than before, or for the first time.
+pub fn tied<'a>(a: &'a Sheet, b: &'a Sheet) -> impl Iterator<Item = &'a Tie> { b.ties.iter().filter(|t| !a.ties.contains(t)) }
 /// Turns the other differences between two moments into words for the screen.
 pub fn diff(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<String> {
     let mut out = Vec::new();
@@ -196,7 +198,7 @@ pub fn diff(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<String> {
     let have = |s: &Sheet, name: &str| s.items.iter().find(|x| x.name == name).map_or(0, |x| x.count);
     for i in &b.items { let had = have(a, &i.name); if i.count > had { out.push(l.say("diff_gain", &[("what", &count(l, &i.name, i.count - had))])); } }
     for i in &a.items { let has = have(b, &i.name); if has < i.count { out.push(l.say("diff_lose", &[("what", &count(l, &i.name, i.count - has))])); } }
-    out.extend(b.ties.iter().filter(|t| !a.ties.contains(t)).map(|t| format!("{}: {}", t.who, t.full())));
+    out.extend(tied(a, b).map(|t| format!("{}: {}", t.who, t.full())));
     out.extend(b.goals.iter().filter(|g| !a.goals.contains(g)).map(|g| l.say("diff_goal", &[("what", g)])));
     out.extend(a.goals.iter().filter(|g| !b.goals.contains(g)).map(|g| l.say("diff_done", &[("what", g)])));
     out
