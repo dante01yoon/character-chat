@@ -161,7 +161,7 @@ One platform where people publish stories and other people play them. The platfo
 
 - **Star and like.** A star keeps a story on your own shelf. A like says you enjoyed it.
 
-You can still hand someone the zip yourself, and `import letters.zip` adds it. A world file holds its secrets, so whoever opens the zip can read them.
+You can still hand someone the zip yourself, and `import letters.zip` adds it. The stories in the box come with this repository. Every story you add or make goes into `worlds/` too, where git ignores it, so it never ends up in a commit by accident. A world file holds its secrets, so whoever opens the zip can read them.
 
 Still to build: screens you can share the way you share a story. The guides are at [storyajar.com/docs](https://storyajar.com/docs/).
 
