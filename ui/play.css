@@ -142,10 +142,11 @@
 .head .act-now { color: var(--found); font-size: 13px; font-weight: 600; }
 .script .act-row { margin-top: 2.5rem; }
 .script .act-row p { padding-bottom: .5rem; border-bottom: 1px solid var(--line); font: 400 22px/1.5 var(--story); color: var(--found); }
-/* A notice belongs to the paragraph above it: close to that one, and as far from the next as any two paragraphs are. */
+/* A notice comes after the answer was read, so it takes most of its height from the room between paragraphs and pushes the text below it down only a little. */
 .play[data-sheet] .script .say > p { margin: 0; }
 .play[data-sheet] .script .say > :is(p, .act) + p:not(.notices) { margin-top: 28px; }
-.play[data-sheet] .script .say > .notices { margin: 3px 0; min-height: 22px; }
+.play[data-sheet] .script .say > .notices { min-height: 22px; }
+.play[data-sheet] .script .say > .notices + p:not(.notices) { margin-top: 12px; }
 .notices { display: flex; flex-wrap: wrap; gap: 4px 6px; font: 500 13px/20px var(--tool); white-space: normal; }
 .notice { --c: var(--ink); padding: 1px 8px; border-radius: 4px; background: color-mix(in srgb, var(--c) 13%, var(--bg)); color: var(--c); }
 .notice b { margin-right: .3rem; font-weight: 700; }
