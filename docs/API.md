@@ -30,6 +30,7 @@ Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. B
 ## Plugging in your own screen
 
 - **The easy way.** Make a folder with an `index.html` and start with `UI=folder storyajar`. Try it: `UI=examples/mini-ui storyajar`.
+- **To start from.** `examples/mini-ui` is the smallest screen, `examples/visual-novel` shows one line at a time, and `examples/manga` lays each turn out as a page of a comic, with a form for a new story and a page for `sheet`.
 - **With a framework.** React, Vue, Svelte and the like work once built: `UI=my-app/dist storyajar`. Folders inside are served too. File names may hold only English letters, digits, `.`, `_` and `-`.
 - **With a separate dev server.** Start with `ORIGINS=http://localhost:5173 storyajar`.
 

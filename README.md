@@ -107,19 +107,35 @@ Each person signs in with their own account. This project never sees your login,
 
 ## Change the screen
 
-The engine speaks plain HTTP, and a screen is only a web page. Here is the English game from above, the same saved story, in a visual novel screen. The second picture is one turn later, played there.
+**The look and the controls are yours to change.** The engine keeps the story and speaks plain HTTP. A screen is only a web page, so you can replace all of it: the layout, the lettering, how a turn is read and how you answer. Here is one moment of one saved story in three of the screens that come with the project:
 
-<img src="docs/media/visual-novel.webp" width="100%" alt="The same story as a visual novel: the frightened soldier fills the screen in front of the battlefield, with his words in a dialogue box">
+<table>
+<tr>
+<td width="33%"><a href="docs/media/screen-default.webp"><img src="docs/media/screen-default.webp" width="100%" alt="The bundled screen: dark, with a color portrait of a shouting soldier and his words set like a novel"></a></td>
+<td width="33%"><a href="docs/media/screen-visual-novel.webp"><img src="docs/media/screen-visual-novel.webp" width="100%" alt="The visual novel screen: the same soldier fills the window, with the same words in a dialogue box"></a></td>
+<td width="33%"><a href="docs/media/screen-manga.webp"><img src="docs/media/screen-manga.webp" width="100%" alt="The manga screen: white paper with black panels, where the same soldier shouts the same words in a speech bubble"></a></td>
+</tr>
+<tr>
+<td align="center"><b>The bundled screen</b><br>reads like a novel</td>
+<td align="center"><b>Visual novel</b><br>one line at a time</td>
+<td align="center"><b>Manga</b><br>one turn, one page</td>
+</tr>
+</table>
 
-<img src="docs/media/visual-novel-choices.webp" width="100%" alt="The visual novel screen at the end of a turn: three possible actions, a box to write your own, and the last line of the captain">
+In the manga screen each turn becomes a page of a comic. The length of the words decides the panels, sounds turn into lettering, and a filter turns the color pictures of any story into ink and screentone:
 
-That is [one HTML file](examples/visual-novel/index.html) of about 140 lines with no libraries. Play it:
+<p align="center"><img src="docs/media/manga.webp" width="760" alt="The upper part of a manga page: the player grabs a halberd, the soldier looks aside, a panel with the sound CRUNCH, and two men shouting in speech bubbles"></p>
+
+Play them:
 
 ```sh
+UI=examples/manga ./target/release/storyajar
 UI=examples/visual-novel ./target/release/storyajar
 ```
 
-The smallest screen, [examples/mini-ui](examples/mini-ui/index.html), is 37 lines. Copy either one, or build your own with React, Vue or anything else that makes a web page. [API.md](docs/API.md) has every address, and the bundled screen uses nothing beyond it.
+You can switch in the middle of a story, because the engine saves it and not the screen. Stop the engine and start it with another `UI`. The bundled screen and the manga list your saved stories. For the visual novel, add `#` and the id of the story to the address.
+
+Each screen is one HTML file with no libraries: [the manga](examples/manga/index.html) is about 400 lines, [the visual novel](examples/visual-novel/index.html) about 140, and the smallest, [examples/mini-ui](examples/mini-ui/index.html), 37. Copy one, or build your own with React, Vue or anything else that makes a web page. [API.md](docs/API.md) has every address, and the bundled screen uses nothing beyond it.
 
 ## Stories in the box
 
