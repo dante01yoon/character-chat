@@ -8,11 +8,13 @@ sessions/
 !/worlds/harbor
 !/worlds/coliseum
 !/worlds/duke-ransom
+!/worlds/paper-director
 /worlds/*/art/
 !/worlds/letters/art/
 !/worlds/harbor/art/
 !/worlds/coliseum/art/
 !/worlds/duke-ransom/art/
+!/worlds/paper-director/art/
 /ui/*.woff2
 /ui/stories.local*.json
 # Working notes, not part of the project
