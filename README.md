@@ -64,10 +64,15 @@ These four pictures are ideas for stories, not stories in the box. The [stories 
 ## What makes it different from a long prompt
 
 - **The rules are code.** A model judges what you meant. Code decides whether a belief falls, whether a blow lands and how much money is left. Eloquent nonsense doesn't win an argument.
-- **Secrets stay secret.** A character's prompt holds only what that character has seen and heard. Something you whispered to one person is never sent to the call that plays another.
-- **Nothing is thrown away.** The whole conversation stays on disk. When it no longer fits in the prompt, a ledger of what happened stays, and the lines that matter now are put in front of the character who heard them.
+- **Secrets stay secret.** A character who speaks in a call of their own gets only what that character knows, has seen and has heard. In an adventure one narrator plays everyone else. It reads all you did, but the hidden facts of the story are never sent to it.
+- **Nothing is thrown away.** The whole conversation stays on disk unless you rewind it. When it no longer fits in the prompt, a ledger of what happened stays, and the engine looks for the old turns that matter now and puts back what fits.
 
-[DESIGN.md](docs/DESIGN.md) explains how a turn works, what has been measured and what hasn't.
+<p align="center"><a href="docs/HOW.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/how/turn-dark.svg">
+  <img src="docs/media/how/turn-light.svg" width="400" alt="One turn from top to bottom. You write, a model judges, code applies the rules and picks what the speaker may know, a model writes the words, code saves the turn, and more model calls reread it and take notes">
+</picture></a></p>
+
+[HOW.md](docs/HOW.md) explains it in pictures: a turn, the memory, the secrets, rewinding, and how this compares to RAG and ontologies. [DESIGN.md](docs/DESIGN.md) says what has been measured and what hasn't.
 
 ## Start playing
 
@@ -193,6 +198,7 @@ Still to build: screens you can share the way you share a story. The guides are 
 | You want to | You write | Read |
 |---|---|---|
 | make your own screen | anything that speaks HTTP | [API.md](docs/API.md) |
+| show how people see the player, turn by turn | one file, [relation-graph.js](examples/relationships/relation-graph.js), and one HTML tag you hand the session to | [examples/relationships](examples/relationships/README.md) |
 | use another model, or a different one per job | a few lines of `chat.toml`, or a command in any language like [examples/adapter.py](examples/adapter.py) | [ADAPTERS.md](docs/ADAPTERS.md) |
 | draw portraits | a command that turns JSON into an image | [IMAGES.md](docs/IMAGES.md) |
 | store sessions elsewhere | the Rust trait `Storage` | [ADAPTERS.md](docs/ADAPTERS.md) |

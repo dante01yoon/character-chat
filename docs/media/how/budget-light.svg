@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 413" width="360" height="413" role="img" aria-label="The budget is filled in four steps. First the newest turns, up to 40 percent. Second the ledger of older turns, until 80 percent is used. Third old turns tied to this moment. Fourth more turns, newest first, until the next one doesn't fit." lang="en" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif">
+<rect x=".5" y=".5" width="359" height="412" rx="12" fill="#fbf8f1" stroke="#d9cfbc"/>
+<rect x="74" y="16" width="270" height="114" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="85" y="39" font-size="14" fill="#241f18" font-weight="700">1. The newest turns</text>
+<text x="85" y="59.5" font-size="12.5" fill="#241f18">Whole, going back until the next one</text>
+<text x="85" y="76.5" font-size="12.5" fill="#241f18">would pass 40%.</text>
+<rect x="74" y="134" width="270" height="114" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="85" y="157" font-size="14" fill="#241f18" font-weight="700">2. The ledger</text>
+<text x="85" y="177.5" font-size="12.5" fill="#241f18">One-line notes of older turns: bonds,</text>
+<text x="85" y="194.5" font-size="12.5" fill="#241f18">secrets and who you are first, then</text>
+<text x="85" y="211.5" font-size="12.5" fill="#241f18">promises, people, things and events.</text>
+<rect x="74" y="252" width="270" height="42" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="85" y="275" font-size="14" fill="#241f18" font-weight="700">3. Old turns that matter now</text>
+<rect x="74" y="298" width="270" height="42" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="85" y="321" font-size="14" fill="#241f18" font-weight="700">4. More turns, newest first</text>
+<path d="M62 14H71" fill="none" stroke="#8b8272" stroke-width="2" />
+<text x="58" y="19" font-size="12.5" text-anchor="end" fill="#5f574b">0%</text>
+<path d="M62 132H71" fill="none" stroke="#8b8272" stroke-width="2" />
+<text x="58" y="137" font-size="12.5" text-anchor="end" fill="#5f574b">40%</text>
+<path d="M62 250H71" fill="none" stroke="#8b8272" stroke-width="2" />
+<text x="58" y="255" font-size="12.5" text-anchor="end" fill="#5f574b">80%</text>
+<path d="M62 342H71" fill="none" stroke="#8b8272" stroke-width="2" />
+<text x="58" y="347" font-size="12.5" text-anchor="end" fill="#5f574b">100%</text>
+<text x="16" y="362.5" font-size="12.5" fill="#5f574b">The budget is 120,000 letters at first, less for a local</text>
+<text x="16" y="379.5" font-size="12.5" fill="#5f574b">model. While the record fits in it, all of it is sent and</text>
+<text x="16" y="396.5" font-size="12.5" fill="#5f574b">none of this happens.</text>
+</svg>

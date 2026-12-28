@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 403" width="360" height="403" role="img" aria-label="Three ways to find an old turn. A model that judges your text names turns from the ledger. Code compares pieces of words. When the ledger itself doesn't fit, a model reads all the old lines. All three give turn numbers, and code gives those turns to a character only if they were there." lang="en" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif">
+<rect x=".5" y=".5" width="359" height="402" rx="12" fill="#fbf8f1" stroke="#d9cfbc"/>
+<rect x="16" y="16" width="328" height="38" rx="7" fill="#241f18" stroke="#241f18" stroke-width="1.5" />
+<text x="27" y="39.5" font-size="14.5" fill="#fbf8f1" font-weight="700">“I take out the peanut brittle.”</text>
+<path d="M180 56L180.0 66.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 72L184.3 63.0L175.7 63.0Z" fill="#8b8272"/>
+<rect x="16" y="73" width="328" height="57" rx="7" fill="#f8e3b8" stroke="#a86400" stroke-width="1.5" />
+<text x="27" y="96.5" font-size="14.5" fill="#241f18" font-weight="700">The judge names turns</text>
+<text x="334" y="94" font-size="11" fill="#a86400" font-weight="700" text-anchor="end">model</text>
+<text x="27" y="116.5" font-size="12.5" fill="#241f18">It sees the ledger lines that fit.</text>
+<rect x="16" y="137" width="328" height="57" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="27" y="160.5" font-size="14.5" fill="#241f18" font-weight="700">Matching pieces of words</text>
+<text x="334" y="158" font-size="11" fill="#35687a" font-weight="700" text-anchor="end">code</text>
+<text x="27" y="180.5" font-size="12.5" fill="#241f18">Rarer ones count more. The best eight turns.</text>
+<rect x="16" y="201" width="328" height="57" rx="7" fill="#f8e3b8" stroke="#a86400" stroke-width="1.5" />
+<text x="27" y="224.5" font-size="14.5" fill="#241f18" font-weight="700">A search of the whole old ledger</text>
+<text x="334" y="222" font-size="11" fill="#a86400" font-weight="700" text-anchor="end">model</text>
+<text x="27" y="244.5" font-size="12.5" fill="#241f18">Only when not all of its lines fit.</text>
+<path d="M180 260L180.0 270.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 276L184.3 267.0L175.7 267.0Z" fill="#8b8272"/>
+<rect x="16" y="277" width="328" height="57" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="27" y="300.5" font-size="14.5" fill="#241f18" font-weight="700">Turn numbers, then who was there</text>
+<text x="334" y="298" font-size="11" fill="#35687a" font-weight="700" text-anchor="end">code</text>
+<text x="27" y="320.5" font-size="12.5" fill="#241f18">A character who didn't hear that turn doesn't get it.</text>
+<path d="M180 336L180.0 346.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M180 352L184.3 343.0L175.7 343.0Z" fill="#8b8272"/>
+<rect x="16" y="353" width="328" height="38" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="27" y="376.5" font-size="14.5" fill="#241f18" font-weight="700">Turn 12: “Peanuts make my throat swell.”</text>
+</svg>
