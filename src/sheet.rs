@@ -2,6 +2,7 @@
 use crate::{lang::Lang, schema::*};
 
 const DAY: i64 = 24 * 60;
+const YEAR: i64 = 365;
 
 pub fn fresh(r: &Rules, spot: &str) -> Sheet {
     let mut items: Vec<Item> = Vec::new();
@@ -60,11 +61,20 @@ fn lines(l: &Lang, xs: &[String], most: usize) -> Vec<String> {
     out
 }
 
+/// The minutes that went by. If the answer names the date it ends on, that settles which day it is and `minutes` only the hour.
+fn passed(r: &Rules, s: &Sheet, t: &Tally) -> i64 {
+    let minutes = t.minutes.clamp(1, 366 * DAY);
+    let Some((first, date)) = r.starts_on.as_deref().and_then(year_day).zip(year_day(&t.date)) else { return minutes };
+    let day = |m: i64| (r.starts().unwrap_or(0) + m) / DAY;
+    let off = (date - first - day(s.minutes + minutes) + YEAR / 2).rem_euclid(YEAR) - YEAR / 2; // to the nearest such date, so a jump over a year stays one
+    if minutes + off * DAY > 0 { minutes + off * DAY } else { minutes }
+}
+
 /// Adds the changes read from the answer. Spending more than the purse holds is dropped, and items nobody has can't be lost.
 pub fn apply(l: &Lang, r: &Rules, s: &mut Sheet, t: Option<&Tally>) {
     let fell = s.body == 0 && s.body_max > 0;
     if let Some(t) = t {
-        s.minutes += t.minutes.clamp(1, 366 * DAY);
+        s.minutes += passed(r, s, t);
         if !t.spot.trim().is_empty() { s.spot = t.spot.trim().chars().take(l.room(40)).collect(); }
         let sum = t.coins.iter().filter_map(|c| r.coins.iter().find(|x| x.id == c.name).map(|x| x.worth.saturating_mul(c.by))).fold(0i64, i64::saturating_add);
         if let Some(purse) = s.purse.checked_add(sum).filter(|x| *x >= 0) { s.purse = purse; }
@@ -121,7 +131,11 @@ pub fn money(l: &Lang, r: &Rules, purse: i64) -> String {
 pub fn day(r: &Rules, s: &Sheet) -> i64 { (r.starts().unwrap_or(0) + s.minutes) / DAY + 1 }
 pub fn clock(l: &Lang, r: &Rules, s: &Sheet) -> String {
     let now = r.starts().unwrap_or(0) + s.minutes;
-    l.say("clock", &[("day", &(now / DAY + 1)), ("time", &format!("{:02}:{:02}", now % DAY / 60, now % 60))])
+    let (day, time) = (now / DAY + 1, format!("{:02}:{:02}", now % DAY / 60, now % 60));
+    let Some(first) = r.starts_on.as_deref().and_then(year_day) else { return l.say("clock", &[("day", &day), ("time", &time)]) };
+    let (mut month, mut date) = (0, (first + day - 1) % YEAR);
+    while date >= MONTHS[month] { date -= MONTHS[month]; month += 1; }
+    l.say("clock_date", &[("day", &day), ("month", &l.list("months")[month]), ("date", &(date + 1)), ("time", &time)])
 }
 fn part_of_day<'a>(l: &'a Lang, r: &Rules, s: &Sheet) -> &'a str {
     let part = match (r.starts().unwrap_or(0) + s.minutes) % DAY / 60 { 0..=4 => 0, 5..=7 => 1, 8..=11 => 2, 12..=16 => 3, 17..=19 => 4, _ => 5 };

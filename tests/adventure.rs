@@ -66,6 +66,19 @@ fn time_always_moves_and_a_goal_stays_until_it_is_done() {
     assert_eq!((now(&g.until(1)).goals, now(&g).goals.len(), now(&g).minutes), (xs(&["carry the crates"]), 0, 201));
 }
 #[test]
+fn a_date_in_the_answer_settles_which_day_it_is() {
+    let r = Rules { starts_on: Some("09-28".into()), ..rules() };
+    let day = |minutes: i64, date: &str| { let g = free(r.clone(), vec![t("I wait", j(), tally(Tally::default())), t("I sail", j(), Review { tally: Some(Tally { minutes, date: date.into(), ..Default::default() }), ..Default::default() })]); (sheet::day(&r, &now(&g)), sheet::clock(g.lang(), &r, &now(&g))) };
+    assert_eq!(day(200 * 1440, "05-01"), (216, "Day 216, May 1, 21:05".into())); // counted badly, the date is right
+    assert_eq!(day(1440, "01-01").0, 96); // over the new year
+    assert_eq!(day(360 * 1440, "09-28").0, 366); // a year later, not back to the first day
+    assert_eq!(day(30, "09-27").0, 1); // time never goes back
+    assert_eq!([day(1440, "").0, day(1440, "13-40").0], [2, 2]);
+    let asked = |r: &Rules| notes_schema(letters().lang(), Some(r))["properties"]["tally"]["required"].as_array().unwrap().iter().any(|x| x == "date");
+    assert_eq!((asked(&r), asked(&rules())), (true, false));
+    assert!(World { rules: Some(Rules { starts_on: Some("2-30".into()), ..rules() }), ..letters() }.problems().iter().any(|x| x.contains("startsOn")));
+}
+#[test]
 fn used_abilities_grow_and_collapsing_does_not_end_the_story() {
     let hit = |hurt| judged("I charge", Judgement { ruling: Some(Ruling { stat: "might".into(), difficulty: Difficulty::Hard, chance: 40, roll: 10, tier: Tier::Success, hurt }), ..j() });
     let s = now(&free(rules(), vec![hit(10)]));

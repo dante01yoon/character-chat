@@ -10,6 +10,7 @@ cuts = ["A while later", "That night", "The next morning", "A few days later"]
 difficulty = ["easy", "normal", "hard", "reckless"]
 kind = ["promise", "bond", "secret", "person", "thing", "event"]
 rest = ["none", "some", "full"]
+months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 # Hours 0-4, 5-7, 8-11, 12-16, 17-19, 20-23.
 day = ["dead of night", "early morning", "morning", "afternoon", "evening", "night"]
 
@@ -163,6 +164,7 @@ moves_crisis = "Something urgent is going on ({title}). Make all three different
 
 # The sheet
 clock = "Day {day}, {time}"
+clock_date = "Day {day}, {month} {date}, {time}"
 count = "{name} x{n}"
 when = "When and where: {clock} ({part}), {spot}"
 body = "Body: {now}/{max}"
