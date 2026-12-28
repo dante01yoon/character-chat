@@ -36,7 +36,7 @@ pub fn stage(world: &World, setup: &Setup) -> Result<World> {
     }
     w.events.retain(|e| e.who.is_none() || e.who.as_deref() != as_);
     if let Some(scene) = scene {
-        let here = Place { id: format!("{}-{}", l.word("here_id"), w.places.len()), name: l.word("here").into(), text: scene.into() };
+        let here = Place { id: format!("{}-{}", l.word("here_id"), w.places.len()), name: l.word("here").into(), text: scene.into(), sight: None };
         w.start.place = here.id.clone();
         if alone { w.places.clear(); }
         w.places.push(here);
@@ -109,6 +109,8 @@ impl Game {
         let made = before.act_turns == 0 && before.act >= self.world.acts.len(); // made after the last answer, so this one opens it
         self.act(after).filter(|_| after.act > before.act || made && self.act(before).is_some())
     }
+    /// The player comes to a place the story hasn't shown yet. The opening shows the first one.
+    pub fn first_time(&self, before: &State, now: &State) -> bool { before.place != now.place && !now.out && now.place != self.world.start.place && self.turns.iter().all(|t| t.place != now.place) }
     /// The story line has come to its end. The player may still go on.
     pub fn over(&self, s: &State) -> bool { !self.world.acts.is_empty() && self.act(s).is_none() }
     /// A copy with only the first n turns.
@@ -403,6 +405,7 @@ pub fn brief(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&st
     out.push(if s.out && !j.exit { l.word("at_out").into() } else { l.say("at", &[("name", &place.map_or("", |p| &p.name)), ("text", &place.map_or("", |p| &p.text))]) });
     out.push(l.say("present", &[("names", &std::iter::once(g.player_name()).chain(j.present.iter().map(|x| g.name_of(Some(x)))).collect::<Vec<_>>().join(", "))]));
     let Some(id) = who else {
+        if let Some(x) = place.filter(|_| !s.out).and_then(|p| p.sight.as_deref()) { out.push(l.say(if g.first_time(before, s) { "sight_new" } else { "sight" }, &[("text", &x)])); }
         list(&mut out, l.word("shown"), j.observed.iter().map(fact));
         list(&mut out, l.word("open"), w.facts.iter().filter(|f| g.in_play(s, f) && !s.found.contains(&f.id) && !j.allowed.contains(&f.id)).filter_map(|f| f.open.as_deref()));
         if j.unsure.iter().any(|x| x == l.word("narrator")) { out.push(if w.rules.is_some() { l.word("unsure_free") } else { l.word("unsure_narrator") }.into()); }

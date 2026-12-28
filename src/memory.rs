@@ -3,7 +3,7 @@ use std::collections::HashSet;
 
 use anyhow::Result;
 
-use crate::{model::*, schema::*, sheet, story::*, turn::{bullets, own}};
+use crate::{model::*, notice, schema::*, sheet, story::*, turn::{bullets, own}};
 
 fn len(x: &str) -> usize {
     x.chars().count()
@@ -108,11 +108,13 @@ pub fn check_notes(t: &Turn, notes: Vec<Note>) -> Vec<Note> {
 pub async fn jot(g: &Game, t: &Turn, model: &dyn Model) -> Result<(Vec<Note>, Option<Tally>)> {
     let (l, before) = (g.lang(), visible(g, &t.witnesses));
     let line = |n: i64, name: &str, text: &str| l.say("line", &[("n", &n), ("name", &name), ("text", &text)]);
-    let turn: Vec<String> = std::iter::once(line(-1, g.player_name(), &t.player)).chain(t.lines.iter().enumerate().map(|(i, x)| line(i as i64, g.name_of(x.speaker.as_deref()), &x.text))).collect();
+    let numbered = if g.world.rules.is_some() { notice::numbered(t) } else { vec![] };
+    let turn: Vec<String> = std::iter::once(line(-1, g.player_name(), &t.player)).chain(t.lines.iter().enumerate().map(|(i, x)| line(i as i64, g.name_of(x.speaker.as_deref()), numbered.get(i).unwrap_or(&x.text)))).collect();
     let mut system = l.prompt("note", &[("me", &g.player_name())]);
     let mut prompt = l.say("jot_now", &[("before", &transcript(g, &before[before.len().saturating_sub(3)..])), ("turn", &turn.join("\n"))]);
-    let state = g.world.rules.as_ref().map(|r| (r, step(g, &replay(g), &t.judgement)));
-    if let Some((r, State { sheet: Some(s), .. })) = &state {
+    let old = replay(g);
+    let state = g.world.rules.as_ref().map(|r| (r, step(g, &old, &t.judgement)));
+    if let Some((r, now @ State { sheet: Some(s), .. })) = &state {
         system = format!("{system}\n\n{}", l.prompt("tally", &[]));
         if r.rich() {
             let kinds: Vec<String> = r.gauges.iter().map(|x| format!("- {}: {}", x.id, x.text)).chain(r.traits.iter().map(|x| format!("- {}: {}", x.id, x.text))).chain(r.skills.iter().map(|x| format!("- {}: {x}", l.word("skill_name")))).collect();
@@ -131,7 +133,7 @@ pub async fn jot(g: &Game, t: &Turn, model: &dyn Model) -> Result<(Vec<Note>, Op
         let mut past: Vec<String> = visible(g, &[]).iter().rev().flat_map(|t| t.notes.iter().rev()).filter(|n| n.kind == NoteKind::Bond && near.iter().any(|x| n.text.contains(x))).map(|n| n.text.clone()).take(12).collect();
         past.reverse();
         let past = if past.is_empty() { String::new() } else { format!("\n\n{}\n{}", l.word("jot_past"), bullets(l, past)) };
-        prompt = format!("{}\n{}{counted}{used}{past}{bonds}\n\n{prompt}", l.word("jot_sheet"), sheet::describe(l, r, s));
+        prompt = format!("{}\n{}{counted}{used}{past}{bonds}{}\n\n{prompt}", l.word("jot_sheet"), sheet::describe(l, r, s), notice::ask(g, &old, now, t));
     }
     let (r, _) = parsed::<Notes>(model, Call::new(Role::Note, system, prompt).json(notes_schema(l, g.world.rules.as_ref()))).await?;
     Ok((check_notes(t, r.notes), r.tally.filter(|_| state.is_some())))

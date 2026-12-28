@@ -415,12 +415,17 @@ async fn a_screen_gets_the_act_the_crisis_and_the_pictures_that_exist() {
     assert_eq!(v["extras"].as_object().unwrap().len(), 1);
     for x in [&moods["startled"], &v["cover"], &v["extras"]["Gatekeeper"]] { assert_eq!(a.get(x.as_str().unwrap()).await.status(), 200); }
     a.set(fake(Judgement { event: Some("fire".into()), ..j() }));
-    for _ in 0..3 { a.say(&id, json!({ "text": "I look around the room" })).await; }
+    let mut sent = vec![];
+    for _ in 0..3 { sent.push(a.say(&id, json!({ "text": "I look around the room" })).await); }
     let v: Value = a.get(&format!("/api/sessions/{id}")).await.json().await.unwrap();
     let how: Vec<&Value> = v["turns"].as_array().unwrap().iter().map(|t| &t["crisis"]["how"]).collect();
     let at = how.iter().position(|x| *x == "began").expect("the crisis never began");
     assert!(v["crisis"].is_null() || v["crisis"]["title"] == "Fire", "{at} {how:?}");
     let scene = v["turns"][at]["scene"].as_str().expect("the turn of an event shows the event's picture");
     assert!(scene.contains("fire"), "{scene}");
+    let nth = |kind: &str| sent[at].iter().position(|x| x["type"] == kind);
+    assert_eq!(sent[at][nth("scene").unwrap()]["scene"], scene);
+    assert!(nth("scene") < nth("text"), "the picture has to come before the words, or it pushes them down");
+    assert_eq!((&v["turns"][at]["notices"][0]["kind"], &v["turns"][at]["notices"][0]["text"]), (&json!("crisis"), &json!("Fire")));
     assert_eq!(a.get(scene).await.status(), 200);
 }

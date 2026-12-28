@@ -8,6 +8,7 @@ room = 2
 cuts = ["A while later", "That night", "The next morning", "A few days later"]
 # These three must be the names in schema.rs (or an alias written there), in the same order.
 difficulty = ["easy", "normal", "hard", "reckless"]
+tiers = ["great success", "success", "success at a price", "failure"]
 kind = ["promise", "bond", "secret", "person", "thing", "event"]
 rest = ["none", "some", "full"]
 months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -40,6 +41,7 @@ seek_now = "Just now\n{recent}\n\nThe player's new text\n{input}"
 jot_now = "Earlier record (for reference only)\n{before}\n\nThis turn\n{turn}"
 jot_sheet = "The player's situation before this turn"
 jot_used = "The ability used this turn (give its reason in whys): {stat}"
+jot_spots = "List these in spots too. Use the name right after the dash, exactly"
 jot_bonds = "People whose bond is not written down yet: {names}. Put them in ties with their bond even if nothing changed this turn, and leave text empty then. Leave out anyone the record doesn't settle."
 jot_past = "What the record says about bonds, oldest first. For each person here, compare it with the bond written down now. If the most important thing they are to each other is missing (like only 'colleague' for two who became lovers), put that person in ties and rewrite the bond even if nothing changed this turn. Don't bring back a bond that was broken later"
 jot_counted = "Already counted in the turn before"
@@ -73,11 +75,12 @@ now = "Now"
 player_here = "{name} is here."
 your_turn = "It is {name}'s turn."
 narrate = "Narrate the scene."
-pace = "Let what the player just wrote set the pace of this answer. If this world's own way of playing sets a pace, that comes first.\n- If they give an order, hand something over or want it finished, move fast. Settle the work and the checking in a sentence or two and go on to where the result has changed people and circumstances, days or weeks later if need be. Don't find a flaw, a loose end or something to check in what was just finished. What comes next has more at stake, or is something else entirely.\n- If they speak to one person or open up to someone, stay there. Write that person's face, words and hesitation, and what shifts between the two, in full. Bring in no new job and nobody else.\n- In the middle of a fight or an emergency, skip nothing and go only as far as the next move.\n- Small things that come out the same whoever decides are settled by the people in charge of them, without asking the player."
+pace = "Let what the player just wrote set the pace of this answer. If this world's own way of playing sets a pace, that comes first.\n- If they give an order, hand something over or want it finished, move fast. Settle the work and the checking in a sentence or two and go on to where the result has changed people and circumstances, days or weeks later if need be. Don't find a flaw, a loose end or something to check in what was just finished. What comes next has more at stake, or is something else entirely.\n- If they speak to one person or open up to someone, stay there. Write that person's face, words and hesitation, and what shifts between the two, in full. Bring in no new job and nobody else.\n- In the middle of a fight or an emergency, skip nothing and go only as far as the next move. Let the reader see what there is to stand on, hide behind, grab or be blocked by.\n- Small things that come out the same whoever decides are settled by the people in charge of them, without asking the player."
 length_own = "Length of this answer: the range this world's own way of playing gives, or 330 to 500 words if it gives none, even if earlier answers ran longer. Write one scene worth seeing in full and cut the rest to a sentence or two."
 length_short = "Write 170 to 270 words this time. This comes before any length set above. Show one moment worth seeing, with only one or two people speaking."
 length_normal = "Write 330 to 500 words this time. This comes before any length set above. Write one scene worth seeing in full and cut the rest to a sentence or two."
 length_long = "Write 500 to 660 words this time. This comes before any length set above. Don't pad or repeat; show more of what people say and do, and of the place."
+arrive = "In this answer the player comes to {name}. Pass over the way there in a sentence or two, and let the place be seen before anyone speaks or anything starts. Choose from the lie of the place and what is underfoot, the light, sounds, smells, the cold or heat, and what the people there were busy with. Give it three to five sentences, and let one of those things be used in what follows. For this the answer may run up to 70 words over the length above. Never say what the player felt."
 talk_short = "Say only one sentence this time."
 talk_normal = "Say two or three sentences this time."
 talk_long = "Say four to six sentences this time. This comes before any length set above."
@@ -95,6 +98,8 @@ offer_end = "The big events are over. If this is a moment to leave here and clos
 
 # Instructions for one answer
 at = "Place: {name}. {text}"
+sight_new = "What one sees on walking in here (fit it to the hour, season and weather of now): {text}"
+sight = "What this place looks like (already shown; don't repeat it, bring up only what this turn uses or what has changed): {text}"
 at_out = "The player has left the stage of the story and is outside it. Those who stayed behind are not here."
 present = "Who is here: {names}"
 shown = "Just revealed (already on screen; don't repeat it)"
@@ -206,6 +211,25 @@ diff_spend = "- {what}"
 diff_lose = "- {what}"
 diff_goal = "Goal: {what}"
 diff_done = "Done: {what}"
+
+# Headings and shapes of the notices set into the story
+spot_act = "Act"
+notice_act = "Act {n}"
+notice_ruling = "Roll"
+notice_roll = "{stat}, {difficulty} · {tier}"
+notice_crisis = "Emergency"
+notice_met = "Got past it"
+notice_lost = "Too late"
+notice_goal = "New goal"
+notice_done = "Goal complete"
+notice_ended = "Over"
+notice_money = "Money"
+notice_item = "Gained"
+notice_loss = "Lost"
+notice_growth = "Growth"
+notice_max = "{name} limit {a} → {b}"
+notice_skill = "Skill"
+notice_mark = "Condition"
 
 # Writing a world
 source = "Material\n<<<\n{source}\n>>>"

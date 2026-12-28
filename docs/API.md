@@ -119,11 +119,12 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `over` | `true` once the last act has ended. The player can still go on, and then a new act may open |
 | `crisis` | An emergency going on now, `{ title, left, of }`. `left` is how many turns remain |
 | `sheet` | Adventure only, otherwise `null`: `clock`, `spot`, `body`, `bodyMax`, `money`, `stats`, `items`, `gauges` (`{ id, now, max }`, and `moves: true` if it rises and falls with events), `traits` and `skills` (`{ name, text }`), `marks` (condition), `goals`, `ties` (`{ who, text, bond }`: how each person sees you now, and what the two of you are to each other). If `bodyMax` is 0 or `money` is `null`, this world doesn't count it |
-| `turns[]` | `{ player, lines, clock, ruling, growth, changes }` |
+| `turns[]` | `{ player, lines, clock, ruling, growth, changes, notices }` |
 | `turns[].lines[]` | `{ speaker, name, text, portrait, fact? }`. `speaker` `null` is narration. With `fact` it is a newly found fact. A line in parentheses is a gesture |
 | `turns[].ruling` | What the dice decided: `stat`, `difficulty` (`easy` `normal` `hard` `reckless`), `tier` (`great` `success` `cost` `fail`) |
 | `turns[].growth` | Abilities, limits, ranks, skills and values that rise and fall, whenever they changed, each with what made it happen, ready to show |
 | `turns[].changes` | Everything else that changed that turn, ready to show |
+| `turns[].notices` | Adventure only, otherwise empty. What the code counted that turn, each to show where it happened: `{ kind, label, text, why?, line, after }`. `kind` is `act`, `ruling`, `crisis`, `growth`, `gauge`, `skill`, `body`, `money`, `item`, `loss`, `mark`, `goal`, `done`, `ended` (a goal dropped or replaced) or `tie`. `line` is the index in `lines` and `after` the paragraph in it, both from 0 and counting only paragraphs that aren't blank. Both are `null` when nobody could tell where. They arrive with the last `session` of the turn. Says the same things as `ruling`, `growth`, `changes` and `crisis`, so show one or the other |
 | `turns[].scene` | A picture of the event that happened on that turn, or of the place, on the turn the player arrives there |
 | `turns[].act` | `{ n, title }` on the turn a new act opens |
 | `turns[].over` | `true` on the turn the last act ended |
@@ -138,6 +139,7 @@ Send `{ "text": "...", "after": 3, "model": "..." }`. `model` is an `id` from `G
 | `thinking` | Received |
 | `found` | `facts` found by looking |
 | `ruling` | What the dice decided. `stat`, `difficulty`, `tier` |
+| `scene` | A picture to show above the answer, `scene`. Comes before the words, and only if there is a picture |
 | `speaker` | This character speaks next. `speaker`, `name`, `portrait` |
 | `text` | A piece of their words, `text` |
 | `done` | Saved. `session` is what was saved. `rest` is what was left over because the listeners change; put it back in the input box. Always empty in an adventure |

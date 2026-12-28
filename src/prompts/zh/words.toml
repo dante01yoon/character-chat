@@ -8,6 +8,7 @@ room = 1
 cuts = ["过了一阵", "当天夜里", "第二天早上", "几天后"]
 # 下面三项必须是 schema.rs 里的名字或那里写着的别名，顺序也要一致
 difficulty = ["容易", "一般", "困难", "莽撞"]
+tiers = ["大成功", "成功", "付出代价的成功", "失败"]
 kind = ["约定", "关系", "秘密", "底细", "物品", "事件"]
 rest = ["无", "片刻", "充分"]
 # 0~4点、5~7点、8~11点、12~16点、17~19点、20~23点
@@ -40,6 +41,7 @@ seek_now = "刚才为止\n{recent}\n\n玩家这次写的\n{input}"
 jot_now = "前面的记录（仅供参考）\n{before}\n\n这一回合\n{turn}"
 jot_sheet = "这一回合之前的处境"
 jot_used = "这一回合用到的能力（在 whys 里写缘由）：{stat}"
+jot_spots = "下面这些也写进 spots。name 照抄短横后面的名称"
 jot_bonds = "关系还没写下来的人：{names}。这次就算没有变化，也写进 ties 并填上 bond，此时 text 留空字符串。光看记录弄不清的，不要写。"
 jot_past = "过去的记录里关于两人关系的部分（从旧到新）。对这里出现的每个人，把现在写着的关系跟这份记录比一比。如果漏掉了最要紧的关系（比如已经成了恋人或伴侣，却只写着“同伴”），这次就算没有变化，也写进 ties，把 bond 改过来。后来已经破裂的关系不要复活"
 jot_counted = "上一回合已经算过的"
@@ -73,11 +75,12 @@ now = "现在"
 player_here = "{name}就在这里。"
 your_turn = "轮到{name}了。"
 narrate = "叙述这一场。"
-pace = "这次回答的快慢，跟着玩家刚写的话走。这个世界自己的玩法里另外写了节奏的话，以那边为先。\n- 是派活、托付、叫停收尾的话，就快快推过去。过程和核对一两句话了结，一直写到结果出来、人和局面都变了的地方。需要的话跳过几天或几周。不在刚做完的事里挑毛病、找没弄好的角落和要核实的东西。接下来的事要么赌得更大，要么完全是另一码事。\n- 是跟一个人搭话、交心的话，就留在原地。把那个人的神情、话语、犹豫，还有两人之间变了的东西写细。不塞进新的差事和别的人。\n- 打斗或急事正到紧处，就不跳过，只写到下一步棋为止。\n- 谁来定都差不多的零碎事，由管事的人自己办妥，不问玩家。"
+pace = "这次回答的快慢，跟着玩家刚写的话走。这个世界自己的玩法里另外写了节奏的话，以那边为先。\n- 是派活、托付、叫停收尾的话，就快快推过去。过程和核对一两句话了结，一直写到结果出来、人和局面都变了的地方。需要的话跳过几天或几周。不在刚做完的事里挑毛病、找没弄好的角落和要核实的东西。接下来的事要么赌得更大，要么完全是另一码事。\n- 是跟一个人搭话、交心的话，就留在原地。把那个人的神情、话语、犹豫，还有两人之间变了的东西写细。不塞进新的差事和别的人。\n- 打斗或急事正到紧处，就不跳过，只写到下一步棋为止。让人看得见脚下踩的、能藏身的、手能抓到的、挡路的东西。\n- 谁来定都差不多的零碎事，由管事的人自己办妥，不问玩家。"
 length_own = "这次回答的长度：这个世界自己的玩法里写了字数，就按那个范围；没写就写 600 到 900 字。前面的回答再长也不要跟着长。只把一场好看的戏写细，其余缩成一两句。"
 length_short = "这次写 300 到 480 字。这一条比上面定的长度优先。只写一个好看的瞬间，说话的人减到一两个。"
 length_normal = "这次写 600 到 900 字。这一条比上面定的长度优先。只把一场好看的戏写细，其余缩成一两句。"
 length_long = "这次写 900 到 1200 字。这一条比上面定的长度优先。不为凑字数重复同样的话，多写人的话语、动作和周围的样子。"
+arrive = "玩家在这次回答里来到{name}。路上的事一两句带过，在有人开口、有事发生之前，先让这个地方出现在眼前。从脚下和四周的样子、光、声音、气味、冷热、那里的人正在忙的事里挑着写，三到五句，其中一样要在接下来的事里用上。为了这一段，可以比上面的长度多写 120 字以内。不写玩家感觉到了什么。"
 talk_short = "这次只说一句话。"
 talk_normal = "这次说两三句话。"
 talk_long = "这次说四到六句话。这一条比上面定的长度优先。"
@@ -95,6 +98,8 @@ offer_end = "大事都过去了。如果此刻是可以离开这里、给故事�
 
 # 这次回答的指示
 at = "现在的地点：{name}。{text}"
+sight_new = "走进这里看到的样子（昼夜、季节、天气以此刻为准）：{text}"
+sight = "这里的样子（已经写过了。不要重复，只提这次用得上的或变了的）：{text}"
 at_out = "玩家已经离开故事的舞台，在外面。留在舞台上的人不在这里。"
 present = "在场的人：{names}"
 shown = "刚刚揭开的事（已经显示在屏幕上，不要重复）"
@@ -207,6 +212,25 @@ diff_lose = "失去 {what}"
 diff_goal = "想做的事：{what}"
 diff_done = "已了结：{what}"
 
+# 插在正文里的提示：开头的词和样式
+spot_act = "幕"
+notice_act = "第 {n} 幕"
+notice_ruling = "判定"
+notice_roll = "{stat}，{difficulty} · {tier}"
+notice_crisis = "突发状况"
+notice_met = "闯过突发状况"
+notice_lost = "没赶上"
+notice_goal = "新目标"
+notice_done = "目标完成"
+notice_ended = "已了结"
+notice_money = "钱"
+notice_item = "获得"
+notice_loss = "失去"
+notice_growth = "成长"
+notice_max = "{name}上限 {a} → {b}"
+notice_skill = "技能"
+notice_mark = "状态"
+
 # 写世界
 source = "素材\n<<<\n{source}\n>>>"
 fix = "之前写的 JSON\n{json}\n\n只改错的地方，把全文重新写一遍。\n{why}"
@@ -223,6 +247,7 @@ grade_ask_last = "记录\n{record}\n\n问题（关于最后一次回答）：{as
 mark_all = "从第 1 到第 {n} 个回合全部标记。"
 
 [describe]
+"What one sees, hears and smells on walking in, in two or three sentences: the lie of the place, light, sounds, what is underfoot and within reach. True at any hour and in any season. No secrets" = "走进那里看到、听到、闻到的东西，两三句。写地形和房屋的样子、光、声音、脚下和手边有什么。只写什么时辰、什么季节去都对的。不写秘密"
 "A number of this world's own. Without `max` it is used up and comes back with rest, like mana. With `max` it goes up and down by what happens, like affection." = "这个世界自己的数值。没有 max 的，像法力那样用了就少、歇了就回。有 max 的，像好感那样随着发生的事升降。"
 "What changes it, and roughly how much" = "什么会改变这个数值，大约改变多少"
 "The highest it can go, for something that rises and falls with events and never refills by resting: affection, reputation, suspicion. null for something that is used up, like mana" = "像好感、名声、嫌疑那样随事升降、歇着也不会恢复的，写最高值。像法力那样会用掉的填 null"
