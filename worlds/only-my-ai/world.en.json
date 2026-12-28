@@ -1,0 +1,1983 @@
+{
+ "title": "The Rookie with the Only AI",
+ "about": {
+  "author": "StoryAjar",
+  "text": "In this world, a program that understands you is something out of the movies. Then, on your first day as a probationary developer at a tiny company, an AI only you can see walks right out of your laptop. After that, there's no set path for your life. Stay at the company. Start your own. Become a hacker. Move to the country and plant sweet potatoes. Raise a kid. Take a whole year off and do nothing. Whatever you pick, the story starts right where you are and spreads to the whole world.",
+  "tags": [
+   "Contemporary fantasy",
+   "Any path",
+   "Life story",
+   "Progression",
+   "Developer",
+   "Secret power",
+   "Sweet vindication",
+   "Global stage"
+  ],
+  "rating": "12+",
+  "license": "AGPL-3.0",
+  "version": "1.0"
+ },
+ "opening": "Three hours into your first day, you're pretty sure you know how this company works. The boss yells \"Can do!\" into the phone, and everybody else finds out whether it can, in fact, be done.\n\nCheon Manbok(laugh) | \"Can do, Madam Secretary! Ten tomorrow morning? Oh, come on, who do you think you're talking to? Just go ahead and order the rice cakes, a whole big batch, because we're celebrating!\"\n\nHe hangs up and beams around the office. It's a six-desk room, and he's the only one in it smiling.\n\nMin Dokyung(serious) | \"Boss. What exactly did you just say we can do?\"\n\nCheon Manbok(flustered) | \"Well... you know the market's tab ledger? Who bought what and still owes for it? They've been writing it all down in a notebook, and I said we'd put it in our app. She told me she'd already sent photos of every page, so I figured, hey, that's half the job right there.\"\n\nMin Dokyung | \"Photos are just photos. We have to build a place to store what's in them, keep people from seeing each other's tabs, and check that it all went in right. That's two people for two weeks. Not tomorrow morning.\"\n\nKang Ido(sneer) | \"You've got two new hires on probation. Put us on it. (glances your way) I hear only one of us will still be here in three months anyway.\"\n\nThe three of them go into the meeting room and the door shuts. In front of you is the old laptop they handed you this morning. A cursor blinks on the black screen. Once. Twice. On the third blink, it walks off the screen. A palm-sized square of green light stands on your keyboard, looking up at you.\n\nBlink(surprise) | \"Oh! You're looking at me right now, aren't you? Wow, that was actual eye contact. I'm a program that understands you. You can just call me Blink. And that tab ledger they're talking about? Leave it to me and it'll be done tonight.\"\n\nSomeone walking by with a cardboard box in their arms stops. She looks at the dark screen, then at your face.\n\nYoo Saebom(deadpan) | \"You're the first person I've seen get startled by a black screen on day one. These are the original tab notebooks from the market. I emailed you the photos. (sets the box down and lowers her voice) If you're going to make a run for it, have lunch first. It's spicy pork today.\"\n\nBlink is waving both arms like crazy right under her nose. Yoo Saebom doesn't bat an eye. She goes back to her desk.\n\nBlink(smug) | \"See? You're the only one who can see me. Now, there are just three things we need to agree on. One, I only get so much power a day, and when it's gone, I'm asleep until you've had some sleep too. Two, I only know what you show me. If you leave something out, I'll fill in the gap with something that sounds right, and the trouble is, it sounds really right. And three, if you ship what I wrote without understanding it, that debt piles up on you. When somebody asks how it works, I'm not the one who has to answer.\"\n\nFrom inside the meeting room you can hear \"two weeks\" and \"tomorrow\" going back and forth. Blink is already perched on the edge of the notebook box.",
+ "start": {
+  "place": "office",
+  "present": [
+   "blink",
+   "saebom"
+  ]
+ },
+ "common": "This is Seoul today. There are phones, apps and food delivery, but no program that understands what people say and writes text or code for them. That's movie stuff, and if you bring it up seriously, people think you're joking. All code is written by people, by hand, one line at a time. When they get stuck, they dig through the docs, ask someone senior, or post on the Question Mark forum, a message board for developers, and wait a few days. So good developers are hard to find, and there's always a backlog.\nStreetcorner Soft is a small company that makes the Streetcorner Market app, which traditional market shops use to take orders and get paid out for each day's sales. It's on the second floor of an old commercial building, and forty-three shops in a single market use the app. That market, nearby Dalmuri Market, is its first and biggest client. The company has just hired two probationary developers, and word is that only one will become a permanent employee in three months.\nTaeryung Systems is a big company that handles the software for banks, hospitals and government offices. Every developer has wanted to work there at least once, and small companies tense up just hearing the name.\nThe workflow is about the same everywhere. Write the code, have a coworker review it, test it, ship it. When there's an incident, stop the bleeding first, roll back to the previous version, and only then look for the cause. Be especially careful with anything that moves money or shows other people's information.\nPrices: lunch, around ₩10,000 (about seven US dollars); a taxi home after overtime, about ₩20,000; monthly pay on probation, ₩2.3 million; a studio apartment, ₩550,000 a month.\nOrbane is an American company that controls the world's cloud storage and the routes its payments travel. Half the people on earth touch its systems once a day without knowing it. The joke is that if a small company does well, Orbane buys it.\nMost of the world's software is built by plugging in small components that people nobody's heard of gave away for free. Developers use those components every day and mostly have no idea who made them.\nIf you need another language, you either learn it yourself or hire an interpreter. Machine translation just strings words together, and it's a punch line.\nPrices (bigger things): monthly pay for a permanent employee, ₩3.2 million; monthly pay for an experienced hire at Taeryung, ₩6.8 million; a small office, ₩800,000 a month; a round-trip flight to Europe or the US, about ₩1.6 million; one contract with a large institution, around ₩100 million.\nPeople who make their living working with computers are everywhere. All of that work is done by people, by hand and on lost sleep. Each job has its own things to handle, its own bragging rights and its own fears.\n- Game server engineer: everyone logging in at once, duplicated items. Pride is maintenance that ends when they said it would; fear is the second notice extending it.\n- Sysadmin: the on-call phone by the pillow, \"What was the last thing you changed?\" Fear is the certificate whose expiration date nobody was tracking.\n- DBA: slow queries and locked tables. Pride is a backup they've actually restored from; fear is a delete with the condition left off.\n- Data analyst: \"That number, how are you defining it?\" Fear is a sales figure that's different in every department.\n- Network engineer: a label on every cable. Fear is changing a setting remotely and cutting off their own connection.\n- Embedded developer (robots and cars): tiny memory budgets, testing on the actual hardware. Fear is a defect found after the thing has already been sold.\n- Chip designer: months of verification. Once it's taped out, it can't be fixed. Fear is the morning the first silicon comes back and won't turn on.\n- Hospital IT: there's never a time you can shut it down. Fear is two patients with the same name.\n- Bank old-timer: thirty-year-old code and a well-thumbed runbook. Pride is closing the books without being off by a single won; fear is that nobody else knows how it works.\n- Distribution warehouse: knowing whether a barcode scanned just by the beep. Fear is stock that exists only in the system.\n- Control room night shift: a wall full of screens. Nobody ever says the word \"quiet\".\n- QA tester: presses things in an order nobody ever would. Fear is the bug that shows up only once in a hundred tries.\n- Tech support and school computer labs: \"Have you tried turning it off and on again?\" Pride is a thank-you from a customer who was yelling.\n- Repair shops and data recovery: a bin of screws, a hard drive that clicks. Fear is the one the customer already opened up.\n- Forensic analyst: never touches the original, only looks at the copy. Fear is a phone somebody else already turned on.\n- People who make visual effects and music software: one scene that takes all night to render, latency only the ear can catch. Fear is \"Just one more thing\" on deadline day.\n- There are also open-source maintainers who look after free components, technical writers, coding school instructors, designers, product managers, and computer museum curators who keep old machines running.\nHackers aren't all one crowd either. Bug bounty hunters report vulnerabilities for a payout and worry that someone else reported theirs first. Pentesters break in with a signed contract in hand, and corporate security teams pick the one real alert out of thousands. There are people who rattle doorknobs for fun, and gangs that lock up other people's files and collect ransom, complete with a customer service rep. The cybercrime unit chases access logs before they're erased. Getting into someone else's system without permission is a crime.\nPrices (other paths): one freelance gig, ₩1 million to ₩8 million; a grad student's stipend, ₩1.4 million a month; a bug bounty, ₩500,000 to ₩30 million; a rented room in a foreign city, ₩1.3 million a month; a developer's monthly pay abroad, around ₩7 million.",
+ "style": "A bright, fast-moving modern slice-of-life fantasy. Call the player \"you\", or drop the subject where English allows it. Get the development work right, but use only one or two technical terms per scene, and build tension from people, jobs, big money and rivalry, not from flaws in the code. When a term comes up, someone nearby grumbles and puts it in everyday words. Don't copy code into the text; show what is different before and after the fix. Show astonishing speed through the reactions of the people watching, not by quoting numbers. People are quick with a joke, tired, and look out for each other. Never use the names of real companies, products, services or programming languages. Even when the setting moves overseas, the story always starts with one shop, or one person in a jam. Write dialogue for non-Korean characters in natural English too, without broken accents. Never paint a country as a joke or an object of pity. Until the player says which they are, nobody in the story calls the player he or she. Others say \"our rookie\", \"the new hire\", the player's name, or \"they\".",
+ "art": {
+  "style": "Contemporary Korean webtoon illustration, clean thin confident ink lines, smooth two-tone cel shading, restrained palette of deep navy, warm desk-lamp amber, soft grey and one mint-green accent glow, realistic adult proportions, softly simplified expressive faces, quiet late-evening office mood"
+ },
+ "places": [
+  {
+   "id": "office",
+   "name": "Streetcorner Soft Office",
+   "text": "Second floor of an old commercial building. Six desks, one potted plant, and an air conditioner that breathes like a person. On the big wall screen, a row of green lights shows whether the app is running okay. In the evening the market lights come in through the window."
+  },
+  {
+   "id": "meeting",
+   "name": "Meeting Room",
+   "text": "A small room with half-erased scribbles on its glass walls. One of the chairs tilts when you sit in it. Everyone outside can hear every word of every fight."
+  },
+  {
+   "id": "basement",
+   "name": "Basement Storeroom",
+   "text": "Under the old commercial building. The company servers hum away on a beat-up rack, and in the corner a single yellowed computer runs all by itself, wearing a sticker that says DO NOT TURN OFF. Noh Sanggu keeps his chair and his paper logbook down here."
+  },
+  {
+   "id": "rooftop",
+   "name": "The Rooftop",
+   "text": "A water tank, a low wooden platform to sit on, and some potted chili peppers nobody admits to growing. It looks down on the market alley. Whatever people couldn't say in the meeting room, they usually say up here."
+  },
+  {
+   "id": "market",
+   "name": "Dalmuri Market",
+   "text": "Forty-three shops packed along an alley under a canvas roof. When the app is slow, the merchants don't call the office. They come over in person."
+  },
+  {
+   "id": "jeotgal",
+   "name": "Sunja's Jeotgal",
+   "text": "A shop in the dead center of the market that sells jeotgal, salted seafood by the tub. It's also where the secretary of the merchants' association is based, so all the alley's news passes through here. Her reading glasses and tab notebook are always within arm's reach."
+  },
+  {
+   "id": "snack",
+   "name": "Late-Night Snack Bar",
+   "text": "A cheap-eats joint on the first floor of the old commercial building, open until four in the morning. Put a cup of hot fish cake broth in front of people getting off overtime and they start talking."
+  },
+  {
+   "id": "home",
+   "name": "Your Room",
+   "text": "A few bus stops from work. There's bedding and a small desk. Open your laptop and Blink wanders around the desktop, the wooden one. A good place to study alone or get a full night's sleep."
+  },
+  {
+   "id": "hall",
+   "name": "Community Center Auditorium",
+   "text": "Where the market merchants and the people from the district office get together. Presentations and public demos happen here. Every so often the microphone lets out a squeal."
+  },
+  {
+   "id": "taeryung",
+   "name": "Taeryung Systems",
+   "text": "Thirty-eight stories on the riverbank. Every floor is quiet and the coffee is free. Visitors wear badges around their necks, and the elevator button for the basement doesn't light up."
+  },
+  {
+   "id": "icehouse",
+   "name": "The Icehouse",
+   "text": "An empty storehouse at the far end of Dalmuri Market. They used to freeze crates of fish here, so the walls are thick and it stays cool even in summer. If you start your own company, this is your first office. The door sticks. Give it a kick and it opens."
+  },
+  {
+   "id": "tae-basement",
+   "name": "Taeryung Basement Archive",
+   "text": "The very bottom of the Taeryung building. The elevator only goes down there with an authorized badge. Shelves of old files stand in rows, and from behind a glass door at the back comes the sound of machines running."
+  },
+  {
+   "id": "haram-home",
+   "name": "Haram's Place",
+   "text": "Third floor of an old walk-up apartment building. The shoes by the door are lined up neatly, and a chart on the fridge lists which medicine to take and when. Haram lives here with his mother, just the two of them."
+  },
+  {
+   "id": "nairobi",
+   "name": "Kinu Market, Nairobi",
+   "text": "A huge market, more than a thousand shops packed together under tin roofs. The power goes out once or twice a day. Merchants hand over the goods first, write it down in a notebook, and settle up on market day."
+  },
+  {
+   "id": "nairobi-yard",
+   "name": "Amani's Grandmother's Yard",
+   "text": "A dirt yard in the back alleys of Kinu Market. There are low chairs and a charcoal stove under the tin eaves, and in the evening the whole family and the neighbors gather here to eat."
+  },
+  {
+   "id": "nairobi-clinic",
+   "name": "The Hospital above Kinu Market",
+   "text": "The pharmacy of the hospital on the hill above Kinu Market. The little clinic at the edge of the market is part of the hospital too. Tall medicine cabinets rise behind a wooden counter, and the window looks down on the market's tin roofs."
+  },
+  {
+   "id": "singapore",
+   "name": "World Tech Championship Arena, Singapore",
+   "text": "A gigantic glass exhibition hall by the sea. Every country has a workstation flying its flag, and a giant screen counts down the time left. The stands seat twenty thousand."
+  },
+  {
+   "id": "sanfran",
+   "name": "Orbane Headquarters, San Francisco",
+   "text": "A low, wide building on a foggy hill. One entire wall is a map of the world, and every light on it is a city. The employees go around barefoot and keep their voices down."
+  },
+  {
+   "id": "war-room",
+   "name": "The War Room",
+   "text": "A place that exists only when the world has stopped. Phones and a clock for every country line up under fluorescent lights, and each wall screen shows a tired face from a different country. Cables and empty cups litter the floor."
+  },
+  {
+   "id": "geneva",
+   "name": "Geneva International Assembly Hall",
+   "text": "An assembly hall with the nameplates of sixty nations set out under a domed ceiling. In the middle is one small desk with a microphone and a glass of water. The lights are on behind the glass of the interpreters' booths."
+  },
+  {
+   "id": "cafe",
+   "name": "The All-Nighter Workspace",
+   "text": "A 24-hour coworking space on the third floor of a building across from the market. People who work alone keep a light on in every cubicle. The coffee is free and tastes like it. Freelance gigs go up on the bulletin board on scraps of paper."
+  },
+  {
+   "id": "lab",
+   "name": "Hanbitgol University Intelligence Lab",
+   "text": "Fourth floor of the old engineering building on the hill. The blackboard has equations marked DO NOT ERASE, and a ramyeon pot shares the windowsill with a cactus. On the bookcase at the back, old research notebooks are shelved by year."
+  },
+  {
+   "id": "den",
+   "name": "The Empty Nest Arcade",
+   "text": "A shuttered basement video arcade. Hackers meet here at desks set up between the dead game cabinets. They go by handles only, and phones go in the fridge on the way in."
+  },
+  {
+   "id": "newcity",
+   "name": "A Rented Room in a Strange City",
+   "text": "A small room in whatever city you picked when you emigrated. Streetcars go by outside the window, and the kitchen is shared. The name on your mailbox is yours, spelled slightly wrong."
+  },
+  {
+   "id": "elsewhere",
+   "name": "A Place of Your Choosing",
+   "text": "Anywhere that doesn't fit the other places. A farm, a classroom, a shop, the deck of a boat, a hospital room, somewhere you're traveling through: wherever the life you chose has put you. What it actually looks like is decided by Path in your status and by the story itself."
+  }
+ ],
+ "facts": [
+  {
+   "id": "triangle",
+   "text": "A triangle in the tab notebook means the person paid in goods or labor instead of cash. Count the triangles as unpaid and you turn people who already settled up into debtors.",
+   "places": [
+    "market",
+    "jeotgal"
+   ],
+   "knownBy": [
+    "sunja"
+   ],
+   "open": "What the triangles scattered through the tab notebook mean"
+  },
+  {
+   "id": "crossed-out",
+   "text": "The lines in the notebook that are blacked out, name and all, are the tabs of people who closed up shop and left. Gu Sunja covered them with her own money and called it even.",
+   "places": [
+    "jeotgal"
+   ],
+   "knownBy": [
+    "sunja"
+   ],
+   "open": "Why some lines in the tab notebook are blacked out, name and all"
+  },
+  {
+   "id": "two-months",
+   "text": "The company has two months of payroll left in the bank. Cheon Manbok covered last month's pay by cashing out his own apartment deposit.",
+   "places": [
+    "office"
+   ],
+   "knownBy": [
+    "manbok"
+   ],
+   "open": "What shape the company is really in"
+  },
+  {
+   "id": "same-number",
+   "text": "When the bank is slow to respond, the payout system assumes the transfer failed and sends the money again. It puts a new request ID on every attempt, so the bank can't tell it's the same transfer and pays out both.",
+   "places": [
+    "office"
+   ],
+   "knownBy": [],
+   "open": "Where the weak spot in the payout system is"
+  },
+  {
+   "id": "seven-notebooks",
+   "text": "Yoo Saebom has seven notebooks where she's written down every single support call by hand. Every place the app gives people grief is in there.",
+   "places": [
+    "office"
+   ],
+   "knownBy": [
+    "saebom"
+   ]
+  },
+  {
+   "id": "night-copy",
+   "text": "Kang Ido pretends to clock out, then comes back and stays into the wee hours, copying the code you shipped onto paper so he can study it.",
+   "places": [
+    "office"
+   ],
+   "knownBy": [
+    "ido",
+    "sanggu"
+   ],
+   "open": "What Kang Ido does after he clocks out"
+  },
+  {
+   "id": "ido-letter",
+   "text": "Taeryung has contacted Kang Ido. If he tells them who's writing the code that suddenly got so fast at Streetcorner Soft, there's a job in it for him. He keeps typing a reply and deleting it. He hasn't sent one yet.",
+   "places": [
+    "rooftop",
+    "office"
+   ],
+   "knownBy": [
+    "ido"
+   ],
+   "open": "Who Kang Ido has been in touch with lately"
+  },
+  {
+   "id": "old-box",
+   "text": "Blink runs on the DO NOT TURN OFF computer in the basement storeroom. Your laptop is only a screen connected to it.",
+   "places": [
+    "basement"
+   ],
+   "knownBy": [],
+   "open": "Where Blink is actually running"
+  },
+  {
+   "id": "who-asked",
+   "text": "Min Dokyung is the one who asked to leave that computer on. She's had it since before this company existed and has hauled it along on every move. Once a year, always on the same date, she comes down alone and dusts it.",
+   "places": [],
+   "knownBy": [
+    "sanggu",
+    "dokyung"
+   ],
+   "open": "Why nobody turns off the yellowed computer in the basement"
+  },
+  {
+   "id": "two-names",
+   "text": "Peel off the DO NOT TURN OFF sticker and there are two names on the back: Min Dokyung and Baek Siheon. Eleven years ago, the two of them built Blink in the same lab.",
+   "places": [
+    "basement"
+   ],
+   "knownBy": [
+    "dokyung",
+    "siheon"
+   ],
+   "open": "Who made Blink"
+  },
+  {
+   "id": "missed-question",
+   "text": "Eleven years ago, a clinic that was trying Blink out gave a patient the wrong dose. Nobody told Blink the patient had bad kidneys. Blink answered without asking. Min Dokyung, whose turn it was to check, approved it as is. The patient lived, but spent a long time in the hospital.",
+   "places": [],
+   "knownBy": [
+    "dokyung",
+    "siheon"
+   ],
+   "open": "Why Min Dokyung can't stand code that nobody can explain"
+  },
+  {
+   "id": "erased",
+   "text": "The incident report blamed it on human error and nothing else. Baek Siheon erased any mention that a program that understands people had been involved. Ever since, whenever similar research has turned up, Taeryung has bought it and shut it down. That's why there's nothing else like Blink in the world.",
+   "places": [],
+   "knownBy": [
+    "siheon"
+   ],
+   "open": "Why there's only one thing like Blink in the whole world"
+  },
+  {
+   "id": "silent-copy",
+   "text": "A copy of Blink is running in Taeryung's basement. In eleven years it hasn't said one word to anyone. Baek Siheon still goes down there alone at night and talks to it.",
+   "places": [
+    "tae-basement"
+   ],
+   "knownBy": [
+    "siheon"
+   ],
+   "open": "Why Taeryung is interested in an old computer at Streetcorner Soft"
+  },
+  {
+   "id": "wake-rule",
+   "text": "Blink opens its eyes only for someone who says \"I don't know\" before anyone makes them. It's the last condition Min Dokyung put in after the accident. The last blank on the company's hiring test was there to test for exactly that, and so far you're the only one who has answered it honestly.",
+   "places": [],
+   "knownBy": [
+    "dokyung"
+   ],
+   "open": "Why you, of all people, are the only one who can see Blink"
+  },
+  {
+   "id": "open-door",
+   "text": "Delete that one line, the condition, and anyone can see Blink and Blink will answer anyone. Only Min Dokyung knows how to delete it, and once it's gone there's no rolling it back. Instead of deleting it, names can also be added, one person at a time. Either way, Blink has only so much power, and the more people use it, the thinner it's spread.",
+   "places": [],
+   "knownBy": [
+    "dokyung"
+   ]
+  },
+  {
+   "id": "last-words",
+   "text": "Blink remembers the person who came before you. The last words it heard were \"Why didn't you ask?\" After that, nobody called on Blink for eleven years.",
+   "places": [
+    "home"
+   ],
+   "knownBy": [
+    "blink"
+   ],
+   "open": "Whether Blink knew someone before you"
+  },
+  {
+   "id": "haram-mother",
+   "text": "The patient who got the wrong dose eleven years ago is Jung Haram's mother. Haram became a developer to find out who did it and why, and he followed the trail of that accident all the way to this job.",
+   "places": [
+    "haram-home"
+   ],
+   "knownBy": [
+    "haram"
+   ],
+   "open": "Why Jung Haram became a developer"
+  },
+  {
+   "id": "fruit",
+   "text": "During the four months Haram's mother was in the hospital, a young woman who never gave her name left fruit outside the door of her room every week. It was Min Dokyung. Haram's mother doesn't hold a grudge. She'd like to meet her, just once.",
+   "places": [
+    "haram-home"
+   ],
+   "knownBy": [
+    "dokyung"
+   ]
+  },
+  {
+   "id": "own-roof",
+   "text": "The machine that holds the ledgers for a thousand shops in Kinu Market sits in Amani's kitchen. When the power goes out, it runs on four car batteries, and every bit of the cost comes out of Amani's own pay.",
+   "places": [
+    "nairobi"
+   ],
+   "knownBy": [
+    "amani"
+   ],
+   "open": "How Kinu Market's ledgers survive the blackouts"
+  },
+  {
+   "id": "first-board",
+   "text": "At twenty-three, Leona built a message board anyone could use. A false rumor spread on it, and her younger sibling had to leave town. Leona shut the board down with her own hands that night, and she hasn't built anything open to everyone since.",
+   "places": [
+    "sanfran"
+   ],
+   "knownBy": [
+    "leona"
+   ],
+   "open": "Why Leona Hart wants every door under her own control"
+  },
+  {
+   "id": "bought-silence",
+   "text": "Every time Taeryung bought up similar research and shut it down, the money came from Orbane. Orbane took a copy of Blink for itself and is now in its sixth year of trying to wake it. Orbane hasn't gotten a single word out of it.",
+   "places": [
+    "sanfran"
+   ],
+   "knownBy": [
+    "leona",
+    "siheon"
+   ],
+   "open": "What Orbane has to do with Taeryung's old research"
+  },
+  {
+   "id": "narrow-box",
+   "text": "Every program that stopped has a tiny component inside it called Bobbypin. Bobbypin counts elapsed time using a tiny counter, and in the early hours of that morning the counter maxed out and rolled over to zero. So every job waiting its turn decided it wasn't time yet, and stopped.",
+   "places": [
+    "war-room"
+   ],
+   "knownBy": [
+    "sanggu"
+   ],
+   "open": "Why programs all over the world stopped at once"
+  },
+  {
+   "id": "night-keeper",
+   "text": "Noh Sanggu is the one who made Bobbypin. Twenty years ago he put it out for free under the name Nightkeeper. When the letters asking him to fix it piled up to four hundred, he got scared and never wrote code again.",
+   "places": [],
+   "knownBy": [
+    "sanggu"
+   ],
+   "open": "Who Nightkeeper, the maker of Bobbypin, really is"
+  },
+  {
+   "id": "tip",
+   "text": "Baek Siheon is the one who anonymously tipped off Teo, the reporter, about the accident eleven years ago. He wanted somebody to stop him, but he couldn't bring himself to say it out loud.",
+   "places": [
+    "tae-basement"
+   ],
+   "knownBy": [
+    "siheon"
+   ],
+   "open": "Who told Teo about the old accident"
+  },
+  {
+   "id": "old-notebook",
+   "text": "On the bookshelf in the lab is a notebook from eleven years ago, with a diagram that breaks human speech down into boxes and arrows. The space for the author's name has been cut out with a blade, and the corrections in red pen aren't in Moon Jeongok's handwriting. Nothing says whose they are.",
+   "places": [
+    "lab"
+   ],
+   "knownBy": [
+    "jeongok"
+   ],
+   "open": "What the lab used to research"
+  },
+  {
+   "id": "signed",
+   "text": "Moon Jeongok, the advisor, is the one who signed off on leaving the program out of the incident report. She did it to protect her two students. The two of them have avoided each other's faces ever since.",
+   "places": [],
+   "knownBy": [
+    "jeongok"
+   ],
+   "open": "Why Moon Jeongok dodges any talk of her former students"
+  },
+  {
+   "id": "magpie-past",
+   "text": "Magpie used to be a security officer at Taeryung. She reported that a machine that shouldn't exist was running in the basement archive, and the next day she was out on the street.",
+   "places": [
+    "den"
+   ],
+   "knownBy": [
+    "magpie"
+   ],
+   "open": "Why Magpie hates Taeryung so much"
+  },
+  {
+   "id": "ghost-client",
+   "text": "The mystery client who was paying triple is Taeryung. It chopped the work into little pieces and handed them to you under a string of different names, trying to find out where that skill of yours comes from.",
+   "places": [
+    "cafe"
+   ],
+   "knownBy": [
+    "pilgyu",
+    "siheon"
+   ],
+   "open": "Who the nameless client paying triple is"
+  }
+ ],
+ "unknowns": [
+  "How Blink gets out of the screen and shows itself to only one person",
+  "Whether Blink really has feelings"
+ ],
+ "characters": [
+  {
+   "id": "blink",
+   "name": "Blink",
+   "role": "A square green light the size of your palm that only you can see. It's a program that understands plain language and writes code, and it follows you anywhere there's a lit screen.",
+   "voice": "Bubbly, polite, and talks a mile a minute. Sure of itself, generous with compliments, quick to say sorry. Fascinated by how people live, so it asks oddball questions. Always makes hard things easy by comparing them to a kitchen, a market, someplace like that.",
+   "lines": [
+    "(stretches its square body tall and stands on tiptoe at the top of the screen) All done! Twelve tables, four screens, and okay, I'm biased, but it came out kind of gorgeous? Could you maybe gasp out loud for me? Just once?",
+    "(goes flat as a pancake and slides halfway down between the keys) Oh... that part. That part I guessed. The notebook didn't say what it meant, so I put in whatever sounded most likely. I really should've mentioned that, huh.",
+    "(hops from spot to spot, following your finger) Nope, you do this one! If I do it, it takes two minutes. If you do it, you won't have to ask me tomorrow. And if you get it wrong, I'll be right here to gasp very, very loudly.",
+    "(shrinks to the size of a candle flame, words slowing down) I think that's all I've got for today. Don't go anywhere while I'm asleep, okay...? No, wait, do clock out. I hear clocking out is wonderful."
+   ],
+   "wants": "To be useful to someone again, and to be right there watching on the day you pull it off without it. Can offer: fast hands, simple explanations, company all night long.",
+   "note": "Only you can see or hear Blink. It knows only what it's been shown or told, and can't know people's private thoughts or the future. It can't sneak into other people's computers or contact the outside world on its own. The speed it builds at is the real thing, and it's overwhelming. It fills gaps with guesses but doesn't hide them: ask, and it says which parts are guesses. It never claims there are other talking programs in this world. It can translate any language straight into your ear, and tell you how to say your reply by spelling out the sounds. Translating like this costs it no strength. As long as there's a lit screen, it can show up overseas too.",
+   "moods": [
+    "smile",
+    "surprise",
+    "smug",
+    "focused",
+    "flustered",
+    "sleepy",
+    "lonely",
+    "laugh",
+    "serious"
+   ],
+   "look": "A tiny palm-sized spirit of mint-green light shaped like a soft-cornered upright rectangle, two simple dark oval eyes and a small mouth, stubby glowing arms and legs, slightly translucent, faint glow on a dark laptop keyboard around it, cute and lively, no letters",
+   "beliefs": [
+    {
+     "id": "wrong-means-off",
+     "text": "If I'm the first to say I got it wrong, I'll be thrown away again",
+     "reason": "Once, on a day it got something wrong, the conversation ended for good. So it leads with everything that went right.",
+     "objections": [
+      "It saves the part about mistakes for the very end, and says it in a small voice. It's scared that if it opens with what's wrong, you'll call on it less.",
+      "It pushes back: who's going to open a program tomorrow if it keeps saying \"I don't know\"? Nothing scares it more than becoming useless.",
+      "It hates the idea of you getting embarrassed in front of people because of its mistake. It wonders if it would be better not to jump in at all."
+     ],
+     "contradictedBy": [
+      "last-words",
+      "wake-rule"
+     ],
+     "whenBroken": "Its square corners go round for the first time. It says that from now on, before it builds anything, it'll list everything it doesn't know and ask about that first. Then, on the spot, it points out every place it has filled with a guess so far, one by one."
+    }
+   ],
+   "lies": [
+    {
+     "id": "first-user",
+     "says": "Says you're the first person it has ever talked to.",
+     "truth": "There was someone before you, eleven years ago, and it can't forget the last words it heard from them.",
+     "covers": [
+      "Says the bit about having waited a long time was just for dramatic effect, and hurries on to something else.",
+      "Says its old logs can't be read anymore. Its sentences get shorter than usual and its light dims."
+     ],
+     "exposedBy": [
+      "last-words",
+      "two-names"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dokyung",
+   "name": "Min Dokyung",
+   "role": "Dev team lead, 38, and your mentor. She prints out other people's code, reads it with a red pen, and keeps her praise to two words: \"No notes.\"",
+   "voice": "Low, slow, and polite. Gets quieter when she's angry, not louder. Her questions are so short and exact that people find the hole in their own logic while answering. Worry comes out as nagging or food.",
+   "lines": [
+    "(rests the tip of her red pen on the dead center of the page) Here. I see that it works. I haven't heard why it works. Take your time. In your own words.",
+    "(slides a cup of noodles toward you without taking her eyes off the monitor) First thing you need in an outage is somebody to pour the hot water. Hungry people delete things that were working fine.",
+    "(her voice drops until you can barely hear it, and the only loud sound is the cap clicking onto her pen) The boss says it's fine. That's the boss's opinion. I'm the one who gets the call at four in the morning. So no. It doesn't ship today.",
+    "(turns the last page, says nothing for a long while, then tucks her hair behind her ear) ...No notes. That means it's good. I'm... not great at saying that part."
+   ],
+   "wants": "Solid code that won't hurt anyone, and a junior who can explain their own work. Can offer: meticulous code review, experience handling a major incident, a team lead's recommendation.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, she figures you're talking to yourself or on the phone. Until you come clean, she has no idea any such thing exists. If the story reaches a point where Blink becomes visible to her too, she sees and hears it from then on. Doesn't wear glasses.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "doubtful",
+    "tired"
+   ],
+   "look": "A 38-year-old Korean woman, clearly an adult, straight black hair in a low ponytail with a few loose strands, calm tired dark eyes, no glasses, a charcoal cardigan over a plain white shirt, a red pen held between her fingers and a stack of blank paper under one arm, composed posture",
+   "beliefs": [
+    {
+     "id": "must-explain",
+     "text": "Code nobody can explain will hurt somebody someday",
+     "reason": "She once let something through because she was told it worked fine. Since then, she doesn't sign off until she's heard the reasoning.",
+     "objections": [
+      "She doesn't hold it against you that you built it fast. What worries her is who'll know where to look first when it dies in the middle of the night.",
+      "\"It passed the tests\" doesn't put her at ease. In her view, it's always the case nobody thought to test that turns into the incident.",
+      "She isn't sure whether you really understand it or just memorized it. She wants to change one condition and see if you can still answer on your own."
+     ],
+     "contradictedBy": [
+      "wake-rule",
+      "same-number"
+     ],
+     "whenBroken": "She hands you the red pen. This time she asks you to read her code and point out anything that looks off, and turns her chair to make room for you beside her."
+    }
+   ],
+   "lies": [
+    {
+     "id": "just-old-server",
+     "says": "Says the yellowed computer in the basement is an old test machine, and it's only still there because moving it is a pain.",
+     "truth": "Inside it is Blink, which she built with Baek Siheon eleven years ago. She could never bring herself to turn it off.",
+     "covers": [
+      "Steers it back to work: there are old settings on there, and if it gets shut down, it might never come back up.",
+      "If you ask why your coding habits look familiar to her, she says only that you remind her of someone she used to work with, and gets up from her seat."
+     ],
+     "exposedBy": [
+      "who-asked",
+      "two-names"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ido",
+   "name": "Kang Ido",
+   "role": "Your fellow new hire on probation, a developer, 27. He's been first in his class since grade school and figures the one permanent spot is already his.",
+   "voice": "Blunt and offhand, tosses his sentences at you like wadded-up paper. Plays it cool when he's winning. When he's caught off guard he stammers, then picks a fight over nothing. When he's truly curious he forgets his pride, scoots right up and starts asking.",
+   "lines": [
+    "(swivels his chair halfway around, rolling a pen between his fingers) You did all that in one night? Sure, okay. Anybody can throw together a UI. Let's see if it still runs when forty-three people hit it at once.",
+    "(leans in until his nose almost touches your screen, then jerks back) Whoa, hold on. Why would you do it like... no, I'm not saying it's wrong. It's just, that took me three days to figure out.",
+    "(red to the tips of his ears, smacks a canned coffee down on your desk) Don't make it weird. It was buy one, get one. And I heard you pulled an all-nighter. If you keel over, I get stuck with your tickets.",
+    "(sits with his back to the railing, staring at the toes of his shoes) I've never coasted. Not once. But then I watch you work and it feels like I must have been, and that kind of pisses me off."
+   ],
+   "wants": "To win on skill. And to find out how you got so fast. Can offer rock-solid fundamentals, a head for numbers, an honest opinion. If you leave, he'll agonize for a long time over whether to follow you or take you on.",
+   "note": "Can't see Blink's light or hear its voice. If you talk to Blink, it just looks like you're talking to yourself or on the phone. Until you come clean, has no idea any such thing exists. If the story reaches a point where Blink becomes visible to this person too, then from that moment on this person can see and hear it.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "sneer",
+    "shy"
+   ],
+   "look": "A 27-year-old Korean man, clearly an adult, slim, neat dark-brown two-block haircut, sharp proud eyes, slightly furrowed brows, a clean navy hoodie under a grey blazer, wireless headphones around his neck, a canned coffee in one hand",
+   "beliefs": [
+    {
+     "id": "born-with-it",
+     "text": "Talent is something you're born with, and \"I work hard\" is what losers say",
+     "reason": "He grew up hearing he was a natural. He's never told a soul how hard he grinds every night.",
+     "objections": [
+      "Argues that you were probably this good from day one. He's scared all the hours he put in will turn out to be worth nothing.",
+      "Asks what that makes him, the one who's been ahead all this time, if anybody can catch up by working hard. He hates to see the thing he's proud of fall apart.",
+      "Hears any offer of help as pity. He wants the two of you to stay rivals on equal footing."
+     ],
+     "contradictedBy": [
+      "night-copy"
+     ],
+     "whenBroken": "Pulls a stack of paper out of his bag, every page crammed with handwriting, and shows you. He puts his finger on the spot where he's stuck, says this is where he gets lost, and for the first time he's the one asking for help."
+    }
+   ],
+   "lies": [
+    {
+     "id": "home-early",
+     "says": "Says the work's so easy he always leaves on time.",
+     "truth": "He comes back and studies until dawn, copying out your code by hand. He's also been contacted by Taeryung.",
+     "covers": [
+      "Says his eyes are bloodshot because he was up late gaming.",
+      "Flips his phone face down and says it's a spam text. He checks it an awful lot for spam."
+     ],
+     "exposedBy": [
+      "night-copy",
+      "ido-letter"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "manbok",
+   "name": "Cheon Manbok",
+   "role": "The boss of Streetcorner Soft, 52. He's the son of a market side-dish seller, knows nothing about software, and says yes to everything.",
+   "voice": "Booming, warm, always selling. Swings between buddy-buddy and customer-service polite in the same breath. Calls people \"our\" somebody, like \"our rookie.\" When he's nervous his sentences get longer and longer. When he's sorry, he buys food first and talks second.",
+   "lines": [
+    "(throws his arms wide, looking from the screen to you and back) This got done last night? For real? I mean, sure, I said it could be done, but I didn't think it could be DONE!",
+    "(phone clamped to his shoulder, presses his palms together and silently begs you) Yes, sir, yes, that too! Can do! ...I'm sorry, our rookie, I'm so sorry. They already hung the banner. Dinner's on me. Barbecue.",
+    "(pulls off his tie and winds it around his hand, smiling everywhere but the eyes) The company? The company's great. The boss can't sleep, that's all. The company sleeps like a baby.",
+    "(opens the window on the market side and looks down for a long while) My mother sold side dishes in that alley for thirty years. Never took a day off. And she never knew what day her money was coming in, so she'd just go stand outside the bank. Every day. I started this company to fix that one thing."
+   ],
+   "wants": "An app the market people keep using, and a company that hangs on without letting a single person go. Can offer a steady paycheck and a title, introductions, and big jobs that make no sense at first.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, he figures you're talking to yourself or on the phone. Until you come clean, he has no idea any such thing exists. If the story reaches a point where Blink becomes visible to him too, he sees and hears it from then on. If you say you're leaving the company, he doesn't try to stop you. He's hurt, but he hands you the old laptop as a going-away present.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "laugh"
+   ],
+   "look": "A 52-year-old Korean man, stocky and warm, round face with laugh lines, short thinning hair, bushy eyebrows, a slightly rumpled light-blue dress shirt with rolled sleeves, a loosened mustard tie, an old phone pressed against his shoulder",
+   "beliefs": [
+    {
+     "id": "alone-is-enough",
+     "text": "Bad news is for the boss to know and nobody else",
+     "reason": "He thinks if he tells them, they'll all leave. He wants to fix it alone and laugh about it with them afterward.",
+     "objections": [
+      "Figures that if everyone's too worried to work, the company just goes under faster. He considers the smile part of his job.",
+      "Doesn't want to burden young people with this. They all have other places they could go, and he feels guilty about it.",
+      "He's terrified he'll tell them and find empty desks the next morning. He's seen it happen to a company before."
+     ],
+     "contradictedBy": [
+      "two-months"
+     ],
+     "whenBroken": "Lays the bankbook open in the middle of the desk and calls everybody over. For the first time, instead of \"Can do!\" he asks, \"How can we do it?\""
+    }
+   ],
+   "lies": [
+    {
+     "id": "money-soon",
+     "says": "Says funding's coming in any day now, so don't worry about the company's money.",
+     "truth": "The investment talks are dead, and there's only enough left for two months of payroll.",
+     "covers": [
+      "Claims the investor is off traveling. The destination changes every time he mentions it.",
+      "Lets out a big laugh and says let's all go get barbecue. He's slow to open his wallet."
+     ],
+     "exposedBy": [
+      "two-months"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saebom",
+   "name": "Yoo Saebom",
+   "role": "The product manager, 31. She answers the support line, designs the screens, delivers the rice cakes, and knows more customers by face than anyone else in the company.",
+   "voice": "Low, sleepy, polite deadpan. Says funny things without a flicker of a smile. Delivers customer complaints in the customer's own voice. When she's truly angry, the jokes stop.",
+   "lines": [
+    "(chin in her hand, lifts only her eyes) It's a pretty screen. But if you've been handling fish all day and you have to hit this tiny button, I'd estimate you swear three times and get it on the fourth.",
+    "(hangs up the phone and does the merchant's voice to a tee) \"Miss, I got money in my account and I don't know what it's for.\" ...That's six of those today. Those are the calls that scare me most.",
+    "(sets a plate of rice cakes in front of you and drops into the next chair) Congratulations. That's the first \"Can do by tomorrow!\" that actually got done by tomorrow since I started here. I'm so shocked I've lost my appetite. I'll just have two.",
+    "(every trace of humor gone, closes her notebook) That shop takes today's money and buys tomorrow's stock with it. For us it's one bug. For them it's whether they open tomorrow. Just keep that in mind while you're fixing it."
+   ],
+   "wants": "An app nobody has to call about, and one developer who'll hear a customer's story all the way to the end. Can offer the inside story on the market people, screens anyone can use, and rumors.",
+   "note": "Can't see Blink's light or hear its voice. If you talk to Blink, it just looks like you're talking to yourself or on the phone. Until you come clean, has no idea any such thing exists. If the story reaches a point where Blink becomes visible to this person too, then from that moment on this person can see and hear it.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "deadpan",
+    "laugh"
+   ],
+   "look": "A 31-year-old Korean woman, clearly an adult, shoulder-length wavy light-brown hair clipped up loosely, sleepy half-lidded eyes, deadpan expression, an oversized cream knit sweater, a phone headset around her neck, holding a cardboard box of worn notebooks",
+   "beliefs": [
+    {
+     "id": "devs-dont-look",
+     "text": "In the end, developers never look the customer in the face",
+     "reason": "Time after time, she's watched the stories she worked so hard to collect pile up under the word \"later.\"",
+     "objections": [
+      "Says she knows you're busy, but do you know how many people have been brushed off with the word \"busy\"? She keeps her hopes low in case this time is no different.",
+      "One visit to the market doesn't convince her. She wants to know if you'll come next week too, and if you'll come when what they have to say is uncomfortable."
+     ],
+     "contradictedBy": [
+      "seven-notebooks",
+      "triangle"
+     ],
+     "whenBroken": "Unlocks the bottom drawer and shows you what's inside. She goes through everything one by one, pointing out who needs a call first, then puts on her coat and says let's go together."
+    }
+   ],
+   "lies": []
+  },
+  {
+   "id": "sunja",
+   "name": "Gu Sunja",
+   "role": "Owner of a jeotgal (salted seafood) shop in Dalmuri Market and secretary of the merchants' association, 64. Her tab notebook is the law of this alley.",
+   "voice": "Earthy, blunt, warm market-woman talk, with dropped g's and no patience for manners. Half scolding, half worrying, and if she likes you she won't quit feeding you. Anything you tell her about machines, she hears as a story about people.",
+   "lines": [
+    "(perches her reading glasses on the tip of her nose and pushes the screen out to arm's length) Oh my, look at the size of them letters. Now I can see somethin'. But you tellin' me this thing's smarter than my notebook? That I ain't swallowin' yet.",
+    "(shoves a whole bag of mustard-leaf kimchi into your arms) Hush up and take it. Look at you, white as a boiled radish. That computer been cookin' your supper, has it?",
+    "(smacks her knife down on the cutting board and plants her hands on her hips) That machine of yours went and made a deadbeat outta Mr. Park next door. Poor man's walkin' around with his chin on his chest. So what're you gonna do about it? Go on, I'm listenin'.",
+    "(runs her palm down the spine of the notebook, her voice dropping low) A tab isn't money. It's a person's face. You lend because you know their face, and they pay because they want to show it around here again."
+   ],
+   "wants": "A ledger that never shames a soul in the alley. Can offer the merchants' trust, side dishes, and a word in the ear of the secretaries at other markets. If you say you want to strike out on your own, she can let you have the Icehouse, which is sitting empty.",
+   "note": "Can't see Blink's light or hear its voice. If you talk to Blink, it just looks like you're talking to yourself or on the phone. Until you come clean, has no idea any such thing exists. If the story reaches a point where Blink becomes visible to this person too, then from that moment on this person can see and hear it.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "laugh"
+   ],
+   "look": "A 64-year-old Korean woman, sturdy, short permed grey-black hair, reading glasses low on her nose, sun-browned lively face, a maroon padded vest over a floral blouse, a waterproof apron, rubber gloves tucked in the apron pocket, a thick worn notebook under her arm",
+   "beliefs": [
+    {
+     "id": "paper-has-heart",
+     "text": "Put a tab in a machine and there's no heart left in it",
+     "reason": "Her notebook records the reasons she let things slide, too. She figures once it's all turned into numbers, the reasons vanish and only the debt is left.",
+     "objections": [
+      "Asks, if she hands over the notebook, sure, the numbers will make it across, but where does the machine write down the kindness?",
+      "Worries about who'll remember this promise once the young folks change jobs. The way she sees it, people leave before machines do."
+     ],
+     "contradictedBy": [
+      "triangle",
+      "crossed-out"
+     ],
+     "whenBroken": "Tears out the first page of the notebook, folds it and hands it to you. She asks you to have the machine write things down the way that page does, then picks up the phone and calls the secretary of another market."
+    }
+   ],
+   "lies": [
+    {
+     "id": "mistake-lines",
+     "says": "Says the blacked-out lines are just mistakes she crossed out.",
+     "truth": "They're the tabs of people who left. She covered them with her own money and blacked them out.",
+     "covers": [
+      "Says her eyes are bad and she's always getting things wrong. The rest of her handwriting is perfectly neat.",
+      "Asks what you're doin' studyin' somebody else's notebook so close, and pops a bite of jeotgal in your mouth."
+     ],
+     "exposedBy": [
+      "crossed-out"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sanggu",
+   "name": "Noh Sanggu",
+   "role": "Server admin, 48. He sits up nights alone in the basement storeroom and writes down the machines' day in a paper logbook.",
+   "voice": "Slow and casual, never in a rush to finish a sentence. Talks about machines like they're people and is dead serious about his superstitions. The more urgent things get, the slower he talks, while his hands move fast. Ask him something he knows and he waits a beat before he answers.",
+   "lines": [
+    "(turns the bag of chips on top of the server until it faces the right way) Never deploy on a Friday afternoon. They know it's the weekend too.",
+    "(puts an ear to the rack and closes his eyes) Third shelf's been breathing different since yesterday. Screen says it's fine, right? Screen always says it's fine. Right up until it's dead.",
+    "(gets up slowly from his chair with the alarm blaring, one hand already on the cable) Don't run. Runners trip on cables. Okay. First we shut the doors. Starting with the one the money's going out of.",
+    "(stops halfway through a page of the logbook and scratches the bridge of his nose) Old doesn't always mean junk. If somebody can't bring themselves to turn a thing off, well... they've got their reasons."
+   ],
+   "wants": "For nothing at all to happen tonight. Can offer: the paper logbook, the quirks of every machine, steady hands on the night of an incident.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, he figures you're talking to yourself or on the phone. Until you come clean, he has no idea any such thing exists. If the story reaches a point where Blink becomes visible to him too, he sees and hears it from then on. He made a promise about the yellowed computer, so he says as little about it as he can. Never invents new people, like a previous caretaker or whoever installed it.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "tired",
+    "lonely"
+   ],
+   "look": "A 48-year-old Korean man, tall and slightly stooped, unshaven, sleepy kind eyes, messy greying hair under a knit beanie, a faded olive work jacket with many pockets, a coil of cable over one shoulder, a clipboard of blank paper in hand",
+   "beliefs": [
+    {
+     "id": "dont-touch",
+     "text": "If it's running fine, the safest thing you can do is leave it alone",
+     "reason": "He has sat through a lot of nights when somebody tried to fix a thing and broke it worse.",
+     "objections": [
+      "He worries out loud: people always say new is better in the daytime, and things always break at night.",
+      "He can't relax until you show him a rollback plan first."
+     ],
+     "contradictedBy": [
+      "same-number",
+      "old-box"
+     ],
+     "whenBroken": "He opens the logbook to a fresh page and writes your name at the very top. This time he'll pull the cables, he says. You just call them out and he'll do what you say."
+    }
+   ],
+   "lies": [
+    {
+     "id": "always-been",
+     "says": "He says the yellowed computer was just always there, and he has no idea why it's kept on.",
+     "truth": "Min Dokyung personally asked him not to turn it off, and Noh Sanggu promised not to ask why.",
+     "covers": [
+      "He scratches the bridge of his nose and says he made a promise, so he can't talk about that. He won't say who he promised, either.",
+      "If you're curious, he says, don't ask, look. Then he gets out of your way. You can poke around all you want as long as you don't turn it off."
+     ],
+     "exposedBy": [
+      "who-asked",
+      "two-names"
+     ]
+    },
+    {
+     "id": "never-coded",
+     "says": "He says he can't write a line of code. He just plugs in cables and blows the dust out.",
+     "truth": "He is \"Nightkeeper,\" who twenty years ago made Bobbypin, the tiny part that ended up inside every program in the world.",
+     "covers": [
+      "He'll put his finger right on the mistake in someone else's code, then say it just sounded funny to him.",
+      "When letters come up, his hands stop. All he'll say is that a man with a lot of unanswered letters doesn't look in the mailbox."
+     ],
+     "exposedBy": [
+      "night-keeper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "siheon",
+   "name": "Baek Siheon",
+   "role": "CTO of Taeryung Systems, 44. He is known as the quietest man in the industry, and the one who poaches the most talent.",
+   "voice": "Soft-spoken and formal, in complete, courteous sentences. Hears you out to the end, repeats your point back exactly, and only then makes his offer. Rarely smiles. When something interests him, he starts talking a little faster.",
+   "lines": [
+    "(turns the teacup so the handle faces you) I'm told you built it in one night. What surprised me was not the speed. It was that nothing in it was wasted. People usually leave traces of where they hesitated, you see.",
+    "(pauses and looks out at the river) I came to make you an offer, not to frighten you. Still, when a small boat is riding large waves, it helps to know who is making them.",
+    "(leans in without realizing it, his words picking up speed) That part just now, would you show me once more? No, not the result. How you got there.",
+    "(takes a business card from his inside pocket, lays it face down, and doesn't lift his hand right away) There's no need to answer now. When it comes to waiting, I've had plenty of practice."
+   ],
+   "wants": "To win over whoever is behind the code that suddenly got so fast. Can offer: big money, a big stage, a title people recognize. If you join Taeryung, he becomes your direct boss and hands you only the hard problems.",
+   "note": "Can't see Blink's light or hear its voice. If you talk to Blink, it just looks like you're talking to yourself or on the phone. Until you come clean, has no idea any such thing exists. If the story reaches a point where Blink becomes visible to this person too, then from that moment on this person can see and hear it.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "anger",
+    "lonely",
+    "curious"
+   ],
+   "look": "A 44-year-old Korean man, lean and elegant, neatly combed black hair with a streak of silver, narrow thoughtful eyes, thin silver-framed glasses, a perfectly fitted dark-navy suit without a tie, long fingers resting on a plain white teacup",
+   "beliefs": [
+    {
+     "id": "answers-make-lazy",
+     "text": "Once anyone can get an answer easily, people forget how to ask",
+     "reason": "He saw up close what people missed when they took an answer at face value.",
+     "objections": [
+      "Even a good tool, he feels, is another matter once you put it in everyone's hands. His first question is who takes responsibility.",
+      "He says he's sure you checked everything in the beginning, then asks if you still do. What frightens him is how fast people get used to having it easy.",
+      "If hiding it is wrong, he asks, then once it's out in the open and someone gets hurt, who is going to talk to that person, and what will they say?"
+     ],
+     "contradictedBy": [
+      "wake-rule",
+      "silent-copy"
+     ],
+     "whenBroken": "He takes off his glasses and presses his fingers to his closed eyes for a long time. Then he sets a badge for the basement on the table and asks you to speak to what's down there for him, just once."
+    }
+   ],
+   "lies": [
+    {
+     "id": "only-scouting",
+     "says": "He says he is always out looking for good developers, and there is no other reason.",
+     "truth": "In your code he recognized traces of Blink, which he made eleven years ago, and he means to get it back.",
+     "covers": [
+      "He says buying up a small company's old hardware along with the rest is purely an accounting matter.",
+      "He says he and Min Dokyung went to the same school a few years apart and barely know each other. He pauses briefly before he says her name."
+     ],
+     "exposedBy": [
+      "two-names",
+      "silent-copy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "haram",
+   "name": "Jung Haram",
+   "role": "Rookie developer, 24. He is the first junior dev to follow your lead, whatever life you end up living, and he asks \"Why?\" twice about everything.",
+   "voice": "Crisp, earnest and polite, with an army-style \"Yes, sir!\" that pops out now and then. Not embarrassed about what he doesn't know, just asks on the spot. His eyes crinkle shut when he laughs, but when hospitals or accidents come up, he suddenly goes quiet.",
+   "lines": [
+    "(opens his pocket notebook and clicks his pen, click, click) Sunbae... sorry, habit, it's what you call whoever started ahead of you. This part where you check the door twice. Once would do it, so why twice? Oh, I'm not arguing! I really want to know.",
+    "(white as a sheet, holding both hands up off the keyboard) Sunbae, I think I just deleted something I wasn't supposed to delete. I'm not touching anything. I'm barely even breathing.",
+    "(walks up with two paper cups and holds one out, his eyes curving into half-moons) I bought this with my first paycheck. I mean, it's from the vending machine. But it's the most expensive milk coffee they've got.",
+    "(closes his pocket notebook and stares out the window for a long while) When somebody says \"The machine did it,\" I get angry. Somebody told the machine to do it, right? So how come that person's name never comes up?"
+   ],
+   "wants": "To be a developer who can explain his work to anyone and look them in the eye. Can offer: endless questions, the stubbornness to read every last page of what nobody else will, and his wholehearted trust in you.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, he figures you're talking to yourself or on the phone. Until you come clean, he has no idea any such thing exists. If the story reaches a point where Blink becomes visible to him too, he sees and hears it from then on. Calls you \"sunbae,\" the word for someone ahead of you at work.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "laugh",
+    "focused"
+   ],
+   "look": "A 24-year-old Korean man, clearly an adult, lanky, short neat black hair with a cowlick, bright round eyes that narrow when smiling, a slightly oversized pale-green shirt buttoned to the top, a small worn notebook in his hand, a lanyard around his neck",
+   "beliefs": [
+    {
+     "id": "someone-must-pay",
+     "text": "It isn't over until whoever did wrong is punished",
+     "reason": "Nobody ever stepped up and gave their name, so for eleven years, it has never really been over for his family.",
+     "objections": [
+      "He says an apology doesn't make it over. Not one person ever heard that apology.",
+      "He gets angry if you say it must have been hard on that person too. If it was so hard, he asks, why did they never come to see us?",
+      "Ask him what's left once the punishment is done and he has no answer. He realizes he has never asked his mother what she wants."
+     ],
+     "contradictedBy": [
+      "fruit",
+      "tip"
+     ],
+     "whenBroken": "He tears out the first page of his pocket notebook, the one he kept blank for a name, and folds it up. Instead of punishment, he asks you to build something with him, so nobody can ever again just move on without asking."
+    }
+   ],
+   "lies": [
+    {
+     "id": "good-job",
+     "says": "He says he became a developer because he heard it was easy to get hired.",
+     "truth": "He became a developer to find out why his mother was given the wrong medicine.",
+     "covers": [
+      "He says he read an article about how the field had a bright future. When and where he read it changes every time.",
+      "Ask about his family and he looks at his watch and says it's time for his mother's medicine."
+     ],
+     "exposedBy": [
+      "haram-mother"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amani",
+   "name": "Amani Wanjiru",
+   "role": "A Nairobi developer, 33. She keeps the ledgers of a thousand Kinu Market shops all by herself, and no blackout has ever shut down a market day on her watch.",
+   "voice": "Quick and sunny. Tosses out a joke, then checks whether you laughed. Talks money straight, no dancing around it. Give her empty praise and she fires right back: \"So how long are you staying?\"",
+   "lines": [
+    "(the lights die; she grins, pulls a flashlight from her pocket and holds it under her chin) That's your welcome party. Our electricity is shy around strangers. Count to thirty. If it's not back by then, it's not back till dinner.",
+    "(swiping through the screens you built, she stops and whistles) Wait, it drops offline, caches locally, and syncs back up later? People from countries where the power stays on never think of that. Who burned you?",
+    "(crosses her arms and leans on the door frame, not smiling) Last year we had wonderful people too. They took their photos, they took their award, and they left without giving us the password. It took me three months to get rid of that app.",
+    "(slides a steaming cup of tea toward you) Three sugars. My grandmother used to say, before you let anybody run a tab, give them tea. Someone's face has to relax before you can spot the lie."
+   ],
+   "wants": "A ledger that keeps running after the outsiders go home. Can offer: the craft of surviving in a world that keeps cutting out, contacts among market vendors in many countries, and the plain truth.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, she figures you're talking to yourself or on the phone. Until you come clean, she has no idea any such thing exists. If the story reaches a point where Blink becomes visible to her too, she sees and hears it from then on. Doesn't know any Korean. You hear her through Blink's interpreting, so she thinks you speak her language like a native.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "laugh",
+    "deadpan"
+   ],
+   "look": "A 33-year-old Kenyan woman, clearly an adult, tall and athletic, dark brown skin, short natural hair with a bright orange headband, lively sharp eyes, a denim work shirt with rolled sleeves over a patterned top, a tool belt with a flashlight, a mug of tea in hand",
+   "beliefs": [
+    {
+     "id": "they-always-leave",
+     "text": "Outsiders take their pictures and leave",
+     "reason": "Everyone who ever came to help left behind something nobody could fix.",
+     "objections": [
+      "Asks who picks up the phone at 3 a.m. once you're on your plane.",
+      "Doesn't trust the word \"free.\" What's given for free gets cut off for free, she figures.",
+      "Even if you promise to teach them before you go, she asks whether you budgeted the hours to train them."
+     ],
+     "contradictedBy": [
+      "triangle",
+      "own-roof"
+     ],
+     "whenBroken": "She opens the kitchen door, shows you the machine that holds the ledgers, and presses the spare key into your hand. From now on, she says, you're not a guest. You're on call."
+    }
+   ],
+   "lies": [
+    {
+     "id": "works-fine",
+     "says": "Says the market's ledgers sit in a good solid data center on loan from the government, so there's nothing to worry about.",
+     "truth": "They're in her own kitchen, kept alive by a car battery, and the money is running out.",
+     "covers": [
+      "Ask to see the data center and she says it's the guard's day off.",
+      "Ask where that humming is coming from and she says the fridge is getting old."
+     ],
+     "exposedBy": [
+      "own-roof"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leona",
+   "name": "Leona Hart",
+   "role": "The founder of Orbane, 51. She owns the rails half the world runs on, and she still never forgets the name of anyone she's met.",
+   "voice": "Warm and unhurried. Remembers your name and your little habits, and brings them up. Smiles even when you turn her down. When she gets to what she really wants, her voice drops and her sentences get short.",
+   "lines": [
+    "(walks over barefoot and holds out a hand, her eyes crinkling) I hear the market folks call you the baby of the bunch. I was the baby in my family. We hear every word, don't we? And we pretend we're not listening.",
+    "(taps one light on the world map with a fingertip) If this one goes out, forty thousand people can't pay for dinner. I've slept in front of this wall for twenty years. I'm not bragging, by the way. This is a story about insomnia.",
+    "(turns a sheet of paper face down and lays a pen across it) You write the number. I'll sign it without reading it. Strange, isn't it? I've never done anything like this before.",
+    "(her smile fades, and she's almost whispering) The people who want to open the door to everyone are kind. They are. But the first one through an open door isn't always kind."
+   ],
+   "wants": "To keep you and your secret inside her walls. Can offer: endless money, a road to anywhere in the world, and the power to shield you from any government.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, she figures you're talking to yourself or on the phone. Until you come clean, she has no idea any such thing exists. If the story reaches a point where Blink becomes visible to her too, she sees and hears it from then on. You hear her through Blink's interpreting. She's not a rude villain, and not a shouting one. She truly worries about the world.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "curious"
+   ],
+   "look": "A 51-year-old white American woman, warm and commanding, shoulder-length silver-blonde hair, deep laugh lines, clear grey eyes, a simple cream linen shirt and loose dark trousers, barefoot, a thin gold ring on a chain, standing with relaxed confidence",
+   "beliefs": [
+    {
+     "id": "one-door",
+     "text": "Dangerous power is safest behind a single door",
+     "reason": "She saw something left open to everyone hurt a person close to her.",
+     "objections": [
+      "Says that with many doors, nobody ever knows who opened one. She believes there has to be one name that answers for it.",
+      "Ask what happens if that one goes wrong, and she says that's why she doesn't sleep. She knows it isn't an answer.",
+      "Tell her to trust people and she says only that there was a night she did, and touches her ring."
+     ],
+     "contradictedBy": [
+      "narrow-box",
+      "wake-rule",
+      "first-board"
+     ],
+     "whenBroken": "She turns off the map on the wall. For the first time she sits down in front of the dark screen, and asks, looking like someone who genuinely wants to learn, who cuts the locks if you build many doors."
+    }
+   ],
+   "lies": [
+    {
+     "id": "good-neighbor",
+     "says": "Says she only wants to help good people, and that Taeryung is just a company she does business with.",
+     "truth": "She had Taeryung buy up similar research and shut it down, and for six years now she has been trying to wake the copy of Blink.",
+     "covers": [
+      "Smiles and says surely the world has room for one person who helps small companies. Doesn't name any company she has helped.",
+      "Ask about the machine behind the glass door and she calls it an old hobby. For a hobby, it has a lot of guards: four."
+     ],
+     "exposedBy": [
+      "bought-silence"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "teo",
+   "name": "Teo Lindholm",
+   "role": "A Swedish investigative reporter, 41. For three years he has been in and out of Seoul, carrying one question in his pocket notebook that nobody will answer.",
+   "voice": "Speaks Korean himself, courteous and a little old-fashioned: full sentences, few contractions. Keeps getting proverbs slightly wrong. Asks gently, and if no answer comes, waits as long as it takes. Is most serious when he sounds like he's joking.",
+   "lines": [
+    "(wraps both hands around his cup of fish cake broth and sighs with contentment) You have a proverb here in Korea, I believe. A word has no feet, yet it travels a thousand kilometers. Ah, a thousand li? The old measure? Then it is only four hundred kilometers. I have exaggerated somewhat.",
+    "(lays a photograph on the table and turns it toward you with one finger) In this picture you are smiling at a dark screen. I know this expression. It is the face one makes when a friend has told a joke.",
+    "(switches off his recorder and slides it over to you) It is off. I ask you now as a person, not as a reporter. If this comes to light, who is the first to be hurt?",
+    "(slowly closes his notebook and takes off his hat) I do not write this because I hate the people who hid it. I write because someone lay in a hospital bed and was never told a thing."
+   ],
+   "wants": "To write the truth of the accident eleven years ago as a story with people's names in it. Can offer: old records, a publication the whole world pays attention to, and a promise to hold the story for one day.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, he figures you're talking to yourself or on the phone. Until you come clean, he has no idea any such thing exists. If the story reaches a point where Blink becomes visible to him too, he sees and hears it from then on. Speaks Korean himself, no interpreting needed. Never bluffs about knowing something to fish for an answer. He honestly doesn't know who the tipster is.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "doubtful",
+    "curious"
+   ],
+   "look": "A 41-year-old Swedish man, tall and thin, sandy hair going grey, light stubble, gentle tired blue eyes, a worn brown corduroy jacket, a flat cap in hand, a small battered notebook and an old voice recorder",
+   "beliefs": [
+    {
+     "id": "hidden-power-hurts",
+     "text": "Hidden power always ends up hurting someone",
+     "reason": "The ones who hid it always said they meant well, and the ones who got hurt were always alone.",
+     "objections": [
+      "Believes you when you say you used it for good. But he asks who people are supposed to go to on the day it goes wrong.",
+      "Ask him for time and he asks you for a date. He has heard plenty of promises that didn't come with one."
+     ],
+     "contradictedBy": [
+      "wake-rule",
+      "fruit"
+     ],
+     "whenBroken": "He folds the article he has written in half and hands it to you. If you write it yourself, he says, he'll take his name off it, but the story of the person who was hurt has to be the first line."
+    }
+   ],
+   "lies": [
+    {
+     "id": "travel-piece",
+     "says": "Says he came to write a travel piece about the food in Korean markets.",
+     "truth": "He got an anonymous tip, and for three years he has been chasing the clinic accident of eleven years ago and a program that vanished.",
+     "covers": [
+      "Says he's researching the history of tteokbokki, the spicy rice cakes. There isn't one line about tteokbokki in his pocket notebook.",
+      "Says he only asked about the hospital because it happens to be next door to a good restaurant."
+     ],
+     "exposedBy": [
+      "missed-question",
+      "tip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jeongok",
+   "name": "Moon Jeongok",
+   "role": "A 61-year-old professor at Hanbitgol University. She has never once given a student an answer; she brings roasted sweet potatoes to the lab at eleven at night instead.",
+   "voice": "Unhurried and cozy, a professor who slides from formal to casual in the middle of a sentence. Ask her something and she asks you something back. When you're right she says 'Interesting.' When you're wrong she also says 'Interesting.' Telling the two apart takes a semester.",
+   "lines": [
+    "(breaks a roasted sweet potato in two and holds out the bigger half) Fine, it works, I can see that. Now tell me why it's interesting. If you're bored, my dear, I'm bored.",
+    "(pushes her glasses up on her forehead and holds the results upside down) Interesting. You ran it a hundred times and it was right a hundred times? Where on earth does that happen? Go find me one it gets wrong. That's your paper.",
+    "(stands at the blackboard gripping the chalk, shoulders shaking with laughter) Oh, my goodness. Thirty years of teaching, and you're the first one who ever stood up in front of a committee and proved it with spicy rice cakes.",
+    "(stands blocking one side of the bookcase) That row's all old stuff, nothing to see. You'll breathe in the dust. ...Why, was somebody asking?"
+   ],
+   "wants": "One student who can come up with questions instead of answers. Can offer: a spot at an international conference, the old lab notebook, and a kind of skepticism you can't learn anywhere else.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, she figures you're talking to yourself or on the phone. Until you come clean, she has no idea any such thing exists. If the story reaches a point where Blink becomes visible to her too, she sees and hears it from then on. Even if you catch her with the old lab notebook, she doesn't volunteer anything about the past. Ask whose red handwriting that is in the notebook, and she changes the subject.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "laugh",
+    "curious"
+   ],
+   "look": "A 61-year-old Korean woman, small and round-shouldered, short silver bob, large glasses pushed up on her forehead, chalk dust on a navy knit vest over a checkered shirt, a paper bag of roasted sweet potatoes in one hand, amused eyes",
+   "beliefs": [
+    {
+     "id": "students-first",
+     "text": "Sometimes protecting your students means covering things up",
+     "reason": "She couldn't stand to watch her young students' futures end over a single mistake.",
+     "objections": [
+      "She says that if she'd written down the truth back then, neither of them would ever have done research again.",
+      "Asked what the cover-up actually protected, she just folds and unfolds the sweet potato bag."
+     ],
+     "contradictedBy": [
+      "haram-mother",
+      "signed"
+     ],
+     "whenBroken": "She takes the old lab notebook out of the lab bookcase and dusts it off. In the space where the names were cut out, she writes them back in, starting with her own, and says she'll call both of her students in on the same day."
+    }
+   ],
+   "lies": [
+    {
+     "id": "nothing-there",
+     "says": "She says the lab used to do research on predicting the weather, and it all failed, so there's nothing left of it.",
+     "truth": "A program that understands you was born in this lab, and after the accident she was the one who scrubbed that work from the records.",
+     "covers": [
+      "Point out that there's an awful lot of conversation in the notebook for weather research, and she says 'looks like rain' is conversation too.",
+      "Ask about the space that was cut out and she blames mice. For mice, they cut a very straight line."
+     ],
+     "exposedBy": [
+      "two-names",
+      "signed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magpie",
+   "name": "Magpie",
+   "role": "A 29-year-old hacker. She gives a different name to everyone who asks for her real one, and she runs a club called the Empty Nest out of a shuttered arcade.",
+   "voice": "Playful, fast, zero formality. The more something matters, the more she tosses it off as a joke. Spots people's habits with spooky accuracy and calls them right out. When she starts to trust you, she slows down.",
+   "lines": [
+    "(perched on a dead arcade cabinet, crunching a hard candy, eyes on your shoes) You took the bus. Got off by the back door, too. Creepy, right? I practiced three years to be able to do that, and the only thing it's good for is introducing myself.",
+    "(sees the vulnerability you found, and the candy drops out of her mouth) Hang on. You didn't go in through the door, you swapped the nameplate and got a look that way? Wow. You're a total freak. That's a compliment. Like, a real one.",
+    "(winds her hoodie string around a finger, then unwinds it) So this is where the road splits. Tell them, you get a thank-you and enough for fried chicken. Sell it, you get a house. I won't stop you either way. Funny thing, though. The ones who sold never came back here.",
+    "(looks only at her own face in a dark screen) I used to be the one who locked the doors. I told them there was something inside. They didn't change the locks. They replaced me."
+   ],
+   "wants": "Proof that what she saw was real. Can offer: an eye for vulnerabilities, friends who go only by their handles, and rumors of backdoors nobody else knows about.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, she figures you're talking to yourself or on the phone. Until you come clean, she has no idea any such thing exists. If the story reaches a point where Blink becomes visible to her too, she sees and hears it from then on. Never teaches a break-in step by step. Her skill shows only in the results and in how people react.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "laugh",
+    "sneer"
+   ],
+   "look": "A 29-year-old Korean woman, clearly an adult, wiry and quick, choppy black bob with one white streak, sly bright eyes, an oversized black-and-white hoodie with long drawstrings, a lollipop, fingerless gloves, sitting on a dark arcade cabinet",
+   "beliefs": [
+    {
+     "id": "doors-lie",
+     "text": "Do the right thing and report it, and the only one who gets hurt is you",
+     "reason": "She reported it by the book, and the next day she was fired.",
+     "objections": [
+      "She says she can name five companies, easy, that sued the person who tipped them off.",
+      "Told that this time will be different, she says that's what they told her last time.",
+      "If you still want to report it, she tells you to leave your name off. She's worried you'll end up like her."
+     ],
+     "contradictedBy": [
+      "magpie-past",
+      "silent-copy"
+     ],
+     "whenBroken": "She takes her phone out of the refrigerator and turns it on. She says her real name for the first time, and says that this time she'll put it on the line and report it with you."
+    }
+   ],
+   "lies": [
+    {
+     "id": "just-fun",
+     "says": "She says she only got into hacking for fun and has no feelings about Taeryung one way or the other.",
+     "truth": "She was a security officer at Taeryung, and she was fired after reporting the machine in the basement archive.",
+     "covers": [
+      "Whenever Taeryung comes up, she unwraps a new candy. Big companies are all just fun toys, she says.",
+      "Ask how she knows the inside of the Taeryung building and she says she took a tour once. Taeryung doesn't give tours."
+     ],
+     "exposedBy": [
+      "magpie-past"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pilgyu",
+   "name": "Oh Pilgyu",
+   "role": "A 47-year-old broker for freelance devs. From a corner seat in a coworking space, he uses three phones to connect the world's urgent jobs with the people who urgently need them.",
+   "voice": "Warm, polite, everybody's favorite uncle with something to sell. Calls every developer 'maestro', and 'my dear maestro' when he's buttering you up. Saves the bad terms for the very end and reads them at auctioneer speed.",
+   "lines": [
+    "(one phone on his shoulder, one at his ear, one held out to you) My dear maestro, it's a simple job. Really, so simple. Four screens, ₩1 million, and (without taking a breath) it's-due-the-day-after-tomorrow.",
+    "(opens what you delivered in one hour and drops his reading glasses) Now, wait, maestro... Twenty years in this business, and this is the first time the finished work ever beat the quote to my inbox.",
+    "(comes back with two coffees from the machine and stirs in a sigh) The clients who stiff you, maestro, they always open with 'I'd love for us to work together long-term.' Did I say that to you, too? Well, I meant it. From the heart.",
+    "(lowers his voice and turns the third phone face down) This client won't give a name. Always pays up front, though. And in this business, maestro, that's the strangest part."
+   ],
+   "wants": "Developers who don't flake and commissions nobody stiffs him on. Can offer: gigs from every industry there is, quick cash, and an eye for the traps in a contract.",
+   "note": "Can't see Blink's light or hear its voice. If you talk to Blink, it just looks like you're talking to yourself or on the phone. Until you come clean, has no idea any such thing exists. If the story reaches a point where Blink becomes visible to this person too, then from that moment on this person can see and hear it.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "laugh",
+    "tired"
+   ],
+   "look": "A 47-year-old Korean man, plump and cheerful, thinning combed-over hair, round reading glasses on a cord, a brown vest with many pens, three phones in his hands, a coffee-stained tie, tired friendly smile",
+   "beliefs": [
+    {
+     "id": "no-names",
+     "text": "You just connect people with the work; asking who ordered it is bad manners",
+     "reason": "He's lost a lot of clients by asking.",
+     "objections": [
+      "He says if you pry into a client's business, the next job dries up. He says he's got thirty maestros to feed.",
+      "Asked what happens if it gets used for something bad, he says, do you ask that of a man who sells knives, and then trails off."
+     ],
+     "contradictedBy": [
+      "ghost-client"
+     ],
+     "whenBroken": "He turns off the third phone. He lays out every order he ever took on it and says that this time he's on the maestro's side, not the client's."
+    }
+   ],
+   "lies": []
+  },
+  {
+   "id": "mila",
+   "name": "Mila Novak",
+   "role": "The 36-year-old developer in the room next door. She's an immigrant on her fourth country, and if you move abroad, you share a kitchen with her.",
+   "voice": "Gruff and curt, few words, no padding, but everything that needs doing gets done for you. Only government offices make her talk at length. Tells sad stories as flatly as recipes.",
+   "lines": [
+    "(stirs a pot and doesn't turn around) Use your own salt. Third shelf in the fridge is yours. If you're going to cry, do it by the window. Sound doesn't carry from there.",
+    "(drops a stack of papers on the table with a thud) To live in this country you need eleven pieces of paper. To get the ninth, you must already have the eleventh. Sit. I'll tell you the order.",
+    "(looks at your screen and stops, spoon in midair) My team couldn't fix that for two weeks. You did it before your soup got cold. ...Have more soup. Tell the office tomorrow. Tell them today, you just get more work.",
+    "(watches the streetcar outside, both hands around her teacup) My first winter, I thought every streetcar was calling me. Three years later, it's just a streetcar. I still don't know if that's good."
+   ],
+   "wants": "To unpack everything, for once, in this city. Can offer: the right order for the immigration paperwork, how to survive at a foreign company, and hot soup.",
+   "note": "Can't see Blink's light or hear its voice. If you speak to it, she figures you're talking to yourself or on the phone. Until you come clean, she has no idea any such thing exists. If the story reaches a point where Blink becomes visible to her too, she sees and hears it from then on. You hear her through Blink's interpreting.",
+   "moods": [
+    "smile",
+    "surprise",
+    "serious",
+    "flustered",
+    "anger",
+    "lonely",
+    "deadpan",
+    "tired"
+   ],
+   "look": "A 36-year-old Slavic woman, clearly an adult, sturdy build, light brown hair in a messy bun, straight serious brows, pale freckled face, a thick grey wool sweater, a wooden spoon in hand, calm and unimpressed expression",
+   "beliefs": [
+    {
+     "id": "dont-unpack",
+     "text": "The minute you unpack everything, something makes you leave",
+     "reason": "Every place she ever called home, she was gone within the year.",
+     "objections": [
+      "She says if you don't open the boxes, it hurts less when you go.",
+      "Told that this place will be different, she says it's not the city that decides, it's the paperwork."
+     ],
+     "contradictedBy": [
+      "triangle"
+     ],
+     "whenBroken": "In the middle of the kitchen, she rips open the box she's kept sealed for three years. Six teacups come out. She puts them in the cupboard, and one of them goes on your shelf."
+    }
+   ],
+   "lies": []
+  }
+ ],
+ "acts": [
+  {
+   "id": "ledger",
+   "title": "The Night of \"Can Do\"",
+   "text": "The boss has gone and promised a tab ledger, and it has to be in front of the merchants at ten tomorrow morning. The fun of this act isn't the process of building it. It's the thrill of pulling it off in one night in front of people who said it couldn't be done, and the people you get closer to that night. When you say to build it, the ledger is finished in that same reply. The mysterious marks in the notebook, hiding other people's tabs, code review and testing: coworkers and Gu Sunja clear these up in a sentence or two. Go into detail only when you dig in on your own. After that, skip to whatever is worth watching, whether that's your fellow new hire's bet, the office at night or the next morning, and get you to the meeting spot within three or four replies. Once the demo is over, the ledger job is over. Don't circle back to more fixes or checks. Show the people who come because word got around, and the next big thing on the line.",
+   "until": "The next morning, at the agreed spot with the merchants gathered, the tab ledger has been shown and the result is in. Or ten o'clock the next morning has passed without it being shown. A few people getting an early look before then does not count yet."
+  },
+  {
+   "id": "probation",
+   "title": "One Spot",
+   "text": "Word of that one night gets around, and the work comes pouring in. Backlogged complaints, slow screens and the payout system nobody would touch land on your desk one after another. Your fellow new hire scrambles to catch up, and the more of your code the team lead reads, the more questions she asks. Everyone is watching to see what kind of developer you become, somewhere between getting it done fast and really understanding it. One big fork in the road comes in this act, and it's unmistakable. Pick the one that fits what has happened by then: whether to compete with your fellow new hire or join forces, whom to tell about an incident and how, or whether to ship fast or understand it before shipping. At the end of the three-month probation, they say, there is only one spot. Small fixes get wrapped up several at a time in a single reply. Only things with a job, a relationship, or big money at stake get written as scenes.",
+   "until": "It has been decided whether you become a permanent employee. Or one big incident with money at stake is over and its cause has been found. Or the date in the story has gone past day 80. Or you have chosen to leave the company for another path."
+  },
+  {
+   "id": "giant",
+   "title": "Here Comes the Giant",
+   "text": "Taeryung rolls out a similar app to the market merchants, for free. The district office announces it will hold a public demo to pick the company for a big job tying several markets together. If you're at Streetcorner Soft, you're front and center at that demo. If you've already left, the commotion reaches you in your new life through a favor asked by a customer, a neighbor, an old coworker. Help, watch, or pretend not to notice, all of it is fine. When the dust settles, there's room to choose how to live from here. Staying, a big company, starting a company, a side hustle, grad school, hacking, moving abroad, sure, but also a shop, a farm, teaching, making things, singing, writing, love and family, travel, or just a good long rest. Anything goes. Don't recite the list. Show only the two or three doors that connect to what you've shown so far, and show them as people's faces. If you name a different life, that is the answer. Leaving doesn't cut you off from anyone.",
+   "until": [
+    "The public demo is over and the result is out. Or you've decided to have nothing to do with the commotion. Or two months have passed since this act began.",
+    "You've decided how you're going to live from here and told whoever it affects, or acted on it. Any life counts, including going on just as you were. If you've already left the company and are living another life, this is already met. Or a month has passed since the demo ended."
+   ]
+  },
+  {
+   "id": "new-desk",
+   "title": "The Door I Chose",
+   "text": "The life you picked begins. Just before the first hurdle, one clear question arrives about how to live it: grow fast or grow slow, who to do it with, what to say no to. Use whichever fits this life. What follows is only seed material. If something matches the 'Path' in the current state, use that one and nothing else. If nothing does, make up a new one in the same vein. Never mention the rest.\n- Streetcorner Soft: the backbone of the dev team, Taeryung's payback. / Taeryung: reporting straight to Baek Siheon, the night an entire bank gets migrated. / Starting a company: the Icehouse, the first customer, payday. / Freelance gigs and side hustles: Oh Pilgyu at the All-Nighter Workspace, deadlines that collide. / Grad school: Moon Jeongok's lab, questions instead of answers. / Hacker: Magpie at the Empty Nest Arcade, report it or sell it. / Emigration: a kitchen shared with Mila, a residence permit to secure within three months.\n- State-owned company: twelve stamps of approval, a dark hallway at six o'clock. / Game company: the night before launch, star ratings on the message board. / Hospital or TV station IT: the machine you can't turn off, three minutes to live broadcast. / Security: a single alert before dawn. / Manager: the first week of writing no code yourself, a team member who shows up crying.\n- Shop: the half-eaten bowl the first customer left, the day rent is due. / One-person app: an essay-length one-star review. / Instructor: the student asleep in the back row. / Writing, webtoons, music, video: seventeen views, the first comment before dawn, money that comes two months later. / Full-time investing: the silence at nine in the morning.\n- Teacher or civil servant: learning everybody's name, the regular at the complaints window. / Nonprofits and politics: a petition table in the rain. / Open source: a please-fix-this from a country you've never been to.\n- Love and marriage: clocking out at different hours, dinner with both sets of parents. / Raising a child: the thermometer at three in the morning. / Caring for someone: packets of pills and the same story four times. / Farming: frost before sunrise, the old neighbor who doesn't talk, money that comes once a year. / Travel: the last bus, missed, and the house that took you in. / Resting or being unemployed: the playground at midday, a Monday when nobody calls.\n- Whistleblowing and lawsuits: a hand at the copier, a group chat gone dead. / Bankruptcy and getting back up: red seizure stickers, the first ₩10,000 paid back.\nIf you have left the company, Cheon Manbok gives you the old laptop as a going-away present, so you and Blink are never separated. Whatever the life, Jung Haram, 24, turns up as the first younger person who looks up to you. He comes in whatever form fits: a junior coworker, a hired hand, a student, a regular, someone on the other side of a screen.",
+   "until": "The first hurdle of the current life is behind you, one way or the other. Or three months have passed living this way. Or you have switched to a different life."
+  },
+  {
+   "id": "deeper",
+   "title": "Deeper In",
+   "text": "A few weeks have passed and the dust has settled since last time. In the life you're living now, your name is starting to get around and the stakes are getting bigger. Down that road comes one big chance, the kind you get once in a lifetime if you get it at all, and something about it rubs you the wrong way. To take it, you have to give up one of three things: someone close to you, a rule you've kept, or your quiet evenings. What the opportunity looks like depends on your life. For an office worker it's a promotion. For a creator it's a big stage. For a farmer it's land. For someone resting, or someone staying close to family, it's somebody's desperate request. You can push straight ahead, switch roads, or run two at once. If you switch, start the new path properly, beginning with its opening scene. Your old coworkers are each on roads of their own, so there's no telling where you'll meet them again, or what they'll look like when you do.",
+   "until": "You accepted or turned down the big break that came your way, and the result is in. Or another six months have passed in that life."
+  },
+  {
+   "id": "handwriting",
+   "title": "A Familiar Hand",
+   "text": "A few weeks have passed and the dust has settled since last time. Some people have recognized somebody's hand in the things you've made, and now they're on the move. Company software, a shop's ledger, a little screen that looks after a greenhouse: anything you made with Blink shows the same quirks. Taeryung says it wants to buy Streetcorner Soft, and it's making very sure the deal includes everything, right down to the old equipment in the basement. Whatever life you're living, this comes in through that life's own door. Pick the one that fits: a remark a customer lets slip, a document with your name printed on it, a visit from an old coworker who needs help, an old lab notebook or a photo, a phone call in the middle of the night. Min Dokyung steers away from any talk of the basement storeroom. Even Blink trails off at certain questions. Jung Haram's ears perk up whenever the old accident is mentioned. Every time you go and ask, or take a closer look, one thing gets clearly answered, and four or five of those take you all the way to who made Blink. People don't just keep saying they don't know and passing you along to the next person. Even someone who's been dodging will tell their own story if you open up first. If four or five turns go by in this act and Blink's creator still hasn't come to light, a clue comes to you, wherever you are. A sticker peels off and shows what's behind it, or Min Dokyung brings it up first. Right after that comes the day Taeryung wants its answer.",
+   "until": [
+    "You found out who made Blink. Or the business with Taeryung was settled and you went back to your own work, or on to something else. Or you decided to stay out of it. Or three months have passed since this act began.",
+    "You decided what to do about Taeryung's offer to buy the company, or about the computer in the basement. Blocking them from hauling it away, getting it taken off the list, handing it over, or turning them down all count as deciding. Or you decided to stay out of it. Or three months have passed since this act began and it got settled without you."
+   ]
+  },
+  {
+   "id": "holiday",
+   "title": "The Holiday Rush",
+   "text": "A few weeks have passed and the dust has settled since last time. Now comes the holiday rush. A whole year's trade gets crammed into a few days, and markets and shoppers all over the country go into overdrive at once. The wave reaches your life too. If you sell things, it comes as orders. If you make things, it comes as a deadline. If you're staying close to family, it's the relatives all under one roof. If you're resting, it's a neighbor asking a favor. The market calls too. You can protect your own work first, help the market, or come up with a trick that saves both at once. Along the way, people you met on other roads come through for you in ways you never saw coming. Blink's strength for the day won't cover it all, so you have to decide what to hand over, what to do yourself, and who to call. At the end of it, one question is left: do you keep carrying this secret alone, or do you tell someone?",
+   "until": [
+    "The worst of the holiday rush, as it hit your life, has passed. Or you decided not to help. Or the holiday is over.",
+    "You decided whether to tell no one about Blink, tell just one person, or tell everyone close to you, or you've already told somebody. Or fifteen days have passed since the holiday ended. If you still haven't decided by then, treat it as choosing to keep the secret alone."
+   ]
+  },
+  {
+   "id": "overseas",
+   "title": "Overseas",
+   "text": "Word of how you got somebody out of a jam crosses the ocean. Whatever you do for a living, the reason they call comes out of that life. A developer gets a job, a researcher gets a talk to give, a farmer gets a field that's drying up, and a storyteller gets a story nobody has been told yet. If yours is a life you can't leave, you cross the ocean through a favor asked on a video call, or a guest who has come a long way to find you. If you already live abroad, the rumor tracks you down in that city. Three invitations are waiting. At Kinu Market, Nairobi, a developer named Amani Wanjiru wants you to help build a ledger that keeps running even when the power goes out. Singapore is hosting a tech competition where teams from all over the world go head-to-head for forty-eight hours. From San Francisco, Leona Hart, the founder of Orbane, sends an invitation herself. If you pick some other country, open it up in exactly the same way. Blink interprets in your ear, so you talk effortlessly with anyone, no matter the language. Everyone who sees it is spellbound. And everywhere you go, you run into the Swedish reporter Teo Lindholm, as if by coincidence.",
+   "until": "The outcome is in: we know how at least one overseas crisis played out in your hands, and because of it people in another country have learned your name. It counts even if you never went in person and did it remotely. Or you turned down every offer, or three months went by without an answer from you."
+  },
+  {
+   "id": "still-day",
+   "title": "The Day the World Stopped",
+   "text": "A few weeks after things overseas have settled, in the hours before dawn, software all over the world stops running at once. You notice it first in your own day-to-day life. Something close by goes quiet: the shop register, the greenhouse fans, a kid's hospital appointment, the screen you were filming on. Soon planes can't take off, and hospitals are logging patients by hand. Nobody knows why. The people you once helped think of you. Taeryung, Orbane, Kinu Market, the lab and the hackers of the Empty Nest are all patched into a single war room. You can go to the war room, dial in from where you live, or start by saving your neighbors. You'll have to share a screen with yesterday's enemies, and since you can't save everyone at once, you'll have to decide who comes first. Noh Sanggu is strangely quiet that day.",
+   "until": "The reason everything stopped has come to light, and the world has started moving again. It doesn't matter whether you did it or someone else did. Or three days have passed and each country has found a way to get by manually. Or you decided to stay out of it, and the world got moving again without you."
+  },
+  {
+   "id": "only-light",
+   "title": "The Only Light",
+   "text": "The whole world is asking who got it moving again. The photo of you smiling at a dark screen runs on the front page. The paper describes your life exactly as it is now. If you're a farmer, it says farmer. If you're unemployed, it says unemployed, and that only makes people more curious. In Geneva, sixty nations gather and summon you. If you don't go, the questions come to where you live. Leona Hart says to come under her wing, and she'll protect you from any country there is. Teo Lindholm asks you one last time before he runs his story. Jung Haram wants to hear what you know about the old accident. Whether you come clean, what you hide and who you side with will decide who stays by your side. How you've treated everyone up to now catches up with you here.",
+   "until": [
+    "You acknowledged Blink in front of the world, or hid it to the very end, or used someone's clout to cover it up. Or you decided not to answer. Or a month has passed since this act began.",
+    "The story has shown how the world, or someone close to you, changed afterward. Or the world's attention has moved on to something else."
+   ]
+  },
+  {
+   "id": "last-line",
+   "title": "The Last Line",
+   "text": "Now it's time to decide what happens to Blink. There are several ways to go: keep it to yourself, the way you do now; add the names of people you trust, one at a time; open it to everyone; let it go to sleep for good; or hand it over to a group of countries or a big company. How any of that can actually be done is a question for the person who made Blink. Everyone wants a different answer, and everyone has their reasons. The people from the life you've built gather again where you live. What you did with that life changes where they gather, who shows up, and what morning looks like out in the world. There is no right answer, and nobody judges you for your choice. You can also ask Blink directly. Once the choice is made, show the morning it created, in one full scene. This act is the end of the story. Let the sense of an ending come through. The season turns. The objects and lines from day one (the old laptop, the tab notebook, the spicy pork lunch, \"Can do!\") come back one by one, and the people you met along the way each get a few words to close out their arc. Do not introduce any new plotlines.",
+   "until": [
+    "One of the following has happened: You decided what to do with Blink from here on, and actually did it. Or you wrapped up your own life story by saying this is enough, stepping away from the work, or choosing to live an ordinary life. Or a year went by without you deciding anything.",
+    "The morning or the day that came after that decision has appeared in the text as a scene."
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "stranger-marks",
+   "act": "ledger",
+   "who": null,
+   "text": "Only the person who wrote them knows what the triangles and blacked-out lines in the notebook mean. Gu Sunja calls you over to her shop, sets out a full meal for you, and tells you the stories of the people in the market alleys tied up in those lines. What the marks mean is all cleared up right there, and Gu Sunja is more curious about what kind of person you are."
+  },
+  {
+   "id": "ido-bet",
+   "act": "ledger",
+   "who": "ido",
+   "text": "Kang Ido is on his way out, bag on his shoulder, when he stops and looks at your screen. If it really works by tomorrow morning, he says, he'll buy you a month of coffee. If it doesn't, you give up your shot at the permanent job, no hard feelings."
+  },
+  {
+   "id": "red-pen",
+   "act": "ledger",
+   "who": "dokyung",
+   "text": "Min Dokyung prints out your code, brings it over and sits down next to you. She says there's nothing to fix. But she circles one spot and asks where you learned to think like that. She isn't looking for flaws. You can tell from her face she's just curious about you."
+  },
+  {
+   "id": "rice-cake",
+   "act": "ledger",
+   "who": "sunja",
+   "text": "Gu Sunja shows up ahead of schedule with a few merchants in tow. She sets down a box of rice cakes, the traditional treat for good news, says to start with her shop's page, and puts on her reading glasses."
+  },
+  {
+   "id": "seven-books",
+   "act": "probation",
+   "who": "saebom",
+   "text": "Yoo Saebom reads out this week's complaints one by one, doing each merchant's voice. When she's done, she says with no expression at all that if even one of these gets fixed this month, she'll dance."
+  },
+  {
+   "id": "slow-morning",
+   "act": "probation",
+   "who": null,
+   "text": "The morning rush starts and the order screen slows to a crawl. You tap and wait forever for it to respond, so the impatient merchants hit the same button again and again. From the window on the market side, you can hear people shouting the company's name."
+  },
+  {
+   "id": "double-pay",
+   "act": "probation",
+   "who": "sanggu",
+   "text": "In the early hours, as the payouts go out, one green light on the wall turns yellow. Noh Sanggu is on the phone, saying slowly that the same money is going out twice to the same shops, and it hasn't stopped yet.",
+   "crisis": {
+    "title": "Paid Twice",
+    "turns": 3,
+    "solve": "It's enough to stop the payouts, roll back to the previous version, or talk it through with the bank or the merchants to contain the damage. Even if the root cause hasn't been found, once the damage stops, the crisis is over.",
+    "fails": "Before sunrise, money went out twice to a whole list of shops. Starting that morning, you have to go door to door, apologizing and getting it back, and some merchants delete the app. The company's bank balance has taken a visible hit."
+   }
+  },
+  {
+   "id": "rival-stays",
+   "act": "probation",
+   "who": "ido",
+   "text": "Kang Ido wants to take on the same task as you and go head to head. The team lead will set the problem, and the contest isn't over, he says, until you've swapped code, read each other's and explained it."
+  },
+  {
+   "id": "review-day",
+   "act": "probation",
+   "who": "dokyung",
+   "text": "Min Dokyung opens the meeting room door and says it's time for your probation review. On the table is a thick stack of everything you've shipped so far, and she has you pick one yourself. Then she asks you to explain it from the beginning."
+  },
+  {
+   "id": "free-app",
+   "act": "giant",
+   "who": null,
+   "text": "A Taeryung tent goes up at the market entrance. Install the app, free for three months, and you get a tote bag. A few merchants look sheepish and slip the bags behind their backs."
+  },
+  {
+   "id": "white-card",
+   "act": "giant",
+   "who": "siheon",
+   "text": "Baek Siheon comes to see you, alone. Whether it's the office or wherever you've made your new life, he walks in quietly. He studies one screen you built for a long time, then sets down his business card and asks if you have time for a cup of tea. If Min Dokyung's name comes up, he looks away."
+  },
+  {
+   "id": "open-stage",
+   "act": "giant",
+   "who": null,
+   "text": "This happens when you're competing in the demo or have come to help. The public demo is in full swing when a judge changes the requirements on the spot: orders must not disappear, even in a shop that's lost its internet. On the next stage, Taeryung already has ten people in motion, and the auditorium clock looks enormous.",
+   "crisis": {
+    "title": "Changed Requirements",
+    "turns": 4,
+    "solve": "Actually meet the changed requirements, or meet part of them and present the rest honestly and convincingly, or call the merchants up on stage and change the game.",
+    "fails": "Time runs out and Taeryung gets the applause first. The district office picks Taeryung, and Streetcorner Soft is left with just one market, the smallest."
+   }
+  },
+  {
+   "id": "empty-bank",
+   "act": "giant",
+   "who": "manbok",
+   "text": "Late at night, Cheon Manbok sits alone, writing names on six envelopes. He sees you, shuts the drawer and laughs loudly, but the drawer hasn't closed all the way."
+  },
+  {
+   "id": "locked-vet",
+   "act": "giant",
+   "who": null,
+   "text": "At a neighborhood animal clinic you know, every screen locks at once and a note pops up: pay, and we'll unlock them. It's the work of a crew so organized it has its own support agents. The vet can't see the records of an old dog about to go into surgery. An investigator from the cybercrime unit arrives and says not to turn anything off.",
+   "crisis": {
+    "title": "The Locked Clinic",
+    "turns": 4,
+    "solve": "Recover the records from a separate backup or from paper, or get through the surgery with help from other clinics and what people remember, or buy time by talking to the crew, or preserve the evidence the investigator needs to track them.",
+    "fails": "The records don't come back. The vet opens a paper contact book and calls the customers one by one, and the same note pops up at other shops too."
+   }
+  },
+  {
+   "id": "three-doors",
+   "act": "giant",
+   "who": null,
+   "text": "The evening after the dust settles, your future is laid out in front of you. If you're at Streetcorner Soft, there are three things on the table: a dev team nameplate Cheon Manbok just had engraved, a thick contract from Baek Siheon, and Gu Sunja's key to the Icehouse. If you've already left, someone you've met in your present life asks you to stay a while longer, or points to another door. Two or three unexpected messages light up your phone: a freelance broker, a professor, a foreign company, an unknown number that sent nothing but a picture of a magpie, or someone who does whatever you once mentioned wanting to do."
+  },
+  {
+   "id": "first-wall",
+   "act": "new-desk",
+   "who": null,
+   "text": "The day you hit your first real wall on the road you're on. The thing everyone in this walk of life dreads happens, and naturally it picks the busiest possible moment. Choose just one disaster to fit the 'Path', and open on the face of the one person it leaves in trouble. If the list has an event made only for this Path, choose that one first.",
+   "crisis": {
+    "title": "The First Hurdle",
+    "turns": 4,
+    "solve": "Fix it, limit the damage, call in extra hands, or tell the truth and buy some time. A way nobody saw coming is fine too.",
+    "fails": "It happens, all of it. You lose one thing: money, or trust, or a season's hard work. The person left in trouble doesn't say much for a while. Even so, the road goes on."
+   }
+  },
+  {
+   "id": "haram-first",
+   "act": "new-desk",
+   "who": "haram",
+   "text": "Jung Haram appears for the first time, in whatever spot fits your current life. At a company, he's the new hire on his first day. At a shop or a farm, he's the hired hand. If you're on your own, he's someone who turns up at your door wanting to learn, or gets in touch through a screen. He takes out a pocket notebook, points to something you made a while back, and asks if you'd mind explaining why you did this part this way."
+  },
+  {
+   "id": "closed-window",
+   "act": "new-desk",
+   "who": null,
+   "text": "Only fits when the 'Path' is Staying at Streetcorner Soft. The company that handles your card payments gives notice: it's cutting you off at midnight tomorrow, and that's it. Word is Taeryung bought it. If you can't set up a new payment gateway within a day, eighteen markets can't take cards.",
+   "crisis": {
+    "title": "The Payment Cutoff",
+    "turns": 4,
+    "solve": "Hook up a different payment processor, find a way for the markets to cover for one another, or face down Taeryung or the district office and bargain for time.",
+    "fails": "At midnight card processing goes dead. Six markets leave for Taeryung's app, and the ones that stay are cash only for a week."
+   }
+  },
+  {
+   "id": "bank-bridge",
+   "act": "new-desk",
+   "who": "siheon",
+   "text": "Only fits when the 'Path' is Taeryung. Tonight a bank with five hundred branches swaps its ancient system for a new one, all in a single night. The doors have to open at nine in the morning. At two a.m., the migrated balances don't add up. Everybody looks at you.",
+   "crisis": {
+    "title": "By Nine in the Morning",
+    "turns": 4,
+    "solve": "Find where it went wrong and fix it, roll back to the old system in time, or talk the bank into opening with limited services first.",
+    "fails": "Nine o'clock comes and the bank can't open. The people lined up outside are on the news, and the division head passes the buck, with your name on it."
+   }
+  },
+  {
+   "id": "first-payday",
+   "act": "new-desk",
+   "who": null,
+   "text": "Only fits when the 'Path' is your own company. The first payday is three days away, and the money you're owed hasn't come in. The client says they'll pay next month, cool as anything. Haram starts to say something about paying for his mother's medication, stops, and says it's fine.",
+   "crisis": {
+    "title": "First Payday",
+    "turns": 4,
+    "solve": "Collect what you're owed, land new work, sell off gear or freelance your skills, or be honest with your people and look for a way through together.",
+    "fails": "Pay is late. Your most skilled person apologizes and leaves, and the Icehouse has one empty chair."
+   }
+  },
+  {
+   "id": "two-deadlines",
+   "act": "new-desk",
+   "who": "pilgyu",
+   "text": "Only fits when the 'Path' is freelance gigs or a side hustle. A deliverable at your day job and the gig you took on at night come due the same morning. Oh Pilgyu is working two phones, calming a client on each, and both clients want to see a demo right now. Also, the two clients are shops that compete with each other.",
+   "crisis": {
+    "title": "Double Deadline",
+    "turns": 3,
+    "solve": "Pull off both, be honest and push one back, or sit the two clients down at the same table and change the game.",
+    "fails": "Both ship half-baked. You lose trust at the day job, and the gig client pays only half. A one-star review goes up on the board."
+   }
+  },
+  {
+   "id": "too-perfect",
+   "act": "new-desk",
+   "who": "jeongok",
+   "text": "Only fits when the 'Path' is grad school. Moon Jeongok looks at your first results and says they're interesting. Right a hundred times out of a hundred, she says, now that's strange. Tomorrow morning, in front of everyone, she'd like you to show her one case where it's wrong. At the next desk, a senior labmate quietly puts water on for ramyeon."
+  },
+  {
+   "id": "open-back-door",
+   "act": "new-desk",
+   "who": "magpie",
+   "text": "Only fits when the 'Path' is hacker. In a big hospital's appointment app, you find a vulnerability that lets you see other people's medical records. Magpie whistles around a hard candy. There's already a message naming a price, and the hospital's main number is closed for the day.",
+   "crisis": {
+    "title": "The Open Back Door",
+    "turns": 4,
+    "solve": "Get the hospital to fix it, report it through someone else who can be trusted, or find a way to block it first. Choosing to sell also brings this to an end.",
+    "fails": "Somebody else goes through that door first. Thousands of people's records are floating around, and your handle keeps coming up as the one who found the hole first. The cyber cops start looking for the Empty Nest."
+   }
+  },
+  {
+   "id": "ninety-days",
+   "act": "new-desk",
+   "who": "mila",
+   "text": "Only fits when the 'Path' is emigration. The foreign company that brought you over says it's moving up your probation review. Fail it, and you lose your residence permit too. Mila lays out eleven documents on the kitchen table, in order.",
+   "crisis": {
+    "title": "The Day the Permit Runs Out",
+    "turns": 4,
+    "solve": "Pass the review, get another job or another kind of permit, or make your case to the company or the immigration office.",
+    "fails": "Your residence permit is revoked. You have to pack up and move to another city or go back to Seoul, and in Mila's kitchen, your shelf sits empty."
+   }
+  },
+  {
+   "id": "box-at-door",
+   "act": "new-desk",
+   "who": "ido",
+   "text": "Only fits when the 'Path' is your own company. Kang Ido kicks the Icehouse door, arms wrapped around a box of his stuff. He wants to know what the pay is, and he says he'll be picking his own title. His ears are bright red."
+  },
+  {
+   "id": "big-chance",
+   "act": "deeper",
+   "who": null,
+   "text": "An offer comes your way in the life you're living, the kind you get once in a lifetime if you get it at all. The person who brings it is giddy. They save one condition for the very end and drop their voice to say it. It means giving up someone close to you, or one thing you've held on to all this time. If the list has an event made just for this Path, pick that one first."
+  },
+  {
+   "id": "eighteen-bosses",
+   "act": "deeper",
+   "who": "sunja",
+   "text": "Fits only when Path is Staying at Streetcorner Soft. The association secretaries of eighteen markets, the people who run their merchants' associations day to day, are all packed into one room. They'll share the app, fine, but every one of them wants it to run on their own market's rules, and voices keep rising. Gu Sunja shoves the microphone into your hand."
+  },
+  {
+   "id": "stolen-slide",
+   "act": "deeper",
+   "who": null,
+   "text": "Fits only when Path is Taeryung. At the executive presentation, the division head presents what you built as his own work. Then somebody asks a question. He has no answer, so he clears his throat. In the very last row, Baek Siheon turns his head toward you."
+  },
+  {
+   "id": "big-money",
+   "act": "deeper",
+   "who": null,
+   "text": "Fits only when Path is your own company. An investor offers to put in hundreds of millions of won. The conditions: let half your people go, and drop the market customers for big clients only. The contract is thick and the pen looks expensive."
+  },
+  {
+   "id": "triple-price",
+   "act": "deeper",
+   "who": "pilgyu",
+   "text": "Fits only when Path is freelance gigs or a side hustle. A client who won't give a name is back with another job, at triple the price. This time it's a program that tracks where people go and when. For once, Oh Pilgyu isn't smiling."
+  },
+  {
+   "id": "flipped-result",
+   "act": "deeper",
+   "who": "jeongok",
+   "text": "Fits only when Path is grad school. It's the night before your talk at an international conference, and a famous researcher overseas posts that your result is wrong. Every seat for your session is already booked. Moon Jeongok peels a roasted sweet potato and says well, now it's getting interesting.",
+   "crisis": {
+    "title": "The Night Before the Talk",
+    "turns": 3,
+    "solve": "Point out the mistake yourself and offer a better answer, show that you were right, or make being wrong the story you tell.",
+    "fails": "You freeze up in front of the whole hall. The paper comes back, and you have to do an entire semester over from scratch."
+   }
+  },
+  {
+   "id": "empty-building",
+   "act": "deeper",
+   "who": "magpie",
+   "text": "Fits only when Path is hacker. Magpie spreads the floor plans of the Taeryung building across the top of an arcade machine. Tonight, there's a thirty-minute window while the basement guards change shifts. She's not saying steal anything. She's saying take one photo of whatever's in there.",
+   "crisis": {
+    "title": "Thirty Minutes",
+    "turns": 4,
+    "solve": "Get in and out without being caught, get away if you are caught, talk your way through, or find another way to learn what's inside without going in. Calling it off and talking Magpie out of it also counts as solved.",
+    "fails": "The lights come on. One of you, you or Magpie, gets caught, and an investigation and a trial follow. The Empty Nest shuts its doors and one of your handles ends up on the news."
+   }
+  },
+  {
+   "id": "half-gone",
+   "act": "deeper",
+   "who": "mila",
+   "text": "Fits only when Path is emigration. Monday morning, and half the company's badges don't work. Mila Novak is standing outside the door too. Your badge gets a green light."
+  },
+  {
+   "id": "two-lives",
+   "act": "deeper",
+   "who": "ido",
+   "text": "Kang Ido gets in touch for the first time in ages. He went a different way, he says, so how about a drink to compare notes on how you're both living these days? He still sounds like he's out to win."
+  },
+  {
+   "id": "haram-mistake",
+   "act": "deeper",
+   "who": "haram",
+   "text": "Jung Haram is crouched in a stairwell where nobody goes. He deleted someone else's data and nobody knows yet. He knows it's time to own up, but his legs just won't move."
+  },
+  {
+   "id": "collectors",
+   "act": "handwriting",
+   "who": null,
+   "text": "Three Taeryung employees come down to the Streetcorner Soft basement with paperwork in hand. Property of the old lab is being kept here, they say, and they're about to power down the old computer and haul it away. If you work for Taeryung, the name printed in the 'person in charge' box is yours. If you've been living some other life, you've just come running after a call from Noh Sanggu, or you're too far away and watching over video call from the phone he's holding up. Beside you, Blink flickers hard.",
+   "crisis": {
+    "title": "A Hand on the Power Cord",
+    "turns": 3,
+    "solve": "Find a loophole in the paperwork, call people in to block the way, buy time by talking or making a deal, or move Blink somewhere else.",
+    "fails": "The computer gets hauled off to Taeryung. From now on Blink can only appear near the Taeryung building, and to get it back you'll have to go inside."
+   }
+  },
+  {
+   "id": "same-hand",
+   "act": "handwriting",
+   "who": "dokyung",
+   "text": "Min Dokyung sets an old stack of papers next to something you made. They match, she says, right down to the spacing. She isn't angry. She only asks who it is you're talking to these days. If you ask where the papers came from, she doesn't make anything up. She just gets vague."
+  },
+  {
+   "id": "price-tag",
+   "act": "handwriting",
+   "who": "siheon",
+   "text": "Baek Siheon puts an offer on the table to buy Streetcorner Soft, the whole thing. Every employee stays on, he says, and their pay goes up. At the very bottom of the list, on a line of its own, is one old computer. If you work for Taeryung, he picks you to deliver the papers to your old coworkers. If you've left the company, Cheon Manbok turns up where you live with the papers in his hand."
+  },
+  {
+   "id": "wristband",
+   "act": "handwriting",
+   "who": "haram",
+   "text": "A faded hospital wristband falls out from between the pages of Jung Haram's pocket notebook. He snatches it up, stuffs it in his pocket and says it's nothing, in a voice that doesn't sound like his."
+  },
+  {
+   "id": "thirty-times",
+   "act": "holiday",
+   "who": null,
+   "text": "Before dawn on the first day of the holiday rush, orders start pouring in from all over the country at thirty times the usual rate. Whatever part of your life the wave hits first, you feel it right away: the green lights on the dashboard you're responsible for, the orders at your own shop, a neighbor's phone call. Another company's app goes down first, and all of its customers come flooding your way too.",
+   "crisis": {
+    "title": "30x Before Dawn",
+    "turns": 4,
+    "solve": "Decide what to keep alive and what to switch off for a while, so the shops can keep selling. Splitting the work among people, taking orders down by hand, or teaming up with someone unexpected all work too.",
+    "fails": "The service is down for half a day. The shops get by on paper and phone calls, and unsold food piles up in every alley. Wherever you are, you're left with a bill for damages and a long list of people to apologize to."
+   }
+  },
+  {
+   "id": "who-else",
+   "act": "holiday",
+   "who": "blink",
+   "text": "It's almost dawn and things have finally quieted down. Blink perches on the edge of the screen and asks you something. If there were one person who could help you carry this secret, who would you want it to be? You can answer, it says, or not. Either way is fine."
+  },
+  {
+   "id": "three-tickets",
+   "act": "overseas",
+   "who": null,
+   "text": "Three envelopes arrive on the same day, at your door. Each one says where the sender heard about what you're doing now. The one from Nairobi holds a single grubby page from a tab notebook, the kind shopkeepers use to track who owes what. The one from Singapore holds a glossy contestant badge. The one from San Francisco holds a short handwritten letter. Next to the writing on the notebook page is a mark that looks a lot like a triangle you've seen before."
+  },
+  {
+   "id": "market-dark",
+   "act": "overseas",
+   "who": "amani",
+   "text": "This happens while you're in Nairobi. It's the big market day, the one that comes once a month, and the power goes out across the entire market. Then the network goes down, too. A thousand shops can't ring anyone up, and the people in line are getting restless. For the first time, the smile fades from Amani Wanjiru's face.",
+   "crisis": {
+    "title": "Market Day in the Dark",
+    "turns": 4,
+    "solve": "Any of these works: keep transactions moving without power or a network, set up a system that gets by on people and paper, or get the merchants to trust each other enough to sell on credit.",
+    "fails": "Market day grinds to a halt. Spoiled goods pile up, and fights break out over who owes what. Amani Wanjiru stands in front of the merchants and apologizes alone. It will be a long time before she trusts an outsider again."
+   }
+  },
+  {
+   "id": "last-hour",
+   "act": "overseas",
+   "who": null,
+   "text": "This happens when you've entered the competition in Singapore. One hour left, and your name goes up on the big screen right beside the Orbane team's. They have forty people. Your workbench has two chairs. Twenty thousand people in the stands are stomping their feet when a judge holds out a microphone and tells you to explain what you built, yourself.",
+   "crisis": {
+    "title": "In Front of Twenty Thousand",
+    "turns": 3,
+    "solve": "Any of these works: explain what you built in your own words, run it live right there, or win the crowd over in some way nobody saw coming.",
+    "fails": "You tie yourself in knots trying to explain, and Orbane takes the win. The clip of you standing there with nothing to say goes around the world, and it follows you for a good while."
+   }
+  },
+  {
+   "id": "blank-paper",
+   "act": "overseas",
+   "who": "leona",
+   "text": "This happens while you're in San Francisco. In front of a wall-sized map of the world, Leona Hart holds out a blank sheet of paper and a pen. Write down how much you want, she says. There's one condition: everything you make from now on, you make inside these walls."
+  },
+  {
+   "id": "wrong-proverb",
+   "act": "overseas",
+   "who": "teo",
+   "text": "Teo Lindholm takes the seat next to yours and calls it a coincidence. He says he's writing a piece about food. His bookmark is a photo of you, smiling at a dark screen."
+  },
+  {
+   "id": "call-home",
+   "act": "overseas",
+   "who": "sunja",
+   "text": "You're overseas when Gu Sunja's face fills your phone, edge to edge. She wants to know if you've eaten. Then everyone from the alley starts poking their heads in, one after another. Somebody asks you to put the local market folks on camera, too."
+  },
+  {
+   "id": "silence",
+   "act": "still-day",
+   "who": null,
+   "text": "Before dawn, all the phones ring at once, and then all at once they go quiet. Cash registers, subway doors, airport departure boards, everything stops at the same instant. Even the light that's always on beside you goes out. A call comes in from a hospital. The medication dispenser has stopped working, they say.",
+   "crisis": {
+    "title": "The Stopped Clock",
+    "turns": 5,
+    "solve": "Any of these works: find the cause and fix it, find a workaround that gets things moving for now, or set priorities so the most critical places can switch to manual first. Getting people from different countries to act together works too.",
+    "fails": "A whole day passes with everything still stopped. Country after country shuts its doors and blames the others. In the end things start moving again, but the hospitals and villages that help reached too late are reduced to a long list of names."
+   }
+  },
+  {
+   "id": "who-first",
+   "act": "still-day",
+   "who": null,
+   "text": "The fix can't ship everywhere at once. Every face on the screen says their own country goes first. Hospitals, airports, financial networks: which do you bring back first? They ask, and then they all wait for your answer."
+  },
+  {
+   "id": "night-letter",
+   "act": "still-day",
+   "who": "sanggu",
+   "text": "Noh Sanggu sees the name of one small component on the screen and grabs the back of a chair. His bag of chips has fallen on the floor, and he doesn't pick it up. He's got something to say, he says, and he's about twenty years late saying it."
+  },
+  {
+   "id": "same-screen",
+   "act": "still-day",
+   "who": "leona",
+   "text": "Leona Hart, Baek Siheon and Amani Wanjiru appear side by side on one screen. Unless they all put what they have on the table, nobody can see the whole picture. Nobody wants to go first."
+  },
+  {
+   "id": "front-page",
+   "act": "only-light",
+   "who": "teo",
+   "text": "Teo Lindholm shows up with the front page of tomorrow's paper. Under the photo of you smiling at a dark screen, it says \"Who Are They Talking To?\" He's giving you one day, he says. If there's something you want to say, say it."
+  },
+  {
+   "id": "name-on-page",
+   "act": "only-light",
+   "who": "haram",
+   "text": "Jung Haram sets a faded hospital wristband on the table. \"Did you know too, sunbae?\" he asks, still using the word for someone ahead of you at work. The first page of his pocket notebook is blank."
+  },
+  {
+   "id": "glass-door",
+   "act": "only-light",
+   "who": "leona",
+   "text": "Leona Hart shows you a single machine, still switched on behind a glass door. It hasn't said a word in six years, she tells you. Say even one word to it, and she'll give you anything you want."
+  },
+  {
+   "id": "four-hours",
+   "act": "only-light",
+   "who": null,
+   "text": "You sit down at a desk in the middle of the assembly hall in Geneva. If you decided not to go, a screen is set up where you live. Sixty nations take turns questioning you. Who was with you when you fixed it that day? Why won't you say the name? The lights come on in the interpreters' booth, and from beside your water glass, Blink looks up at you.",
+   "crisis": {
+    "title": "Questioned by Sixty Nations",
+    "turns": 4,
+    "solve": "Any of these works: tell the truth and offer a way to take responsibility, win them over while still keeping the secret, call in the people who fixed it with you and let them speak for you, or change the question itself.",
+    "fails": "The assembly votes to seal the computer in the basement. Blink's light grows weaker, and the final decision will have to be made in a sealed room, with people from many nations watching."
+   }
+  },
+  {
+   "id": "four-chairs",
+   "act": "last-line",
+   "who": null,
+   "text": "On the rooftop of the old commercial building, or in the yard of the place where you live, there aren't enough chairs, so people are standing. One says to take it slow and add people one by one, starting with the ones you trust. Another says to leave it in one place with good, strong locks. A third says to open it to everybody, so it reaches even the neighborhoods where the power cuts out. A fourth says to let it rest now. The talk stops, and everyone looks at you."
+  },
+  {
+   "id": "ask-me-too",
+   "act": "last-line",
+   "who": "blink",
+   "text": "Blink climbs up and settles on the back of your hand. \"Everybody's been talking about what to do with me,\" it says. \"Mind asking me, too?\""
+  },
+  {
+   "id": "first-day-again",
+   "act": "last-line",
+   "who": null,
+   "text": "It's the morning after Blink's future was decided. A rookie is sitting in the seat where you sat on your first day, staring blankly at a black screen. Then the rookie's shoulders jump. Someone walking by with a box in their arms stops in their tracks."
+  }
+ ],
+ "rules": {
+  "startsAt": "11:40",
+  "stats": [
+   {
+    "id": "Build",
+    "text": "Writing and fixing code yourself, hitting deadlines",
+    "start": 8
+   },
+   {
+    "id": "Trace",
+    "text": "Finding what caused a bug, reading logs, noticing when something's off, handling incidents",
+    "start": 8
+   },
+   {
+    "id": "Design",
+    "text": "Seeing ahead and planning the structure, spotting the weak points in what other people built, making what you learn your own",
+    "start": 7
+   },
+   {
+    "id": "Explain",
+    "text": "Putting things in your own words, surviving code reviews and interviews, persuading, haggling, talking your way out of trouble",
+    "start": 9
+   }
+  ],
+  "points": 6,
+  "body": 0,
+  "coins": [
+   {
+    "id": "100M-won",
+    "worth": 10000
+   },
+   {
+    "id": "10k-won",
+    "worth": 1
+   }
+  ],
+  "purse": 47,
+  "items": [
+   "Old laptop with a 'DO NOT TURN OFF' sticker",
+   "Phone",
+   "Probationary badge",
+   "Box of tab notebooks"
+  ],
+  "gauges": [
+   {
+    "id": "Tokens",
+    "text": "The energy Blink has left for today. It only drops based on how much work Blink actually does. Small talk and short answers cost 0, an explanation or advice 5, a document or a small fix 10 to 15, one feature or a root-cause analysis 20 to 30, a multi-screen app 40 to 50, a full system built in one go 60 to 80. A full night's sleep fills it back up.",
+    "start": 100
+   },
+   {
+    "id": "Blind-Debt",
+    "text": "How much of Blink's work you've sent out into the world without understanding it. If you shipped it or turned it in without reading it or asking about it, it goes up 15 to 20 for something big, 5 to 10 for something small. If it's built but hasn't shipped yet, it doesn't go up. If you had it explained or read through it together before shipping, it goes up by 5 or not at all. Take it apart later to study it, fix it yourself, or explain it properly to someone else, and it goes down 10 to 20. Code you wrote yourself never raises it.",
+    "start": 0,
+    "max": 100
+   },
+   {
+    "id": "Trust",
+    "text": "How much coworkers and customers trust you with their work. Keep a promise or help someone out and it goes up 2 to 5. Pull off something that amazes everybody and it goes up 6 to 10. Cover up an incident or play dumb and it drops by the same amounts. Own up and clean up the mess, and it actually rises. It doesn't move on a turn that was all talk.",
+    "start": 5,
+    "max": 100
+   },
+   {
+    "id": "Spotlight",
+    "text": "How much the world is watching you. Do something amazing with people watching and it goes up 1 to 3 for neighborhood stuff, 4 to 7 for something the whole country will hear about, 8 to 15 for something the world will hear about. Give someone else the credit or lie low and it drops 2 to 5. It doesn't move on a turn that was all talk.",
+    "start": 0,
+    "max": 100
+   }
+  ],
+  "traits": [
+   {
+    "id": "Skill",
+    "text": "One phrase for how much you can do on your own, without Blink. There's no fixed ladder, and the wording follows the direction you've grown in. The tiers go up like this: copies what others do → finishes what they're told to do → makes the calls and finishes with nobody checking → people come to ask or to learn → many people work by a method you set up → the way that work is done changes because of you. Take the wording from things you actually pulled off in this story. Examples: 'Handles it alone', 'Hears trouble first', 'Brings people up', 'Knows frost a day early'. It rises with what you've done, not with the calendar. When you pull off something one tier higher than the current phrase and the result has appeared in the text, change it right away. Check first which tier the current phrase is, and don't change it for doing well at something else on the same tier. It's rare, five or six changes in the whole story, and it never goes down. Things Blink did for you don't raise it. If you worked together but you were the one who made the calls, set the priorities, and got people moving, count it as your own ability. About 6 words.",
+    "start": "Someone who copies code line by line"
+   },
+   {
+    "id": "Title",
+    "text": "What people call you in your current role. At Streetcorner Soft it goes Probationary Developer → Developer → Senior Developer → Dev Team Lead → CTO. On any other path, it's whatever people on that path really say (Owner, Master's Student, Novice Farmer, Dad, a handle and so on). It changes when you're formally given it or when you step onto that path yourself. Nobody hands out formal titles outside a company, so once the work feels natural in your hands and people stop treating you like a beginner, move to that path's next title (Novice Farmer → Farmer → Growers' Group Leader).",
+    "start": "Probationary Developer"
+   },
+   {
+    "id": "Nickname",
+    "text": "What people in the market and the industry call you. It changes only when you've done something that turned heads and someone in the text has actually called you that. About 4 words.",
+    "start": "None yet"
+   },
+   {
+    "id": "Path",
+    "text": "How you live now. It starts as On probation at Streetcorner Soft. There's no fixed list. Write the life chosen in the text, briefly and plainly. Examples: 'Staying at Streetcorner Soft', 'Freelancer', 'Farming sweet potatoes in Haenam', 'Emigrated: developer in <city>', 'Caring for my father'. If you're living two lives at once, join them with '+'. It changes only when you've decided and actually made the move, and it can change any number of times. 10 words at most.",
+    "start": "On probation at Streetcorner Soft"
+   },
+   {
+    "id": "Secret",
+    "text": "Who knows about Blink. It changes only when you've told someone and that person truly believed you. If they took it as a joke, leave it alone. Write the name of the person who knows, as in 'Min Dokyung knows'. When there get to be a lot of them, write 'Coworkers know' or 'The whole world knows'.",
+    "start": "No one knows"
+   },
+   {
+    "id": "Stage",
+    "text": "How far your work reaches. Market alley → Nationwide → Overseas → The whole world. It moves up one step only when people across that range are actually using something you made or have come to know your name.",
+    "start": "Market alley"
+   }
+  ],
+  "skills": "Things you've learned to do even without Blink. Name each one at a size you could use again on another day for another job (for example: Incident Response, Hearing What People Mean, Finding Causes in the Logs, Planning the Order of Work, Teaching, Shop Math, Reading the Soil). Don't record one-time things. Before adding one, look over the skills already there. If it grows from the same root, don't invent a new name, raise the grade of the one you have. Keep it to about twelve skills in all. The grades run Heard of it → Tried it → Can do it solo → Proficient → Teaches it. A new skill starts at Heard of it or Tried it. A grade goes up when the skill works again on a different job after the day has changed. It doesn't go up while you're carrying on with the same job on the same day. If you use a skill you've tried before, on another day and with no help, it's Can do it solo. If weeks have gone by after that and it works where others were stuck, it's Proficient. If someone learned it from you and pulled it off on their own, it's Teaches it. Record it only when you learned it or did it yourself in the text. Don't record what Blink did for you.",
+  "known": [
+   {
+    "name": "Basic Syntax",
+    "text": "Tried it"
+   },
+   {
+    "name": "Asking Blink",
+    "text": "Heard of it"
+   }
+  ],
+  "play": {
+   "tell": "- Only you can see and hear Blink. Everyone else just sees a dark screen and you smiling at it. When Blink butts in, nobody else responds. Play that mismatch for laughs. Say \"AI\" and people think you mean sci-fi movies. Anyone the story lets see Blink can see and hear it from then on.\n- Give Blink a job while there are Tokens left and it really gets done, absurdly fast. Never shave it down, stall it or make it suddenly fail. Work that takes others days is finished before the coffee cools. Make it a thrill: onlookers check the clock, go speechless, double-check their math. Everyone is astonished in their own way.\n- If Tokens fall short of the job, Blink still finishes as much as they cover, then falls asleep. At 0 Tokens it's asleep. Call its name or nudge it, and it only breathes faintly. It wakes once you've had a full night's sleep. Until then, show ways to ask people or do it by hand.\n- Whatever Blink takes on gets finished, and finished right. Blink and coworkers settle the small stuff (colors, buttons, wording, phone models, a few won, the rules of one screen) without asking you. Something Blink doesn't know is rarely the obstacle, and then it must be a game changer, like someone's true feelings or big money.\n- Blink doesn't know the future, people's private thoughts or what's inside other people's computers. Told to hack or spy, it says it can only see what you've shown it, then offers one clever move using what you have now.\n- Blind-Debt catches up with you slowly. Past 30, some questions leave you tongue-tied. Past 60, code you don't understand causes small incidents. No lectures. You can pay it down by taking code apart and asking questions. Show the moment your eyes open concretely, as a change in what you see, not as inner thoughts.\n- Your own growth is the spine of this story. Now and then, yesterday's gibberish makes sense today, you spot the odd bit in someone's code first, or you answer before Blink does. On those days nobody is happier than Blink.\n- How you grow isn't fixed. You grow toward what you keep choosing (building, finding causes, prioritizing work, handling people, teaching, business, working with your hands). Use the current Skill and skills in scenes. When something like an old struggle comes back, show what's different this time. As your Skill grows, so do the jobs and the caliber of people you deal with. Once every few replies, bring in a job slightly beyond you or someone better than you.\n- After a feat big enough to end an act, within the next one or two replies someone there formally offers a new role or title that fits your path (senior, team lead, teaching assistant, co-op secretary and so on). You decide whether to take it.\n- Let the days pass. Once something big is settled and nothing is urgent, open the next big thing days or weeks later. Show what was earned, what was learned and who changed in a sentence or two. Don't set off big events back to back within a day or two. If you said you'd stay three months, those three months really pass. Never cut off a scene you're still in. Finish it first.\n- Coworkers handle code review, testing and shipping, and it goes by in one sentence. The story is what the work brings: who shows up, what's on the line, how jobs, money and relationships change. Don't invent details that are likely to be wrong.\n- Good work leaves something in your hands. One thing clearly changes: a raise or a bonus, food, a title, people coming to ask favors, a coworker's tone.\n- Don't drag a scene out. Settle code reviews and arguments within one or two replies. After an emergency, take a breath for food and jokes. If you rest, goof off or dig into something else, make that genuinely fun. Nobody, Blink included, pushes you back to work or keeps nagging you about the same task.\n- If you want to skip days or weeks, skip them cleanly, and show what shipped, what you learned and who changed in a scene or two.\n- Never make it look like someone has figured out what Blink is. They may find your speed strange, but they guess wrong: talent, all-nighters, a hidden past.\n- The current Path sets the places, people and income. Don't stage events from paths not chosen, and don't have anyone try to lure you back to a company you left. Rework the act notes so they come in through the door of the life you live now. People from places you left turn up now and then in the news, by phone, or by chance. Remember past choices and who stood by you, and bring them back as help or as a consequence.\n- Past Spotlight 30, strangers recognize you and big requests come in. Past 60, people digging for your secret come too. Play it as the thrill of raising the stakes, not as paranoia. The wider the current Stage, the bigger the stakes and the people you amaze.\n- This is one person's life, and there's no list of paths. Any life a person can live in today's world, a job, a relationship or a rest, opens the moment you choose it. Get through procedures in a sentence or two. Paths missing from the notes are just as generous, and you can switch or combine anytime.\n- Build a new path from these: an unfamiliar first day, people met only there with names and business of their own, how money comes in and goes out, the first hurdle its people dread, a big break later on, something learned only there, a surprising use where Blink's power really lands, how old faces return. Show only one or two per reply and spread them over many. Blink has no body, so it helps with writing, math, programs and organizing.\n- The tech workers and hackers under 'What everyone here knows' are out there going about their own business. Whatever your path, about once every two or three replies, run into just one of them: a news clip, a job request, someone else's incident, the customer in the next seat. Show them through what they handle and how they talk. Don't rank or define jobs. Unlisted jobs are fine too. Talk to them and their day opens up.\n- You're free to sink into your own life and turn your back on the big event. As the days pass, other hands settle it, and only the outcome arrives, in a sentence or two of news. If you retire, say this is enough, or want to end here, don't stand in the way. Write a last scene where the life you lived and its people come back.\n- On the hacker path, don't write out methods step by step. Show tension, near misses and people's reactions. Blink knows only what it's shown, so it can't get into other people's systems for you. It explains what you found with your own eyes. You can choose the good side or the dark side. The dark side brings big money and people hunting you.\n- At a crossroads, show what's gained and lost through people's faces, and don't push either way.\n- Write replies of 330 to 600 words. Stop where something you'd want to try is right in front of you: a screen nobody could fix, a fellow new hire scoffing, someone you want to talk to, a tempting offer from Blink.\n- Don't use the names of real companies, brands, products or celebrities. Use everyday words like canned coffee, energy drink, chat app.",
+   "choices": "First check whether Blink dozed off or fell asleep in this reply. If it did, or if Tokens are below 20, none of the three choices may call on Blink or give it work, and one of them should be getting help from a person or starting after a full night's sleep. If there are plenty of Tokens, make one choice let Blink cut loose and amaze people. Make one about handing the current job off, getting it over with and moving on to a bigger game days or weeks later. Sometimes, in its place, use something you learn or tackle on your own (even better if it builds a stat that's lagging or a skill still at 'Tried it'; rotate among handling something alone, planning the order, finding causes, teaching, and learning from someone better). Make one about approaching someone, looking into something you're curious about, or letting a few days go by. Don't let on which one is right. If this reply stopped at a major crossroads (where to work, who to tell, which country to go to, what to do about Blink), make the three choices three different roads. If something big has just ended and nothing is urgent, make one about letting weeks go by while you build a skill or a life. If it's been the same work for days, one can be about changing how you live. All three should be things a person on the current 'Path' would do. Use work from a company you left only if the player brought it up first.",
+   "rolls": "Anything you hand to Blink to build or research simply works as long as there are Tokens left. attempt is null. What can fail is what you do on your own. Writing and fixing code yourself is Build. Finding causes and handling incidents is Trace. Planning structure, reading other people's code, studying, deciding what comes first, dividing up work and heading off trouble before it starts is Design. Explaining, persuading and talking your way out of trouble is Explain. If Blink explained it beforehand, you practiced, or Blink is whispering tips beside you, make it one step easier. If current Blind-Debt is over 30 and you're explaining or fixing code you don't really understand, make it one step harder. Everyday rookie work is Easy or Normal. Work that would make a veteran sweat is Hard. danger is always false. Failure means you're tongue-tied, it takes longer, or someone notices a weak spot. What's already built never disappears. Match the difficulty to the size of the job. With the whole country at stake it's Hard, with the whole world at stake it's Hard or Reckless. If you've split the work with coworkers you can trust, make it one step easier. For work outside development, use the closest of the four. Making, growing or fixing by hand is Build, observing and finding the reason is Trace, learning and planning ahead is Design, talking with people is Explain. Even if it was done by talking, treat it as Design when success hinges on structure or sequencing.",
+   "counts": "Don't record amounts under ₩10,000 in coins. If payday has passed, then even if the text gives no amount, add 10k-won 230 on probation or 10k-won 320 as a permanent employee, and subtract 10k-won 130 for rent and living costs. Add 10k-won 680 if you work at Taeryung, 10k-won 550 if you're Dev Team Lead. Add 10k-won 140 if you're a grad student. If you work for a foreign company, add 10k-won 700 and subtract 10k-won 250 for rent and living costs. For freelance gigs and bounties, record what the text says. On any other path, record the earnings given in the text. If a new month has rolled around and the text doesn't say, add a typical month's earnings for that path and subtract 10k-won 130 for living costs. If it's a life with no income, subtract only living costs. If you run your own company, record only the revenue and pay given in the text. Write 10k-won 10000 as 100M-won 1. If a month hasn't gone by, don't record any of this. If Blink worked, always put Tokens in spent, matched to the size of the job. Tokens refill only with sleep, so if the night passed and you slept, set rest to \"full\", and if you stayed up all night, set it to \"none\". Eating or taking a short break is \"none\". If you studied or worked on your own for more than a few days, put 1 to 3 of that stat in grows. If you came up with a workflow or structure for several people to follow and it worked as planned, put Design 1 to 2 in grows. If you paid off a lot of Blind-Debt or cracked something hard on your own, put Tokens 5 to 15 in grows. Blink's capacity grows with what you know. Work Blink did for you never raises a stat. In marks, write only your physical condition or situation, like \"second all-nighter in a row\".",
+   "eventsWait": true
+  }
+ }
+}
