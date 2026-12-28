@@ -157,7 +157,7 @@ To reuse a genre, copy its `rules.play` into another world. Try it with a few tu
 - An event with an `act` waits for that act, and can still happen later if that act never got to it. One with a `crisis` stays in its act. One without an `act` can happen at any time. With `play.eventsWait` it also waits for the player to go toward it.
 - An event with a `crisis` starts a countdown the code keeps. While it runs, no other event starts and all three suggested actions deal with it. An unexpected way out counts if it is plausible, and a failed roll means it isn't over.
 - When the turns run out, `fails` really happens. Write something that hurts and can't be undone, but lets the story go on.
-- `day` on an act opens it on that day of the story even if the ones before aren't done, so a player who skips three months doesn't leave the story line behind. The first day is 1.
+- `day` on an act opens it on that day of the story even if the ones before aren't done, so a player who skips three months doesn't leave the story line behind. It never opens earlier, even if everything before it is done. What the skipped acts were waiting for is told as news, unless the player settled it. The first day is 1.
 - `text` and `title` reach the narrator and the screen, so keep secrets out of them.
 
 ### A large cast

@@ -81,6 +81,15 @@ impl Game {
         let day = sheet::day(self.world.rules.as_ref()?, s.sheet.as_ref()?);
         self.world.acts.iter().rposition(|a| a.day.is_some_and(|d| d <= day)).filter(|n| *n > s.act)
     }
+    /// The next act keeps to its day even if this one is done early, or a ship that comes in May would be there in March.
+    fn early(&self, s: &State) -> bool {
+        let day = self.world.rules.as_ref().zip(s.sheet.as_ref()).map_or(0, |(r, x)| sheet::day(r, x));
+        self.world.acts.get(s.act + 1).and_then(|a| a.day).is_some_and(|d| d > day)
+    }
+    /// What the acts the calendar passed over were about and nobody settled in front of the player.
+    fn missed(&self, before: &State, s: &State, j: &Judgement) -> Vec<&str> {
+        self.world.acts.iter().enumerate().take(s.act).skip(before.act).flat_map(|(i, a)| a.until.iter().enumerate().filter(move |(k, _)| i > before.act || !before.met.contains(&(k + 1)) && !j.met.iter().any(|m| m.n == k + 1))).map(|x| x.1.as_str()).collect()
+    }
     pub fn cast_ids(&self) -> Vec<String> {
         self.cast().map(|c| c.id.clone()).collect()
     }
@@ -287,7 +296,7 @@ pub fn check(g: &Game, s: &State, j: &Judgement, said: &str) -> Judgement {
     let patience = match (free, j.event.is_some()) { (true, chosen) if waits(w) => if chosen { 1 } else { usize::MAX }, (true, true) => if w.plotted() { 3 } else { 5 }, (true, false) => if w.plotted() { 6 } else { 8 }, _ if short => 1, (_, false) => 4, _ if digging => 4, _ => 2 };
     let until = g.act(s).map_or(0, |a| a.until.len());
     let met: Vec<Met> = j.met.iter().filter(|m| (1..=until).contains(&m.n) && !m.proof.trim().is_empty() && !s.met.contains(&m.n)).cloned().collect();
-    let finished = until > 0 && (1..=until).all(|n| s.met.contains(&n) || met.iter().any(|m| m.n == n)) && s.act_turns >= 5 && s.crisis.is_none() || s.crisis.is_none() && g.due(s).is_some();
+    let finished = until > 0 && (1..=until).all(|n| s.met.contains(&n) || met.iter().any(|m| m.n == n)) && s.act_turns >= 5 && s.crisis.is_none() && !g.early(s) || s.crisis.is_none() && g.due(s).is_some();
     let beat = if out || finished || s.crisis.is_some() || !(next.is_some() || done.is_none() && quiet(g) >= patience) { None } else { all.iter().find(|b| Some(&b.id) == j.event.as_ref()).or(all.first().filter(|_| !waits(w))).copied() };
     let late = beat.and_then(|b| b.who.clone()).filter(|x| !free && !hearers.contains(x)); // someone in the room who missed a whisper doesn't get what was said before
     // if someone who just left opened the next scene, the farewell would never have happened. With nobody to open it, time doesn't skip
@@ -468,9 +477,12 @@ fn scene(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&str>, 
             say(sheet::verdict(l, r, sheet) + &grew);
         }
         if let Some(a) = g.act(s) { say(l.say(if g.opens(before, s).is_some() { "act_opens" } else if waits(w) { "act_waits" } else { "act_now" }, &[("title", &a.title), ("text", &a.text)]));
+            let missed = if g.opens(before, s).is_some() { g.missed(before, s, j) } else { vec![] };
+            if !missed.is_empty() { say(l.say("act_missed", &[("list", &missed.iter().map(|x| format!("- {x}")).collect::<Vec<_>>().join("\n"))])); }
             if s.act_turns >= LONG_ACT && s.act_turns % 10 == 0 && s.crisis.is_none() { say(l.word("act_long").into()); }
         }
         else if s.act > before.act { say(l.word("acts_over").into()); }
+        else if g.over(s) { say(l.word("acts_after").into()); }
         if let Some((d, e)) = before.crisis.as_ref().and_then(|d| Some((d, w.event(&d.event)?))) && let Some(c) = &e.crisis {
             say(match crisis_end(before, j) {
                 Some(true) => l.say("crisis_met", &[("title", &c.title)]),

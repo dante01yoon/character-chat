@@ -110,7 +110,7 @@ pub struct Act {
     /// What has to have happened for the next act to begin, one thing per line. All of them have to happen. Each can be seen, and can be reached in more than one way
     #[serde(deserialize_with = "one_or_many")]
     pub until: Vec<String>,
-    /// The day of the story on which this act begins even if the ones before it aren't done. The first day is 1. null if it only waits for the act before it
+    /// The day of the story on which this act begins, even if the ones before it aren't done, and never earlier. The first day is 1. null if it only waits for the act before it
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub day: Option<i64>,
 }

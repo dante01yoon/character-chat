@@ -316,6 +316,17 @@ fn an_act_with_a_day_begins_on_that_day_even_if_the_story_is_behind() {
     let days = |n: i64| t("I wait for days", j(), Review { tally: Some(Tally { minutes: n * 24 * 60, ..Default::default() }), ..Default::default() });
     let then = |mut g: Game, n| { g.turns = vec![days(n)]; let j = checked(&g, j()); g.turns.push(judged("I look around", j)); replay(&g).act };
     assert_eq!([18, 19, 28, 29].map(|n| then(g.clone(), n)), [0, 1, 1, 2]); // the clock starts in the evening of day 1
+    let mut early = g.clone();
+    early.turns = vec![plain("ok"); 5];
+    let end = Judgement { met: met(&[1]), ..j() };
+    assert!(!checked(&early, end.clone()).finished); // everything is done, and the day of the next act hasn't come
+    let told = |g: &Game, x: &Judgement| { let s = replay(g); brief(g, &s, &step(g, &s, x), x, None, false) };
+    (early.turns[4], early.world.acts[1].until) = (days(28), vec!["The bridge fell".into()]);
+    let b = told(&early, &checked(&early, j()));
+    assert!(b.contains("End of one") && !b.contains("bridge"), "{b}");
+    early.turns[4] = days(29);
+    let b = told(&early, &checked(&early, end)); // the first act was settled just now, the second was slept through
+    assert!(!b.contains("End of one") && b.contains("The bridge fell"), "{b}");
     let mut late = g.clone();
     late.turns = vec![judged("I wait", Judgement { event: Some("fire".into()), ..j() }), days(19)];
     assert_eq!(replay(&late.until(1)).crisis.map(|c| c.left), Some(2));
@@ -453,6 +464,8 @@ async fn going_on_after_the_ending_opens_a_new_act() {
     assert_eq!((made(&over(0)).await, made(&over(2)).await), (None, None)); // the ending has a few turns to itself
     let mut g = over(3);
     assert!(g.over(&replay(&g)));
+    let s = replay(&g);
+    assert!(brief(&g, &s, &step(&g, &s, &j()), &j(), None, false).contains("days after the larger story"));
     let act = made(&g).await.expect("no new act");
     let mut last = g.clone();
     last.world.rules.as_mut().unwrap().play = Some(Play { ends: true, ..Default::default() });
