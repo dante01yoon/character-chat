@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Visual novel</title>
+<!-- A second screen for the same engine, written from docs/API.md alone.
+     UI=examples/visual-novel ./target/release/character-chat
+     ?world=letters picks a world, ?lang=ko a language, #<session id> goes on with a saved story. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { height: 100dvh; overflow: hidden; background: #0d0c10; color: #f6efe2; font: 18px/1.6 Georgia, "Songti SC", "Noto Serif CJK SC", AppleMyungjo, "Noto Serif KR", serif; word-break: keep-all; overflow-wrap: anywhere; }
+  :lang(zh) { word-break: normal; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid #ffcf6b; outline-offset: 3px; }
+  #place, #who { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #place { filter: brightness(.55) saturate(.9) blur(2px); transform: scale(1.02); }
+  /* The portraits are wide, so the edges fade into the place behind them. */
+  #who { left: 50%; width: min(100%, 135dvh); height: 90dvh; translate: -50% 0; object-position: 50% 12%; -webkit-mask: linear-gradient(90deg, #0000, #000 24%, #000 76%, #0000); mask: linear-gradient(90deg, #0000, #000 24%, #000 76%, #0000); animation: enter .45s ease-out; }
+  @keyframes enter { from { opacity: 0; translate: -50% 12px; } }
+  body::after { content: ""; position: fixed; inset: 40% 0 0; background: linear-gradient(#0000, #0b0a0eee 70%); pointer-events: none; }
+  header { position: fixed; z-index: 2; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; padding: .9rem 1.5rem 1.5rem; background: linear-gradient(#000c, #0000); font-size: 15px; }
+  main { position: fixed; z-index: 2; left: 50%; bottom: max(1.25rem, env(safe-area-inset-bottom)); translate: -50% 0; width: min(58rem, 100% - 2rem); }
+  #box { position: relative; display: block; width: 100%; min-height: 9.5rem; padding: 1.7rem 1.75rem 2.2rem; border: 1px solid #e9c98a80; border-radius: 4px; background: #14121af0; text-align: left; font-size: 21px; cursor: pointer; }
+  #name { position: absolute; top: -1.15rem; left: 1.25rem; padding: .15rem 1.1rem; background: #e9c98a; color: #1a1408; font-weight: 700; font-size: 18px; }
+  #box.told #line { color: #d6cfc4; font-style: italic; }
+  #box.told:is(:lang(ko), :lang(zh)) #line { font-style: normal; }
+  #box.mine #line { color: #a9d3ff; }
+  #more { position: absolute; right: 1.25rem; bottom: .6rem; color: #e9c98a; font-size: 15px; }
+  #choices { display: grid; gap: .6rem; margin-bottom: 1rem; max-height: 52dvh; overflow: auto; padding: 4px; }
+  #choices button { padding: .75rem 1.25rem; border: 1px solid #e9c98a80; border-radius: 4px; background: #14121af0; text-align: left; cursor: pointer; }
+  #choices button:hover { background: #3a2f1c; }
+  form { display: flex; gap: .6rem; margin-bottom: 1.75rem; }
+  input { flex: 1; min-width: 0; padding: .75rem 1rem; border: 1px solid #a79a86; border-radius: 4px; background: #14121af0; }
+  input::placeholder { color: #b9ae9d; opacity: 1; }
+  form button { padding: 0 1.5rem; border: 0; border-radius: 4px; background: #e9c98a; color: #1a1408; font-weight: 700; cursor: pointer; }
+  @media (max-width: 40rem) { #box { font-size: 18px; min-height: 10.5rem; padding-inline: 1.15rem; } #choices { font-size: 16px; } header { padding-inline: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { #who { animation: none; } }
+</style>
+<img id="place" alt="" hidden>
+<img id="who" alt="" hidden>
+<header><span id="where"></span><span id="when"></span></header>
+<main>
+  <div id="choices" role="group" aria-label="Things you can do" hidden></div>
+  <form id="form" hidden><input id="input" maxlength="8000" aria-label="What you say or do" placeholder="Say something, or (do something)"><button>Send</button></form>
+  <button id="box" type="button"><span id="name" hidden></span><span id="line" aria-live="polite"></span><span id="more" aria-hidden="true"></span></button>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id), asked = new URLSearchParams(location.search);
+const api = async (path, body) => {
+  const r = await fetch("/api/" + path, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.json()).error);
+  return r;
+};
+let session, cards = [], at = -1, busy = false;
+
+/** One card is one thing on screen: words of a person, or a few sentences of narration. */
+function split(text, by = null) {
+  return text.split("\n").filter(x => x.trim()).flatMap(row => {
+    const voice = row.match(/^([^|｜"“]{1,40}?)\s*[|｜]\s*(.+)$/), called = voice?.[1] ?? "";
+    const one = session.cast?.find(c => called === c.name || called.startsWith(c.name) && /^\s*[(（]/.test(called.slice(c.name.length)));
+    const mood = one && called.slice(one.name.length).replace(/[\s()（）]/g, "");
+    const extra = Object.keys(session.extras ?? {}).find(x => called.includes(x));
+    if (voice) return pages(voice[2]).map(line => ({ name: one?.name ?? called, face: one ? one.moods?.[mood] ?? one.portrait : session.extras?.[extra], line }));
+    if (by && !/^[(（]/.test(row)) return pages(row).map(line => ({ ...by, line }));
+    return pages(row.replace(/^[(（](.*)[)）]$/, "$1")).map(line => ({ line, face: by?.face }));
+  });
+}
+/** Cuts a long paragraph between sentences, so that each piece fits the box. */
+function pages(text) {
+  const out = [""], most = /[\u3040-\u9fff\uac00-\ud7a3]/.test(text) ? 90 : 190;
+  for (const s of text.match(/.+?(?:[.!?…]["”’']?\s+|[。！？]["”’]?|$)/g) ?? [text]) out.at(-1) && (out.at(-1) + s).length > most ? out.push(s) : (out[out.length - 1] += s);
+  return out;
+}
+const ofTurn = t => [{ line: t.player, mine: true }, ...(t.scene ? [{ place: t.scene }] : []), ...t.lines.flatMap(l => split(l.text, l.speaker && { name: l.name, face: l.portrait }))];
+
+function show() {
+  while (cards[at]?.place) { picture("place", cards[at].place); at++; }
+  const c = cards[at], last = at >= cards.length - 1, ask = last && !busy;
+  $("form").hidden = !ask || !!session.ended; $("choices").hidden = !ask || !session.choices.length;
+  $("more").textContent = !c || last && busy ? "..." : ask ? "" : "▼";
+  if (!c) { if (busy) { $("name").hidden = true; $("line").textContent = ""; } return; }
+  $("box").className = c.mine ? "mine" : c.name ? "" : "told";
+  $("name").hidden = !c.name; $("name").textContent = c.name ?? "";
+  $("line").textContent = c.line;
+  if (c.name || c.mine) picture("who", c.face, c.name); // narration keeps the last speaker in view
+}
+function picture(id, src, alt = "") {
+  const old = $(id); if (old.getAttribute("src") === (src ?? "")) return;
+  const i = old.cloneNode(); i.hidden = !src; i.alt = alt; i.src = src ?? ""; i.onerror = () => (i.hidden = true); old.replaceWith(i); // a new element, so that it comes in again
+}
+function settle(next) {
+  session = next; document.documentElement.lang = next.lang; document.title = next.title;
+  $("where").textContent = next.sheet?.spot || next.place; $("when").textContent = next.sheet?.clock ?? "";
+  $("choices").replaceChildren(...next.choices.map(text => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.onclick = () => say(text); return b; }));
+}
+const onward = () => { if (at < cards.length - 1) { at++; show(); if (at === cards.length - 1 && !busy) $("input").focus(); } };
+$("box").onclick = onward;
+addEventListener("keydown", e => {
+  if (e.target.closest("input") || e.key !== "ArrowRight" && e.target.closest("button")) return; // Enter and Space already press what has the focus
+  if ([" ", "Enter", "ArrowRight"].includes(e.key)) { e.preventDefault(); onward(); }
+});
+
+/** The rows of an answer become cards as they arrive, a finished paragraph at a time. */
+async function listen(text, answer) {
+  busy = true; cards = [{ line: text, mine: true }]; at = 0; show(); $("box").focus();
+  const lines = []; let rest = "";
+  const build = () => {
+    const now = [{ line: text, mine: true }, ...lines.flatMap((l, i) => l.fact ? [{ name: "Found", line: l.text }] : split(i < lines.length - 1 ? l.text : l.text.slice(0, l.text.lastIndexOf("\n") + 1), l.by))];
+    if (now.length > cards.length) { cards = now; show(); }
+  };
+  try {
+    for await (const piece of (await answer).body.pipeThrough(new TextDecoderStream())) {
+      const rows = (rest + piece).split("\n"); rest = rows.pop();
+      for (const e of rows.map(x => JSON.parse(x))) {
+        if (e.type === "found") lines.push(...e.facts.map(f => ({ fact: true, text: f.text })));
+        if (e.type === "speaker") lines.push({ by: e.speaker && { name: e.name, face: e.portrait }, text: "" });
+        if (e.type === "text") lines.at(-1).text += e.text;
+        if (e.type === "error") throw new Error(e.message);
+        if (e.type === "done") { busy = false; settle(e.session); cards = ofTurn(e.session.turns.at(-1)); $("input").value ||= e.rest; show(); }
+        if (e.type === "session" && !busy && e.session.turns.length === session.turns.length) { settle(e.session); show(); }
+      }
+      if (busy) build();
+    }
+  } catch (e) { busy = false; cards = [{ line: e.message }]; at = 0; $("input").value ||= text; show(); }
+}
+const say = text => { if (busy || !text) return; $("input").value = ""; listen(text, api(`sessions/${session.id}/say`, { text })); };
+$("form").onsubmit = e => { e.preventDefault(); say($("input").value.trim()); };
+
+try {
+  const id = location.hash.slice(1);
+  settle(await (await api(...(id ? ["sessions/" + id] : ["sessions", { world: asked.get("world") ?? "duke-ransom", lang: asked.get("lang") ?? navigator.language.slice(0, 2) }]))).json());
+  history.replaceState(null, "", "#" + session.id); // a reload goes on with the same story
+  picture("place", session.turns.findLast(t => t.scene)?.scene ?? session.cover);
+  if (session.answering) listen(session.answering.text, api(`sessions/${session.id}/live`));
+  else { cards = session.turns.length ? ofTurn(session.turns.at(-1)) : split(session.opening); at = 0; show(); $("box").focus(); }
+} catch (e) { $("line").textContent = e.message; }
+</script>
+</html>

@@ -1,73 +1,184 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg">
+  <img src="docs/media/logo-light.svg" width="88" alt="Character Chat logo: a door opening between two quotation brackets">
+</picture>
+
 # Character Chat
 
-An engine and server for stories you talk your way through. You run it on your own computer, with a local model or an AI account of your own. The screen, the model, the storage, the pictures, the worlds and the languages can all be replaced.
+**Step into a story and say anything. Any story, on the model you choose, in a screen you can redesign.**
 
-Three things set it apart from sending a long prompt to a model:
+[Start playing](#start-playing) · [Choose a model](#choose-your-model) · [Change the screen](#change-the-screen) · [The goal](#the-goal-one-platform-for-stories)
 
-- **The rules are code.** A model judges what you meant, but code decides whether a belief falls, whether a blow lands and how much money is left. Eloquent nonsense doesn't win an argument.
+<img src="docs/media/banner.webp" width="100%" alt="A person speaks, and the words flow out into a fantasy valley, a study full of books, a rainy detective street and a distant planet">
+
+</div>
+
+A knight is pinned under his dead horse. He throws you his glove and says he is the Grand Duke, and now your captive. Your own captain wants his throat cut. Torches are coming across the field.
+
+What do you do? There is no list of right answers. Write what you say or do, and the story goes on from there.
+
+## The same scene in English, Chinese and Korean
+
+<img src="docs/media/play-phones.webp" width="100%" alt="Three phone screens of the same moment in English, Chinese and Korean. A soldier who was playing dead opens his eyes in fright and complains, each time in different words">
+
+These are real games, one played in each language with Claude Opus 5.6. The soldier who was playing dead has just been noticed. His face changes with his mood, and he answers what each player really wrote.
+
+<img src="docs/media/play-en.webp" width="100%" alt="The game in English on a computer. A frightened Bastien speaks, three possible actions wait below, and a panel lists health, money, wounds, goals and what each person thinks of you">
+
+<table>
+<tr>
+<td width="50%"><a href="docs/media/play-zh.webp"><img src="docs/media/play-zh.webp" width="100%" alt="The same scene played in Chinese on a computer"></a></td>
+<td width="50%"><a href="docs/media/play-ko.webp"><img src="docs/media/play-ko.webp" width="100%" alt="The same scene played in Korean on a computer"></a></td>
+</tr>
+<tr>
+<td align="center">中文</td>
+<td align="center">한국어</td>
+</tr>
+</table>
+
+Pick one of the suggested actions or write your own. Here is one whole turn:
+
+<p align="center"><img src="docs/media/turn.webp" width="620" alt="Animation: the player claims the captive in front of the riders, and the answer appears line by line with portraits, a result and a new ability score"></p>
+
+<p align="center"><sub>One real turn. The 22-second wait before the first words is cut to about one second, and the rest plays at twice the speed.</sub></p>
+
+## Any story you like
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/genre-fantasy-game.webp" width="100%" alt="Three adventurers look at a castle with a dragon coiled around it"><br><b>A game.</b> Dice, wounds, money and skills, all counted by code.</td>
+<td width="50%"><img src="docs/media/genre-novel.webp" width="100%" alt="Two people meet on a railway platform by the sea"><br><b>A novel.</b> No numbers. Two people, a platform and what they don't say.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/media/genre-sci-fi.webp" width="100%" alt="An astronaut stands at the window of a ship, with a ringed planet outside"><br><b>A science fiction film.</b> The last person awake on the ship is you.</td>
+<td width="50%"><img src="docs/media/genre-mystery.webp" width="100%" alt="A detective with a lantern studies an overturned chair while four guests watch"><br><b>A mystery.</b> Four guests, and one of them has a lie ready.</td>
+</tr>
+</table>
+
+These four pictures are ideas for stories, not stories in the box. The [stories you can play now](#stories-in-the-box) are further down. To make your own, describe it in a text file and run `character-chat make`, or write the JSON by hand. The world decides its own pace, what can fail and whether numbers exist at all. [WORLDS.md](docs/WORLDS.md) shows how.
+
+## What makes it different from a long prompt
+
+- **The rules are code.** A model judges what you meant. Code decides whether a belief falls, whether a blow lands and how much money is left. Eloquent nonsense doesn't win an argument.
 - **Secrets stay secret.** A character's prompt holds only what that character has seen and heard. Something you whispered to one person is never sent to the call that plays another.
 - **Nothing is thrown away.** The whole conversation stays on disk. When it no longer fits in the prompt, a ledger of what happened stays, and the lines that matter now are put in front of the character who heard them.
 
-## Start
+[DESIGN.md](docs/DESIGN.md) explains how a turn works, what has been measured and what hasn't.
 
-You need [Rust](https://rustup.rs) and one text model.
+## Start playing
+
+You need [Rust](https://rustup.rs) and one text model. By default that is [Claude Code](https://code.claude.com/docs), installed on this computer and signed in by you.
 
 ```sh
+git clone https://github.com/dante01yoon/character-chat.git
+cd character-chat
 cargo build --release
-./target/release/character-chat        # http://127.0.0.1:4317
+./target/release/character-chat
 ```
 
-By default it runs the [Claude Code](https://code.claude.com/docs) installed on this computer, unmodified and signed in by you. If `ANTHROPIC_API_KEY` is set, Claude Code uses that key and you pay per use. Other choices:
+1. Open <http://127.0.0.1:4317>.
+2. Choose a story and press **Start**, then **Begin**.
+3. Write what you say. Put actions in brackets: `(I pick up the glove) Whose is this?`
+
+<img src="docs/media/stories.webp" width="100%" alt="The first screen: a large picture of the featured story, and below it the covers of the four stories in the box">
+
+You can enter as yourself, as one of the characters, or call characters to a place of your choosing. While you play you can rewind, change how long the answers are, and switch models between turns. The language is under **Settings**.
+
+## Choose your model
+
+| You have | Start with |
+|---|---|
+| a Claude subscription, through Claude Code | `./target/release/character-chat` |
+| an Anthropic API key | the same, with `ANTHROPIC_API_KEY` set. You pay per use |
+| a ChatGPT subscription, through Codex | `MODEL=codex ./target/release/character-chat` |
+| a local model in LM Studio, Ollama, llama.cpp or vLLM | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 ./target/release/character-chat` |
+| another service that speaks the OpenAI API | the same, with its address in `MODEL_URL` and its key in `MODEL_KEY` |
+
+Then `./target/release/character-chat doctor` tells you whether the model keeps the contract. That is a check of the format. How well a model writes is for you to judge: the quality of local models over a whole story hasn't been measured. You can also give each job a different model. See [ADAPTERS.md](docs/ADAPTERS.md).
+
+Each person signs in with their own account. This project never sees your login, and a key you set goes only to the service you set it for. Nobody may use the project to serve other people from one subscription: [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) ask for API keys there. It is not made or endorsed by Anthropic, OpenAI or Google.
+
+> [!WARNING]
+> The server has no login. Don't open it to the internet as it is: strangers would play on your account.
+
+## Change the screen
+
+The engine speaks plain HTTP, and a screen is only a web page. Here is the English game from above, the same saved story, in a visual novel screen. The second picture is one turn later, played there.
+
+<img src="docs/media/visual-novel.webp" width="100%" alt="The same story as a visual novel: the frightened soldier fills the screen in front of the battlefield, with his words in a dialogue box">
+
+<img src="docs/media/visual-novel-choices.webp" width="100%" alt="The visual novel screen at the end of a turn: three possible actions, a box to write your own, and the last line of the captain">
+
+That is [one HTML file](examples/visual-novel/index.html) of about 140 lines with no libraries. Play it:
 
 ```sh
-MODEL=codex ./target/release/character-chat                                             # the Codex installed here, signed in by you
-MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 ./target/release/character-chat   # LM Studio, Ollama, llama.cpp, vLLM
+UI=examples/visual-novel ./target/release/character-chat
 ```
 
-Then `./target/release/character-chat doctor` tells you whether the model keeps the contract.
+The smallest screen, [examples/mini-ui](examples/mini-ui/index.html), is 37 lines. Copy either one, or build your own with React, Vue or anything else that makes a web page. [API.md](docs/API.md) has every address, and the bundled screen uses nothing beyond it.
 
-Each person signs in with their own account. This project never sees a login or a key, and nobody may use it to serve other people from one subscription: [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) ask for API keys there. It is not made or endorsed by Anthropic, OpenAI or Google.
+## Stories in the box
 
-The server has no login. Don't open it to the internet as it is: strangers would play on your account.
+<table>
+<tr>
+<td width="50%" valign="top"><img src="worlds/duke-ransom/art/~cover.webp" width="100%" alt="A serf looks down at a duke pinned under a horse at sunset, while riders with torches approach"><br><b>My Captive Was the Grand Duke</b><br>English, 中文, 한국어<br>You wake up as a serf on a lost battlefield, and a rebel duke surrenders to you. 62 main characters with plots of their own, no fixed job, and a second continent later on.</td>
+<td width="50%" valign="top"><img src="worlds/letters/art/~cover.webp" width="100%" alt="Two women read letters by lamplight in a small post office while it rains"><br><b>Letters from No One</b><br>English<br>A small island where letters arrive with no sender. People hold beliefs, lie, and change their minds only for a reason.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="worlds/harbor/art/~cover.webp" width="100%" alt="Two people with a lantern on stone steps under falling ash"><br><b>Ashmouth</b><br>English<br>Survive in a port under falling ash. What is close to impossible stays hard, however strong you get.</td>
+<td width="50%" valign="top"><img src="worlds/coliseum/art/~cover.webp" width="100%" alt="An old master leans into the registration booth of a tournament"><br><b>The Cloud Gate Tournament</b><br>English<br>A martial arts tournament where you write your own power, however silly, and it is true.</td>
+</tr>
+</table>
 
-## The worlds in this repository
+Each story opens with a page about its people and its first scene:
 
-| World | Kind |
+<img src="docs/media/story.webp" width="100%" alt="The introduction page of My Captive Was the Grand Duke, with its cover, tags, a Start button, a summary and tips on how to enjoy it">
+
+Six more worlds in Korean are in `examples/ko`. Play them with `ROOT=examples/ko UI=ui ./target/release/character-chat`.
+
+## The goal: one platform for stories
+
+We want one platform where people publish stories and other people play them. The platform provides the stories. You bring the engine, the model you like and the screen you like.
+
+**That platform doesn't exist yet.** This repository is the engine it will stand on.
+
+| Works today | Still to build |
 |---|---|
-| `letters` | A small island where letters arrive with no sender. People hold beliefs, lie, and change their minds only for a reason |
-| `harbor` | An adventure in a port under falling ash. Dice, wounds, coins and belongings are counted by code, and what is close to impossible stays hard however strong you get |
-| `coliseum` | An adventure where you write your own power, however silly, and it is true |
-| `duke-ransom` | In Korean. You wake up as a serf on a lost battlefield, and the rebel grand duke pinned under his horse surrenders to you. 62 main characters, most of whom come in later with plots of their own, more than fifty other named locals, no fixed job, and a second continent later on |
+| Playing the stories in this repository | A place to browse and publish stories |
+| Exporting a world and its pictures as one zip, and importing someone else's | Getting a story from that place straight into the engine |
+| Sending a played story along with its world, if you choose to | Accounts, ratings and reports |
+| Your own model and your own screen | Screens you can share the way you share a story |
 
-You can enter as yourself, as one of the characters, or call characters to a place of your choosing.
+The left column is already enough to share a story by hand:
 
-While you play you can choose how long the answers are, rewind, and save a story with its world as one file to share.
+```sh
+./target/release/character-chat export letters        # writes letters.zip
+./target/release/character-chat import letters.zip    # adds it to your worlds
+```
 
-More Korean worlds are in `examples/ko`. Play them with `ROOT=examples/ko UI=ui ./target/release/character-chat`.
+The buttons on the screen do the same. A world file holds its secrets, so whoever opens the zip can read them.
 
-## Extending it
+## Extend it
 
 | You want to | You write | Read |
 |---|---|---|
-| make your own screen | anything that speaks HTTP; the smallest one is [examples/mini-ui](examples/mini-ui/index.html) | [API.md](docs/API.md) |
+| make your own screen | anything that speaks HTTP | [API.md](docs/API.md) |
 | use another model, or a different one per job | a few lines of `chat.toml`, or a command in any language like [examples/adapter.py](examples/adapter.py) | [ADAPTERS.md](docs/ADAPTERS.md) |
 | draw portraits | a command that turns JSON into an image | [IMAGES.md](docs/IMAGES.md) |
 | store sessions elsewhere | the Rust trait `Storage` | [ADAPTERS.md](docs/ADAPTERS.md) |
 | make a world | a text file and `character-chat make`, or JSON by hand | [WORLDS.md](docs/WORLDS.md) |
 | make a genre | `rules.play` in the world: pace, choices, what can fail, what counts, whether events wait. Write only what differs | [WORLDS.md](docs/WORLDS.md#making-your-own-genre) |
-| share a world, or play someone else's | one zip with the world and its pictures: `character-chat export` and `import`, or the buttons on the screen | [WORLDS.md](docs/WORLDS.md#sharing-templates) |
+| translate a story | `world.<language>.json` next to the original | [WORLDS.md](docs/WORLDS.md#one-story-in-several-languages) |
 | add a language | a copy of the folder `src/prompts/en` | [WORLDS.md](docs/WORLDS.md#languages) |
 
-[DESIGN.md](docs/DESIGN.md) explains how a turn works, why, and what hasn't been measured.
-
-## Tests
+## Test it
 
 ```sh
 cargo test                                          # the rules, no model involved
 ./target/release/character-chat eval letters        # a real model plays the world and is graded
 ```
-
-## Taking part
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to send a change, [SECURITY.md](SECURITY.md) how to report a hole.
 
