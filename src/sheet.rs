@@ -62,8 +62,10 @@ fn lines(l: &Lang, xs: &[String], most: usize) -> Vec<String> {
 }
 
 /// The minutes that went by. If the answer names the date it ends on, that settles which day it is and `minutes` only the hour.
+/// Not in a turn under an hour: long jumps are counted badly, short turns are counted well and get a wrong date now and then.
 fn passed(r: &Rules, s: &Sheet, t: &Tally) -> i64 {
     let minutes = t.minutes.clamp(1, 366 * DAY);
+    if minutes < 60 { return minutes; }
     let Some((first, date)) = r.starts_on.as_deref().and_then(year_day).zip(year_day(&t.date)) else { return minutes };
     let day = |m: i64| (r.starts().unwrap_or(0) + m) / DAY;
     let off = (date - first - day(s.minutes + minutes) + YEAR / 2).rem_euclid(YEAR) - YEAR / 2; // to the nearest such date, so a jump over a year stays one
