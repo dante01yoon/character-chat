@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 338" width="360" height="338" role="img" aria-label="A saved game is a row of entries: the world, turn 1 and its reread, turn 2, turn 3. Code works out the state after each from the start. Rewinding to turn 1 cuts the row after turn 1, a new turn 2 is added, and the state follows from what is left." lang="en" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif">
+<rect x=".5" y=".5" width="359" height="337" rx="12" fill="#fbf8f1" stroke="#d9cfbc"/>
+<text x="16" y="30.5" font-size="14.5" fill="#241f18" font-weight="700">Saved: only what happened</text>
+<rect x="16" y="41" width="76" height="46" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="54" y="60" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">World</text>
+<text x="54" y="76.5" font-size="11.5" fill="#241f18" text-anchor="middle">a copy</text>
+<rect x="100" y="41" width="76" height="46" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="138" y="60" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">Turn 1</text>
+<text x="138" y="76.5" font-size="11.5" fill="#241f18" text-anchor="middle">+30 silver</text>
+<rect x="184" y="41" width="76" height="46" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="222" y="60" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">Turn 2</text>
+<text x="222" y="76.5" font-size="11.5" fill="#241f18" text-anchor="middle">−10 silver</text>
+<rect x="268" y="41" width="76" height="46" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="306" y="60" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">Turn 3</text>
+<text x="306" y="76.5" font-size="11.5" fill="#241f18" text-anchor="middle">−15 silver</text>
+<path d="M54 89L54.0 99.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M54 105L58.3 96.0L49.7 96.0Z" fill="#8b8272"/>
+<path d="M138 89L138.0 99.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M138 105L142.3 96.0L133.7 96.0Z" fill="#8b8272"/>
+<path d="M222 89L222.0 99.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M222 105L226.3 96.0L217.7 96.0Z" fill="#8b8272"/>
+<path d="M306 89L306.0 99.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M306 105L310.3 96.0L301.7 96.0Z" fill="#8b8272"/>
+<rect x="16" y="107" width="76" height="46" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="54" y="126" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">State</text>
+<text x="54" y="142.5" font-size="11.5" fill="#241f18" text-anchor="middle">5 silver</text>
+<rect x="100" y="107" width="76" height="46" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="138" y="126" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">State</text>
+<text x="138" y="142.5" font-size="11.5" fill="#241f18" text-anchor="middle">35 silver</text>
+<rect x="184" y="107" width="76" height="46" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="222" y="126" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">State</text>
+<text x="222" y="142.5" font-size="11.5" fill="#241f18" text-anchor="middle">25 silver</text>
+<rect x="268" y="107" width="76" height="46" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="306" y="126" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">State</text>
+<text x="306" y="142.5" font-size="11.5" fill="#241f18" text-anchor="middle">10 silver</text>
+<text x="16" y="170.5" font-size="12.5" fill="#5f574b">Worked out from the start each time, never saved</text>
+<text x="16" y="203.5" font-size="14.5" fill="#241f18" font-weight="700">Rewind to turn 1, then write something else</text>
+<rect x="16" y="214" width="76" height="46" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="54" y="233" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">World</text>
+<text x="54" y="249.5" font-size="11.5" fill="#241f18" text-anchor="middle">a copy</text>
+<rect x="100" y="214" width="76" height="46" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="138" y="233" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">Turn 1</text>
+<text x="138" y="249.5" font-size="11.5" fill="#241f18" text-anchor="middle">+30 silver</text>
+<rect x="184" y="214" width="76" height="46" rx="7" fill="#fbf8f1" stroke="#8b8272" stroke-width="1.5" />
+<text x="222" y="233" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">New 2</text>
+<text x="222" y="249.5" font-size="11.5" fill="#241f18" text-anchor="middle">−2 silver</text>
+<path d="M180 211V268" fill="none" stroke="#a86400" stroke-dasharray="4 3" stroke-width="3"/>
+<rect x="268" y="214" width="76" height="46" rx="7" fill="none" stroke="#8b8272" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="306" y="241.5" font-size="12.5" fill="#5f574b" text-anchor="middle">cut</text>
+<path d="M54 262L54.0 272.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M54 278L58.3 269.0L49.7 269.0Z" fill="#8b8272"/>
+<path d="M138 262L138.0 272.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M138 278L142.3 269.0L133.7 269.0Z" fill="#8b8272"/>
+<path d="M222 262L222.0 272.0" fill="none" stroke="#8b8272" stroke-width="2" />
+<path d="M222 278L226.3 269.0L217.7 269.0Z" fill="#8b8272"/>
+<rect x="16" y="280" width="76" height="46" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="54" y="299" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">State</text>
+<text x="54" y="315.5" font-size="11.5" fill="#241f18" text-anchor="middle">5 silver</text>
+<rect x="100" y="280" width="76" height="46" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="138" y="299" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">State</text>
+<text x="138" y="315.5" font-size="11.5" fill="#241f18" text-anchor="middle">35 silver</text>
+<rect x="184" y="280" width="76" height="46" rx="7" fill="#dbe8ec" stroke="#35687a" stroke-width="1.5" />
+<text x="222" y="299" font-size="13" fill="#241f18" font-weight="700" text-anchor="middle">State</text>
+<text x="222" y="315.5" font-size="11.5" fill="#241f18" text-anchor="middle">33 silver</text>
+</svg>

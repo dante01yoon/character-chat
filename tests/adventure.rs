@@ -73,6 +73,7 @@ fn a_date_in_the_answer_settles_which_day_it_is() {
     assert_eq!(day(1440, "01-01").0, 96); // over the new year
     assert_eq!(day(360 * 1440, "09-28").0, 366); // a year later, not back to the first day
     assert_eq!(day(30, "09-27").0, 1); // time never goes back
+    assert_eq!((day(8, "09-29").0, day(8 * 60, "10-01").0), (1, 4)); // a few words don't take a day, whatever the date says
     assert_eq!([day(1440, "").0, day(1440, "13-40").0], [2, 2]);
     let asked = |r: &Rules| notes_schema(letters().lang(), Some(r))["properties"]["tally"]["required"].as_array().unwrap().iter().any(|x| x == "date");
     assert_eq!((asked(&r), asked(&rules())), (true, false));
