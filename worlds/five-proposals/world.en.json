@@ -35,127 +35,152 @@
   {
    "id": "chapel",
    "name": "Santa Luzia Chapel",
-   "text": "A small chapel beside Monteclaro Manor. White marble, blue painted tiles, a hundred years of old incense. The coffin has been rubbed with lanternbloom oil to keep the body from decaying. Sixty funeral guests have crowded in out of the rain, and condolences are limited to one minute each. Abel, the coffin-maker (still waiting on his 80 sols for the coffin); old Lourdes of the choir (counts the funeral guests and spreads the tally around the village); Viscount Soares, a creditor here on the pretext of paying his respects (holds 700 sols of the debt owed to the nobles; weeps as he pulls out the promissory note)."
+   "text": "A small chapel beside Monteclaro Manor. White marble, blue painted tiles, a hundred years of old incense. The coffin has been rubbed with lanternbloom oil to keep the body from decaying. Sixty funeral guests have crowded in out of the rain, and condolences are limited to one minute each. Abel, the coffin-maker (still waiting on his 80 sols for the coffin); old Lourdes of the choir (counts the funeral guests and spreads the tally around the village); Viscount Soares, a creditor here on the pretext of paying his respects (holds 700 sols of the debt owed to the nobles; weeps as he pulls out the promissory note).",
+   "sight": "A small chapel, ten steps from door to altar. A black coffin stands in the middle of the white marble floor, and blue picture tiles cover the walls to shoulder height. Candle wax, white flowers and old incense smell together, and even the brush of a sleeve is heard."
   },
   {
    "id": "mansion",
    "name": "Monteclaro Manor",
-   "text": "Forty-two rooms, and fires lit in only eleven. Blue-tiled corridors, bowls set out to catch the rain, a ballroom thick with dust. Alvaro's clothes still hang in the Mournkeeper's bedroom. There are twenty-six servants, all owed two months' wages. Geraldo, the cook (sells off the leftover wine to buy meat); Osvaldo, the head footman (taking bets on how many days the new head of the house will last); old Tecla, the laundress (one look at a stain and she can tell you what happened last night)."
+   "text": "Forty-two rooms, and fires lit in only eleven. Blue-tiled corridors, bowls set out to catch the rain, a ballroom thick with dust. Alvaro's clothes still hang in the Mournkeeper's bedroom. There are twenty-six servants, all owed two months' wages. Geraldo, the cook (sells off the leftover wine to buy meat); Osvaldo, the head footman (taking bets on how many days the new head of the house will last); old Tecla, the laundress (one look at a stain and she can tell you what happened last night).",
+   "sight": "A fountain with a man on horseback stands before the great blue-roofed house. Inside, a long corridor of blue tile runs on, with bowls here and there to catch drips from the ceiling. Cold air comes out of every room that is not heated."
   },
   {
    "id": "study",
    "name": "The Marquis's Study",
-   "text": "Thirty ledgers and one locked drawer. Diogo has spent his nights in here for nine years. There is a chair on either side of the desk, and only the master's chair looks new. Juliao, the clerk (lovely handwriting, shaky addition)."
+   "text": "Thirty ledgers and one locked drawer. Diogo has spent his nights in here for nine years. There is a chair on either side of the desk, and only the master's chair looks new. Juliao, the clerk (lovely handwriting, shaky addition).",
+   "sight": "A large desk fills the room, ledgers stacked on it to the chin, with one chair on each side. Shelves cover the walls, and one drawer of the desk has a lock. Bluish light comes in at the window, and it smells of ink and old leather."
   },
   {
    "id": "green",
    "name": "The Seven Glasshouses",
-   "text": "Seven glasshouses climb the hill in a row, and at night the whole slope shines like the moon. The First through the Sixth grow lanternblooms; the Seventh grows rare plants. Only the Third is locked, its panes painted white from the inside. Luis, a garden hand (the expert oil presser; his hands still glow after dark); Branca, a young garden hand (longs to go to the Botanic Garden in the capital)."
+   "text": "Seven glasshouses climb the hill in a row, and at night the whole slope shines like the moon. The First through the Sixth grow lanternblooms; the Seventh grows rare plants. Only the Third is locked, its panes painted white from the inside. Luis, a garden hand (the expert oil presser; his hands still glow after dark); Branca, a young garden hand (longs to go to the Botanic Garden in the capital).",
+   "sight": "Seven glasshouses stand one above another on both sides of a stone stair up the slope. The white glow of lanternblooms comes through the panes, and the darker it gets the brighter the steps are. Open a door and warm, wet earth is in the air, and drops fall from the glass onto the shoulder."
   },
   {
    "id": "bridge",
    "name": "Threeways Bridge",
-   "text": "An hour from Monteclaro. Across the bridge the road splits in three: one way to Vinhora, one to the capital, and one down to the river landing and on to the port. Part of the railing was smashed and has been patched with new wood. Damiao, the toll collector (his story of that night changes a little every time he tells it); Fatima, keeper of the ferry tavern (never throws out her book of coachmen's tabs, and still hasn't managed to scrub the black residue out of one of her pots)."
+   "text": "An hour from Monteclaro. Across the bridge the road splits in three: one way to Vinhora, one to the capital, and one down to the river landing and on to the port. Part of the railing was smashed and has been patched with new wood. Damiao, the toll collector (his story of that night changes a little every time he tells it); Fatima, keeper of the ferry tavern (never throws out her book of coachmen's tabs, and still hasn't managed to scrub the black residue out of one of her pots).",
+   "sight": "A stone arch crosses a deep ravine, with part of one railing patched in new wood of another color. Past the railing are the cliff and the river, and the water is loud. A hut with a lamp and a ferry boat sit on the bank, and beyond the bridge the road splits in three."
   },
   {
    "id": "grove",
    "name": "Santo Amaro, the Orange Village",
-   "text": "A hundred and twenty households of tenant farmers, growing oranges and grapes. The harvest begins in December. They pay three tenths in land rent, and last year's frost killed half the crop. Leandro, the village headman (tells both sides exactly what they want to hear); Monica, the distiller (makes orange-peel liquor on the sly and does a roaring trade); Tiago, a young farmer (wondering whether to leave for a factory in the capital)."
+   "text": "A hundred and twenty households of tenant farmers, growing oranges and grapes. The harvest begins in December. They pay three tenths in land rent, and last year's frost killed half the crop. Leandro, the village headman (tells both sides exactly what they want to hear); Monica, the distiller (makes orange-peel liquor on the sly and does a roaring trade); Tiago, a young farmer (wondering whether to leave for a factory in the capital).",
+   "sight": "Ladders and baskets stand under rows of orange trees whose branches are low enough to make a grown person stoop. Past a low stone wall set with tiles, white houses climb the slope side by side. It smells of soil and orange peel."
   },
   {
    "id": "convent",
    "name": "Santa Ines Convent",
-   "text": "A quiet convent on the hill across the river. Monteclaro sends it 60 sols a year. In the graveyard stands one headstone with no name on it, only a date. Mother Genoveva, the Mother Superior (worried the donations will dry up); Sister Olga, the porter (sharp ears, not enough to do)."
+   "text": "A quiet convent on the hill across the river. Monteclaro sends it 60 sols a year. In the graveyard stands one headstone with no name on it, only a date. Mother Genoveva, the Mother Superior (worried the donations will dry up); Sister Olga, the porter (sharp ears, not enough to do).",
+   "sight": "Across the river, low white buildings and a bell tower stand on the slope behind a row of tall cypresses. Gravestones lie evenly in the grass of the back court, and water runs in the open-sided wash house below. Past the thick wooden door the corridor is cool and voices drop."
   },
   {
    "id": "vinhora",
    "name": "House Vinhora",
-   "text": "The mountain house where you grew up. It has a new roof, and the money for that roof was the price of your marriage. Your mother, Dona Joana (every letter says she's doing fine, and nothing else); two old horses; a chestnut wood. Ernesto, the blacksmith in the village below (still remembers what you owe him for the window you broke as a child)."
+   "text": "The mountain house where you grew up. It has a new roof, and the money for that roof was the price of your marriage. Your mother, Dona Joana (every letter says she's doing fine, and nothing else); two old horses; a chestnut wood. Ernesto, the blacksmith in the village below (still remembers what you owe him for the window you broke as a child).",
+   "sight": "One stone house with a new red roof stands on the mountainside, with a water trough, a big tree and a stable in the yard. The mountain begins right outside the low wall, and the wind and sheep bells sound close. The kitchen smells of burning wood, and each floorboard has its own creak."
   },
   {
    "id": "town",
    "name": "Monteclaro House",
-   "text": "A tall, narrow house halfway up a hill in Ribeira, with a pot of lanternblooms in every window. It is opened only for the Season. The newspaper office is right next door. Paulo and Silvia, the married caretakers (haven't spoken to each other in five years, so they conduct their fights through the servants)."
+   "text": "A tall, narrow house halfway up a hill in Ribeira, with a pot of lanternblooms in every window. It is opened only for the Season. The newspaper office is right next door. Paulo and Silvia, the married caretakers (haven't spoken to each other in five years, so they conduct their fights through the servants).",
+   "sight": "Tiled houses stand wall to wall on a steep cobbled street, and this one is tall and only a room wide. White flowers sit in every window, and a street lamp is by the door. The stairs inside are steep, and an open window lets in the neighbor's printing press and carriage wheels."
   },
   {
    "id": "palace",
    "name": "Ribeira Palace",
-   "text": "Three hundred windows, bright even at night. It takes twelve hundred lanternbloom lamps to light the Mirror Ballroom. Every corridor has ears. Menezes, Head of the Treasury (dislikes anyone who asks about the Crown's ledgers); Natalia, a lady-in-waiting (in charge of picking up whatever the Crown Princess has thrown)."
+   "text": "Three hundred windows, bright even at night. It takes twelve hundred lanternbloom lamps to light the Mirror Ballroom. Every corridor has ears. Menezes, Head of the Treasury (dislikes anyone who asks about the Crown's ledgers); Natalia, a lady-in-waiting (in charge of picking up whatever the Crown Princess has thrown).",
+   "sight": "Mirrored walls face each other and make the ballroom look several times its size. Chandeliers set with lanternblooms hang in a line, and the floor is polished enough to slip on. In the mirrors a person behind can be seen, and can see back."
   },
   {
    "id": "opera",
    "name": "Sao Jorge Theater",
-   "text": "The biggest opera house in the capital. Nobles fill the front rows; students and housemaids fill the upper gallery. Every change of act brings whistles and a shower of flowers and orange peels. In the dressing-room corridor, creditors and admirers stand in the same line. Ursula, who revises the librettos (worn out by orders to change every ending to a wedding); Bruno, the stage-lighting man (says he'll quit the day they switch to whale oil)."
+   "text": "The biggest opera house in the capital. Nobles fill the front rows; students and housemaids fill the upper gallery. Every change of act brings whistles and a shower of flowers and orange peels. In the dressing-room corridor, creditors and admirers stand in the same line. Ursula, who revises the librettos (worn out by orders to change every ending to a wedding); Bruno, the stage-lighting man (says he'll quit the day they switch to whale oil).",
+   "sight": "From the stage, gilded tiers rise five stories in a horseshoe. Red velvet seats are packed close, and in the top tier heads nearly touch the ceiling. Thrown flowers and orange peel lie underfoot on the boards, and even a small sound carries to the highest seat."
   },
   {
    "id": "salon",
    "name": "Duchess Isaura's Salon",
-   "text": "A violet drawing room, open on Thursdays to invited guests only. Become a laughingstock here once and you sit out the rest of the Season. A single invitation fetches 80 sols under the table. Celeste, at the piano (teases people by turning their secrets into song titles); Frederico, a young count who is always late (so deep in debt that he's shopping for either a bride or a groom)."
+   "text": "A violet drawing room, open on Thursdays to invited guests only. Become a laughingstock here once and you sit out the rest of the Season. A single invitation fetches 80 sols under the table. Celeste, at the piano (teases people by turning their secrets into song titles); Frederico, a young count who is always late (so deep in debt that he's shopping for either a bride or a groom).",
+   "sight": "A drawing room with violet walls and violet carpet. Gilt chairs form a circle around the piano, so whoever speaks has every face in view. Dishes of sugared violets are on the tables, and cups touch saucers between remarks."
   },
   {
    "id": "bank",
    "name": "Cabral Bank",
-   "text": "A practical bank, tiled where others would have used marble. Anyone who waits gets a cup of cheap coffee. Even nobles take a number ticket. Nogueira, the teller (can tell coins apart by their ring); Rita, a hat seller here for a loan (her collateral is a hundred hats)."
+   "text": "A practical bank, tiled where others would have used marble. Anyone who waits gets a cup of cheap coffee. Even nobles take a number ticket. Nogueira, the teller (can tell coins apart by their ring); Rita, a hat seller here for a loan (her collateral is a hundred hats).",
+   "sight": "A long wooden counter runs along a wall of blue tile, and people wait shoulder to shoulder on the benches across from it. The floor tiles form a compass. Burnt coffee smells from the pot on the stove, and numbers are called over the clink of coins."
   },
   {
    "id": "hostage",
    "name": "Hostage House",
-   "text": "A two-story house built up against the back wall of the palace, where the Prince of Hargon has lived for four years. Two soldiers guard the door, and they owe the prince so much at cards that he has them in his pocket. Every year there is less furniture. Correia, a soldier (his mother is Hargonese, so he gets cursed by both sides); Dorottya, the old cook (can make eight different dishes out of turnips)."
+   "text": "A two-story house built up against the back wall of the palace, where the Prince of Hargon has lived for four years. Two soldiers guard the door, and they owe the prince so much at cards that he has them in his pocket. Every year there is less furniture. Correia, a soldier (his mother is Hargonese, so he gets cursed by both sides); Dorottya, the old cook (can make eight different dishes out of turnips).",
+   "sight": "In a room of peeling wallpaper a red chair and a tall clock are left, and the wall is another color where furniture used to be. A crate serves as a table for cards and a candle. The palace's back wall is almost within reach of the window, and voices ring off the bare walls."
   },
   {
    "id": "magistracy",
    "name": "The Magistracy",
-   "text": "A shabby government building by the river, with papers stacked all the way down the stairs. On the file for the bridge accident, someone has written 'Accident' and then crossed it out. Tavares, the coroner (eats his lunch in the morgue); Queiroga, the patrol sergeant (quick on his feet, slow with a pen)."
+   "text": "A shabby government building by the river, with papers stacked all the way down the stairs. On the file for the bridge accident, someone has written 'Accident' and then crossed it out. Tavares, the coroner (eats his lunch in the morgue); Queiroga, the patrol sergeant (quick on his feet, slow with a pen).",
+   "sight": "Tied bundles of paper line both sides of the stairs, so people go up one at a time. The wall tiles are cracked, the frames hang crooked, and a lamp burns on every desk. The river is right outside, and the damp gets in with a smell of paper and mold."
   },
   {
    "id": "botanic",
    "name": "Royal Botanic Garden",
-   "text": "Trees from all over the world grow under its glass dome. It handles the registration and examination of bloomhands. Exams are held twice a year, spring and autumn; the fee is 5 sols. Almeira, the registrar (knows the rulebook by heart); three apprentices who fight up on the vine ladders."
+   "text": "Trees from all over the world grow under its glass dome. It handles the registration and examination of bloomhands. Exams are held twice a year, spring and autumn; the fee is 5 sols. Almeira, the registrar (knows the rulebook by heart); three apprentices who fight up on the vine ladders.",
+   "sight": "Palms grow to the top of a high glass dome, and an iron gallery circles it at the height of their crowns. A fountain runs in the middle, and pots, labels and shears lie on the benches by the wall. The air is hot and wet enough to fog spectacles."
   },
   {
    "id": "house41",
    "name": "House of Peers",
-   "text": "A round chamber with forty-one chairs. The seating order hasn't changed in four hundred years. They sell peanuts in the public gallery. Fabiana, the stenographer (records everything, down to the members' yawns); Roque, the chair-maker (takes requests on who gets the chair with the short leg)."
+   "text": "A round chamber with forty-one chairs. The seating order hasn't changed in four hundred years. They sell peanuts in the public gallery. Fabiana, the stenographer (records everything, down to the members' yawns); Roque, the chair-maker (takes requests on who gets the chair with the short leg).",
+   "sight": "Forty-one high-backed chairs circle a round chamber, each with its family's arms in tile behind it. The middle is bare, and whoever speaks there is surrounded. The crack of peanut shells comes down from the public gallery above."
   },
   {
    "id": "lampward",
    "name": "Lamplighters' Row",
-   "text": "The riverside neighborhood where the city's lamplighters live. At dusk, three hundred of them shoulder their ladders and scatter across the city. The night market runs until dawn. Amelinha, the sugar-doughnut seller (knows all about her regulars' love lives); the laborers building the gaslight works; old Cipriano, the pawnbroker (gives you three extra days, but only on wedding rings)."
+   "text": "The riverside neighborhood where the city's lamplighters live. At dusk, three hundred of them shoulder their ladders and scatter across the city. The night market runs until dawn. Amelinha, the sugar-doughnut seller (knows all about her regulars' love lives); the laborers building the gaslight works; old Cipriano, the pawnbroker (gives you three extra days, but only on wedding rings).",
+   "sight": "Low houses line both sides of a street that slopes to the river, each with a long ladder hung on its wall. The street lamps stand so close that every cobble shows after dark. A stall frying doughnuts smells of oil and sugar, and the river is at the bottom of the street."
   },
   {
    "id": "alba",
    "name": "The Port of Porto Alba",
-   "text": "A harbor of white houses and red sails. The ship from Lumail comes in once every three months. You can tell which way the wind is blowing by the smell of the whale oil warehouses. Balduino, the customs officer (once he's seen your passport twice, he remembers you); Neusa of The Salty Towel, an inn (charges more for news than for rooms); families waiting to board a ship."
+   "text": "A harbor of white houses and red sails. The ship from Lumail comes in once every three months. You can tell which way the wind is blowing by the smell of the whale oil warehouses. Balduino, the customs officer (once he's seen your passport twice, he remembers you); Neusa of The Salty Towel, an inn (charges more for news than for rooms); families waiting to board a ship.",
+   "sight": "White houses with red roofs come down to the quay, where boats with red sails lie in a row. Barrels of oil stand chest high before the tiled warehouses. It smells of whale oil and salt, and the gulls on the barrels do not move for anyone."
   },
   {
    "id": "ship",
    "name": "The Sailing Ship *Late Reply*",
-   "text": "Captain Rosa's ship. Three masts, thirty-four crew. She doubles as a mail ship, so she carries a great many late letters. Jordao, the boatswain (deeply superstitious; has banned whistling); Third Mate, the ship's cat."
+   "text": "Captain Rosa's ship. Three masts, thirty-four crew. She doubles as a mail ship, so she carries a great many late letters. Jordao, the boatswain (deeply superstitious; has banned whistling); Third Mate, the ship's cat.",
+   "sight": "The deck is twenty steps end to end, and people climb over ropes and mailbags to cross it. The ship's cat has taken a place on top of the sacks. A lantern swings on the mast, and the timbers creak and water slides by without stopping."
   },
   {
    "id": "harbor",
    "name": "Lumail Harbor",
-   "text": "An island of black sand and white coral. The houses have no doors; shoes turned backward mean keep out. A Castelluan title means nothing here. Amatal, the net-mender (teaches you the language and takes payment in news); Ratan, the water seller."
+   "text": "An island of black sand and white coral. The houses have no doors; shoes turned backward mean keep out. A Castelluan title means nothing here. Amatal, the net-mender (teaches you the language and takes payment in news); Ratan, the water seller.",
+   "sight": "Bits of white coral crunch in the black sand. Dugout canoes are pulled up on the beach, and behind them stand thatched houses with low walls and no doors. A volcano rises large at the back, and there are waves and the smell of fish on a fire."
   },
   {
    "id": "garden",
    "name": "Lanternbloom Valley",
-   "text": "A valley where, at night, an entire mountain glows. This is where lanternblooms come from. To enter, you must lay your bare hand on the ground and wait. Kinui, a young valley tender (afraid of outsiders, yet curious about them)."
+   "text": "A valley where, at night, an entire mountain glows. This is where lanternblooms come from. To enter, you must lay your bare hand on the ground and wait. Kinui, a young valley tender (afraid of outsiders, yet curious about them).",
+   "sight": "White flowers stand knee deep from the valley floor up its sides, with a dirt path one person wide between them. Their light shows the lines of a palm, and the darker it is the plainer the path. There is hardly any wind, and cloth brushing the flowers can be heard."
   },
   {
    "id": "planta",
    "name": "Gregorio Plantation",
-   "text": "A Castelluan-owned plantation in the south of the island. Four hundred workers grow sugarcane, and they eat and sleep on the grounds. Every night there is a party at the big house with the white railings. Ricardo, the overseer (wears a whip on his belt and resents the new law that says he can't use it); Sorei, who speaks for the workers."
+   "text": "A Castelluan-owned plantation in the south of the island. Four hundred workers grow sugarcane, and they eat and sleep on the grounds. Every night there is a party at the big house with the white railings. Ricardo, the overseer (wears a whip on his belt and resents the new law that says he can't use it); Sorei, who speaks for the workers.",
+   "sight": "Two rows of palms lead to a two-story house with white railings, and sugarcane taller than a man stands on every side. From the balcony each path in the fields is in view, but inside the cane there is no seeing ahead. Boiled sugar sweetens the air, and a bell rings the hours of work."
   },
   {
    "id": "bellavar",
    "name": "Bellavar, Capital of Hargon",
-   "text": "A city of snow, chimneys and gaslight. The nights burn blue, and at dawn you hear the coughing. In the coffee houses people duel with words, and the loser buys the drinks. Erzsi, who owns a coffee house (she decides who won); Gabor, the newspaper seller; Benedek, the court tailor."
+   "text": "A city of snow, chimneys and gaslight. The nights burn blue, and at dawn you hear the coughing. In the coffee houses people duel with words, and the loser buys the drinks. Erzsi, who owns a coffee house (she decides who won); Gabor, the newspaper seller; Benedek, the court tailor.",
+   "sight": "Chimneys rise from every house, and the roofs swell round like onions. Blue coal lamps burn along the street and turn faces blue. Packed snow and ash make the way slick, and the only yellow light comes from behind the steamed windows of a coffee house."
   },
   {
    "id": "freeport",
    "name": "The Free Port of Santelmo",
-   "text": "An island port beyond the reach of any country's law. For 2 sols you can make up a new name and register it. Marriages and divorces are handled at the same window. Palmira, the registrar (prides herself on never asking questions); old Joao, a regular at the old inn (always keeps the seat beside him empty when he plays cards)."
+   "text": "An island port beyond the reach of any country's law. For 2 sols you can make up a new name and register it. Marriages and divorces are handled at the same window. Palmira, the registrar (prides herself on never asking questions); old Joao, a regular at the old inn (always keeps the seat beside him empty when he plays cards).",
+   "sight": "Pavilions on posts stand over the water, joined by piers, with lanterns strung along every railing. Each has a single counter with a line of people in the clothes of many countries. Water shows between the planks, and ships under all sorts of flags are tied right alongside."
   }
  ],
  "facts": [
