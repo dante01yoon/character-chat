@@ -192,6 +192,22 @@ async fn a_reloaded_screen_picks_up_the_answer_being_made() {
     assert_eq!((now["turns"].as_array().unwrap().len(), now["answering"].clone()), (1, Value::Null));
 }
 #[tokio::test]
+async fn a_story_opens_in_the_language_of_the_screen_when_there_is_one() {
+    let a = app(None, vec![]).await;
+    let mut zh = drawn();
+    (zh.title, zh.common) = ("信".into(), "这里是一座小岛，每天早上都有没有署名的信。".into());
+    std::fs::write(a.dir.path().join("worlds/letters/world.zh.json"), json!(zh).to_string()).unwrap();
+    let first = drawn();
+    for (lang, title, id) in [("zh", "信", "zh"), ("ko", first.title.as_str(), first.lang().id), ("..%2fzh", first.title.as_str(), first.lang().id)] {
+        let list: Value = a.get(&format!("/api/worlds?lang={lang}")).await.json().await.unwrap();
+        assert_eq!((list.as_array().unwrap().len(), &list[0]["id"], &list[0]["title"], &list[0]["lang"]), (1, &json!("letters"), &json!(title), &json!(id)));
+        let new: Value = a.post("/api/sessions", json!({ "world": "letters", "lang": lang })).await.json().await.unwrap();
+        assert_eq!((&new["title"], &new["lang"]), (&json!(title), &json!(id)));
+    }
+    let list: Value = a.get("/api/sessions").await.json().await.unwrap();
+    assert!(list.as_array().unwrap().iter().all(|s| s["world"] == "letters"));
+}
+#[tokio::test]
 async fn a_world_saved_as_a_template_can_be_added_and_played() {
     let a = app(None, vec![]).await;
     let art = a.dir.path().join("worlds/letters/art");

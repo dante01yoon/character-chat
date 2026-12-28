@@ -20,7 +20,7 @@
 <main>
   <section id="home">
     <header class="site"><h1>Character Chat</h1>
-      <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><button class="link" type="button" id="bring">Add a template</button></div></details>
+      <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option></select></label><button class="link" type="button" id="bring">Add a template</button></div></details>
       <input type="file" id="template" accept=".zip,application/zip" hidden></header>
     <p class="broken" id="bringError" role="alert"></p>
     <div id="hero"></div>
@@ -104,6 +104,8 @@ if (Object.keys(words).length) {
   for (const a of ["placeholder", "title", "aria-label"]) document.querySelectorAll(`[${a}]`).forEach(e => e.setAttribute(a, t(e.getAttribute(a))));
 }
 const $ = id => document.getElementById(id);
+$("lang").value = lang; if (!$("lang").value) $("lang").value = "en";
+$("lang").onchange = () => { localStorage.setItem("lang", $("lang").value); history.replaceState(null, "", location.pathname + location.hash); location.reload(); };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const api = async (path, body, method = "POST") => {
   const r = await fetch("/api/" + path, body ? { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -150,16 +152,20 @@ function stage(on) {
 const roomy = matchMedia("(min-width: 68rem)"), dock = () => ($("state").open = roomy.matches); roomy.onchange = dock; dock();
 const theme = matchMedia("(prefers-color-scheme: dark)"), paint = () => (document.body.dataset.theme = theme.matches ? "night" : "fog"); theme.onchange = paint; paint();
 
-/** What the player reads before starting. It lives in ui/stories.json, by world id, and holds no secrets. A world that is not in it is shown from what the server says about it. */
+/** What the player reads before starting. It lives in ui/stories.json, by world id, and holds no secrets. ui/stories.<language>.json replaces the words in it; what only names pictures is written once. A world that is not in it is shown from what the server says about it. */
 const introFile = name => fetch(name).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-const intros = Object.assign({}, ...await Promise.all(["stories.json", "stories.local.json"].map(introFile))); // the second holds your own worlds and stays out of git
+const intros = {};
+for (const file of await Promise.all(["stories.json", `stories.${lang}.json`, "stories.local.json", `stories.local.${lang}.json`].map(introFile))) for (const [id, x] of Object.entries(file)) { // the local ones hold your own worlds and stay out of git
+  const old = intros[id]?.characters ?? {}, people = { ...old }; for (const [who, p] of Object.entries(x.characters ?? {})) people[who] = { ...old[who], ...p };
+  intros[id] = { ...intros[id], ...x, characters: people };
+}
 let worlds = [], saved = [], genre = "";
 const link = (cls, text, hash) => { const a = el("a", cls, text); a.href = "#" + hash; return a; };
 const artOf = (w, id) => `/api/worlds/${encodeURIComponent(w.id)}/art/${encodeURIComponent(id)}?v=${new Date().toDateString().replaceAll(" ", "")}`; // shortcut: a redrawn picture shows the next day, until the server lists versions
 function intro(w) {
   const x = intros[w.id] ?? {};
   const people = w.characters.map(c => { const p = x.characters?.[c.id]; return { id: c.id, name: c.name, text: p?.text ?? c.role, tags: p?.tags ?? [], quote: p?.quote, moods: p?.moods ?? [], face: p?.art || !p && w.art?.ready ? artOf(w, c.id) : null }; });
-  return { tagline: x.tagline ?? w.about?.text ?? "", long: x.long ?? w.about?.text ?? "", guide: x.guide ?? [], genre: x.genre ?? [], tags: x.tags ?? w.about?.tags ?? [], rating: x.rating ?? w.about?.rating, people, places: x.places ?? [],
+  return { tagline: x.tagline ?? w.about?.text ?? "", long: x.long ?? w.about?.text ?? "", guide: x.guide ?? [], genre: x.genre ?? [], tags: x.tags ?? w.about?.tags ?? [], rating: x.rating ?? w.about?.rating, people, places: (x.places ?? []).map(p => ({ ...p, name: w.places?.find(q => `~${q.id}` === p.id)?.name ?? p.name })),
     cover: w.cover, poster: x.poster ? artOf(w, x.poster) : w.cover ?? people.find(p => p.face)?.face };
 }
 /** Every picture that can be shown before the story begins. */
@@ -172,10 +178,10 @@ function poster(w, src) {
   if (src) { const i = picture(src, "", ""); box.append(i); }
   return box;
 }
-/** A saved story keeps its own copy of the world, so it is matched by its title, or by the people in it. */
-const worldOf = s => worlds.find(w => w.title === s.title) ?? worlds.find(w => w.characters.length && s.with.every(n => w.characters.some(c => c.name === n)));
+/** A saved story remembers the folder of its world. An older one is matched by its title, or by the people in it. */
+const worldOf = s => worlds.find(w => w.id === s.world) ?? worlds.find(w => w.title === s.title) ?? worlds.find(w => w.characters.length && s.with.every(n => w.characters.some(c => c.name === n)));
 async function load() {
-  const [s, w] = await Promise.all([api("sessions"), api("worlds")]), order = Object.keys(intros), at = x => (order.indexOf(x.id) + 1 || 999);
+  const [s, w] = await Promise.all([api("sessions"), api("worlds?lang=" + encodeURIComponent(lang))]), order = Object.keys(intros), at = x => (order.indexOf(x.id) + 1 || 999);
   saved = s.filter(x => x.turns); worlds = w.sort((a, b) => at(a) - at(b));
 }
 /** Removes a saved story after asking. The server keeps the file aside. */
@@ -253,7 +259,7 @@ async function story(id) {
   if (w.about) extra.append(el("small", "", [w.about.author && t("By {author}", w.about), w.about.license].filter(Boolean).join(" · ")));
   const nav = el("nav", "tabs"); nav.setAttribute("aria-label", t("On this page")); nav.append(...parts.map(([name, s]) => { const b = el("button", "", t(name)); b.type = "button"; b.onclick = () => s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return b; }));
   const back = el("button", "link", t("All stories")); back.type = "button"; back.onclick = leave;
-  page.replaceChildren(back, top, nav, ...parts.map(p => p[1]), extra); show("story"); document.title = w.title;
+  page.lang = w.lang; page.replaceChildren(back, top, nav, ...parts.map(p => p[1]), extra); show("story"); document.title = w.title;
 }
 /** One picture at a time, large. */
 let viewing = [], seen = 0;
@@ -335,7 +341,7 @@ $("modes").onchange = mode;
 $("beginForm").onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), m = f.get("mode"), who = f.getAll("person");
-  try { const made = await api("sessions", { world: world.id, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("hero").value.trim() ? { me: $("hero").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) }); history.pushState(null, "", "#" + made.id); localStorage.setItem("last", made.id); from = 0; draw(made); show("talk"); $("input").focus(); }
+  try { const made = await api("sessions", { world: world.id, lang, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("hero").value.trim() ? { me: $("hero").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) }); history.pushState(null, "", "#" + made.id); localStorage.setItem("last", made.id); from = 0; draw(made); show("talk"); $("input").focus(); }
   catch (x) { $("beginError").textContent = m === "with" && !who.length ? t("Pick someone to call.") : x.message; }
 };
 
@@ -346,11 +352,11 @@ function picture(src, alt, cls = "face") {
 function say(text, of = session) {
   const box = el("div", "say");
   for (const part of text.split("\n").filter(x => x.trim())) {
-    const act = part.trim().match(/^\(([^()]*)\)\s*(.*)$/s), voice = part.trim().match(/^([^|"“]{1,40}?)\s*\|\s*(.+)$/s);
+    const act = part.trim().match(/^[(（]([^()（）]*)[)）]\s*(.*)$/s), voice = part.trim().match(/^([^|｜"“]{1,40}?)\s*[|｜]\s*(.+)$/s);
     if (act) { box.append(el("span", "act", act[1])); if (act[2]) box.append(el("span", "", act[2]), "\n"); }
     else if (voice) {
-      const p = el("p", "voice"), one = of?.cast?.find(c => voice[1] === c.name || voice[1].startsWith(c.name) && /^\s*\(.*\)$/.test(voice[1].slice(c.name.length)));
-      const name = one?.name ?? voice[1], mood = one && voice[1].slice(name.length).replace(/[\s()]/g, ""), extra = one ? null : Object.keys(of?.extras ?? {}).filter(x => name.includes(x)).sort((a, b) => b.length - a.length)[0], face = one ? one.moods?.[mood] ?? one.portrait : of?.extras?.[extra];
+      const p = el("p", "voice"), one = of?.cast?.find(c => voice[1] === c.name || voice[1].startsWith(c.name) && /^\s*[(（].*[)）]$/.test(voice[1].slice(c.name.length)));
+      const name = one?.name ?? voice[1], mood = one && voice[1].slice(name.length).replace(/[\s()（）]/g, ""), extra = one ? null : Object.keys(of?.extras ?? {}).filter(x => name.includes(x)).sort((a, b) => b.length - a.length)[0], face = one ? one.moods?.[mood] ?? one.portrait : of?.extras?.[extra];
       if (face && met.get(name) !== face) { met.set(name, face); p.append(picture(face, name)); }
       p.append(el("b", "", name), el("span", "", voice[2])); box.append(p);
     } else box.append(el("p", "", part));
@@ -398,7 +404,7 @@ function state() {
   each("gauges", e => e.replaceChildren(...bars.map(([name, now, max, kind, moves]) => { const g = el("span", `gauge ${kind}`), b = el("i"); g.classList.toggle("low", !moves && now * 10 < max * 3); b.style.setProperty("--full", `${Math.min(100, (now / max) * 100)}%`); g.append(el("b", "", name), el("span", "", `${now} / ${max}`), b); return g; })));
   pairs("purse", [[t("Money"), s.money], ...(s.traits ?? []).map(x => [x.name, x.text])].filter(x => x[1]));
   list("marks", s.marks); const goals = [...s.goals].reverse(); list("later", goals.slice(5)); list("goals", goals.slice(0, 5)); 
-  const near = x => session.present.some(p => p.name === x.who) ? 2 : session.cast.some(c => c.name === x.who) ? 1 : 0, ties = [...s.ties].reverse().sort((a, b) => near(b) - near(a)).map(x => [x.who, [x.bond, x.text].filter(Boolean).join(". ")]), first = Math.max(6, s.ties.filter(near).length);
+  const near = x => session.present.some(p => p.name === x.who) ? 2 : session.cast.some(c => c.name === x.who) ? 1 : 0, ties = [...s.ties].reverse().sort((a, b) => near(b) - near(a)).map(x => [x.who, [x.bond, x.text].filter(Boolean).join(t(". "))]), first = Math.max(6, s.ties.filter(near).length);
   pairs("others", ties.slice(first)); pairs("ties", ties.slice(0, first));
   pairs("abilities", s.stats.map(x => [x.id, x.value])); pairs("skills", (s.skills ?? []).map(x => [x.name, x.text])); pairs("items", s.items.map(x => [x.name, x.count > 1 ? x.count : ""]));
 }
@@ -423,11 +429,11 @@ function draw(next) {
   if (session.ended && !pending && cut === null) list.push(row("end", "", el("p", "say", t("The end"))));
   const y = scrollY; $("script").replaceChildren(...list); choices(); room();
   if (scrollY !== y) scrollTo(0, y); // Safari looks for the row it was holding on to, and jumps to the top when that row was drawn anew
-  $("title").textContent = session.title; state(); if (!$("talk").hidden) stage(true);
+  $("title").textContent = session.title; $("talk").lang = $("curtain").lang = session.lang; state(); if (!$("talk").hidden) stage(true);
   const act = cut === null && session.act, rush = cut === null && !pending && session.crisis;
   $("actNow").hidden = !act; if (act) $("actNow").textContent = `${t("Act {n}. {title}", act)} (${act.n}/${act.of})`;
   $("crisis").hidden = !rush; if (rush) { $("crisisText").textContent = rush.title; $("crisisLeft").textContent = t("Chances left: {left}", rush); }
-  $("where").textContent = session.ended ? t("The story is over.") : `${session.sheet ? "" : session.place + ". "}${session.present.length ? t("Here: {who}", { who: session.present.map(p => p.name).join(", ") }) : t("Nobody is here.")}`;
+  $("where").textContent = session.ended ? t("The story is over.") : `${session.sheet ? "" : session.place + ". "}${session.present.length ? t("Here: {who}", { who: session.present.map(p => p.name).join(t(", ")) }) : t("Nobody is here.")}`;
   document.querySelector("[data-act]").textContent = act ? $("actNow").textContent : ""; document.querySelector("[data-where]").textContent = $("where").textContent;
   $("count").textContent = `${t(session.me ? "Known" : "Found")} ${session.found.length}`;
   $("known").hidden = !!session.sheet && !session.me && !session.found.length;

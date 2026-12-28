@@ -27,6 +27,12 @@
   --bg: #131214; --raised: #1f1e21; --ink: #ddd5c8; --dim: #a3978a; --line: #3a3130;
   --mine: #a9b8c6; --found: #dba760; --bad: #e88a72; --press: #7b2531; --press-ink: #f3e6da; color-scheme: dark;
 }
+/* Chinese breaks between any two characters, and Korean fonts would show it with the wrong shapes. */
+.play:lang(zh), .play [lang="zh"] {
+  --story: "Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, SimSun, serif;
+  --tool: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+  font-family: var(--tool); word-break: normal; line-break: strict;
+}
 .play *, .play *::before { box-sizing: border-box; }
 .play :where(h1, h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; padding: 0; }
 .play :where(ol, ul) { list-style: none; }

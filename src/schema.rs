@@ -408,7 +408,7 @@ impl World {
             if r.stats.iter().any(|s| !(1..=100).contains(&s.start)) || !(0..=100).contains(&r.points) || !(0..=10_000).contains(&r.body) { bad.push("in rules, stats are 1 to 100, points 0 to 100, body 0 to 10000".into()); }
             if r.coins.last().is_some_and(|c| c.worth != 1) || r.coins.windows(2).any(|w| w[0].worth <= w[1].worth) || r.coins.iter().any(|c| c.worth > 1_000_000_000) { bad.push("rules.coins must go from largest to smallest, and the last one must have worth 1".into()); }
             if r.stats.iter().any(|s| s.even.is_some_and(|n| !(1..=100).contains(&n))) || r.gauges.iter().any(|x| x.max.map_or(!(1..=10_000).contains(&x.start), |m| !(1..=10_000).contains(&m) || !(0..=m).contains(&x.start))) { bad.push("in rules, even is 1 to 100, gauges start at 1 to 10000, and a gauge with max starts between 0 and max".into()); }
-            if let Some(p) = &r.play && [&p.tell, &p.choices, &p.rolls, &p.counts].into_iter().flatten().any(|x| x.trim().is_empty() || x.chars().count() > 4000) { bad.push("each text in rules.play has 1 to 4000 letters. Leave a field out to keep the default".into()); }
+            if let Some(p) = &r.play && [&p.tell, &p.choices, &p.rolls, &p.counts].into_iter().flatten().any(|x| x.trim().is_empty() || x.chars().count() > self.lang().room(4000)) { bad.push(format!("each text in rules.play has 1 to {} letters. Leave a field out to keep the default", self.lang().room(4000))); }
             if r.gauges.iter().any(|x| r.stats.iter().any(|s| s.id == x.id) || x.id == self.lang().word("body_name")) { bad.push("in rules, a gauge can't share its name with a stat or the body".into()); }
             if !(0..=1_000_000_000_000).contains(&r.purse) { bad.push("rules.purse can't be negative".into()); }
         }
@@ -435,6 +435,9 @@ impl Rules {
 pub struct Setup {
     #[serde(default)]
     pub world: String,
+    /// The language to play in, if the world has an edition in it. The original otherwise.
+    #[serde(default)]
+    pub lang: Option<String>,
     /// Play as this character.
     #[serde(default, rename = "as")]
     pub as_: Option<String>,
@@ -465,13 +468,13 @@ pub struct Recall {
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Difficulty {
-    #[serde(rename = "easy", alias = "쉬움")]
+    #[serde(rename = "easy", alias = "쉬움", alias = "容易")]
     Easy,
-    #[serde(rename = "normal", alias = "보통")]
+    #[serde(rename = "normal", alias = "보통", alias = "一般")]
     Normal,
-    #[serde(rename = "hard", alias = "어려움")]
+    #[serde(rename = "hard", alias = "어려움", alias = "困难")]
     Hard,
-    #[serde(rename = "reckless", alias = "무모함")]
+    #[serde(rename = "reckless", alias = "무모함", alias = "莽撞")]
     Reckless,
 }
 /// Something that can fail. The judge only names its kind; the code decides whether it works.
@@ -590,17 +593,17 @@ pub struct Move {
 /// Earlier kinds are kept longest when room runs out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum NoteKind {
-    #[serde(rename = "promise", alias = "약속")]
+    #[serde(rename = "promise", alias = "약속", alias = "约定")]
     Promise,
-    #[serde(rename = "bond", alias = "관계")]
+    #[serde(rename = "bond", alias = "관계", alias = "关系")]
     Bond,
-    #[serde(rename = "secret", alias = "비밀")]
+    #[serde(rename = "secret", alias = "비밀", alias = "秘密")]
     Secret,
-    #[serde(rename = "person", alias = "신상")]
+    #[serde(rename = "person", alias = "신상", alias = "底细")]
     Person,
-    #[serde(rename = "thing", alias = "물건")]
+    #[serde(rename = "thing", alias = "물건", alias = "物品")]
     Thing,
-    #[serde(rename = "event", alias = "사건")]
+    #[serde(rename = "event", alias = "사건", alias = "事件")]
     Event,
 }
 /// One line of the memory ledger. Only ever added, never edited or removed. line is -1 if it came from the player's words.
@@ -614,11 +617,11 @@ pub struct Note {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub enum Rest {
     #[default]
-    #[serde(rename = "none", alias = "없음")]
+    #[serde(rename = "none", alias = "없음", alias = "无")]
     None,
-    #[serde(rename = "some", alias = "잠깐")]
+    #[serde(rename = "some", alias = "잠깐", alias = "片刻")]
     Some,
-    #[serde(rename = "full", alias = "푹")]
+    #[serde(rename = "full", alias = "푹", alias = "充分")]
     Full,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

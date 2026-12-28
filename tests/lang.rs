@@ -1,7 +1,7 @@
 //! The languages stay in step, and sessions saved before the ids became English still open.
 use std::collections::{BTreeMap, BTreeSet};
 
-use character_chat::{eval::repeated, lang::*, memory::find, schema::*, story::Seen};
+use character_chat::{eval::repeated, lang::*, memory::find, schema::*, store::edition, story::Seen};
 use regex::Regex;
 use serde_json::json;
 
@@ -50,6 +50,45 @@ fn the_language_is_read_from_the_text() {
     assert_eq!(Lang::of("작은 섬이다. NPC와 HP가 있다.").id, "ko");
     assert_eq!(Lang::of("Una isla pequeña.").id, "en"); // no folder of its own: English instructions, answers in the player's language
     assert_eq!(Lang::of("").id, "en");
+    assert_eq!(Lang::of("一座小岛。岛上有 NPC，也有 HP。").id, "zh");
+    assert_eq!(Lang::of("劍聖의 內功은 一流를 넘어 化境에 이르렀다.").id, "ko"); // Han characters alone don't make a Korean text Chinese
+    assert_eq!(Lang::of("小さな島です。港には船が三隻ある。").id, "en"); // Japanese has no folder of its own either
+}
+/// Everything in which two editions of a world may not differ: ids, what they point to, numbers, and what only the picture model reads.
+/// The names of stats, coins, gauges and traits are words on the screen, so they are translated. Their place in the list is what has to match.
+fn shape(v: &serde_json::Value, path: &str) -> serde_json::Value {
+    const SAME: [&str; 14] = ["id", "act", "who", "place", "present", "places", "knownBy", "contradictedBy", "exposedBy", "moods", "startsAt", "look", "version", "rating"];
+    match v {
+        serde_json::Value::Object(m) => m.iter().map(|(k, x)| {
+            let keep = SAME.contains(&k.as_str()) && !path.starts_with(".rules.") || k == "startsAt" || path == ".art";
+            (k.clone(), if keep && (!x.is_array() || x[0].is_string()) { x.clone() } else { shape(x, &format!("{path}.{k}")) })
+        }).collect(),
+        serde_json::Value::Array(xs) => xs.iter().map(|x| shape(x, path)).collect(),
+        serde_json::Value::String(x) => json!(!x.trim().is_empty()),
+        x => x.clone(),
+    }
+}
+#[test]
+fn every_edition_of_a_world_is_the_same_story_in_its_own_language() {
+    let mut seen = 0;
+    for dir in std::fs::read_dir("worlds").unwrap().map(|d| d.unwrap().path()).filter(|d| d.join("world.json").exists()) {
+        let read = |f: &str| std::fs::read_to_string(dir.join(f)).ok();
+        let first = read("world.json").unwrap();
+        for l in LANGS.iter() {
+            let Some(text) = read(&edition(l)) else { continue };
+            let at = format!("{} {}", dir.display(), l.id);
+            let w = World::parse(&text).unwrap_or_else(|e| panic!("{at}: {e:?}"));
+            assert_eq!(w.lang().id, l.id, "{at}");
+            let (a, b): (serde_json::Value, serde_json::Value) = (serde_json::from_str(&first).unwrap(), serde_json::from_str(&text).unwrap());
+            for (k, x) in a.as_object().unwrap() { assert_eq!(shape(x, &format!(".{k}")), shape(&b[k], &format!(".{k}")), "{at} {k}"); }
+            assert_eq!(a.as_object().unwrap().len(), b.as_object().unwrap().len(), "{at}");
+            if l.id != "ko" { assert!(!text.chars().any(|c| ('가'..='힣').contains(&c)), "{at}: Hangul left over"); }
+            if l.id == "en" { assert!(!text.chars().any(|c| ('㐀'..='鿿').contains(&c)), "{at}: Han characters left over"); }
+            for c in &w.characters { assert!(w.characters.iter().all(|x| x.id == c.id || x.name != c.name), "{at}: two people are called {}", c.name); }
+            seen += 1;
+        }
+    }
+    assert!(seen > 0);
 }
 #[test]
 fn a_brace_inside_a_value_is_never_read_as_a_blank() {

@@ -2,7 +2,7 @@
 mod common;
 use std::io::{Cursor, Write};
 
-use character_chat::{pack::*, turn::act_rules};
+use character_chat::{pack::*, store::worlds, turn::act_rules};
 use common::*;
 use serde_json::json;
 use zip::{ZipWriter, write::SimpleFileOptions};
@@ -36,6 +36,21 @@ fn a_broken_or_oversized_template_leaves_nothing_behind() {
         assert!(unpack(dir.path(), &zip(&files)).is_err());
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
     }
+}
+#[test]
+fn the_other_languages_travel_with_the_world() {
+    let dir = tempfile::tempdir().unwrap();
+    let (zh, mut other) = (r#"这里是一座小岛，每天早上都有没有署名的信。"#, letters());
+    (other.title, other.common) = ("信".into(), zh.into());
+    std::fs::create_dir_all(dir.path().join("a/letters")).unwrap();
+    std::fs::create_dir(dir.path().join("b")).unwrap();
+    for (f, w) in [("world.json", &letters()), ("world.zh.json", &other)] { std::fs::write(dir.path().join("a/letters").join(f), json!(w).to_string()).unwrap(); }
+    let (id, w, _) = unpack(&dir.path().join("b"), &pack(&dir.path().join("a/letters"), None).unwrap()).unwrap();
+    assert_eq!(w.title, letters().title);
+    let title = |lang: Option<&str>| { let x = worlds(&dir.path().join("b"), lang).unwrap(); assert_eq!((x.len(), &x[0].id), (1, &id)); x[0].world.as_ref().unwrap().title.clone() };
+    assert_eq!([title(None), title(Some("zh")), title(Some("ko")), title(Some("../zh"))], [letters().title, "信".into(), letters().title, letters().title]);
+    let broken = zip(&[("a/world.json", json!(letters()).to_string().as_bytes()), ("a/world.zh.json", b"{}")]);
+    assert!(unpack(&dir.path().join("b"), &broken).is_err());
 }
 #[test]
 fn a_note_reaches_whoever_plays_the_character_and_about_never_does() {

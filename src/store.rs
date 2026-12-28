@@ -4,13 +4,18 @@ use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexG
 use anyhow::{Context, Result, bail};
 use futures::future::BoxFuture;
 
-use crate::{schema::*, story::stage};
+use crate::{lang::{LANGS, Lang}, schema::*, story::stage};
 
 pub struct Listed { pub id: String, pub world: Result<World, Vec<String>> }
-pub fn worlds(dir: &Path) -> Result<Vec<Listed>> {
+/// The file of a world in another language than its original, which is world.json.
+pub fn edition(l: &Lang) -> String { format!("world.{}.json", l.id) }
+/// The worlds in the folder, each in language `lang` if it has an edition in it and in its original otherwise.
+pub fn worlds(dir: &Path, lang: Option<&str>) -> Result<Vec<Listed>> {
+    let wish = LANGS.iter().find(|l| Some(l.id) == lang).map(edition); // only a name from our own list ever becomes part of a path
+    let file = |id: &str| wish.as_deref().filter(|f| dir.join(id).join(f).is_file()).unwrap_or("world.json").to_string();
     let mut ids: Vec<String> = std::fs::read_dir(dir).with_context(|| format!("could not open the worlds folder: {}", dir.display()))?.flatten().filter(|d| d.path().is_dir()).map(|d| d.file_name().to_string_lossy().into_owned()).filter(|n| !n.starts_with('.')).collect();
     ids.sort();
-    Ok(ids.into_iter().map(|id| Listed { world: std::fs::read_to_string(dir.join(&id).join("world.json")).map_err(|e| vec![format!("could not read world.json. {e}")]).and_then(|t| World::parse(&t)), id }).collect())
+    Ok(ids.into_iter().map(|id| Listed { world: std::fs::read_to_string(dir.join(&id).join(file(&id))).map_err(|e| vec![format!("could not read {}. {e}", file(&id))]).and_then(|t| World::parse(&t)), id }).collect())
 }
 
 /// Where sessions live. A session is a name and one block of text. Implement this to keep them in a database or a cloud.
@@ -111,7 +116,7 @@ impl Store {
         self.open.lock().unwrap_or_else(|e| e.into_inner()).entry(id.into()).or_insert_with(|| Arc::new(Session { id: id.into(), game: Mutex::new(game), busy: Default::default(), turn: Default::default(), live: Mutex::new(None) })).clone()
     }
     pub async fn create(&self, setup: &Setup) -> Result<Arc<Session>> {
-        let Some(found) = worlds(&self.worlds)?.into_iter().find(|w| w.id == setup.world) else { bail!("There is no such world.") };
+        let Some(found) = worlds(&self.worlds, setup.lang.as_deref())?.into_iter().find(|w| w.id == setup.world) else { bail!("There is no such world.") };
         let world = found.world.map_err(|e| anyhow::anyhow!(e.join("\n")))?;
         let g = Game { world: stage(&world, setup)?, as_: setup.as_.clone(), from: Some(setup.world.clone()), me: setup.me.as_ref().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()), turns: vec![] };
         self.add(g).await

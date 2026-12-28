@@ -81,7 +81,7 @@ impl App {
         };
         let clock = |s: &State| w.rules.as_ref().zip(s.sheet.as_ref()).map(|(r, x)| format!("{}, {}", sheet::clock(l, r, x), x.spot));
         json!({
-            "id": id, "title": w.title, "opening": w.opening, "place": w.place(&s.place).map(|p| &p.name),
+            "id": id, "lang": l.id, "title": w.title, "opening": w.opening, "place": w.place(&s.place).map(|p| &p.name),
             "present": s.present.iter().map(|x| json!({ "id": x, "name": g.name_of(Some(x)), "portrait": face(Some(x)) })).collect::<Vec<_>>(),
             "me": g.as_.as_ref().and_then(|x| w.character(x)).map(|c| json!({ "id": c.id, "name": c.name, "portrait": face(Some(&c.id)), "role": c.role, "wants": c.wants, "voice": c.voice, "secrets": c.lies.iter().map(|l| &l.truth).collect::<Vec<_>>() })),
             "found": s.found.iter().filter_map(|x| w.fact(x)).map(|f| json!({ "id": f.id, "text": f.text })).collect::<Vec<_>>(),
@@ -237,9 +237,9 @@ impl App {
         let ok = |x: Value| Ok(reply(StatusCode::OK, x));
         let segs: Vec<&str> = segs[1..].iter().map(String::as_str).collect();
         match (post, segs.as_slice()) {
-            (false, ["worlds"]) => ok(worlds(&self.o.worlds)?.iter().map(|f| match &f.world {
-                Ok(w) => json!({ "id": f.id, "title": w.title, "about": w.about, "opening": w.opening, "characters": w.characters.iter().map(|c| json!({ "id": c.id, "name": c.name, "role": c.role })).collect::<Vec<_>>(), "art": art_of(&self.o.worlds.join(&f.id), w, self.o.image.is_some()), "cover": portraits(&self.o.worlds.join(&f.id)).get("~cover").map(|p| format!("/api/worlds/{}/art/~cover?v={}", encode(&f.id), p.1)), "rules": w.rules.as_ref().map(|r| json!({ "points": r.points, "stats": r.stats, "hero": r.hero })), "errors": [] }),
-                Err(e) => json!({ "id": f.id, "title": f.id, "about": null, "opening": null, "characters": [], "art": null, "rules": null, "errors": e }),
+            (false, ["worlds"]) => ok(worlds(&self.o.worlds, parts.uri.query().and_then(|q| q.split('&').find_map(|x| x.strip_prefix("lang="))))?.iter().map(|f| match &f.world {
+                Ok(w) => json!({ "id": f.id, "lang": w.lang().id, "title": w.title, "about": w.about, "opening": w.opening, "characters": w.characters.iter().map(|c| json!({ "id": c.id, "name": c.name, "role": c.role })).collect::<Vec<_>>(), "places": w.places.iter().map(|p| json!({ "id": p.id, "name": p.name })).collect::<Vec<_>>(), "art": art_of(&self.o.worlds.join(&f.id), w, self.o.image.is_some()), "cover": portraits(&self.o.worlds.join(&f.id)).get("~cover").map(|p| format!("/api/worlds/{}/art/~cover?v={}", encode(&f.id), p.1)), "rules": w.rules.as_ref().map(|r| json!({ "points": r.points, "stats": r.stats, "hero": r.hero })), "errors": [] }),
+                Err(e) => json!({ "id": f.id, "lang": null, "title": f.id, "about": null, "opening": null, "characters": [], "places": [], "art": null, "rules": null, "errors": e }),
             }).collect()),
             (false, ["models"]) => ok(self.models().await.iter().map(|m| json!({ "id": m.id, "name": m.name, "group": m.group, "efforts": m.model.efforts() })).collect()),
             (false, ["sessions"]) => {
@@ -247,7 +247,7 @@ impl App {
                 for id in self.store.list().await? {
                     let Ok(Some(s)) = self.store.get(&id).await else { continue };
                     let g = s.game();
-                    out.push(json!({ "id": id, "title": g.world.title, "as": g.as_.as_deref().map(|x| g.name_of(Some(x))), "with": g.cast().map(|c| &c.name).collect::<Vec<_>>(), "turns": g.turns.len() }));
+                    out.push(json!({ "id": id, "world": g.from, "title": g.world.title, "as": g.as_.as_deref().map(|x| g.name_of(Some(x))), "with": g.cast().map(|c| &c.name).collect::<Vec<_>>(), "turns": g.turns.len() }));
                 }
                 ok(json!(out))
             }
@@ -256,11 +256,11 @@ impl App {
                 match self.store.create(&setup).await { Ok(s) => Ok(reply(StatusCode::CREATED, self.view(&s.id, &s.game()))), Err(e) => bad(e.to_string()) }
             }
             (false, ["worlds", id, "template"]) => {
-                let Some(id) = worlds(&self.o.worlds)?.into_iter().map(|w| w.id).find(|w| w == id) else { return none("There is no such world.") };
+                let Some(id) = worlds(&self.o.worlds, None)?.into_iter().map(|w| w.id).find(|w| w == id) else { return none("There is no such world.") };
                 self.template(id, None).await
             }
             (_, ["worlds", id, "art", rest @ ..]) => {
-                let Some(Listed { world: Ok(w), id }) = worlds(&self.o.worlds)?.into_iter().find(|w| w.id == *id) else { return none("There is no such world.") };
+                let Some(Listed { world: Ok(w), id }) = worlds(&self.o.worlds, None)?.into_iter().find(|w| w.id == *id) else { return none("There is no such world.") };
                 let dir = self.o.worlds.join(id);
                 match (post, rest) {
                     (true, []) => self.paint(dir, w, body["stale"] == true),

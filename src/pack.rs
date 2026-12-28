@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, io::{Cursor, Read, Write}, path::Path};
 use anyhow::{Context, Result, bail};
 use zip::{CompressionMethod::{Deflated, Stored}, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
-use crate::{art::{kind_of, nfc, portraits}, schema::{Game, World}, store, story::replay};
+use crate::{art::{kind_of, nfc, portraits}, lang::LANGS, schema::{Game, World}, store::{self, edition}, story::replay};
 
 pub const MAX: usize = 300 * 1024 * 1024;
 const TEXT: u64 = 5 * 1024 * 1024;
@@ -13,14 +13,17 @@ const STORY: u64 = 50 * 1024 * 1024;
 const PICTURE: u64 = 10 * 1024 * 1024;
 const FILES: usize = 2000;
 
+fn sound(name: &str, text: &str) -> Result<World> { World::parse(text).map_err(|e| anyhow::anyhow!("{name} has problems.\n{}", e.join("\n"))) }
+
 /// `story` is a played story to hand over as well, with everything said in it. Only when the player asked for that.
 pub fn pack(dir: &Path, story: Option<&Game>) -> Result<Vec<u8>> {
     let id = dir.file_name().context("the world has no folder")?.to_string_lossy();
     let world = match (std::fs::read(dir.join("world.json")), story) { (Ok(x), _) => x, (Err(_), Some(g)) => serde_json::to_vec_pretty(&g.world)?, (Err(e), None) => return Err(e).context("could not read world.json") };
-    World::parse(&String::from_utf8_lossy(&world)).map_err(|e| anyhow::anyhow!("The world has problems.\n{}", e.join("\n")))?;
+    sound("world.json", &String::from_utf8_lossy(&world))?;
     let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
     let mut add = |name: String, data: &[u8], how| -> Result<()> { zip.start_file(format!("{id}/{name}"), SimpleFileOptions::default().compression_method(how))?; Ok(zip.write_all(data)?) };
     add("world.json".into(), &world, Deflated)?;
+    for name in LANGS.iter().map(edition) { if let Ok(x) = std::fs::read(dir.join(&name)) { sound(&name, &String::from_utf8_lossy(&x))?; add(name, &x, Deflated)?; } }
     if let Some(g) = story { add("story.jsonl".into(), store::write(g)?.as_bytes(), Deflated)?; }
     if let Ok(x) = std::fs::read(dir.join("checks.json")) { add("checks.json".into(), &x, Deflated)?; }
     for (name, (file, _)) in portraits(dir).into_iter().collect::<BTreeMap<_, _>>() {
@@ -53,7 +56,9 @@ pub fn unpack(worlds: &Path, data: &[u8]) -> Result<(String, World, Option<Game>
     };
     let at = |name: &str| names.iter().position(|n| n.strip_prefix(&top) == Some(name));
     let text = String::from_utf8(read(at("world.json").context("world.json")?, TEXT)?).context("world.json isn't text.")?;
-    let world = World::parse(&text).map_err(|e| anyhow::anyhow!("The world has problems.\n{}", e.join("\n")))?;
+    let world = sound("world.json", &text)?;
+    let mut others = Vec::new();
+    for name in LANGS.iter().map(edition) { if let Some(i) = at(&name) { let x = String::from_utf8(read(i, TEXT)?).with_context(|| format!("{name} isn't text."))?; sound(&name, &x)?; others.push((name, x)); } }
     let mut story = at("story.jsonl").map(|i| -> Result<Game> {
         let g = store::read(&String::from_utf8(read(i, STORY)?)?)?;
         if !g.world.problems().is_empty() { bail!("its world has problems"); }
@@ -63,6 +68,7 @@ pub fn unpack(worlds: &Path, data: &[u8]) -> Result<(String, World, Option<Game>
 
     let tmp = tempfile::Builder::new().prefix(".import-").tempdir_in(worlds)?;
     std::fs::write(tmp.path().join("world.json"), &text)?;
+    for (name, x) in &others { std::fs::write(tmp.path().join(name), x)?; }
     if let Some(i) = at("checks.json") { std::fs::write(tmp.path().join("checks.json"), read(i, TEXT)?)?; }
     std::fs::create_dir(tmp.path().join("art"))?;
     for (i, n) in names.iter().enumerate() {

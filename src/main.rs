@@ -58,7 +58,7 @@ async fn main() -> Result<()> {
 }
 
 fn open(worlds: &Path, id: &str) -> Result<World> {
-    let all = store::worlds(worlds)?;
+    let all = store::worlds(worlds, None)?;
     let names: Vec<String> = all.iter().map(|w| w.id.clone()).collect();
     all.into_iter().find(|w| w.id == id).with_context(|| format!("There is no such world. Worlds here: {}", names.join(", ")))?.world.map_err(|e| anyhow::anyhow!("The world has problems.\n{}", e.join("\n")))
 }

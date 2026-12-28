@@ -1,5 +1,5 @@
 //! Every word a model or a player reads lives in src/prompts/<language>. The code only knows the keys.
-//! To add a language: copy the `en` folder, translate it, and add one line to LANGS.
+//! To add a language: copy the `en` folder, translate it, add it to LANGS, and tell Lang::of how to recognise it.
 use std::{collections::HashMap, fmt::Display, sync::LazyLock};
 
 use serde::Deserialize;
@@ -36,7 +36,7 @@ macro_rules! lang {
     };
 }
 /// The first one is used for every world that no other language claims.
-pub static LANGS: LazyLock<[Lang; 2]> = LazyLock::new(|| [lang!("en"), lang!("ko")]);
+pub static LANGS: LazyLock<[Lang; 3]> = LazyLock::new(|| [lang!("en"), lang!("ko"), lang!("zh")]);
 
 /// Replaces {key} once, from left to right, so braces inside a value are never read as a key.
 fn fill(text: &str, args: &[(&str, &dyn Display)]) -> String {
@@ -55,9 +55,17 @@ fn fill(text: &str, args: &[(&str, &dyn Display)]) -> String {
 impl Lang {
     /// The language a text is written in. A world does not have to say it.
     pub fn of(text: &str) -> &'static Lang {
-        let (mut hangul, mut letters) = (0, 0);
-        for c in text.chars().filter(|c| c.is_alphabetic()) { letters += 1; if ('가'..='힣').contains(&c) { hangul += 1; } }
-        if hangul * 3 > letters { &LANGS[1] } else { &LANGS[0] }
+        let (mut hangul, mut kana, mut han, mut letters) = (0, 0, 0, 0);
+        for c in text.chars().filter(|c| c.is_alphabetic()) {
+            letters += 1;
+            match c { '가'..='힣' => hangul += 1, 'ぁ'..='ヿ' => kana += 1, '㐀'..='鿿' => han += 1, _ => {} }
+        }
+        // Korean and Japanese are written with Han characters as well, Chinese never with Hangul or kana
+        let id = if hangul * 3 > letters { "ko" } else if han * 3 > letters && (hangul + kana) * 10 < han { "zh" } else { "en" };
+        Lang::get(id).unwrap_or(&LANGS[0])
+    }
+    pub fn get(id: &str) -> Option<&'static Lang> {
+        LANGS.iter().find(|l| l.id == id)
     }
     pub fn prompt(&self, name: &str, args: &[(&str, &dyn Display)]) -> String {
         fill(self.prompts[name].trim_end(), args)

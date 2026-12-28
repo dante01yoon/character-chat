@@ -27,6 +27,7 @@ On the screen these are "Save as a template" under a world and "Add a template" 
 ```
 letters/
   world.json      the only file it must have
+  world.zh.json   the same story in another language, if there is one
   checks.json     tests, if there are any
   story.jsonl     a played story, only if you chose to share it
   art/            pictures, named as in IMAGES.md
@@ -41,7 +42,7 @@ You can also zip the folder yourself. Say who made it in `about`:
 - A template holds the hidden facts too. Don't open the file if you want to play it.
 - What happened in your stories stays with you. A template has no conversation, no memory and no backstory unless you choose "Save with the story" under a story of yours (`export letters --story <id>`). Then all of it goes in, as `story.jsonl`, and whoever adds the file can go on from there or start afresh.
 - Adding never overwrites. If the name is taken, the new world becomes `letters-2`.
-- Only `world.json`, `checks.json`, `story.jsonl` and real PNG, JPEG or WebP pictures are taken out. Everything else in the zip is ignored. At most 10 MB per picture and 300 MB in all.
+- Only `world.json`, `world.<language>.json`, `checks.json`, `story.jsonl` and real PNG, JPEG or WebP pictures are taken out. Everything else in the zip is ignored. At most 10 MB per picture and 300 MB in all.
 - The text of someone else's world goes to your model. The bundled adapters give the model no tools, so keep it that way in your own.
 
 ## By hand
@@ -187,14 +188,38 @@ These tests call the model many times and use your quota. One run of `eval lette
 
 ## Languages
 
-A world says nowhere which language it is in. If enough of `common` is Hangul, the Korean instructions are used, otherwise the English ones. The model answers in the language the player writes, so other languages work with the English instructions, though nobody has tested how well.
+A world says nowhere which language it is in. If enough of `common` is Hangul, the Korean instructions are used. If it is mostly Han characters with no Hangul or kana, the Chinese ones are. Everything else gets the English ones. The model answers in the language the player writes, so other languages work with the English instructions, though nobody has tested how well.
+
+The Chinese instructions are written in simplified characters.
+
+### One story in several languages
+
+Put translations next to the original, named after the language:
+
+```
+duke-ransom/
+  world.json        the original, in any language
+  world.en.json
+  world.zh.json
+  art/              shared by all of them
+```
+
+The list shows one story. It opens in the language of the screen, or in the original if there is no such file. A saved story keeps the language it began in. The code only looks for languages that have a folder in `src/prompts`.
+
+- Keep everything the program matches on the same as in the original: every `id`, whatever points to an `id`, `startsAt`, numbers, and the order and length of every list.
+- `look` and `art.style` go only to the picture model. Copy them unchanged, or the pictures will count as out of date.
+- The ids of stats, coins, gauges and traits are the exception. Players read them on the screen, so translate them. `cargo test --test lang` compares them by position.
+- The program finds people in the text of places, events and acts by their `name`. Spell a name the same way everywhere.
+- The introduction can be translated too. See below.
+
+### Adding a language
 
 To give a language its own instructions:
 
 1. Copy `src/prompts/en` to a new folder and translate it. Keep every key and every `{name}`.
 2. Add it to `LANGS` in `src/lang.rs`, and tell `Lang::of` how to recognise it.
 3. Run `cargo test --test lang`. It reports missing keys and blanks.
-4. For the bundled screen, translate `ui/ko.json` into `ui/<code>.json`. The browser's language picks it, and `?lang=ko` in the address picks one by hand.
+4. For the bundled screen, translate `ui/ko.json` into `ui/<code>.json` and add the language to the list in the settings of `ui/index.html`. The browser's language picks it. The settings, or `?lang=ko` in the address, pick one by hand.
 
 ## The introduction on the bundled screen
 
@@ -209,5 +234,7 @@ Before a story starts, the bundled screen shows what it is about, who is in it a
   "characters": { "jay": { "tags": ["Quick"], "text": "Who they are to you.", "quote": "One line they say.", "art": true, "moods": ["smile"] } }
 } }
 ```
+
+A translation goes in `ui/stories.<language>.json` in the same shape. It only needs the words that change. The rest, such as `poster`, `art` and `moods`, comes from `ui/stories.json`.
 
 `poster`, `places[].id`, `art` and `moods` name files that are already in the world's `art` folder. Everything is optional.

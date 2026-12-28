@@ -52,7 +52,7 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 
 | Request | What it does |
 |---|---|
-| `GET /api/worlds` | The worlds. A broken one says why in `errors`. `art` counts its pictures |
+| `GET /api/worlds` | The worlds. With `?lang=zh`, each one in that language if it has such an edition, otherwise the original. `lang` says which language you got. `places` has their ids and names. A broken one says why in `errors`. `art` counts its pictures |
 | `GET /api/worlds/:id/template` | The world and its pictures as one zip. **Spoilers** |
 | `POST /api/worlds` | Adds a template. The body is the zip, with `content-type: application/zip`. Returns `{ id, title, session }`. `session` is the id of the story that came with it, or `null` |
 | `GET /api/sessions/:id/template` | The same zip with this story in it, conversation and all |
@@ -60,7 +60,7 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 | `POST /api/worlds/:id/art` | Draws missing portraits. Streams one JSON per line. See [IMAGES.md](IMAGES.md) |
 | `GET /api/sessions/:id/live` | The answer being made, from its beginning and then as it comes, in the same rows as `say`. 404 if there is none. Use it after a reload: `GET /api/sessions/:id` has `answering` (`{ text, after }`) while one is being made |
 | `GET /api/models` | Text models to choose from now, `{ id, name, group, efforts }`. The first is the default |
-| `GET /api/sessions` | Saved stories |
+| `GET /api/sessions` | Saved stories. `world` is the id of the world each one began in |
 | `POST /api/sessions` | A new story. Returns the session |
 | `GET /api/sessions/:id` | A session |
 | `DELETE /api/sessions/:id` | Takes a story off the list. 409 while it is being answered. The file is moved to `sessions/removed`; move it back to play it again |
@@ -77,7 +77,7 @@ A failure returns `{ "error": "reason" }`. Apart from a template, the body of ev
 | enter as a character | `{ "world": "letters", "as": "jay" }` |
 | call characters to you | `{ "world": "letters", "with": ["moonsun"], "scene": "My kitchen. Two in the morning." }` |
 
-Character ids are in `GET /api/worlds`. `as` and `with` can be combined.
+Character ids are in `GET /api/worlds`. `as` and `with` can be combined. Add `"lang": "zh"` to any of these to play the edition in that language. Without one, the story opens in the original language. Ids are the same in every edition, except those of stats, which are words on the screen.
 
 A world with adventure rules has a `rules` that isn't `null`, and takes two more fields:
 
@@ -91,6 +91,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | Field | Meaning |
 |---|---|
 | `id`, `title`, `opening`, `place` | |
+| `lang` | The language of the story: `en`, `ko` or `zh` |
 | `present` | Characters who are here, `{ id, name, portrait }` |
 | `me` | The character you play, or `null` |
 | `found` | Facts you have found, `{ id, text }` |
