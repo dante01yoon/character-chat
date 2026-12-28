@@ -39,7 +39,7 @@
   --tool: "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", "Source Han Sans JP", system-ui, sans-serif;
   font-family: var(--tool); word-break: normal; line-break: strict;
 }
-.play :is(h1, h2, h3, button, .btn):lang(ja) { word-break: auto-phrase; }
+.play :is(h1, h2, h3):lang(ja) { word-break: auto-phrase; }
 .play *, .play *::before { box-sizing: border-box; }
 .play :where(h1, h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; padding: 0; }
 .play :where(ol, ul) { list-style: none; }
@@ -234,6 +234,9 @@
   .state > summary .gauge { display: flex; align-items: center; gap: .4rem; font-size: 12px; line-height: 1.3; }
   .state > summary .gauge i { order: 1; flex: 1; }
   .state > summary .gauge > span { order: 2; }
+  .state > summary .gauge:is(:lang(ja), :lang(zh)) { gap: .3rem; white-space: nowrap; } /* 体力 broke in the middle */
+  .state > summary .gauges:is(:lang(ja), :lang(zh)) { gap: .5rem; }
+  @media (max-width: 24rem) { .state > summary .gauge:is(:lang(ja), :lang(zh)) i { display: none; } }
   .state[open] .panel { position: absolute; top: 100%; left: 0; right: 0; max-height: 70dvh; overflow: auto; border-bottom: 1px solid var(--line); background: var(--raised); }
   .script .mine { scroll-margin-top: 4rem; }
 }
