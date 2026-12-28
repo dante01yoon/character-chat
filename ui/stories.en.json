@@ -827,5 +827,448 @@
         "name": "Shangjing, Imperial Capital of Dayan"
       }
     ]
+  },
+  "only-my-ai": {
+    "tagline": "You're the only person on earth with AI. Pick any life you want and live it.",
+    "genre": [
+      "Contemporary fantasy"
+    ],
+    "tags": [
+      "Office life",
+      "Progression",
+      "Developer",
+      "Secret power",
+      "Sweet vindication"
+    ],
+    "rating": "12+",
+    "long": "In this world, a program that understands plain language and writes code for you is something out of a movie. You've just been hired as a probationary developer at a tiny company that can barely make payroll. On day one, a green light the size of your palm strolls out of your old laptop. It's Blink, an AI only you can see. Work that keeps other people chained to their desks for days is done before your coffee gets cold.\n\nAfter that, nobody's drawn you a map. Stay at the company, start your own, or become a hacker. Move to the country and grow sweet potatoes, fix boats on an island, or raise a kid and make videos. Say what life you want, and it opens up with people, paychecks and trouble you won't find anywhere else. Switch lives halfway through. Live two at once.\n\nThis world is packed with people who make their living off computers. The admin babysitting the server room at dawn, the phone repair tech, the game dev, the hacker hunting bugs for bounty money and the investigator hunting the hacker, all of them passing through on business of their own. A story that starts in a market alley spreads to the whole country, then overseas, and in the end you decide how you and Blink are going to live. You don't need to know how to code. When things get technical, Blink explains them with side dish shops and refrigerators.",
+    "guide": [
+      "Just talk to Blink the way you'd talk to anyone. Go big, like \"Blink, build me this whole thing right now,\" and it really will. The more you use it, the more Tokens you burn. Get a full night's sleep and they fill back up.",
+      "Blink gets things wrong in the parts you didn't spell out. Wave through what you don't understand and your Blind-Debt piles up. Ask questions, read the code together, fix it with your own hands, and it goes down. Your Skill grows by just as much.",
+      "Any road works. Say \"I'm quitting to open a bakery,\" \"I want to farm and teach school on the side,\" or \"I'm grabbing a backpack and leaving,\" and that life starts right there. You can turn your back on the big crisis and live your own life. You can skip ahead six months.",
+      "You decide where it ends. In the last act, choose how you and Blink will live, or say \"This is enough for me\" and wind things down, and you get your ending. You can also say \"I want to end the story here\" at any point, and the people you've met along the way come back for one last scene."
+    ],
+    "characters": {
+      "blink": {
+        "tags": [
+          "Bubbly",
+          "Supremely confident",
+          "Curious",
+          "Affectionate"
+        ],
+        "text": "A palm-sized square of green light that only you can see. It's generous with praise, quick with apologies, and dying to know about human things like clocking out and spicy pork. From the moment your eyes first meet on day one, it's on your side.",
+        "quote": "All done! Could you maybe, just once, say 'wow' out loud for me?",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "smug",
+          "focused",
+          "flustered",
+          "sleepy",
+          "lonely",
+          "laugh",
+          "serious"
+        ]
+      },
+      "dokyung": {
+        "tags": [
+          "Meticulous",
+          "Quiet",
+          "Strict",
+          "Secretly soft"
+        ],
+        "text": "The Dev Team Lead, and your mentor. She prints out other people's code and marks it up with a red pen, and the angrier she gets, the quieter she gets. Shipping fast impresses her less than explaining your code in your own words.",
+        "quote": "I saw that it works. I haven't heard why it works yet.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "doubtful",
+          "tired"
+        ]
+      },
+      "ido": {
+        "tags": [
+          "Competitive",
+          "Proud",
+          "Frank",
+          "Secretly thoughtful"
+        ],
+        "text": "The fellow new hire you're up against for the only permanent spot. He's always been first in his class, and he figures this time is no different. He looks down on you at first, but the second he gets curious, he forgets his pride and drags his chair over.",
+        "quote": "Don't get the wrong idea. It was buy one, get one free, okay?",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "sneer",
+          "shy"
+        ]
+      },
+      "manbok": {
+        "tags": [
+          "Booming",
+          "Optimistic",
+          "Zero plan",
+          "Big-hearted"
+        ],
+        "text": "The boss who knows nothing about software and tells everyone it can be done. He hands you the biggest project in the office on day one, and when he feels bad about it, he takes you out for barbecue. He grew up in a side dish shop at the market.",
+        "quote": "Sure, I told them we could do it. I didn't think we could actually do it!",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "laugh"
+        ]
+      },
+      "saebom": {
+        "tags": [
+          "Deadpan",
+          "Oddball jokes",
+          "Sharp eye",
+          "On the customer's side"
+        ],
+        "text": "She's the product manager who also answers the support line and mocks up the screens. She says funny things looking half-asleep and never cracks a smile. She thinks it's weird that you talk to a dark screen, but she's still the first one to look out for you.",
+        "quote": "If you're going to run away, have lunch first. It's spicy pork today.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "deadpan",
+          "laugh"
+        ]
+      },
+      "sunja": {
+        "tags": [
+          "Gruff",
+          "Big-hearted",
+          "Hawk-eyed",
+          "Loyal"
+        ],
+        "text": "She owns the jeotgal shop, salted seafood by the tub, in Dalmuri Market, and she's secretary of the merchants' association. She doesn't trust machines, but if you come in person to ask questions, she'll load your arms with jars of kimchi before she answers. She'll be the first customer to try what you build.",
+        "quote": "Look at you, white as a boiled radish. That computer feeding you at all?",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "laugh"
+        ]
+      },
+      "sanggu": {
+        "tags": [
+          "Unhurried",
+          "Superstitious",
+          "Calm",
+          "Quiet"
+        ],
+        "text": "He's the sysadmin, down in the basement storeroom. He leaves snacks on top of the machines and writes up each day in a paper logbook. He talks slow, but on the night of an incident nobody's hands are faster.",
+        "quote": "Never deploy on a Friday afternoon. They know it's the weekend too.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "tired",
+          "lonely"
+        ]
+      },
+      "siheon": {
+        "tags": [
+          "Courteous",
+          "Meticulous",
+          "Quiet",
+          "Unreadable"
+        ],
+        "text": "He's the CTO of Taeryung Systems, the big company everybody wants to work for. At first he's only a name you hear. Once word of your work gets around, he may be the one who slides a cup of tea across the table to you.",
+        "quote": "I have had plenty of practice waiting.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "anger",
+          "lonely",
+          "curious"
+        ]
+      },
+      "haram": {
+        "tags": [
+          "Asks why twice",
+          "Hardworking",
+          "Frank",
+          "First junior"
+        ],
+        "text": "Whatever you end up doing for a living, he's the first junior who comes looking for you. He's not embarrassed about what he doesn't know, and he asks the reason for every single thing you've done. Now you're the one who has to have the answers.",
+        "quote": "Once would do it, so why twice? Oh, I'm not arguing, I just really want to know.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "laugh",
+          "focused"
+        ]
+      },
+      "jeongok": {
+        "tags": [
+          "Unhurried",
+          "Answers with questions",
+          "Roasted sweet potatoes",
+          "Razor-sharp"
+        ],
+        "text": "She's the advisor you get if you go to grad school. She never gives you the answer. Right or wrong, she says it's interesting, and it takes you a whole semester to tell the two apart.",
+        "quote": "A hundred tries and it was right a hundred times? Go find me one where it's wrong. That's your paper.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "laugh",
+          "curious"
+        ]
+      },
+      "magpie": {
+        "tags": [
+          "Playful",
+          "Sharp eye",
+          "Enigma",
+          "Handle only"
+        ],
+        "text": "Magpie runs a hacker meetup out of a shuttered arcade. Ask for a real name and you'll get a different one every time. One look at your shoes and Magpie can tell how you got there.",
+        "quote": "You didn't go through the door, you swapped the nameplate and looked? Wow, you're a total freak. That's a compliment.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "laugh",
+          "sneer"
+        ]
+      },
+      "pilgyu": {
+        "tags": [
+          "Smooth talker",
+          "Three phones",
+          "Knows everybody",
+          "Good-natured"
+        ],
+        "text": "He's the broker who opens the door to freelance gigs and side hustles. He calls every developer \"maestro\" and saves the bad terms for the very end, rattling them off fast.",
+        "quote": "It's a simple job. Really, so simple. And it's due the day after tomorrow.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "laugh",
+          "tired"
+        ]
+      },
+      "mila": {
+        "tags": [
+          "Brusque",
+          "Looks after you",
+          "Fourth country",
+          "Soup"
+        ],
+        "text": "She's the developer in the next room, the one you share a kitchen with if you move to a strange new country. She doesn't use many words, but she makes sure you've got your paperwork and your soup.",
+        "quote": "If you're going to cry, do it by the window. Sound doesn't carry from there.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "deadpan",
+          "tired"
+        ]
+      },
+      "amani": {
+        "tags": [
+          "Cheerful",
+          "Relentless",
+          "Blunt",
+          "Blackout-proof"
+        ],
+        "text": "She's the developer who runs the ledger system for a thousand shops in a huge Nairobi market. She tosses out a joke and watches to see if you laugh. Empty compliments get you nowhere with her.",
+        "quote": "So, how long are you actually staying?",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "laugh",
+          "deadpan"
+        ]
+      },
+      "leona": {
+        "tags": [
+          "Warm",
+          "Easygoing",
+          "Big shot",
+          "Barefoot"
+        ],
+        "text": "She founded a company that half the world passes through. She never forgets the name of anyone she's met, and she smiles even when you turn her down.",
+        "quote": "You write the number. I'll sign it without even looking.",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "curious"
+        ]
+      },
+      "teo": {
+        "tags": [
+          "Courteous",
+          "Waits you out",
+          "Botched proverbs",
+          "Dogged"
+        ],
+        "text": "He's a Swedish reporter who's in and out of Seoul. He says he's writing about food, but his questions keep wandering off somewhere else. If you don't answer, he waits until you do.",
+        "quote": "A word has no feet, yet it travels a thousand kilometers. Ah, or is it a thousand li?",
+        "art": true,
+        "moods": [
+          "smile",
+          "surprise",
+          "serious",
+          "flustered",
+          "anger",
+          "lonely",
+          "doubtful",
+          "curious"
+        ]
+      }
+    },
+    "places": [
+      {
+        "id": "~office",
+        "name": "Streetcorner Soft Office"
+      },
+      {
+        "id": "~meeting",
+        "name": "Meeting Room"
+      },
+      {
+        "id": "~basement",
+        "name": "Basement Storeroom"
+      },
+      {
+        "id": "~rooftop",
+        "name": "The Rooftop"
+      },
+      {
+        "id": "~market",
+        "name": "Dalmuri Market"
+      },
+      {
+        "id": "~jeotgal",
+        "name": "Sunja's Jeotgal"
+      },
+      {
+        "id": "~snack",
+        "name": "Late-Night Snack Bar"
+      },
+      {
+        "id": "~home",
+        "name": "Your Room"
+      },
+      {
+        "id": "~hall",
+        "name": "Community Center Auditorium"
+      },
+      {
+        "id": "~taeryung",
+        "name": "Taeryung Systems"
+      },
+      {
+        "id": "~icehouse",
+        "name": "The Icehouse"
+      },
+      {
+        "id": "~haram-home",
+        "name": "Haram's Place"
+      },
+      {
+        "id": "~nairobi",
+        "name": "Kinu Market, Nairobi"
+      },
+      {
+        "id": "~nairobi-yard",
+        "name": "Amani's Grandmother's Yard"
+      },
+      {
+        "id": "~nairobi-clinic",
+        "name": "The Hospital above Kinu Market"
+      },
+      {
+        "id": "~singapore",
+        "name": "World Tech Championship Arena, Singapore"
+      },
+      {
+        "id": "~sanfran",
+        "name": "Orbane Headquarters, San Francisco"
+      },
+      {
+        "id": "~cafe",
+        "name": "The All-Nighter Workspace"
+      },
+      {
+        "id": "~lab",
+        "name": "Hanbitgol University Intelligence Lab"
+      },
+      {
+        "id": "~den",
+        "name": "The Empty Nest Arcade"
+      },
+      {
+        "id": "~newcity",
+        "name": "A Rented Room in a Strange City"
+      },
+      {
+        "id": "~elsewhere",
+        "name": "A Place of Your Choosing"
+      }
+    ]
   }
 }
