@@ -209,8 +209,17 @@ impl Model for Script {
     }
 }
 pub fn shell(line: &str) -> Command {
-    let (sh, c) = if cfg!(windows) { ("cmd", "/c") } else { ("sh", "-c") };
-    let mut cmd = Command::new(sh);
-    cmd.args([c, line]);
+    #[cfg(windows)]
+    let cmd = {
+        let mut cmd = Command::new("cmd");
+        cmd.raw_arg(format!("/s /c \"{line}\"")); // cmd has quoting rules of its own, so the line goes in as it is written
+        cmd
+    };
+    #[cfg(not(windows))]
+    let cmd = {
+        let mut cmd = Command::new("sh");
+        cmd.args(["-c", line]);
+        cmd
+    };
     cmd
 }

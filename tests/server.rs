@@ -285,14 +285,14 @@ async fn one_failed_picture_does_not_stop_the_rest_and_non_pictures_are_not_save
 async fn the_command_adapter_reads_standard_input_and_reports_why_it_failed() {
     let call = ImageCall { v: 1, kind: "portrait", prompt: "'; echo leaked #".into(), width: 8, height: 8 };
     assert_eq!(serde_json::from_slice::<Value>(&Command("cat".into()).draw(&call).await.unwrap()).unwrap(), json!(call));
-    assert!(Command("echo out of memory >&2; exit 3".into()).draw(&call).await.unwrap_err().to_string().contains("out of memory"));
+    assert!(Command("echo out of memory >&2 && exit 3".into()).draw(&call).await.unwrap_err().to_string().contains("out of memory"));
     let got = Mutex::new(String::new());
     let grow = |x: &str| *got.lock().unwrap() += x;
     let mut c = Call::new(Role::Act, "'; echo leaked #", "Hello");
     c.on_text = Some(&grow);
-    let r = Script { line: "cat; echo; echo second line".into(), efforts: vec![] }.call(c).await.unwrap().text;
-    assert!(r.ends_with("\nsecond line") && r.contains("\"role\":\"act\"") && r == *got.lock().unwrap());
-    assert!(Script { line: "echo no key >&2; exit 1".into(), efforts: vec![] }.call(Call::new(Role::Act, "", "")).await.unwrap_err().to_string().contains("no key"));
+    let r = Script { line: if cfg!(windows) { "cat& echo.& echo \"second line\"" } else { "cat; echo; echo '\"second line\"'" }.into(), efforts: vec![] }.call(c).await.unwrap().text;
+    assert!(r.ends_with("\n\"second line\"") && r.contains("\"role\":\"act\"") && r == *got.lock().unwrap());
+    assert!(Script { line: "echo no key >&2 && exit 1".into(), efforts: vec![] }.call(Call::new(Role::Act, "", "")).await.unwrap_err().to_string().contains("no key"));
 }
 #[tokio::test]
 async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
