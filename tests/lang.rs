@@ -52,7 +52,10 @@ fn the_language_is_read_from_the_text() {
     assert_eq!(Lang::of("").id, "en");
     assert_eq!(Lang::of("一座小岛。岛上有 NPC，也有 HP。").id, "zh");
     assert_eq!(Lang::of("劍聖의 內功은 一流를 넘어 化境에 이르렀다.").id, "ko"); // Han characters alone don't make a Korean text Chinese
-    assert_eq!(Lang::of("小さな島です。港には船が三隻ある。").id, "en"); // Japanese has no folder of its own either
+    for x in ["小さな島です。港には船が三隻ある。", "おはよう", "はい", "カフェ", "東京の朝", "NPCとHPがある。", "「行くぞ」と彼は言った。He said nothing."] { assert_eq!(Lang::of(x).id, "ja", "{x}"); }
+    for x in ["你好", "東京", "他把那家店叫做“優の良品”，大家每天早上都去那里买东西，从来没有人问过为什么。"] { assert_eq!(Lang::of(x).id, "zh", "{x}"); } // no kana, or only in a name it quotes
+    assert_eq!(Lang::of("그는 웃으며 「さようなら」라고 말하고 배에 올랐다.").id, "ko");
+    assert_eq!(Lang::of("The sign above the door says さようなら, and nobody on the island knows why.").id, "en");
 }
 /// Everything in which two editions of a world may not differ: ids, what they point to, numbers, and what only the picture model reads.
 /// The names of stats, coins, gauges and traits are words on the screen, so they are translated. Their place in the list is what has to match.

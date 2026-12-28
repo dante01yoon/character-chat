@@ -174,7 +174,7 @@ pub fn verdict(l: &Lang, r: &Ruling, s: &Sheet) -> String {
 /// What lasts: abilities, limits, ranks, skills and moving values that changed, each with what made it happen.
 pub fn grown(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<String> {
     let because = |name: &str, plain: &str| {
-        let why = t.and_then(|t| t.whys.iter().find(|x| x.name.trim() == name)).map_or("", |x| x.text.trim().trim_end_matches(['.', ',', ':'])).chars().take(l.room(90)).collect::<String>();
+        let why = t.and_then(|t| t.whys.iter().find(|x| x.name.trim() == name)).map_or("", |x| x.text.trim().trim_end_matches(['.', ',', ':', '。', '，', '、'])).chars().take(l.room(90)).collect::<String>();
         let why = if why.is_empty() { plain.to_string() } else { why };
         if why.is_empty() { why } else { l.say("why", &[("why", &why)]) }
     };

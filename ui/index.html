@@ -20,7 +20,7 @@
 <main>
   <section id="home">
     <header class="site"><h1>StoryAjar</h1>
-      <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option></select></label><button class="link" type="button" id="bring">Add a template</button><form id="byAddress"><label for="address">Or paste the address of a story</label><div class="row"><input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" required placeholder="https://storyajar.com/stories/…"><button class="btn">Look</button></div></form></div></details>
+      <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="link" type="button" id="bring">Add a template</button><form id="byAddress"><label for="address">Or paste the address of a story</label><div class="row"><input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" required placeholder="https://storyajar.com/stories/…"><button class="btn">Look</button></div></form></div></details>
       <input type="file" id="template" accept=".zip,application/zip" hidden></header>
     <p class="broken" id="bringError" role="alert"></p>
     <div id="hero"></div>
@@ -461,7 +461,7 @@ function draw(next) {
   const act = cut === null && session.act, rush = cut === null && !pending && session.crisis;
   $("actNow").hidden = !act; if (act) $("actNow").textContent = `${t("Act {n}. {title}", act)} (${act.n}/${act.of})`;
   $("crisis").hidden = !rush; if (rush) { $("crisisText").textContent = rush.title; $("crisisLeft").textContent = t("Chances left: {left}", rush); }
-  $("where").textContent = session.ended ? t("The story is over.") : `${session.sheet ? "" : session.place + ". "}${session.present.length ? t("Here: {who}", { who: session.present.map(p => p.name).join(t(", ")) }) : t("Nobody is here.")}`;
+  $("where").textContent = session.ended ? t("The story is over.") : `${session.sheet ? "" : session.place + t(". ")}${session.present.length ? t("Here: {who}", { who: session.present.map(p => p.name).join(t(", ")) }) : t("Nobody is here.")}`;
   document.querySelector("[data-act]").textContent = act ? $("actNow").textContent : ""; document.querySelector("[data-where]").textContent = $("where").textContent;
   $("count").textContent = `${t(session.me ? "Known" : "Found")} ${session.found.length}`;
   $("known").hidden = !!session.sheet && !session.me && !session.found.length;
