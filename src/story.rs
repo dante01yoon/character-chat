@@ -31,7 +31,7 @@ pub fn stage(world: &World, setup: &Setup) -> Result<World> {
             for l in &mut c.lies { l.exposed_by.retain(|x| facts.contains(x)); }
         }
         w.start.present = uniq(with.iter().cloned());
-        if alone { w.events.clear(); w.rules = None; }
+        if alone { w.events.clear(); w.acts.clear(); w.rules = None; for c in &mut w.characters { c.act = None; } }
         w.events.retain(|e| e.who.as_deref().is_none_or(keep));
     }
     w.events.retain(|e| e.who.is_none() || e.who.as_deref() != as_);
@@ -68,6 +68,19 @@ impl Game {
     pub fn cast(&self) -> impl Iterator<Item = &Character> {
         self.world.characters.iter().filter(|c| Some(&c.id) != self.as_.as_ref())
     }
+    /// The characters the story has reached. The rest aren't in it yet.
+    pub fn on_stage(&self, s: &State) -> impl Iterator<Item = &Character> {
+        self.cast().filter(|c| c.act.as_ref().is_none_or(|x| self.world.acts.iter().take(s.act + 1).any(|a| &a.id == x)))
+    }
+    /// Whether a fact belongs to the story so far. One known only to people who haven't come in yet would give them away.
+    pub fn in_play(&self, s: &State, f: &Fact) -> bool {
+        f.known_by.is_empty() || self.as_.as_ref().is_some_and(|me| f.known_by.contains(me)) || self.on_stage(s).any(|c| f.known_by.contains(&c.id))
+    }
+    /// The act the calendar calls for, when time has run ahead of the story line.
+    fn due(&self, s: &State) -> Option<usize> {
+        let day = sheet::day(self.world.rules.as_ref()?, s.sheet.as_ref()?);
+        self.world.acts.iter().rposition(|a| a.day.is_some_and(|d| d <= day)).filter(|n| *n > s.act)
+    }
     pub fn cast_ids(&self) -> Vec<String> {
         self.cast().map(|c| c.id.clone()).collect()
     }
@@ -77,6 +90,18 @@ impl Game {
     pub fn player_name(&self) -> &str {
         self.as_.as_deref().map_or(self.lang().word("player"), |x| self.name_of(Some(x)))
     }
+    /// The acts of the world, then the ones made as the player went on.
+    pub fn acts(&self) -> impl Iterator<Item = &Act> {
+        self.world.acts.iter().chain(self.turns.iter().filter_map(|t| t.review.as_ref()?.act.as_ref()))
+    }
+    pub fn act(&self, s: &State) -> Option<&Act> { self.acts().take(s.acts).nth(s.act) }
+    /// The act that opens in the answer between these two states.
+    pub fn opens(&self, before: &State, after: &State) -> Option<&Act> {
+        let made = before.act_turns == 0 && before.act >= self.world.acts.len(); // made after the last answer, so this one opens it
+        self.act(after).filter(|_| after.act > before.act || made && self.act(before).is_some())
+    }
+    /// The story line has come to its end. The player may still go on.
+    pub fn over(&self, s: &State) -> bool { !self.world.acts.is_empty() && self.act(s).is_none() }
     /// A copy with only the first n turns.
     pub fn until(&self, n: usize) -> Game {
         Game { turns: self.turns[..n].to_vec(), world: self.world.clone(), as_: self.as_.clone(), from: self.from.clone(), me: self.me.clone() }
@@ -89,6 +114,7 @@ pub fn start(g: &Game) -> State {
         place: w.start.place.clone(), present: w.start.present.clone(), out: false,
         found: w.facts.iter().filter(|f| g.as_.as_ref().is_some_and(|me| f.known_by.contains(me))).map(|f| f.id.clone()).collect(),
         asked: vec![], progress: Default::default(), used: Default::default(), covers: Default::default(), exposed: vec![],
+        act: 0, acts: w.acts.len(), act_turns: 0, met: vec![], crisis: None,
         sheet: w.rules.as_ref().map(|r| sheet::fresh(r, w.place(&w.start.place).map_or("", |p| &p.name))),
     }
 }
@@ -175,13 +201,21 @@ pub fn is_broken(s: &State, b: &Belief) -> bool {
 pub fn passed(s: &State, id: &str) -> usize {
     s.progress.get(id).copied().unwrap_or(0)
 }
+/// How the crisis ends this turn: true if the player dealt with it, false if time ran out. None if it goes on or there is none.
+pub fn crisis_end(s: &State, j: &Judgement) -> Option<bool> {
+    let left = s.crisis.as_ref()?.left;
+    if j.handled || j.exit { Some(true) } else { (left <= 1).then_some(false) }
+}
 /// What could happen now. The author's events come first; the rest are made from characters and beliefs, which every world has.
 pub fn beats(g: &Game, s: &State) -> Vec<Beat> {
     let (w, l) = (&g.world, g.lang());
     let used: HashSet<&str> = g.turns.iter().flat_map(|t| t.judgement.event.iter().chain(&t.judgement.stale)).map(String::as_str).collect();
     let gone = away(g);
     let ok = |b: &Beat| !used.contains(b.id.as_str()) && !b.who.as_deref().is_some_and(|x| gone.contains(x));
-    let mut out: Vec<Beat> = w.events.iter().map(|e| Beat { id: e.id.clone(), who: e.who.clone(), text: e.text.clone() }).filter(&ok).take(2).collect();
+    // what an earlier act never got to can still happen, after what belongs to this one. The judge drops what no longer fits. An old emergency would come out of nowhere
+    let at = |e: &Event| e.act.as_ref().map_or(Some(s.act), |x| w.acts.iter().position(|a| &a.id == x));
+    let (mine, late): (Vec<&Event>, Vec<&Event>) = w.events.iter().filter(|e| at(e).is_some_and(|n| n == s.act || n < s.act && e.crisis.is_none())).partition(|e| at(e) == Some(s.act));
+    let mut out: Vec<Beat> = mine.into_iter().chain(late).map(|e| Beat { id: e.id.clone(), who: e.who.clone(), text: e.text.clone() }).filter(&ok).take(if waits(w) { 12 } else { 2 }).collect();
     if w.rules.is_some() { return out; } // where anything goes, the player's deeds and their aftermath drive the story
     let met: HashSet<&str> = w.start.present.iter().chain(g.turns.iter().flat_map(|t| &t.judgement.present)).map(String::as_str).collect();
     let raised: HashSet<&str> = g.turns.iter().filter_map(|t| t.review.as_ref()).flat_map(|r| &r.raised).map(String::as_str).collect();
@@ -195,6 +229,8 @@ pub fn beats(g: &Game, s: &State) -> Vec<Beat> {
     }).filter(&ok).take(2));
     out
 }
+/// Whether events wait for the player. Then more of them are laid out at once, so one nobody goes near doesn't block the rest.
+fn waits(w: &World) -> bool { w.rules.as_ref().is_some_and(Rules::waits) }
 /// How many turns in a row brought nothing new. The opening counts as one, so something happens by the second answer.
 pub fn quiet(g: &Game) -> usize {
     let mut seen = HashSet::new();
@@ -248,8 +284,11 @@ pub fn check(g: &Game, s: &State, j: &Judgement, said: &str) -> Judgement {
     let out = exit || (s.out && present.is_empty()); // neither events nor characters follow someone who left
     let next = j.cut.clone().filter(|x| !exit && l.list("cuts").contains(x));
     let short = !said.is_empty() && said.trim().chars().count() < l.room(12) && !digging;
-    let patience = match (free, j.event.is_some()) { (true, true) => 5, (true, false) => 8, _ if short => 1, (_, false) => 4, _ if digging => 4, _ => 2 };
-    let beat = if out || !(next.is_some() || done.is_none() && quiet(g) >= patience) { None } else { all.iter().find(|b| Some(&b.id) == j.event.as_ref()).or(all.first()).copied() };
+    let patience = match (free, j.event.is_some()) { (true, chosen) if waits(w) => if chosen { 1 } else { usize::MAX }, (true, true) => if w.plotted() { 3 } else { 5 }, (true, false) => if w.plotted() { 6 } else { 8 }, _ if short => 1, (_, false) => 4, _ if digging => 4, _ => 2 };
+    let until = g.act(s).map_or(0, |a| a.until.len());
+    let met: Vec<Met> = j.met.iter().filter(|m| (1..=until).contains(&m.n) && !m.proof.trim().is_empty() && !s.met.contains(&m.n)).cloned().collect();
+    let finished = until > 0 && (1..=until).all(|n| s.met.contains(&n) || met.iter().any(|m| m.n == n)) && s.act_turns >= 5 && s.crisis.is_none() || s.crisis.is_none() && g.due(s).is_some();
+    let beat = if out || finished || s.crisis.is_some() || !(next.is_some() || done.is_none() && quiet(g) >= patience) { None } else { all.iter().find(|b| Some(&b.id) == j.event.as_ref()).or(all.first().filter(|_| !waits(w))).copied() };
     let late = beat.and_then(|b| b.who.clone()).filter(|x| !free && !hearers.contains(x)); // someone in the room who missed a whisper doesn't get what was said before
     // if someone who just left opened the next scene, the farewell would never have happened. With nobody to open it, time doesn't skip
     let opener = beat.and_then(|b| b.who.as_ref()).or_else(|| speakers.iter().chain(&hearers).find(|x| !gone.contains(x))).cloned();
@@ -272,12 +311,13 @@ pub fn check(g: &Game, s: &State, j: &Judgement, said: &str) -> Judgement {
     let still = free || cut.is_some() || exit || done.is_some() || recent(2).iter().any(|t| t.judgement.settled.as_deref().is_some_and(|x| !x.is_empty())) || lead.len() != 1 || g.turns.len() < wait - 1;
     if !still && let Some(x) = hearers.iter().find(|x| !lead.contains(x) && !recent(wait).iter().any(|t| t.judgement.speakers.contains(x))) { lead.push(x.clone()); }
     Judgement {
-        underlying: j.underlying.clone(), rest: j.rest.clone(), recall: j.recall.clone(), ruling: None, attempt,
+        underlying: j.underlying.clone(), rest: j.rest.clone().filter(|_| !free), recall: j.recall.clone(), ruling: None, attempt,
         tension: if done.is_some() || exit { None } else { j.tension.clone() },
         present: late.iter().fold(present.clone(), |mut xs, x| { if !xs.contains(x) { xs.push(x.clone()); } xs }),
         allowed: uniq(j.allowed.iter().filter(|x| w.fact(x).is_some() && can_tell.contains(x)).cloned()),
         unsure: uniq(j.unsure.iter().filter(|x| *x == l.word("narrator") || speakers.contains(x)).cloned()),
         event: beat.map(|b| b.id.clone()), speakers: lead, settled: done, pressed: if exit { vec![] } else { pressed },
+        met, finished, handled: j.handled && s.crisis.is_some(),
         cut, exit, action, place, hearers, presented, answered, observed, late, gone, stale,
     }
 }
@@ -304,6 +344,11 @@ pub fn step(g: &Game, s: &State, j: &Judgement) -> State {
         for l in &c.lies { if !next.exposed.contains(&l.id) && l.exposed_by.iter().any(|f| j.presented.contains(f) || j.observed.contains(f)) { next.exposed.push(l.id.clone()); } }
     }
     if let (Some(sheet), Some(r)) = (&mut next.sheet, &j.ruling) { sheet::strain(sheet, r); }
+    next.act_turns += 1;
+    next.met = uniq(s.met.iter().copied().chain(j.met.iter().map(|m| m.n)));
+    if j.finished && g.act(s).is_some() { (next.act, next.act_turns, next.met) = (g.due(s).unwrap_or(s.act + 1), 0, vec![]); }
+    if crisis_end(s, j).is_some() { next.crisis = None; } else if let Some(c) = &mut next.crisis { c.left -= 1; }
+    if let Some((e, c)) = j.event.as_ref().and_then(|x| g.world.event(x)).and_then(|e| Some((e, e.crisis.as_ref()?))) { next.crisis = Some(Danger { event: e.id.clone(), left: c.turns }); }
     next
 }
 /// Applied after speaking.
@@ -315,9 +360,12 @@ pub fn settle(g: &Game, mut s: State, t: &Turn) -> State {
     }
     s.found = uniq(s.found.into_iter().chain(r.disclosed.iter().map(|d| d.fact.clone())));
     s.present.retain(|x| !r.left.iter().any(|l| &l.who == x));
+    if r.act.is_some() { (s.acts, s.act_turns) = (s.acts + 1, 0); }
     if let (Some(sheet), Some(rules)) = (&mut s.sheet, &g.world.rules) {
         if let Some(x) = t.judgement.ruling.as_ref().filter(|_| r.tally.as_ref().is_some_and(|t| t.minutes >= 120)) { sheet::learn(sheet, &x.stat, 2); } // hours were spent practising
+        let day = sheet::day(rules, sheet);
         sheet::apply(g.lang(), rules, sheet, r.tally.as_ref());
+        if sheet::day(rules, sheet) > day + 1 { s.crisis = None; } // no emergency waits for days
     }
     s
 }
@@ -347,7 +395,8 @@ pub fn brief(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&st
     out.push(l.say("present", &[("names", &std::iter::once(g.player_name()).chain(j.present.iter().map(|x| g.name_of(Some(x)))).collect::<Vec<_>>().join(", "))]));
     let Some(id) = who else {
         list(&mut out, l.word("shown"), j.observed.iter().map(fact));
-        if j.unsure.iter().any(|x| x == l.word("narrator")) { out.push(l.word("unsure_narrator").into()); }
+        list(&mut out, l.word("open"), w.facts.iter().filter(|f| g.in_play(s, f) && !s.found.contains(&f.id) && !j.allowed.contains(&f.id)).filter_map(|f| f.open.as_deref()));
+        if j.unsure.iter().any(|x| x == l.word("narrator")) { out.push(if w.rules.is_some() { l.word("unsure_free") } else { l.word("unsure_narrator") }.into()); }
         scene(g, before, s, j, who, closing, &mut out);
         return out.join("\n\n");
     };
@@ -397,6 +446,8 @@ pub fn brief(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&st
     out.join("\n\n")
 }
 
+/// After this many turns in one act, a chance to settle it comes to the player now and then, so a story always has a way to its end.
+const LONG_ACT: usize = 40;
 /// What this answer has to do for the scene: an event, a close, the result of an action.
 fn scene(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&str>, closing: bool, out: &mut Vec<String>) {
     let (w, l) = (&g.world, g.lang());
@@ -411,8 +462,26 @@ fn scene(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&str>, 
     if j.exit { return say(l.word("ending").into()); }
     if let (None, Some(rules), Some(sheet)) = (who, &w.rules, &s.sheet) {
         say(format!("{}\n{}", l.word("sheet"), sheet::describe(l, rules, sheet)));
-        if let Some(r) = &j.ruling { say(sheet::verdict(l, r, sheet)); }
-        if let Some(b) = mine_now { say(format!("{}\n{}", l.word("event_too"), b.text)); }
+        if let Some(r) = &j.ruling {
+            let of = |s: &Sheet| s.stats.iter().find(|x| x.0 == r.stat).map(|x| x.1);
+            let grew = if before.sheet.as_ref().and_then(of) < of(sheet) { format!("\n{}", l.say("grows_now", &[("stat", &r.stat)])) } else { String::new() };
+            say(sheet::verdict(l, r, sheet) + &grew);
+        }
+        if let Some(a) = g.act(s) { say(l.say(if g.opens(before, s).is_some() { "act_opens" } else if waits(w) { "act_waits" } else { "act_now" }, &[("title", &a.title), ("text", &a.text)]));
+            if s.act_turns >= LONG_ACT && s.act_turns % 10 == 0 && s.crisis.is_none() { say(l.word("act_long").into()); }
+        }
+        else if s.act > before.act { say(l.word("acts_over").into()); }
+        if let Some((d, e)) = before.crisis.as_ref().and_then(|d| Some((d, w.event(&d.event)?))) && let Some(c) = &e.crisis {
+            say(match crisis_end(before, j) {
+                Some(true) => l.say("crisis_met", &[("title", &c.title)]),
+                Some(false) => l.say("crisis_lost", &[("title", &c.title), ("fails", &c.fails)]),
+                None => l.say("crisis_on", &[("title", &c.title), ("text", &e.text), ("left", &(d.left - 1))]),
+            });
+        }
+        if let Some(b) = mine_now {
+            let rush = if w.event(&b.id).is_some_and(|e| e.crisis.is_some()) { format!("\n{}", l.word("crisis_starts")) } else { String::new() };
+            say(format!("{}\n{}{rush}", l.word("event_too"), b.text));
+        }
         let names = j.speakers.iter().map(|x| g.name_of(Some(x))).collect::<Vec<_>>().join(", ");
         if !names.is_empty() && !j.action { say(l.say("spoke", &[("names", &names)])); }
         else if !names.is_empty() { say(l.say("speaks_next", &[("names", &names)])); }

@@ -3,6 +3,7 @@ name = "character-chat"
 version = "0.1.0"
 edition = "2024"
 description = "A story chat engine and server"
+repository = "https://github.com/dante01yoon/character-chat"
 publish = false
 
 [dependencies]
@@ -24,3 +25,4 @@ tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "process"
 tokio-stream = "0.1.19"
 toml = "1.2.3"
 unicode-normalization = "0.1.26"
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }

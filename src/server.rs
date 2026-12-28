@@ -6,10 +6,10 @@ use axum::{Router, body::{Body, to_bytes}, extract::{Request, State as Shared}, 
 use futures::future::BoxFuture;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
 use serde_json::{Value, json};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use tokio::sync::{mpsc::{UnboundedSender, unbounded_channel}, watch};
 use tokio_stream::{StreamExt, wrappers::UnboundedReceiverStream};
 
-use crate::{art::*, config::Choice, model::Model, schema::*, sheet, store::*, story::*, turn::*};
+use crate::{art::*, config::Choice, model::{Model, Tuned}, pack, schema::*, sheet, store::*, story::*, turn::*};
 
 pub type Models = Box<dyn Fn() -> BoxFuture<'static, Vec<Choice>> + Send + Sync>;
 pub struct Options {
@@ -42,6 +42,21 @@ fn stream() -> (UnboundedSender<Value>, Response) {
     (tx, ([(header::CONTENT_TYPE, "application/x-ndjson; charset=utf-8"), (header::CACHE_CONTROL, "no-store")], body).into_response())
 }
 
+/// Everything said about an answer so far, then the rest as it comes.
+fn follow(mut rows: watch::Receiver<Vec<Value>>) -> Response {
+    let (tx, res) = stream();
+    tokio::spawn(async move {
+        let mut at = 0;
+        loop {
+            let new = rows.borrow_and_update()[at..].to_vec();
+            at += new.len();
+            for x in new { if tx.send(x).is_err() { return; } }
+            if rows.changed().await.is_err() { return; }
+        }
+    });
+    res
+}
+
 /// Portrait addresses.
 type Faces = Arc<dyn Fn(Option<&str>) -> Value + Send + Sync>;
 impl App {
@@ -57,17 +72,29 @@ impl App {
         let s = &states[g.turns.len()];
         let choices: Vec<String> = g.turns.last().and_then(|t| t.review.as_ref()).map(|r| r.choices.iter().map(|c| if c.starts_with('(') { c.clone() } else { format!("({c})") }).collect()).unwrap_or_default();
         let changes = |i: usize| match (&w.rules, &states[i].sheet, &states[i + 1].sheet) { (Some(r), Some(a), Some(b)) => sheet::diff(l, r, a, b), _ => vec![] };
+        let growth = |i: usize| match (&states[i].sheet, &states[i + 1].sheet) { (Some(a), Some(b)) => sheet::grown(l, a, b, g.turns[i].review.as_ref().and_then(|r| r.tally.as_ref())), _ => vec![] };
+        let titled = |d: &Danger, how: &str| w.event(&d.event).and_then(|e| e.crisis.as_ref()).map(|c| json!({ "title": c.title, "how": how }));
+        let crisis = |a: &State, b: &State, t: &Turn| match (&a.crisis, crisis_end(a, &t.judgement), &b.crisis) {
+            (Some(d), Some(met), _) => titled(d, if met { "met" } else { "lost" }),
+            (None, _, Some(d)) => titled(d, "began"),
+            _ => None,
+        };
         let clock = |s: &State| w.rules.as_ref().zip(s.sheet.as_ref()).map(|(r, x)| format!("{}, {}", sheet::clock(l, r, x), x.spot));
         json!({
             "id": id, "title": w.title, "opening": w.opening, "place": w.place(&s.place).map(|p| &p.name),
             "present": s.present.iter().map(|x| json!({ "id": x, "name": g.name_of(Some(x)), "portrait": face(Some(x)) })).collect::<Vec<_>>(),
             "me": g.as_.as_ref().and_then(|x| w.character(x)).map(|c| json!({ "id": c.id, "name": c.name, "portrait": face(Some(&c.id)), "role": c.role, "wants": c.wants, "voice": c.voice, "secrets": c.lies.iter().map(|l| &l.truth).collect::<Vec<_>>() })),
             "found": s.found.iter().filter_map(|x| w.fact(x)).map(|f| json!({ "id": f.id, "text": f.text })).collect::<Vec<_>>(),
-            "cast": g.cast().map(|c| json!({ "name": c.name, "portrait": face(Some(&c.id)) })).collect::<Vec<_>>(),
-            "ended": s.out, "choices": choices,
-            "sheet": w.rules.as_ref().zip(s.sheet.as_ref()).map(|(r, x)| json!({ "clock": sheet::clock(l, r, x), "spot": x.spot, "body": x.body, "bodyMax": x.body_max, "money": (!r.coins.is_empty()).then(|| sheet::money(l, r, x.purse)), "stats": x.stats.iter().map(|(k, n)| json!({ "id": k, "value": n })).collect::<Vec<_>>(), "items": x.items, "marks": x.marks, "goals": x.goals, "ties": x.ties })),
+            "cast": g.cast().map(|c| json!({ "name": c.name, "portrait": face(Some(&c.id)), "moods": c.moods.iter().map(|m| (m.clone(), face(Some(&format!("{}~{m}", c.id))))).filter(|x| !x.1.is_null()).collect::<serde_json::Map<_, _>>() })).collect::<Vec<_>>(),
+            "extras": g.from.as_ref().map(|f| portraits(&self.o.worlds.join(f))).unwrap_or_default().keys().filter_map(|k| Some((k.strip_prefix('@')?.to_string(), face(Some(k))))).collect::<serde_json::Map<_, _>>(),
+            "ended": s.out, "choices": choices, "cover": face(Some("~cover")),
+            "act": g.act(s).map(|a| json!({ "n": s.act + 1, "of": s.acts, "title": a.title })), "over": g.over(s),
+            "crisis": s.crisis.as_ref().and_then(|d| Some((d, w.event(&d.event)?.crisis.as_ref()?))).map(|(d, c)| json!({ "title": c.title, "left": d.left, "of": c.turns })),
+            "sheet": w.rules.as_ref().zip(s.sheet.as_ref()).map(|(r, x)| json!({ "clock": sheet::clock(l, r, x), "spot": x.spot, "body": x.body, "bodyMax": x.body_max, "money": (!r.coins.is_empty()).then(|| sheet::money(l, r, x.purse)), "stats": x.stats.iter().map(|(k, n)| json!({ "id": k, "value": n })).collect::<Vec<_>>(), "items": x.items, "gauges": x.gauges, "traits": x.traits, "skills": x.skills, "marks": x.marks, "goals": x.goals, "ties": x.ties })),
             "turns": g.turns.iter().enumerate().map(|(i, t)| json!({
-                "player": t.player, "clock": clock(&states[i]), "ruling": t.judgement.ruling.as_ref().map(|r| json!({ "stat": r.stat, "difficulty": r.difficulty, "tier": r.tier })), "changes": changes(i),
+                "player": t.player, "clock": clock(&states[i]), "act": g.opens(&states[i], &states[i + 1]).map(|a| json!({ "n": states[i + 1].act + 1, "title": a.title })), "over": g.over(&states[i + 1]) && !g.over(&states[i]),
+                "crisis": crisis(&states[i], &states[i + 1], t),
+                "scene": t.judgement.event.as_ref().map(|e| face(Some(&format!("~{e}")))).filter(|x| !x.is_null()).unwrap_or_else(|| if states[i].place == states[i + 1].place { Value::Null } else { face(Some(&format!("~{}", t.place))) }), "ruling": t.judgement.ruling.as_ref().map(|r| json!({ "stat": r.stat, "difficulty": r.difficulty, "tier": r.tier })), "growth": growth(i), "changes": changes(i),
                 "lines": t.lines.iter().map(|l| { let mut v = json!({ "speaker": l.speaker, "text": l.text, "name": g.name_of(l.speaker.as_deref()), "portrait": face(l.speaker.as_deref()) }); if let Some(f) = &l.fact { v["fact"] = json!(f); } v }).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
         })
@@ -101,23 +128,31 @@ impl App {
         if after > len { return bad(format!("after must be between 0 and {len}.")); }
         let model = match &body["model"] { Value::Null => None, x => Some(x.as_str().unwrap_or("")) };
         let choice = self.chosen(model).await?;
+        let effort = match &body["effort"] { Value::Null => None, x => Some(x.as_str().unwrap_or("").to_string()) };
+        if effort.as_ref().is_some_and(|e| !choice.model.efforts().contains(e)) { return bad("This model doesn't have that effort. Choose another one."); }
+        let Ok(length) = serde_json::from_value::<Option<Length>>(body["length"].clone()) else { return bad("length is short, normal or long."); };
         if s.busy.swap(true, SeqCst) { return Err(Bad(StatusCode::CONFLICT, "Still answering the last message.".into())); }
-        let (tx, res) = stream();
+        let (tx, rows) = watch::channel(Vec::new());
+        let tx = Arc::new(tx);
+        *s.live() = Some(Live { text: text.clone(), after, rows: rows.clone() });
+        let res = follow(rows.clone());
         let app = self.clone();
         tokio::spawn(async move {
-            let send = |x: Value| { let _ = tx.send(x); };
+            let send = |x: Value| tx.send_modify(|v| v.push(x));
             send(json!({ "type": "thinking" }));
             let model = &*choice.model;
+            let alive = { let tx = tx.clone(); tokio::spawn(async move { loop { tokio::time::sleep(std::time::Duration::from_secs(20)).await; tx.send_modify(|v| v.push(json!({ "type": "thinking" }))); } }) }; // a silent connection gets cut on the way
             let played = async {
                 let _one = s.turn.lock().await;
                 app.reread(&s, after, model).await?;
                 let g = s.game().until(after);
                 let face = app.faces(&g);
-                let emit = |e: Emit| { let mut v = json!(e); if let Emit::Speaker { speaker, .. } = &e { v["portrait"] = face(speaker.as_deref()); } let _ = tx.send(v); };
-                let p = play(&g, &text, model, &emit, choice.budget, dice()).await?;
+                let emit = |e: Emit| { let mut v = json!(e); if let Emit::Speaker { speaker, .. } = &e { v["portrait"] = face(speaker.as_deref()); } send(v); };
+                let p = play(&g, &text, &Tuned { model, effort }, &emit, choice.budget, dice(), length).await?;
                 app.store.add_turn(&s, after, p.turn).await?;
                 anyhow::Ok(p.rest)
             }.await;
+            alive.abort();
             s.busy.store(false, SeqCst);
             match played {
                 Err(e) => send(json!({ "type": "error", "message": e.to_string(), "text": text })),
@@ -127,8 +162,23 @@ impl App {
                     match app.reread(&s, s.game().turns.len(), model).await { Ok(()) => send(json!({ "type": "session", "session": app.view(&s.id, &s.game()) })), Err(e) => eprintln!("reread failed: {e:#}") }
                 }
             }
+            let mut now = s.live();
+            if now.as_ref().is_some_and(|x| x.rows.same_channel(&rows)) { *now = None; } // the next answer may have begun already
         });
         Ok(res)
+    }
+
+    /// Goes on to the end even if the screen disconnects, so that a story is never left locked.
+    async fn remove(self: &Arc<Self>, s: Arc<Session>) -> Result<Response, Bad> {
+        if s.busy.swap(true, SeqCst) { return Err(Bad(StatusCode::CONFLICT, "Still answering the last message.".into())); }
+        let app = self.clone();
+        tokio::spawn(async move {
+            let _one = s.turn.lock().await;
+            let done = app.store.remove(&s).await;
+            if done.is_err() { s.busy.store(false, SeqCst); }
+            done
+        }).await.map_err(anyhow::Error::from)??;
+        Ok(reply(StatusCode::OK, json!({})))
     }
 
     /// Finishes and saves the drawing even if the screen disconnects.
@@ -145,12 +195,19 @@ impl App {
         Ok(res)
     }
 
+    /// A world to hand to someone else, with a played story in it only if one is given.
+    async fn template(&self, id: String, story: Option<Game>) -> Result<Response, Bad> {
+        let (dir, name) = (self.o.worlds.join(&id), format!("{}{}.zip", encode(&id), if story.is_some() { "-story" } else { "" }));
+        let data = tokio::task::spawn_blocking(move || pack::pack(&dir, story.as_ref())).await.map_err(anyhow::Error::from)?.or_else(|e| bad(format!("{e:#}")))?;
+        Ok(([(header::CONTENT_TYPE, "application/zip".to_string()), (header::CONTENT_DISPOSITION, format!("attachment; filename*=UTF-8''{name}")), (header::CACHE_CONTROL, "no-store".into())], data).into_response())
+    }
+
     async fn file(&self, path: &str) -> Response {
         let name = if path == "/" { "index.html" } else { &path[1..] };
-        let safe = !name.starts_with('.') && !name.contains("..") && name.contains('.') && name.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c));
+        let safe = name.contains('.') && !name.contains("..") && name.split('/').all(|x| !x.is_empty() && !x.starts_with('.') && x.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))); // built screens keep their files in folders
         let Some(bytes) = (if safe { tokio::fs::read(self.o.ui.join(name)).await.ok() } else { None }) else { return (StatusCode::NOT_FOUND, "Not found").into_response() };
-        let kind = match name.rsplit('.').next() { Some("html") => "text/html; charset=utf-8", Some("css") => "text/css; charset=utf-8", Some("js" | "mjs") => "text/javascript; charset=utf-8", Some("json" | "map") => "application/json", Some("svg") => "image/svg+xml", Some("png") => "image/png", Some("ico") => "image/x-icon", Some("woff2") => "font/woff2", _ => "application/octet-stream" };
-        ([(header::CONTENT_TYPE, kind), (header::CONTENT_SECURITY_POLICY, "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:")], bytes).into_response()
+        let kind = match name.rsplit('.').next() { Some("html") => "text/html; charset=utf-8", Some("css") => "text/css; charset=utf-8", Some("js" | "mjs") => "text/javascript; charset=utf-8", Some("json" | "map") => "application/json", Some("svg") => "image/svg+xml", Some("png") => "image/png", Some("jpg" | "jpeg") => "image/jpeg", Some("webp") => "image/webp", Some("gif") => "image/gif", Some("mp3") => "audio/mpeg", Some("wasm") => "application/wasm", Some("ico") => "image/x-icon", Some("woff2") => "font/woff2", _ => "application/octet-stream" };
+        ([(header::CONTENT_TYPE, kind), (header::CACHE_CONTROL, "no-store"), (header::CONTENT_SECURITY_POLICY, "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:")], bytes).into_response()
     }
 
     async fn route(self: &Arc<Self>, req: Request) -> Result<Response, Bad> {
@@ -158,8 +215,20 @@ impl App {
         let path = parts.uri.path().to_string();
         let Ok(segs) = path[1..].split('/').map(|x| percent_decode_str(x).decode_utf8().map(|x| x.into_owned())).collect::<Result<Vec<_>, _>>() else { return none("Not found.") };
         if segs[0] != "api" { return Ok(self.file(&path).await); }
+        if parts.method == Method::DELETE {
+            let [_, kind, id] = segs.as_slice() else { return none("Not found.") };
+            let Some(s) = (if kind == "sessions" { self.store.get(id).await? } else { None }) else { return none("Not found.") };
+            return self.remove(s).await;
+        }
         let post = parts.method == Method::POST;
         if !post && parts.method != Method::GET { return none("Not found."); }
+        let zip = post && parts.headers.get(header::CONTENT_TYPE).is_some_and(|x| x == "application/zip");
+        if zip && path == "/api/worlds" {
+            let Ok(data) = to_bytes(body, pack::MAX).await else { return Err(Bad(StatusCode::PAYLOAD_TOO_LARGE, "The template is too large.".into())) };
+            let dir = self.o.worlds.clone();
+            let (id, w, story) = tokio::task::spawn_blocking(move || pack::unpack(&dir, &data)).await.map_err(anyhow::Error::from)?.or_else(|e| bad(format!("{e:#}")))?;
+            return Ok(reply(StatusCode::CREATED, json!({ "id": id, "title": w.title, "session": match story { Some(g) => Some(self.store.add(g).await?.id.clone()), None => None } })));
+        }
         let body: Value = if !post { Value::Null } else {
             if !parts.headers.get(header::CONTENT_TYPE).is_some_and(|x| x.to_str().is_ok_and(|x| x.starts_with("application/json"))) { return Err(Bad(StatusCode::UNSUPPORTED_MEDIA_TYPE, "content-type must be application/json.".into())); }
             let Ok(bytes) = to_bytes(body, 64 * 1024).await else { return Err(Bad(StatusCode::PAYLOAD_TOO_LARGE, "The request is too large.".into())) };
@@ -169,10 +238,10 @@ impl App {
         let segs: Vec<&str> = segs[1..].iter().map(String::as_str).collect();
         match (post, segs.as_slice()) {
             (false, ["worlds"]) => ok(worlds(&self.o.worlds)?.iter().map(|f| match &f.world {
-                Ok(w) => json!({ "id": f.id, "title": w.title, "opening": w.opening, "characters": w.characters.iter().map(|c| json!({ "id": c.id, "name": c.name, "role": c.role })).collect::<Vec<_>>(), "art": art_of(&self.o.worlds.join(&f.id), w, self.o.image.is_some()), "rules": w.rules.as_ref().map(|r| json!({ "points": r.points, "stats": r.stats, "hero": r.hero })), "errors": [] }),
-                Err(e) => json!({ "id": f.id, "title": f.id, "opening": null, "characters": [], "art": null, "rules": null, "errors": e }),
+                Ok(w) => json!({ "id": f.id, "title": w.title, "about": w.about, "opening": w.opening, "characters": w.characters.iter().map(|c| json!({ "id": c.id, "name": c.name, "role": c.role })).collect::<Vec<_>>(), "art": art_of(&self.o.worlds.join(&f.id), w, self.o.image.is_some()), "cover": portraits(&self.o.worlds.join(&f.id)).get("~cover").map(|p| format!("/api/worlds/{}/art/~cover?v={}", encode(&f.id), p.1)), "rules": w.rules.as_ref().map(|r| json!({ "points": r.points, "stats": r.stats, "hero": r.hero })), "errors": [] }),
+                Err(e) => json!({ "id": f.id, "title": f.id, "about": null, "opening": null, "characters": [], "art": null, "rules": null, "errors": e }),
             }).collect()),
-            (false, ["models"]) => ok(self.models().await.iter().map(|m| json!({ "id": m.id, "name": m.name, "group": m.group })).collect()),
+            (false, ["models"]) => ok(self.models().await.iter().map(|m| json!({ "id": m.id, "name": m.name, "group": m.group, "efforts": m.model.efforts() })).collect()),
             (false, ["sessions"]) => {
                 let mut out = Vec::new();
                 for id in self.store.list().await? {
@@ -185,6 +254,10 @@ impl App {
             (true, ["sessions"]) => {
                 let setup: Setup = match serde_json::from_value(body) { Ok(x) => x, Err(e) => return bad(format!("A new story doesn't have this shape. {e}")) };
                 match self.store.create(&setup).await { Ok(s) => Ok(reply(StatusCode::CREATED, self.view(&s.id, &s.game()))), Err(e) => bad(e.to_string()) }
+            }
+            (false, ["worlds", id, "template"]) => {
+                let Some(id) = worlds(&self.o.worlds)?.into_iter().map(|w| w.id).find(|w| w == id) else { return none("There is no such world.") };
+                self.template(id, None).await
             }
             (_, ["worlds", id, "art", rest @ ..]) => {
                 let Some(Listed { world: Ok(w), id }) = worlds(&self.o.worlds)?.into_iter().find(|w| w.id == *id) else { return none("There is no such world.") };
@@ -202,7 +275,17 @@ impl App {
             (_, ["sessions", id, rest @ ..]) => {
                 let Some(s) = self.store.get(id).await? else { return none("Not found.") };
                 match (post, rest) {
-                    (false, []) => ok(self.view(&s.id, &s.game())),
+                    (false, []) => {
+                        let answering = s.live().as_ref().map(|x| json!({ "text": x.text, "after": x.after })); // read first, so an answer that ends right now is already in the story
+                        let mut v = self.view(&s.id, &s.game());
+                        v["answering"] = json!(answering);
+                        ok(v)
+                    }
+                    (false, ["live"]) => {
+                        let live = s.live().clone();
+                        live.map_or_else(|| none("Nothing is being answered."), |x| Ok(follow(x.rows)))
+                    }
+                    (false, ["template"]) => { let g = s.game(); self.template(g.from.clone().unwrap_or("story".into()), Some(g)).await }
                     (true, ["say"]) => self.say(s, &body).await,
                     (false, ["curtain"]) => {
                         if !s.busy.load(SeqCst) { let _one = s.turn.lock().await; if let Err(e) = self.reread(&s, s.game().turns.len(), &*self.o.default.model).await { eprintln!("reread failed: {e:#}"); } }
@@ -243,6 +326,7 @@ async fn handle(Shared(app): Shared<Arc<App>>, req: Request) -> Response {
         let h = res.headers_mut();
         h.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, o);
         h.insert(header::ACCESS_CONTROL_ALLOW_HEADERS, HeaderValue::from_static("content-type"));
+        h.insert(header::ACCESS_CONTROL_ALLOW_METHODS, HeaderValue::from_static("GET, POST, DELETE"));
         h.insert(header::VARY, HeaderValue::from_static("origin"));
     }
     res

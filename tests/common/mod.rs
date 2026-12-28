@@ -16,7 +16,7 @@ pub fn letters() -> World {
 pub fn name(id: &str) -> String { letters().character(id).map_or(id.into(), |c| c.name.clone()) }
 pub fn game(turns: Vec<Turn>) -> Game { Game { world: letters(), as_: None, turns, from: None, me: None } }
 pub fn on(world: World, turns: Vec<Turn>) -> Game { Game { world, ..game(turns) } }
-pub fn event(id: &str, who: Option<&str>) -> Event { Event { id: id.into(), who: who.map(str::to_string), text: "This happens now".into() } }
+pub fn event(id: &str, who: Option<&str>) -> Event { Event { id: id.into(), who: who.map(str::to_string), text: "This happens now".into(), act: None, crisis: None } }
 pub fn with_events(events: Vec<Event>) -> World { World { events, ..letters() } }
 
 pub fn j() -> Judgement {
@@ -55,6 +55,6 @@ pub struct Ask<F>(pub F);
 impl<F: Fn(&Call) -> Result<String> + Send + Sync> Model for Ask<F> {
     fn call<'a>(&'a self, c: Call<'a>) -> BoxFuture<'a, Result<Reply>> { let r = (self.0)(&c); Box::pin(async move { Ok(Reply { text: r?, tokens: 1 }) }) }
 }
-pub async fn try_say(g: &Game, input: &str, m: &dyn Model) -> Result<Played> { play(g, input, m, &|_| {}, BUDGET, [50, 50]).await }
+pub async fn try_say(g: &Game, input: &str, m: &dyn Model) -> Result<Played> { play(g, input, m, &|_| {}, BUDGET, [50, 50], None).await }
 pub async fn say(g: &Game, input: &str, m: &dyn Model) -> Turn { try_say(g, input, m).await.unwrap().turn }
 pub fn after(g: &Game, t: Turn) -> Game { let mut g = g.clone(); g.turns.push(t); g }

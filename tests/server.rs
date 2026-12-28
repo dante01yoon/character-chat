@@ -1,6 +1,6 @@
 //! HTTP, the model adapters and pictures.
 mod common;
-use std::{path::{Path, PathBuf}, sync::{Arc, Mutex}};
+use std::{path::Path, sync::{Arc, Mutex}};
 
 use anyhow::Result;
 use character_chat::{art::*, config::Choice, model::*, schema::*, server::{Options, serve}, store::*};
@@ -30,12 +30,14 @@ async fn app(image: Option<Arc<dyn ImageModel>>, more: Vec<Choice>) -> App {
     let dir = tempfile::tempdir().unwrap();
     std::fs::create_dir_all(dir.path().join("worlds/letters")).unwrap();
     std::fs::write(dir.path().join("worlds/letters/world.json"), json!(drawn()).to_string()).unwrap();
+    std::fs::create_dir_all(dir.path().join("ui/assets")).unwrap();
+    for f in ["index.html", "assets/app-1x.js"] { std::fs::write(dir.path().join("ui").join(f), "ui").unwrap(); }
     let model = Arc::new(Swap(Mutex::new(Arc::new(fake(j())))));
     let default = Choice { id: "default".into(), name: "Default".into(), group: "Default".into(), model: model.clone(), budget: 120_000 };
     let all: Vec<Choice> = std::iter::once(default.clone()).chain(more).collect();
     let (port, run) = serve(Options {
         models: Box::new(move || { let all = all.clone(); Box::pin(async move { all }) }), default, image, worlds: dir.path().join("worlds"), storage: Arc::new(Files(dir.path().join("sessions"))),
-        ui: PathBuf::from("ui"), hosts: vec![], origins: vec!["http://my-ui.test".into()],
+        ui: dir.path().join("ui"), hosts: vec![], origins: vec!["http://my-ui.test".into()],
     }, 0).await.unwrap();
     tokio::spawn(run);
     App { at: format!("http://127.0.0.1:{port}"), port, model, dir, http: reqwest::Client::new() }
@@ -87,6 +89,27 @@ async fn a_failure_rewinds_and_saves_nothing_and_nobody_talks_twice_at_once() {
     assert_eq!(rows(slow).await.last().unwrap()["type"], "session");
 }
 #[tokio::test]
+async fn a_removed_story_leaves_the_list_and_its_file_is_kept_aside() {
+    let a = app(None, vec![]).await;
+    let (id, other) = (a.new_story().await, a.new_story().await);
+    a.say(&id, json!({ "text": "one" })).await;
+    let path = format!("/api/sessions/{id}");
+    let del = async |p: &str| a.http.delete(format!("{}{p}", a.at)).send().await.unwrap().status().as_u16();
+    let go = Arc::new(Notify::new());
+    a.set(Held(go.clone(), fake(j())));
+    let slow = a.post(&format!("{path}/say"), json!({ "text": "slow words", "after": 0 })).await;
+    assert_eq!(del(&path).await, 409);
+    go.notify_one();
+    rows(slow).await;
+    let file = std::fs::read(a.dir.path().join(format!("sessions/{id}.jsonl"))).unwrap();
+    for p in ["/api/sessions", "/api/worlds/letters", "/api/sessions/..%2fworlds", &format!("{path}/say")] { assert_eq!(del(p).await, 404, "{p}"); }
+    assert_eq!(del(&path).await, 200);
+    let left: Value = a.get("/api/sessions").await.json().await.unwrap();
+    assert_eq!(left.as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap()).collect::<Vec<_>>(), [other.as_str()]);
+    assert_eq!((a.get(&path).await.status().as_u16(), a.post(&format!("{path}/say"), json!({ "text": "two" })).await.status().as_u16(), del(&path).await), (404, 404, 404));
+    assert_eq!(std::fs::read(a.dir.path().join(format!("sessions/removed/{id}.jsonl"))).unwrap(), file);
+}
+#[tokio::test]
 async fn secrets_are_shown_only_behind_the_curtain() {
     let a = app(None, vec![]).await;
     let truth = letters().characters[1].lies[0].truth.clone();
@@ -103,8 +126,8 @@ async fn other_sites_other_hosts_and_files_outside_the_folder_are_refused() {
     let ok = from("http://my-ui.test").await;
     assert_eq!((ok.status().as_u16(), ok.headers()["access-control-allow-origin"].to_str().unwrap()), (201, "http://my-ui.test"));
     let me = format!("127.0.0.1:{}", a.port);
-    assert_eq!((a.raw("/api/worlds", "evil.test").await, a.raw("/api/worlds", &me).await, a.raw("/", &me).await), (403, 200, 200));
-    for p in ["/..%2fCargo.toml", "/%2e%2e/Cargo.toml", "/../Cargo.toml", "/api/sessions/..%2f..%2fCargo", "/api/worlds/letters/art/..%2fworld", "/api/worlds/..%2fletters/art/a"] { assert_eq!(a.raw(p, &me).await, 404, "{p}"); }
+    assert_eq!((a.raw("/api/worlds", "evil.test").await, a.raw("/api/worlds", &me).await, a.raw("/", &me).await, a.raw("/assets/app-1x.js", &me).await), (403, 200, 200, 200));
+    for p in ["/assets/../../worlds/letters/world.json", "/assets//app-1x.js", "/assets/.env.js", "/assets/%2e%2e/index.html", "//etc/hosts.txt", "/..%2fCargo.toml", "/%2e%2e/Cargo.toml", "/../Cargo.toml", "/api/sessions/..%2f..%2fCargo", "/api/worlds/letters/art/..%2fworld", "/api/worlds/..%2fletters/art/a"] { assert_eq!(a.raw(p, &me).await, 404, "{p}"); }
     assert_eq!(a.post("/api/sessions", json!({ "world": "../letters" })).await.status(), 400);
     assert_eq!(a.http.post(format!("{}/api/sessions", a.at)).header("content-type", "text/plain").body("{}").send().await.unwrap().status(), 415); // another site posing as a simple request
 }
@@ -114,11 +137,81 @@ async fn only_listed_models_can_be_chosen() {
     let n = used.clone();
     let m = Arc::new(Ask(move |c: &Call| { *n.lock().unwrap() += 1; Ok(if c.system.contains("You are the judge") { json!(j()).to_string() } else if c.schema.is_some() { json!({ "disclosed": [], "raised": [], "left": [], "slips": [], "notes": [], "choices": [], "fork": false }).to_string() } else { "B answers.".into() }) }));
     let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: m, budget: 9000 }]).await;
-    assert_eq!(a.get("/api/models").await.json::<Value>().await.unwrap()[1], json!({ "id": "b", "name": "B", "group": "My models" }));
+    assert_eq!(a.get("/api/models").await.json::<Value>().await.unwrap()[1], json!({ "id": "b", "name": "B", "group": "My models", "efforts": [] }));
     let id = a.new_story().await;
     assert!(json!(a.say(&id, json!({ "text": "Hello", "model": "b" })).await).to_string().contains("B answers."));
     assert!(*used.lock().unwrap() > 0);
     assert_eq!(a.post(&format!("/api/sessions/{id}/say"), json!({ "text": "Hello", "model": "--dangerous" })).await.status(), 400);
+}
+#[tokio::test]
+async fn the_player_can_choose_how_long_an_answer_is() {
+    let seen = Arc::new(Mutex::new(vec![]));
+    struct Ear(Arc<Mutex<Vec<String>>>, Arc<dyn Model>);
+    impl Model for Ear {
+        fn call<'a>(&'a self, call: Call<'a>) -> futures::future::BoxFuture<'a, anyhow::Result<Reply>> { if call.role == Role::Act { self.0.lock().unwrap().push(call.prompt.clone()); } self.1.call(call) }
+    }
+    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Ear(seen.clone(), Arc::new(fake(j())))), budget: 9000 }]).await;
+    let id = a.new_story().await;
+    a.say(&id, json!({ "text": "Hello", "model": "b" })).await;
+    assert!(!seen.lock().unwrap().iter().any(|p| p.contains("this time.")));
+    a.say(&id, json!({ "text": "Hello", "model": "b", "length": "long" })).await;
+    assert!(seen.lock().unwrap().last().unwrap().contains("four to six sentences"));
+    assert_eq!(a.post(&format!("/api/sessions/{id}/say"), json!({ "text": "Hello", "model": "b", "length": "huge" })).await.status(), 400);
+}
+#[tokio::test]
+async fn the_chosen_effort_changes_only_the_writing_of_the_answer() {
+    struct Deep(Arc<Mutex<Vec<(Role, String)>>>, Arc<dyn Model>);
+    impl Model for Deep {
+        fn call<'a>(&'a self, call: Call<'a>) -> futures::future::BoxFuture<'a, anyhow::Result<Reply>> { self.0.lock().unwrap().push((call.role, call.effort().into())); self.1.call(call) }
+        fn efforts(&self) -> Vec<String> { vec!["high".into()] }
+    }
+    let seen = Arc::new(Mutex::new(vec![]));
+    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Deep(seen.clone(), Arc::new(fake(j())))), budget: 9000 }]).await;
+    let id = a.new_story().await;
+    a.say(&id, json!({ "text": "Hello", "model": "b", "effort": "high" })).await;
+    let seen = seen.lock().unwrap().clone();
+    assert!(seen.iter().any(|x| x.0 == Role::Act) && seen.iter().all(|x| x.1 == if x.0 == Role::Act { "high" } else { "low" }), "{seen:?}");
+    assert_eq!(a.post(&format!("/api/sessions/{id}/say"), json!({ "text": "Hello", "model": "b", "effort": "--dangerous" })).await.status(), 400);
+}
+#[tokio::test]
+async fn a_reloaded_screen_picks_up_the_answer_being_made() {
+    struct Slow(Arc<Notify>, Arc<dyn Model>);
+    impl Model for Slow { fn call<'a>(&'a self, call: Call<'a>) -> futures::future::BoxFuture<'a, anyhow::Result<Reply>> { Box::pin(async move { if call.role == Role::Act { self.0.notified().await; } self.1.call(call).await }) } }
+    let go = Arc::new(Notify::new());
+    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Slow(go.clone(), Arc::new(fake(j())))), budget: 9000 }]).await;
+    let id = a.new_story().await;
+    let look = async || a.get(&format!("/api/sessions/{id}")).await.json::<Value>().await.unwrap();
+    assert_eq!((look().await["answering"].clone(), a.get(&format!("/api/sessions/{id}/live")).await.status().as_u16()), (Value::Null, 404));
+    drop(a.post(&format!("/api/sessions/{id}/say"), json!({ "text": "Hello", "model": "b" })).await); // the page is reloaded
+    assert_eq!(look().await["answering"], json!({ "text": "Hello", "after": 0 }));
+    let again = a.get(&format!("/api/sessions/{id}/live")).await;
+    go.notify_one();
+    let seen = rows(again).await;
+    assert!(seen[0]["type"] == "thinking" && seen.iter().any(|x| x["type"] == "text") && seen.last().unwrap()["type"] == "session", "{seen:?}");
+    let now = look().await;
+    assert_eq!((now["turns"].as_array().unwrap().len(), now["answering"].clone()), (1, Value::Null));
+}
+#[tokio::test]
+async fn a_world_saved_as_a_template_can_be_added_and_played() {
+    let a = app(None, vec![]).await;
+    let art = a.dir.path().join("worlds/letters/art");
+    std::fs::create_dir_all(&art).unwrap();
+    std::fs::write(art.join("moonsun~화남.png"), PNG).unwrap();
+    let file = a.get("/api/worlds/letters/template").await.bytes().await.unwrap();
+    let add = async |body: Vec<u8>| a.http.post(format!("{}/api/worlds", a.at)).header("content-type", "application/zip").body(body).send().await.unwrap();
+    assert_eq!(add(file.to_vec()).await.json::<Value>().await.unwrap()["id"], "letters-2"); // the one already here is left alone
+    assert_eq!(std::fs::read(a.dir.path().join("worlds/letters-2/art/moonsun~화남.png")).unwrap(), PNG);
+    assert_eq!(a.post("/api/sessions", json!({ "world": "letters-2" })).await.status(), 201);
+    let id = a.new_story().await;
+    a.say(&id, json!({ "text": "My secret word" })).await;
+    let has = |zip: &[u8]| zip.windows(11).any(|x| x == b"story.jsonl"); // names are stored as they are
+    let (plain, whole) = (a.get("/api/worlds/letters/template").await.bytes().await.unwrap(), a.get(&format!("/api/sessions/{id}/template")).await.bytes().await.unwrap());
+    assert_eq!((has(&plain), has(&whole)), (false, true)); // the memory goes along only when asked for
+    let got = add(whole.to_vec()).await.json::<Value>().await.unwrap();
+    let copy = a.get(&format!("/api/sessions/{}", got["session"].as_str().unwrap())).await.json::<Value>().await.unwrap();
+    assert!(got["session"] != json!(id) && copy["turns"][0]["player"] == "My secret word");
+    assert_eq!(add(b"not a zip".to_vec()).await.status(), 400);
+    assert_eq!(a.get("/api/worlds/..%2Fsessions/template").await.status(), 404);
 }
 #[tokio::test]
 async fn once_drawn_the_speaker_comes_with_a_picture_address() {
@@ -181,9 +274,9 @@ async fn the_command_adapter_reads_standard_input_and_reports_why_it_failed() {
     let grow = |x: &str| *got.lock().unwrap() += x;
     let mut c = Call::new(Role::Act, "'; echo leaked #", "Hello");
     c.on_text = Some(&grow);
-    let r = Script("cat; echo; echo second line".into()).call(c).await.unwrap().text;
+    let r = Script { line: "cat; echo; echo second line".into(), efforts: vec![] }.call(c).await.unwrap().text;
     assert!(r.ends_with("\nsecond line") && r.contains("\"role\":\"act\"") && r == *got.lock().unwrap());
-    assert!(Script("echo no key >&2; exit 1".into()).call(Call::new(Role::Act, "", "")).await.unwrap_err().to_string().contains("no key"));
+    assert!(Script { line: "echo no key >&2; exit 1".into(), efforts: vec![] }.call(Call::new(Role::Act, "", "")).await.unwrap_err().to_string().contains("no key"));
 }
 #[tokio::test]
 async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
@@ -204,7 +297,7 @@ async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
         s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n").await.unwrap();
         for piece in out.as_bytes().chunks(5) { s.write_all(piece).await.unwrap(); s.flush().await.unwrap(); } // one letter arrives split in two
     } });
-    let m = OpenAi { url: format!("http://127.0.0.1:{port}/v1/"), model: "x".into(), key: None };
+    let m = OpenAi { url: format!("http://127.0.0.1:{port}/v1/"), model: "x".into(), key: None, efforts: vec![] };
     let got = Mutex::new(String::new());
     let grow = |x: &str| *got.lock().unwrap() += x;
     let mut c = Call::new(Role::Act, "", "");
@@ -212,4 +305,35 @@ async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
     assert_eq!(m.call(c).await.unwrap(), Reply { text: "안녕".into(), tokens: 7 });
     assert_eq!(*got.lock().unwrap(), "안녕");
     assert_eq!(m.call(Call::new(Role::Judge, "", "").json(json!({}))).await.unwrap().text, "{\"a\":1}");
+}
+
+#[tokio::test]
+async fn a_screen_gets_the_act_the_crisis_and_the_pictures_that_exist() {
+    let a = app(None, vec![]).await;
+    let mut w = drawn();
+    w.characters[1].moods = xs(&["startled", "calm"]);
+    w.rules = serde_json::from_value(json!({ "startsAt": "21:00", "stats": [], "points": 0, "body": 0, "coins": [], "purse": 0, "items": [], "hero": "Who are you?" })).unwrap();
+    w.acts = serde_json::from_value(json!([{ "id": "one", "title": "The first night", "text": "About it", "until": "It is over" }])).unwrap();
+    w.events = serde_json::from_value(json!([{ "id": "fire", "who": null, "act": "one", "text": "Smoke", "crisis": { "title": "Fire", "turns": 2, "solve": "put it out", "fails": "It burns down" } }])).unwrap();
+    let dir = a.dir.path().join("worlds/letters");
+    std::fs::write(dir.join("world.json"), json!(w).to_string()).unwrap();
+    std::fs::create_dir_all(dir.join("art")).unwrap();
+    for f in ["jay~startled.png", "~cover.png", "~fire.png", "@Gatekeeper.png"] { std::fs::write(dir.join("art").join(f), PNG).unwrap(); }
+    let id = a.new_story().await;
+    let get = |v: Value, k: &str| v[k].clone();
+    let v: Value = a.get(&format!("/api/sessions/{id}")).await.json().await.unwrap();
+    assert_eq!((get(v.clone(), "act"), get(v.clone(), "crisis")), (json!({ "n": 1, "of": 1, "title": "The first night" }), Value::Null));
+    let moods = v["cast"][1]["moods"].as_object().unwrap();
+    assert_eq!(moods.keys().collect::<Vec<_>>(), ["startled"]);
+    assert_eq!(v["extras"].as_object().unwrap().len(), 1);
+    for x in [&moods["startled"], &v["cover"], &v["extras"]["Gatekeeper"]] { assert_eq!(a.get(x.as_str().unwrap()).await.status(), 200); }
+    a.set(fake(Judgement { event: Some("fire".into()), ..j() }));
+    for _ in 0..3 { a.say(&id, json!({ "text": "I look around the room" })).await; }
+    let v: Value = a.get(&format!("/api/sessions/{id}")).await.json().await.unwrap();
+    let how: Vec<&Value> = v["turns"].as_array().unwrap().iter().map(|t| &t["crisis"]["how"]).collect();
+    let at = how.iter().position(|x| *x == "began").expect("the crisis never began");
+    assert!(v["crisis"].is_null() || v["crisis"]["title"] == "Fire", "{at} {how:?}");
+    let scene = v["turns"][at]["scene"].as_str().expect("the turn of an event shows the event's picture");
+    assert!(scene.contains("fire"), "{scene}");
+    assert_eq!(a.get(scene).await.status(), 200);
 }

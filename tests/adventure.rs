@@ -19,14 +19,30 @@ fn the_same_dice_give_the_same_result_and_more_ability_goes_better() {
     let g = free(rules(), vec![]);
     let mut s = now(&g);
     let a = attempt(Difficulty::Hard, true);
-    assert_eq!(sheet::rule(&s, &a, [40, 1]), sheet::rule(&s, &a, [40, 1]));
-    let tiers = |s: &Sheet| [4, 40, 60, 61].map(|d| sheet::rule(s, &a, [d, 1]).tier);
+    assert_eq!(sheet::rule(&rules(), &s, &a, [40, 1]), sheet::rule(&rules(), &s, &a, [40, 1]));
+    let tiers = |s: &Sheet| [4, 40, 60, 61].map(|d| sheet::rule(&rules(), s, &a, [d, 1]).tier);
     assert_eq!(tiers(&s), [Tier::Great, Tier::Success, Tier::Cost, Tier::Fail]);
     s.stats[0].1 = 16;
-    assert_eq!(sheet::rule(&s, &a, [61, 1]).tier, Tier::Success);
+    assert_eq!(sheet::rule(&rules(), &s, &a, [61, 1]).tier, Tier::Success);
     s.body = 20; // harder when badly hurt
-    assert_eq!(sheet::rule(&s, &a, [61, 1]).tier, Tier::Cost);
-    assert_eq!(sheet::rule(&s, &attempt(Difficulty::Reckless, false), [100, 100]).hurt, 0);
+    assert_eq!(sheet::rule(&rules(), &s, &a, [61, 1]).tier, Tier::Cost);
+    assert_eq!(sheet::rule(&rules(), &s, &attempt(Difficulty::Reckless, false), [100, 100]).hurt, 0);
+}
+#[test]
+fn a_hero_who_has_grown_a_lot_can_still_fail_at_what_is_hard_for_them() {
+    let g = free(rules(), vec![]);
+    let mut s = now(&g);
+    s.stats[0].1 = 47;
+    let chance = |s: &Sheet, d| sheet::rule(&rules(), s, &attempt(d, false), [1, 1]).chance;
+    assert_eq!([Difficulty::Easy, Difficulty::Normal, Difficulty::Hard, Difficulty::Reckless].map(|d| chance(&s, d)), [95, 90, 65, 25]);
+    assert_eq!([35, 36].map(|d| sheet::rule(&rules(), &s, &attempt(Difficulty::Reckless, false), [d, 1]).tier), [Tier::Cost, Tier::Fail]);
+    s.body = 20;
+    assert_eq!(chance(&s, Difficulty::Hard), 55); // a bad wound counts for the strong too
+
+    // something close to impossible takes more than one turn, unless the dice are splendid
+    let told = |difficulty, tier| sheet::verdict(g.lang(), &Ruling { stat: "might".into(), difficulty, chance: 25, roll: 20, tier, hurt: 0 }, &s);
+    assert!(told(Difficulty::Reckless, Tier::Success).contains("only the first hurdle falls") && told(Difficulty::Reckless, Tier::Cost).contains("only the first one falls"));
+    assert!(told(Difficulty::Hard, Tier::Success).contains("works as hoped") && told(Difficulty::Reckless, Tier::Great).contains("far better"));
 }
 #[test]
 fn money_and_items_add_and_subtract_but_nobody_spends_what_they_lack() {
@@ -45,6 +61,8 @@ fn time_always_moves_and_a_goal_stays_until_it_is_done() {
     let two = t("I finish", j(), Review { tally: Some(Tally { minutes: -50, done: xs(&["carry the crates"]), ..Default::default() }), ..Default::default() });
     let g = free(rules(), vec![one, two]);
     assert_eq!(sheet::clock(letters().lang(), &rules(), &now(&g.until(1))), "Day 2, 00:20");
+    let month = Review { tally: Some(Tally { minutes: 30 * 24 * 60, ..Default::default() }), ..Default::default() };
+    assert_eq!(sheet::clock(letters().lang(), &rules(), &now(&free(rules(), vec![t("I keep the shop open for a month", j(), month)]))), "Day 31, 21:00");
     assert_eq!((now(&g.until(1)).goals, now(&g).goals.len(), now(&g).minutes), (xs(&["carry the crates"]), 0, 201));
 }
 #[test]
@@ -57,13 +75,53 @@ fn used_abilities_grow_and_collapsing_does_not_end_the_story() {
     let power = |m| now(&free(rules(), vec![easy(m)])).stats[0].1;
     assert_eq!((power(10), power(300)), (10, 11)); // a whole night of practice shows at once
 }
+#[tokio::test]
+async fn pace_and_length_stand_last_in_an_adventure() {
+    let g = free(rules(), vec![]);
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(vec![]));
+    let s = seen.clone();
+    let m = Ask(move |c: &Call| { if c.role == Role::Act { s.lock().unwrap().push(c.prompt.clone()); } Ok(if c.system.contains("You are the judge") { json!(j()).to_string() } else { "The door gives.".into() }) });
+    for x in [None, Some(Length::Short)] { play(&g, "I look around", &m, &|_| {}, BUDGET, [50, 50], x).await.unwrap(); }
+    let seen = seen.lock().unwrap();
+    assert!(seen.iter().all(|p| p.contains("Let what the player just wrote set the pace")));
+    assert!(seen[0].lines().last().unwrap().starts_with("Length of this answer") && seen[1].lines().last().unwrap().starts_with("Write 170 to 270 words"), "{seen:?}");
+}
+#[tokio::test]
+async fn growth_comes_with_its_reason_and_the_narrator_shows_it_happening() {
+    let label = |n: &str, t: &str| Label { name: n.into(), text: t.into() };
+    let l = letters();
+    let (a, mut b) = (now(&free(rich(), vec![])), now(&free(rich(), vec![])));
+    (b.stats[0].1, b.gauges[0].max, b.body) = (27, 60, 90);
+    b.skills = vec![label("stealth", "high"), label("aura", "low")];
+    assert_eq!(sheet::grown(l.lang(), &a, &b, Some(&Tally { whys: vec![label("might", "Held the gate alone."), label("aura", "")], ..Default::default() })), [
+        "Held the gate alone: might permanently rises by 1. 26 → 27", "mana limit rises by 10. 50 → 60", "a skill deepens, stealth(high)", "a new skill, aura(low)"]);
+    assert!(sheet::grown(l.lang(), &a, &b, None)[0].starts_with("Used again and again")); // turns from before reasons were kept
+    assert!(sheet::grown(l.lang(), &a, &b, Some(&Tally { grows: vec![count("might", 1)], ..Default::default() }))[0].starts_with("might permanently")); // a breakthrough is not practice
+    assert_eq!(sheet::diff(l.lang(), &rich(), &a, &b), ["Body 100 → 90"]);
+
+    let told = |difficulty| { let r = Ruling { stat: "might".into(), difficulty, chance: 60, roll: 30, tier: Tier::Success, hurt: 0 }; let g = free(rules(), vec![]); let (s, j) = (replay(&g), Judgement { ruling: Some(r), ..j() }); brief(&g, &s, &step(&g, &s, &j), &j, None, false) };
+    assert!(told(Difficulty::Hard).contains("abilities grows (might)") && !told(Difficulty::Normal).contains("abilities grows"));
+
+    let seen = std::sync::Mutex::new(String::new());
+    let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
+    let hit = judged("I charge", Judgement { ruling: Some(Ruling { stat: "might".into(), difficulty: Difficulty::Hard, chance: 40, roll: 10, tier: Tier::Success, hurt: 0 }), ..j() });
+    let _ = character_chat::memory::jot(&free(rules(), vec![]), &hit, &m).await;
+    assert!(seen.lock().unwrap().contains("give its reason in whys): might"));
+}
 #[test]
 fn one_opinion_is_kept_for_each_name() {
-    let see = |text: &str| t("ok", j(), tally(Tally { ties: vec![Tie { who: "Moonsun".into(), text: text.into() }], ..Default::default() }));
+    let see = |text: &str| t("ok", j(), tally(Tally { ties: vec![Tie { who: "Moonsun".into(), text: text.into(), bond: String::new() }], ..Default::default() }));
     let s = now(&free(hero(), vec![see("thinks they are mad"), see("trembles before them")]));
-    assert_eq!(s.ties, [Tie { who: "Moonsun".into(), text: "trembles before them".into() }]);
+    assert_eq!(s.ties, [Tie { who: "Moonsun".into(), text: "trembles before them".into(), bond: String::new() }]);
     let d = sheet::describe(letters().lang(), &hero(), &s);
     assert!(d.contains("Moonsun(trembles before them)") && !d.contains("Body:") && !d.contains("Money:") && !d.contains("Abilities"));
+}
+#[test]
+fn nobody_met_is_forgotten_and_a_new_goal_is_never_lost() {
+    let meet = |i: usize| t("ok", j(), tally(Tally { ties: vec![Tie { who: format!("P{i}"), text: "met".into(), bond: String::new() }], goals: vec![format!("G{i}")], ..Default::default() }));
+    let s = now(&free(rules(), (0..20).map(meet).collect()));
+    assert_eq!((s.ties.len(), s.ties[0].who.as_str()), (20, "P0"));
+    assert_eq!((s.goals.len(), s.goals[11].as_str()), (12, "G19"));
 }
 #[test]
 fn points_are_limited_and_only_some_worlds_take_a_backstory() {
@@ -74,15 +132,14 @@ fn points_are_limited_and_only_some_worlds_take_a_backstory() {
     let me = Setup { me: Some("The one who broke a star".into()), ..Default::default() };
     assert!(stage(&free(rules(), vec![]).world, &me).is_err() && stage(&free(hero(), vec![]).world, &me).is_ok());
     assert!(World { rules: Some(hero()), ..letters() }.problems().is_empty());
-    assert!(!World { rules: Some(Rules { hero: None, ..hero() }), ..letters() }.problems().is_empty());
 }
 #[tokio::test]
 async fn the_roll_is_recorded_and_the_narrator_is_given_its_outcome() {
     let g = free(rules(), vec![]);
     let m = fake(Judgement { attempt: Some(attempt(Difficulty::Normal, true)), speakers: vec![], ..j() });
-    let turn = play(&g, "I break down the door", &m, &|_| {}, BUDGET, [99, 100]).await.unwrap().turn;
+    let turn = play(&g, "I break down the door", &m, &|_| {}, BUDGET, [99, 100], None).await.unwrap().turn;
     assert_eq!(turn.judgement.ruling.as_ref().unwrap().tier, Tier::Fail);
-    assert!(m.seen()[0].contains("It fails. It doesn't stop there"));
+    assert!(m.seen()[0].contains("only one turning point goes wrong"));
     let g = store::read(&store::write(&after(&g, turn)).unwrap()).unwrap();
     assert_eq!(now(&g).body, 100 - g.turns[0].judgement.ruling.as_ref().unwrap().hurt);
 }
@@ -102,6 +159,34 @@ async fn the_narrator_plays_everyone_and_only_a_character_whose_secret_is_touche
     let turn = say(&g, "You opened a letter, didn't you?", &press).await;
     assert_eq!(turn.lines.iter().map(|l| l.speaker.as_deref()).collect::<Vec<_>>(), [None, Some("jay")]);
     assert!(press.seen()[0].contains("Jay is about to speak"));
+}
+#[tokio::test]
+async fn everything_the_player_does_in_a_row_happens_in_one_turn() {
+    let m = fake(Judgement { rest: Some("I walk to the harbour".into()), ..j() });
+    let r = try_say(&free(hero(), vec![]), "I finish my tea. I walk to the harbour.", &m).await.unwrap();
+    assert_eq!((r.turn.player.as_str(), r.rest.as_str()), ("I finish my tea. I walk to the harbour.", ""));
+}
+#[tokio::test]
+async fn example_lines_reach_the_narrator_and_the_one_who_speaks_alone() {
+    let mut w = World { rules: Some(rules()), ..letters() };
+    for c in &mut w.characters { c.lines = vec![format!("(laughs) A line of {}", c.name)]; }
+    let g = on(w, vec![]);
+    let m = fake(Judgement { speakers: xs(&["jay"]), ..j() });
+    say(&g, "I look at Jay", &m).await;
+    assert!(m.seen()[0].contains("(laughs) A line of Jay"));
+    let ask = fake(Judgement { pressed: xs(&["never-opened-one"]), speakers: xs(&["jay"]), ..j() });
+    say(&g, "You opened a letter, didn't you?", &ask).await;
+    assert!(ask.seen()[0].contains("(laughs) A line of Jay") && !ask.seen()[0].contains("(laughs) A line of Moonsun"));
+}
+#[test]
+fn the_narrator_hears_an_open_question_until_its_answer_comes_out() {
+    let mut g = free(hero(), vec![]);
+    (g.world.facts[0].open, g.world.facts[1].open) = (Some("Who did it".into()), Some("Where it went".into()));
+    let found = Judgement { observed: vec![g.world.facts[0].id.clone()], ..j() };
+    let told = |j: &Judgement| { let s = replay(&g); brief(&g, &s, &step(&g, &s, j), j, None, false) };
+    assert!(told(&j()).contains("Who did it") && !told(&j()).contains(&g.world.facts[0].text));
+    let after = told(&found);
+    assert!(!after.contains("Who did it") && after.contains(&g.world.facts[0].text) && after.contains("Where it went"));
 }
 #[tokio::test]
 async fn a_character_the_narrator_brings_in_counts_as_having_been_there() {
@@ -126,4 +211,283 @@ async fn suggested_actions_can_be_sent_as_they_are_and_know_no_secrets() {
     let m = Ask(|c: &Call| { *seen.lock().unwrap() += &format!("{}{}", c.system, c.prompt); Ok(json!({ "choices": [{ "act": "(I open the door)", "say": "Who's there?" }, { "act": "I hide", "say": null }, { "act": " ", "say": "x" }] }).to_string()) });
     assert_eq!(offer(&g, &plain("I look"), &m).await.unwrap(), ["(I open the door) Who's there?", "(I hide)"]);
     assert!(g.world.facts.iter().all(|f| !seen.lock().unwrap().contains(&f.text)));
+}
+
+fn rich() -> Rules {
+    serde_json::from_value(json!({ "startsAt": "21:00", "stats": [{ "id": "might", "text": "work done with the body", "start": 26, "even": 26 }], "points": 0, "body": 100, "coins": [], "purse": 0, "items": [],
+        "gauges": [{ "id": "mana", "text": "a sword aura costs 20", "start": 50 }], "traits": [{ "id": "rank", "text": "novice, then expert", "start": "novice" }], "skills": "name and grade", "known": [{ "name": "stealth", "text": "low" }] })).unwrap()
+}
+#[test]
+fn a_strong_hero_still_rolls_and_a_breakthrough_raises_what_the_world_counts() {
+    let g = free(rich(), vec![]);
+    assert_eq!(sheet::rule(&rich(), &now(&g), &attempt(Difficulty::Normal, false), [61, 1]).tier, Tier::Cost); // 26 is even here, so 60%
+    let label = |n: &str, t: &str| Label { name: n.into(), text: t.into() };
+    let jump = Tally { grows: vec![count("might", 6), count("mana", 30), count("Body", 40), count("luck", 9)], spent: vec![count("mana", 20)], traits: vec![label("rank", "expert"), label("title", "king")], skills: vec![label("stealth", "high"), label("aura", "low")], ..Default::default() };
+    let g = free(rich(), vec![t("I break through", j(), tally(jump))]);
+    let s = now(&g);
+    assert_eq!((s.stats[0].1, s.body, s.body_max), (32, 140, 140));
+    assert_eq!(s.gauges, [Level { id: "mana".into(), now: 60, max: 80, moves: false }]);
+    assert_eq!((s.traits, s.skills), (vec![label("rank", "expert")], vec![label("stealth", "high"), label("aura", "low")]));
+    let rest = free(rich(), vec![g.turns[0].clone(), t("I sleep", j(), tally(Tally { rest: Rest::Full, ..Default::default() }))]);
+    assert_eq!(now(&rest).gauges[0].now, 80);
+    assert_eq!(store::read(&store::write(&g).unwrap()).unwrap().turns, g.turns);
+    assert!(notes_schema(letters().lang(), Some(&rules()))["properties"]["tally"]["properties"].get("grows").is_none()); // plain worlds are asked for nothing new
+}
+
+fn plotted(turns: Vec<Turn>) -> Game {
+    let act = |id: &str| Act { id: id.into(), title: format!("Title {id}"), text: format!("About {id}"), until: vec![format!("End of {id}")], day: None };
+    let ev = |id: &str, act: &str, crisis| Event { act: Some(act.into()), crisis, ..event(id, None) };
+    let fire = Crisis { title: "Fire".into(), turns: 2, solve: "put it out".into(), fails: "The archive burns down".into() };
+    on(World { rules: Some(rules()), acts: vec![act("one"), act("two")], events: vec![ev("fire", "one", Some(fire)), ev("guest", "two", None)], ..letters() }, turns)
+}
+fn met(ns: &[usize]) -> Vec<Met> { ns.iter().map(|n| Met { n: *n, proof: "It happened".into() }).collect() }
+fn starts() -> Turn { judged("I wait", Judgement { event: Some("fire".into()), ..j() }) }
+#[test]
+fn a_crisis_counts_down_and_blocks_other_events_until_it_ends() {
+    assert!(plotted(vec![]).world.problems().is_empty());
+    let g = plotted(vec![plain("ok"), starts()]);
+    assert_eq!(replay(&g).crisis, Some(Danger { event: "fire".into(), left: 2 }));
+    assert_eq!(checked(&plotted([vec![plain("ok"); 9], vec![starts()], vec![plain("ok"); 1]].concat()), Judgement { met: met(&[1]), event: Some("guest".into()), ..j() }).event, None);
+    let told = |turns: Vec<Turn>, j: Judgement| { let g = plotted(turns); let s = replay(&g); brief(&g, &s, &step(&g, &s, &j), &j, None, false) };
+    let first = told(vec![starts()], j());
+    assert!(first.contains("Urgent and not over yet") && first.contains("1 chances left") && !first.contains("archive"));
+    assert!(told(vec![starts()], Judgement { handled: true, ..j() }).contains("gets past the emergency"));
+    assert!(told(vec![starts(), plain("I look around")], j()).contains("The archive burns down"));
+    assert_eq!(replay(&plotted(vec![starts(), plain("a"), plain("b")])).crisis, None);
+}
+#[tokio::test]
+async fn a_failed_roll_does_not_end_a_crisis() {
+    let m = fake(Judgement { handled: true, attempt: Some(attempt(Difficulty::Normal, false)), ..j() });
+    let g = plotted(vec![starts()]);
+    let go = |roll| { let (g, m) = (&g, &m); async move { play(g, "I beat out the flames", m, &|_| {}, BUDGET, [roll, 1], None).await.unwrap().turn.judgement.handled } };
+    assert_eq!((go(30).await, go(100).await), (true, false));
+}
+#[tokio::test]
+async fn a_failed_roll_finds_nothing_and_starts_no_crisis() {
+    let g = plotted(vec![plain("ok"); 9]);
+    let (fact, place) = (g.world.facts[0].id.clone(), g.world.facts[0].places[0].clone());
+    let m = fake(Judgement { place, observed: vec![fact.clone()], event: Some("fire".into()), attempt: Some(attempt(Difficulty::Normal, false)), ..j() });
+    let go = |roll| { let (g, m) = (&g, &m); async move { let j = play(g, "I look closely", m, &|_| {}, BUDGET, [roll, 1], None).await.unwrap().turn.judgement; (j.observed, j.event) } };
+    assert_eq!((go(30).await, go(100).await), ((vec![fact], Some("fire".into())), (vec![], None)));
+}
+#[tokio::test]
+async fn money_counted_in_the_last_turn_is_shown_as_counted() {
+    let g = free(rich(), vec![t("I win", j(), tally(Tally { items: vec![count("medal", 1)], ..Default::default() }))]);
+    let seen = std::sync::Mutex::new(String::new());
+    let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
+    let _ = character_chat::memory::jot(&g, &plain("I pocket it"), &m).await;
+    let seen = seen.lock().unwrap();
+    assert!(seen.contains("Already counted in the turn before") && seen.split("Already counted").nth(1).unwrap().contains("medal"));
+}
+#[test]
+fn acts_follow_each_other_and_bring_their_own_events() {
+    let end = Judgement { met: met(&[1]), finished: true, ..j() };
+    assert!(!checked(&plotted(vec![plain("ok"); 4]), end.clone()).finished && checked(&plotted(vec![plain("ok"); 5]), end.clone()).finished); // an act lasts at least five turns, so its events get a chance
+    let g = plotted([vec![plain("ok"); 5], vec![judged("I leave town", end.clone())]].concat());
+    assert_eq!((replay(&g).act, replay(&g).act_turns), (1, 0));
+    let ids = |g: &Game| beats(g, &replay(g)).into_iter().map(|b| b.id).collect::<Vec<_>>();
+    assert_eq!((ids(&plotted(vec![])), ids(&g)), (xs(&["fire"]), xs(&["guest"])));
+    let s = replay(&g.until(5));
+    let b = brief(&g.until(5), &s, &step(&g, &s, &end), &end, None, false);
+    assert!(b.contains("A new act opens") && b.contains("About two") && !b.contains("About one") && !b.contains("End of two"));
+    assert!(!World { rules: None, ..plotted(vec![]).world }.problems().is_empty());
+}
+#[test]
+fn an_act_with_a_day_begins_on_that_day_even_if_the_story_is_behind() {
+    let mut g = plotted(vec![]);
+    let mut last = g.world.acts[1].clone();
+    (last.id, last.title, last.text, last.day) = ("three".into(), "Title three".into(), "About three".into(), Some(30));
+    g.world.acts[1].day = Some(20);
+    g.world.acts.push(last);
+    assert!(g.world.problems().is_empty());
+    let days = |n: i64| t("I wait for days", j(), Review { tally: Some(Tally { minutes: n * 24 * 60, ..Default::default() }), ..Default::default() });
+    let then = |mut g: Game, n| { g.turns = vec![days(n)]; let j = checked(&g, j()); g.turns.push(judged("I look around", j)); replay(&g).act };
+    assert_eq!([18, 19, 28, 29].map(|n| then(g.clone(), n)), [0, 1, 1, 2]); // the clock starts in the evening of day 1
+    let mut late = g.clone();
+    late.turns = vec![judged("I wait", Judgement { event: Some("fire".into()), ..j() }), days(19)];
+    assert_eq!(replay(&late.until(1)).crisis.map(|c| c.left), Some(2));
+    assert_eq!(replay(&late).crisis, None); // an emergency doesn't last for days
+    g.world.acts[2].day = Some(20);
+    assert_eq!(g.world.problems().len(), 1);
+}
+#[tokio::test]
+async fn nobody_from_a_later_act_reaches_the_story_early_and_a_crowd_is_not_told_in_full_every_turn() {
+    let mut w = plotted(vec![]).world;
+    for n in 0..30 {
+        let mut c = w.characters[0].clone();
+        (c.id, c.name, c.voice, c.role) = (format!("extra{n}"), format!("Extra{n:02}"), format!("voice{n:02}"), format!("role{n:02}"));
+        (c.beliefs, c.lies, c.act) = (vec![], vec![], (n >= 15).then(|| "two".into()));
+        w.characters.push(c);
+    }
+    let late = Fact { id: "secret20".into(), text: "The late secret".into(), known_by: xs(&["extra20"]), open: Some("The late question".into()), ..w.facts[0].clone() };
+    w.facts.push(late);
+    assert!(w.problems().is_empty(), "{:?}", w.problems());
+    let end = Judgement { met: met(&[1]), finished: true, ..j() };
+    let sent = async |turns: Vec<Turn>, input: &str| {
+        let seen = std::sync::Mutex::new((String::new(), String::new()));
+        let m = Ask(|c: &Call| { let mut s = seen.lock().unwrap(); if c.role == Role::Act { s.1 += &format!("{}\n===\n{}", c.system, c.prompt); return Ok("Fine.".into()); } s.0 += &c.system; Ok(serde_json::to_string(&j()).unwrap()) });
+        let _ = try_say(&on(w.clone(), turns), input, &m).await.unwrap();
+        seen.into_inner().unwrap()
+    };
+    let (judge, told) = sent(vec![], "I ask for Extra03").await;
+    assert!(judge.contains("role03") && !judge.contains("voice03") && !judge.contains("role20") && !judge.contains("The late secret"));
+    let (system, prompt) = told.split_once("===").unwrap();
+    assert!(system.contains("role03") && !system.contains("voice03") && !told.contains("role20") && !told.contains("voice20") && !told.contains("The late question"));
+    assert!(prompt.contains("voice03") && !prompt.contains("voice04"));
+    let (_, told) = sent([vec![plain("ok"); 5], vec![judged("I leave town", end)]].concat(), "I look around").await;
+    assert!(told.contains("role20") && told.contains("hasn't met: Extra") && told.contains("The late question"));
+    let mut early = w.clone();
+    early.events[0].who = Some("extra20".into());
+    assert_eq!(early.problems().len(), 1);
+}
+#[tokio::test]
+async fn someone_speaking_with_an_expression_counts_as_being_there() {
+    let m = saying(Judgement { present: vec![], hearers: vec![], speakers: vec![], ..j() }, |_| Ok("Jay(startled) | \"It's me.\"".into()));
+    assert_eq!(say(&free(hero(), vec![]), "I wait", &m).await.witnesses, xs(&["jay"]));
+}
+
+/// No dice, no overwhelming power: a love story whose maker set the way it is played.
+fn romance(events_wait: bool) -> Rules {
+    let gauges = json!([{ "id": "fondness", "text": "a kind word moves it by 3", "start": 10, "max": 100 }]);
+    let play = json!({ "tell": "Answers are short and end on a look.", "choices": "One is honest, one teases, one changes the subject.", "counts": "A quarrel costs 10 fondness.", "eventsWait": events_wait });
+    Rules { hero: None, gauges: serde_json::from_value(gauges).unwrap(), play: serde_json::from_value(play).unwrap(), ..hero() }
+}
+#[test]
+fn a_story_without_dice_or_a_mighty_hero_can_begin() {
+    let problems = |r: Rules| World { rules: Some(r), ..letters() }.problems();
+    assert_eq!(problems(romance(true)), Vec::<String>::new());
+    let mut high = romance(true);
+    high.gauges[0].start = 101;
+    assert_eq!(problems(high).len(), 1);
+    assert_eq!(problems(Rules { play: Some(Play { tell: Some(" ".into()), ..Default::default() }), ..rules() }).len(), 1);
+}
+#[test]
+fn a_gauge_with_a_max_rises_and_falls_and_rest_does_not_fill_it() {
+    let turn = |by| Tally { shifts: vec![count("fondness", by), count("fame", 5)], rest: Rest::Full, whys: vec![Label { name: "fondness".into(), text: "Sharing the last umbrella".into() }], ..Default::default() };
+    let after = |by| now(&free(romance(true), vec![t("I wait", j(), tally(turn(by)))])).gauges[0].now;
+    assert_eq!((after(3), after(-4), after(-50), after(i64::MAX)), (13, 6, 0, 100));
+    let g = free(romance(true), vec![t("I wait", j(), tally(turn(3)))]);
+    let grown = sheet::grown(g.lang(), &now(&g.until(0)), &now(&g), Some(&turn(3)));
+    assert!(grown.len() == 1 && grown[0].contains("Sharing the last umbrella") && grown[0].ends_with("fondness 10 → 13"), "{grown:?}");
+    assert!(sheet::diff(g.lang(), &romance(true), &now(&g.until(0)), &now(&g)).is_empty());
+    let asked = &notes_schema(letters().lang(), Some(&romance(true)))["properties"]["tally"]["properties"];
+    assert!(asked.get("shifts").is_some() && asked.get("spent").is_none());
+}
+#[tokio::test]
+async fn what_the_maker_wrote_reaches_each_step_and_the_fixed_rules_stay() {
+    let said = |r: Rules| async move {
+        let g = free(r, vec![]);
+        let seen = std::sync::Mutex::new(String::new());
+        let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.system; Ok(json!({ "choices": [], "notes": [] }).to_string()) });
+        let _ = offer(&g, &plain("I look"), &m).await;
+        let _ = character_chat::memory::jot(&g, &plain("I look"), &m).await;
+        (act_rules(&g, &replay(&g), None), seen.into_inner().unwrap())
+    };
+    let (told, counted) = said(romance(true)).await;
+    assert!(told.contains("end on a look") && told.contains("Never write words, thoughts"));
+    assert!(counted.contains("one teases") && !counted.contains("head-on") && counted.contains("costs 10 fondness"));
+    let (told, counted) = said(hero()).await;
+    assert!(!told.contains("How stories are told in this world") && counted.contains("head-on") && !counted.contains("shifts"));
+}
+#[test]
+fn events_that_wait_only_come_when_the_player_goes_to_them() {
+    let world = |wait| { let g = plotted(vec![plain("ok"); 12]); let rules = Rules { play: Some(Play { events_wait: wait, ..Default::default() }), ..rules() }; on(World { rules: Some(rules), ..g.world }, g.turns) };
+    let event = |wait, chosen: Option<&str>| checked(&world(wait), Judgement { event: chosen.map(Into::into), ..j() }).event;
+    assert_eq!((event(false, None), event(true, None), event(true, Some("fire"))), (Some("fire".into()), None, Some("fire".into())));
+    let g = world(true);
+    let s = replay(&g);
+    assert!(brief(&g, &s, &step(&g, &s, &j()), &j(), None, false).contains("stand still and wait"));
+}
+
+#[test]
+fn an_act_ends_only_when_everything_it_waits_for_has_happened() {
+    let with = |turns| { let mut g = plotted(turns); g.world.acts[0].until = xs(&["The debt is paid", "Someone left town"]); g };
+    let says = |ns: &[usize]| Judgement { met: met(ns), ..j() };
+    assert!(checked(&with(vec![plain("ok"); 6]), says(&[1, 2])).finished);
+    let half = checked(&with(vec![plain("ok"); 6]), Judgement { finished: true, ..says(&[1, 1, 7]) });
+    assert!(!half.finished && half.met.iter().all(|m| m.n == 1)); // the model may not end an act by saying so
+    let g = with([vec![plain("ok"); 2], vec![judged("I pay", says(&[1]))], vec![plain("ok"); 3]].concat());
+    assert_eq!(replay(&g).met, vec![1]);
+    assert!(checked(&g, says(&[2])).finished); // the first stayed true
+    assert!(checked(&g, Judgement { met: vec![Met { n: 2, proof: " ".into() }], ..j() }).met.is_empty());
+    let one: Act = serde_json::from_value(json!({ "id": "a", "title": "A", "text": "A", "until": "It is over" })).unwrap();
+    assert_eq!(one.until, xs(&["It is over"]));
+    let mut g = plotted(vec![]);
+    g.world.acts[0].until.clear();
+    assert!(g.world.problems().iter().any(|x| x.contains("never ends")));
+}
+#[test]
+fn events_an_act_never_got_to_can_still_happen_later() {
+    let end = judged("I leave town", Judgement { met: met(&[1]), finished: true, ..j() });
+    let mut g = plotted([vec![plain("ok"); 5], vec![end]].concat());
+    g.world.events.insert(0, Event { act: Some("one".into()), ..event("debt", None) });
+    let ids = |g: &Game| beats(g, &replay(g)).into_iter().map(|b| b.id).collect::<Vec<_>>();
+    assert_eq!(ids(&g), xs(&["guest", "debt"])); // what belongs here comes first, and an old emergency stays in its act
+}
+fn over(after: usize) -> Game {
+    let end = |t| judged(t, Judgement { met: met(&[1]), finished: true, ..j() });
+    plotted([vec![plain("ok"); 5], vec![end("one ends")], vec![plain("ok"); 5], vec![end("two ends")], vec![plain("ok"); after]].concat())
+}
+#[tokio::test]
+async fn going_on_after_the_ending_opens_a_new_act() {
+    let m = Ask(|c: &Call| Ok(if c.system.contains("author of an adventure") {
+        assert!(!format!("{}{}", c.system, c.prompt).contains(&letters().facts[0].text)); // the narrator reads what it makes
+        json!({ "title": "A debt", "text": "Someone wants it back", "until": ["It is paid"] })
+    } else if c.system.contains("You are the clerk") { json!({ "notes": [], "tally": null }) }
+    else if c.system.contains("three things they could do next") { json!({ "choices": [] }) }
+    else { json!({ "disclosed": [], "raised": [], "left": [], "slips": [] }) }.to_string()));
+    let made = async |g: &Game| review(&g.until(g.turns.len() - 1), g.turns.last().unwrap(), &m).await.unwrap().act;
+    assert_eq!((made(&over(0)).await, made(&over(2)).await), (None, None)); // the ending has a few turns to itself
+    let mut g = over(3);
+    assert!(g.over(&replay(&g)));
+    let act = made(&g).await.expect("no new act");
+    let mut last = g.clone();
+    last.world.rules.as_mut().unwrap().play = Some(Play { ends: true, ..Default::default() });
+    assert_eq!(made(&last).await, None);
+    g.turns.last_mut().unwrap().review = Some(Review { act: Some(act), ..Default::default() });
+    let s = replay(&g);
+    assert_eq!((g.act(&s).map(|a| a.title.as_str()), s.act_turns, g.over(&s)), (Some("A debt"), 0, false));
+    let next = step(&g, &s, &j());
+    assert!(brief(&g, &s, &next, &j(), None, false).contains("A new act opens"));
+    g.turns.push(plain("ok"));
+    let states: Vec<State> = (0..=g.turns.len()).map(|n| replay(&g.until(n))).collect();
+    let opened: Vec<usize> = (0..g.turns.len()).filter(|&i| g.opens(&states[i], &states[i + 1]).is_some()).collect();
+    assert_eq!(opened, vec![5, 15]);
+    assert!(g.over(&replay(&g.until(14)))); // rewinding takes the new act away again
+    g.turns.extend(vec![plain("ok"); 4]);
+    assert!(checked(&g, Judgement { met: met(&[1]), ..j() }).finished);
+}
+#[test]
+fn an_act_that_drags_on_brings_a_chance_to_settle_it() {
+    let long = |n: usize| { let g = plotted(vec![plain("ok"); n]); let s = replay(&g); brief(&g, &s, &step(&g, &s, &j()), &j(), None, false).contains("gone unsettled for a long time") };
+    assert_eq!((long(38), long(39), long(40), long(49)), (false, true, false, true));
+}
+#[test]
+fn a_bond_stays_when_only_the_mood_changes() {
+    let tie = |text: &str, bond: &str| plain_with(Tally { ties: vec![Tie { who: "Mara".into(), text: text.into(), bond: bond.into() }], ..Default::default() });
+    let now = |turns| replay(&free(rich(), turns)).sheet.unwrap().ties.pop().unwrap().full();
+    assert_eq!(now(vec![tie("nervous", "lovers"), tie("angry", "")]), "lovers; angry");
+    assert_eq!(now(vec![tie("nervous", "lovers"), tie("cold", "strangers")]), "strangers; cold");
+    let old: Tie = serde_json::from_value(json!({ "who": "Mara", "text": "wary" })).unwrap();
+    assert_eq!(old.full(), "wary");
+}
+fn plain_with(x: Tally) -> Turn { t("ok", j(), tally(x)) }
+#[tokio::test]
+async fn someone_without_a_bond_is_asked_about_once_they_show_up() {
+    let see = |who: &str, bond: &str| t("ok", j(), tally(Tally { ties: vec![Tie { who: who.into(), text: "wary".into(), bond: bond.into() }], ..Default::default() }));
+    let g = free(rich(), vec![see("Mara", ""), see("Rosa", "sister"), see("Otto", "")]);
+    let seen = std::sync::Mutex::new(String::new());
+    let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
+    let _ = character_chat::memory::jot(&g, &plain("I wave at Mara and Rosa"), &m).await;
+    assert!(seen.lock().unwrap().contains("not written down yet: Mara. "));
+}
+#[tokio::test]
+async fn an_old_bond_in_the_ledger_is_there_when_bonds_are_written() {
+    let old = t("ok", j(), Review { notes: vec![note(NoteKind::Bond, "Mara and the player became lovers", 0), note(NoteKind::Bond, "Otto swore loyalty", 0)], ..tally(Tally { ties: vec![Tie { who: "Mara".into(), text: "wary".into(), bond: "colleague".into() }], ..Default::default() }) });
+    let g = free(rich(), [vec![old], vec![plain("ok"); 6]].concat());
+    let seen = std::sync::Mutex::new(String::new());
+    let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
+    let _ = character_chat::memory::jot(&g, &plain("I wave at Mara"), &m).await;
+    let seen = seen.lock().unwrap();
+    assert!(seen.contains("- Mara and the player became lovers") && !seen.contains("Otto"));
 }

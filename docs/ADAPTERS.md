@@ -8,7 +8,7 @@ A screen is not an adapter: anything that speaks the HTTP of [API.md](API.md) wi
 
 | You want | Start with |
 |---|---|
-| your Claude subscription | `character-chat` |
+| Claude, through the Claude Code you installed and signed in to. If `ANTHROPIC_API_KEY` is set, it is used and billed | `character-chat` |
 | your ChatGPT subscription | `MODEL=codex character-chat` |
 | a local model | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 character-chat` |
 | portraits from your ChatGPT subscription | `IMAGE=codex character-chat` |
@@ -34,6 +34,8 @@ model = "name"
 url = "http://192.168.0.5:8000/v1"
 model = "name"
 key_env = "MY_KEY"                               # the environment variable that holds the key, if there is one
+efforts = ["low", "high"]                        # the efforts to offer on screen, if the model has any
+budget = 60000                                   # letters of past conversation it can take, if less than the others
 ```
 
 A model is exactly one of `claude`, `codex`, `url` (with `model`) or `command`.
@@ -53,9 +55,11 @@ After any change run `character-chat doctor` (`--image` also draws one picture).
 
 The server finds what is running: Claude Code, Codex, Ollama (port 11434) and LM Studio (port 1234). Add more with `[models."name"]`. Local models found this way get only 8,000 letters of past conversation; raise `BUDGET` if yours has a larger context.
 
+Next to the model, the player chooses an effort: how hard the model thinks. It changes only the writing of the answer (`act`), which otherwise runs at `medium`. The other jobs stay at `low`, so the wait before the first letter and the tidying up don't grow with it. Claude and Codex offer `low` to `max`. A `url` or `command` model offers what `efforts` lists: a `url` gets the choice as `reasoning_effort`, a command as `effort`.
+
 ## A text model as a command
 
-Write `command = "python3 my-model.py"` in `chat.toml`. The engine runs it once per call. [examples/adapter.py](../examples/adapter.py) is a working one.
+Write `command = "python3 my-model.py"` in `chat.toml`. The engine runs it once per call. [examples/adapter.py](../examples/adapter.py) is a working one, and [examples/antigravity.py](../examples/antigravity.py) connects Gemini through the Antigravity CLI.
 
 | | Contract |
 |---|---|
@@ -73,10 +77,11 @@ Add this crate as a dependency, implement `Model` and hand it to `server::serve`
 ```rust
 pub trait Model: Send + Sync {
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>>;
+    fn efforts(&self) -> Vec<String> { vec![] }   // what the player can choose from
 }
 ```
 
-`Call` has `role`, `system`, `prompt`, `careful`, `schema`, `timeout` and `on_text`. If `on_text` is set and `schema` isn't, pass on the text as it arrives; the pieces together must equal `Reply.text`. `Reply.tokens` is the number of input tokens, 0 if unknown.
+`Call` has `role`, `system`, `prompt`, `careful`, `effort`, `schema`, `timeout` and `on_text`. If `on_text` is set and `schema` isn't, pass on the text as it arrives; the pieces together must equal `Reply.text`. `Reply.tokens` is the number of input tokens, 0 if unknown.
 
 ## An image model in Rust
 

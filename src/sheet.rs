@@ -9,17 +9,21 @@ pub fn fresh(r: &Rules, spot: &str) -> Sheet {
     Sheet {
         minutes: 0, spot: spot.into(), body: r.body, body_max: r.body, purse: r.purse, items,
         stats: r.stats.iter().map(|s| (s.id.clone(), s.start)).collect(), practice: Default::default(), marks: vec![], goals: vec![], ties: vec![],
+        gauges: r.gauges.iter().map(|x| Level { id: x.id.clone(), now: x.start, max: x.max.unwrap_or(x.start), moves: x.max.is_some() }).collect(),
+        traits: r.traits.iter().map(|x| Label { name: x.id.clone(), text: x.start.clone() }).collect(), skills: r.known.clone(),
     }
 }
 
 /// Decides whether it works. The same dice give the same result. `dice` is two numbers from 1 to 100.
-pub fn rule(s: &Sheet, a: &Attempt, dice: [i64; 2]) -> Ruling {
+pub fn rule(r: &Rules, s: &Sheet, a: &Attempt, dice: [i64; 2]) -> Ruling {
     let stat = s.stats.iter().find(|x| x.0 == a.stat).map_or(10, |x| x.1);
-    let base = match a.difficulty { Difficulty::Easy => 80, Difficulty::Normal => 60, Difficulty::Hard => 40, Difficulty::Reckless => 20 };
+    let even = r.stats.iter().find(|x| x.id == a.stat).and_then(|x| x.even).unwrap_or(10);
+    // `most` keeps a hero who has grown a lot from being sure of everything: the difficulty was already chosen against what they can do
+    let (base, most, near) = match a.difficulty { Difficulty::Easy => (80, 95, 20), Difficulty::Normal => (60, 90, 20), Difficulty::Hard => (40, 65, 20), Difficulty::Reckless => (10, 25, 10) };
     let worn = if s.body * 10 < s.body_max * 3 { 10 } else { 0 }; // a bad wound makes everything a little harder
-    let chance = (base + (stat - 10) * 4 - worn).clamp(5, 95);
+    let chance = ((base + (stat - even) * 4).min(most) - worn).max(5);
     let roll = dice[0];
-    let tier = if roll * 10 <= chance { Tier::Great } else if roll <= chance { Tier::Success } else if roll <= chance + 20 { Tier::Cost } else { Tier::Fail };
+    let tier = if roll * 10 <= chance { Tier::Great } else if roll <= chance { Tier::Success } else if roll <= chance + near { Tier::Cost } else { Tier::Fail };
     let percent = if !a.danger { 0 } else {
         let (least, spread) = match tier { Tier::Great => (0, 1), Tier::Success => (0, 6), Tier::Cost => (8, 10), Tier::Fail => (15, 16) };
         let p = least + dice[1] % spread;
@@ -60,7 +64,7 @@ fn lines(l: &Lang, xs: &[String], most: usize) -> Vec<String> {
 pub fn apply(l: &Lang, r: &Rules, s: &mut Sheet, t: Option<&Tally>) {
     let fell = s.body == 0 && s.body_max > 0;
     if let Some(t) = t {
-        s.minutes += t.minutes.clamp(1, 14 * DAY);
+        s.minutes += t.minutes.clamp(1, 366 * DAY);
         if !t.spot.trim().is_empty() { s.spot = t.spot.trim().chars().take(l.room(40)).collect(); }
         let sum = t.coins.iter().filter_map(|c| r.coins.iter().find(|x| x.id == c.name).map(|x| x.worth.saturating_mul(c.by))).fold(0i64, i64::saturating_add);
         if let Some(purse) = s.purse.checked_add(sum).filter(|x| *x >= 0) { s.purse = purse; }
@@ -68,15 +72,42 @@ pub fn apply(l: &Lang, r: &Rules, s: &mut Sheet, t: Option<&Tally>) {
         s.marks = lines(l, &t.marks, 5);
         s.goals.retain(|g| !t.done.iter().any(|d| d.trim() == g));
         let all: Vec<String> = s.goals.iter().chain(&t.goals).cloned().collect();
-        s.goals = lines(l, &all, 6);
+        s.goals = lines(l, &all, usize::MAX);
+        s.goals.drain(..s.goals.len().saturating_sub(12)); // the oldest go, so a new one is never lost
         for x in lines(l, &t.ties.iter().map(|x| x.who.clone()).collect::<Vec<_>>(), 12) {
-            let Some(text) = t.ties.iter().rev().find(|y| y.who.trim() == x).map(|y| y.text.trim().chars().take(l.room(30)).collect::<String>()).filter(|y| !y.is_empty()) else { continue };
-            s.ties.retain(|y| y.who != x); // whoever changed last goes to the end
-            s.ties.push(Tie { who: x, text });
+            let Some(new) = t.ties.iter().rev().find(|y| y.who.trim() == x) else { continue };
+            let old = s.ties.iter().find(|y| y.who == x).cloned();
+            let pick = |new: &str, old: Option<String>| { let new: String = new.trim().chars().take(l.room(30)).collect(); if new.is_empty() { old.unwrap_or_default() } else { new } };
+            let tie = Tie { text: pick(&new.text, old.as_ref().map(|y| y.text.clone())), bond: pick(&new.bond, old.map(|y| y.bond)), who: x };
+            if tie.text.is_empty() && tie.bond.is_empty() { continue; }
+            s.ties.retain(|y| y.who != tie.who); // whoever changed last goes to the end
+            s.ties.push(tie);
         }
-        s.ties.drain(..s.ties.len().saturating_sub(12));
         let heal = match t.rest { Rest::None => 0, Rest::Some => 15, Rest::Full => 60 };
+        for x in &t.grows {
+            let by = x.by.clamp(0, 200);
+            if let Some(stat) = s.stats.iter_mut().find(|y| y.0 == x.name) { stat.1 += by.min(10); }
+            else if let Some(g) = s.gauges.iter_mut().find(|y| y.id == x.name && !y.moves) { g.max += by; g.now += by; }
+            else if x.name == l.word("body_name") && s.body_max > 0 { s.body_max += by; s.body += by; }
+        }
         s.body = (s.body + s.body_max * heal / 100).min(s.body_max);
+        for g in &mut s.gauges {
+            if g.moves {
+                g.now = t.shifts.iter().filter(|x| x.name == g.id).fold(g.now, |n, x| (n + x.by.clamp(-g.max, g.max)).clamp(0, g.max));
+                continue;
+            }
+            let used = t.spent.iter().filter(|x| x.name == g.id).fold(0i64, |n, x| n.saturating_add(x.by.clamp(0, g.max)));
+            g.now = (g.now - used).max(0);
+            g.now = (g.now + g.max * heal / 60).min(g.max); // a night's sleep fills it
+        }
+        for x in &t.traits { if let Some(y) = s.traits.iter_mut().find(|y| y.name == x.name) && !x.text.trim().is_empty() { y.text = x.text.trim().chars().take(l.room(40)).collect(); } }
+        if r.skills.is_some() {
+            for x in &t.skills {
+                let (name, text): (String, String) = (x.name.trim().chars().take(l.room(20)).collect(), x.text.trim().chars().take(l.room(20)).collect());
+                if let Some(y) = s.skills.iter_mut().find(|y| y.name == name) { if !text.is_empty() { y.text = text; } }
+                else if !name.is_empty() && s.skills.len() < 24 { s.skills.push(Label { name, text }); }
+            }
+        }
     }
     if fell { s.body = s.body.max(s.body_max / 5); } // collapsing doesn't end the story
 }
@@ -86,6 +117,8 @@ pub fn money(l: &Lang, r: &Rules, purse: i64) -> String {
     let parts: Vec<String> = r.coins.iter().filter_map(|c| { let n = left / c.worth; left %= c.worth; (n > 0).then(|| format!("{} {n}", c.id)) }).collect();
     if parts.is_empty() { l.word("nothing").into() } else { parts.join(" ") }
 }
+/// The day of the story, counted from 1.
+pub fn day(r: &Rules, s: &Sheet) -> i64 { (r.starts().unwrap_or(0) + s.minutes) / DAY + 1 }
 pub fn clock(l: &Lang, r: &Rules, s: &Sheet) -> String {
     let now = r.starts().unwrap_or(0) + s.minutes;
     l.say("clock", &[("day", &(now / DAY + 1)), ("time", &format!("{:02}:{:02}", now % DAY / 60, now % 60))])
@@ -97,13 +130,18 @@ fn part_of_day<'a>(l: &'a Lang, r: &Rules, s: &Sheet) -> &'a str {
 fn count(l: &Lang, name: &str, n: i64) -> String {
     if n > 1 { l.say("count", &[("name", &name), ("n", &n)]) } else { name.into() }
 }
+fn label(x: &Label) -> String { if x.text.is_empty() { x.name.clone() } else { format!("{}({})", x.name, x.text) } }
 pub fn describe(l: &Lang, r: &Rules, s: &Sheet) -> String {
     let list = |xs: &[String]| if xs.is_empty() { l.word("nothing").to_string() } else { xs.join(", ") };
     let items: Vec<String> = s.items.iter().map(|i| count(l, &i.name, i.count)).collect();
     let stats: Vec<String> = s.stats.iter().map(|(k, n)| format!("{k} {n}")).collect();
-    let ties: Vec<String> = s.ties.iter().map(|t| format!("{}({})", t.who, t.text)).collect();
+    // shortcut: the 100 who changed last, pick by who is in the scene once stories meet more people than that
+    let ties: Vec<String> = s.ties[s.ties.len().saturating_sub(100)..].iter().map(|t| format!("{}({})", t.who, t.full())).collect();
     let mut out = vec![l.say("when", &[("clock", &clock(l, r, s)), ("part", &part_of_day(l, r, s)), ("spot", &s.spot)])];
     if s.body_max > 0 { out.push(l.say("body", &[("now", &s.body), ("max", &s.body_max)])); }
+    out.extend(s.gauges.iter().map(|g| l.say("gauge", &[("name", &g.id), ("now", &g.now), ("max", &g.max)])));
+    out.extend(s.traits.iter().filter(|x| !x.text.is_empty()).map(|x| format!("{}: {}", x.name, x.text)));
+    if r.skills.is_some() { out.push(l.say("skills", &[("list", &list(&s.skills.iter().map(label).collect::<Vec<_>>()))])); }
     if !stats.is_empty() { out.push(l.say("stats", &[("list", &stats.join(", "))])); }
     if !r.coins.is_empty() { out.push(l.say("money", &[("money", &money(l, r, s.purse))])); }
     out.extend([("items", &items), ("marks", &s.marks), ("goals", &s.goals), ("ties", &ties)].map(|(k, xs)| l.say(k, &[("list", &list(xs))])));
@@ -112,23 +150,39 @@ pub fn describe(l: &Lang, r: &Rules, s: &Sheet) -> String {
 
 /// Turns a roll into words for the narrator.
 pub fn verdict(l: &Lang, r: &Ruling, s: &Sheet) -> String {
-    let how = l.word(match r.tier { Tier::Great => "great", Tier::Success => "success", Tier::Cost => "cost", Tier::Fail => "fail" });
+    let how = l.word(match (r.tier, r.difficulty) { (Tier::Great, _) => "great", (Tier::Success, Difficulty::Reckless) => "first_gate", (Tier::Cost, Difficulty::Reckless) => "first_gate_cost", (Tier::Success, _) => "success", (Tier::Cost, _) => "cost", (Tier::Fail, _) => "fail" });
     let hurt = if s.body == 0 && s.body_max > 0 { l.word("collapse") } else if r.hurt == 0 { "" } else {
         l.word(match r.hurt * 100 / s.body_max.max(1) { 0..=5 => "hurt_light", 6..=14 => "hurt_some", _ => "hurt_bad" })
     };
     format!("{}\n{how}{hurt}", l.say("verdict", &[("stat", &r.stat)]))
 }
 
-/// Turns the difference between two moments into words for the screen.
+/// What lasts: abilities, limits, ranks, skills and moving values that changed, each with what made it happen.
+pub fn grown(l: &Lang, a: &Sheet, b: &Sheet, t: Option<&Tally>) -> Vec<String> {
+    let because = |name: &str, plain: &str| {
+        let why = t.and_then(|t| t.whys.iter().find(|x| x.name.trim() == name)).map_or("", |x| x.text.trim().trim_end_matches(['.', ',', ':'])).chars().take(l.room(90)).collect::<String>();
+        let why = if why.is_empty() { plain.to_string() } else { why };
+        if why.is_empty() { why } else { l.say("why", &[("why", &why)]) }
+    };
+    let mut out = Vec::new();
+    for ((k, x), (_, y)) in a.stats.iter().zip(&b.stats) { if x != y { out.push(because(k, if t.is_some_and(|t| t.grows.iter().any(|x| &x.name == k)) { "" } else { l.word("practised") }) + &l.say("grew_stat", &[("name", k), ("by", &(y - x)), ("a", x), ("b", y)])); } }
+    let limits = std::iter::once((l.word("body_name"), a.body_max, b.body_max)).chain(a.gauges.iter().zip(&b.gauges).map(|(x, y)| (x.id.as_str(), x.max, y.max)));
+    for (name, x, y) in limits { if x != y { out.push(because(name, "") + &l.say("grew_max", &[("name", &name), ("by", &(y - x)), ("a", &x), ("b", &y)])); } }
+    for (x, y) in a.traits.iter().zip(&b.traits) { if x != y { out.push(because(&y.name, "") + &if x.text.is_empty() { format!("{}: {}", y.name, y.text) } else { format!("{}: {} → {}", y.name, x.text, y.text) }); } }
+    for (x, y) in a.gauges.iter().zip(&b.gauges) { if y.moves && x.now != y.now { out.push(because(&y.id, "") + &format!("{} {} → {}", y.id, x.now, y.now)); } }
+    for x in b.skills.iter().filter(|x| !a.skills.contains(x)) { out.push(because(&x.name, "") + &l.say(if a.skills.iter().any(|y| y.name == x.name) { "grew_skill" } else { "new_skill" }, &[("what", &label(x))])); }
+    out
+}
+/// Turns the other differences between two moments into words for the screen.
 pub fn diff(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<String> {
     let mut out = Vec::new();
-    for ((k, x), (_, y)) in a.stats.iter().zip(&b.stats) { if x != y { out.push(format!("{k} {x} → {y}")); } }
-    if a.body != b.body { out.push(l.say("diff_body", &[("a", &a.body), ("b", &b.body)])); }
+    if a.body != b.body && a.body_max == b.body_max { out.push(l.say("diff_body", &[("a", &a.body), ("b", &b.body)])); }
+    for (x, y) in a.gauges.iter().zip(&b.gauges) { if !y.moves && x.max == y.max && x.now != y.now { out.push(format!("{} {} → {}", x.id, x.now, y.now)); } }
     if a.purse != b.purse { out.push(l.say(if b.purse > a.purse { "diff_gain" } else { "diff_spend" }, &[("what", &money(l, r, (b.purse - a.purse).abs()))])); }
     let have = |s: &Sheet, name: &str| s.items.iter().find(|x| x.name == name).map_or(0, |x| x.count);
     for i in &b.items { let had = have(a, &i.name); if i.count > had { out.push(l.say("diff_gain", &[("what", &count(l, &i.name, i.count - had))])); } }
     for i in &a.items { let has = have(b, &i.name); if has < i.count { out.push(l.say("diff_lose", &[("what", &count(l, &i.name, i.count - has))])); } }
-    out.extend(b.ties.iter().filter(|t| !a.ties.contains(t)).map(|t| format!("{}: {}", t.who, t.text)));
+    out.extend(b.ties.iter().filter(|t| !a.ties.contains(t)).map(|t| format!("{}: {}", t.who, t.full())));
     out.extend(b.goals.iter().filter(|g| !a.goals.contains(g)).map(|g| l.say("diff_goal", &[("what", g)])));
     out.extend(a.goals.iter().filter(|g| !b.goals.contains(g)).map(|g| l.say("diff_done", &[("what", g)])));
     out

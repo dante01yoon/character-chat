@@ -3,13 +3,21 @@ use std::sync::OnceLock;
 
 use anyhow::{Result, bail};
 use regex::Regex;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{memory::*, lang::Lang, model::*, schema::*, sheet, story::*};
 
 /// Default number of letters of raw record to send. Beyond it: the recent record, the memory ledger, and old turns tied to what was just said.
 pub const BUDGET: usize = 120_000;
+
+/// Letters of the record read to make a new act. The ledger covers the rest.
+const SEQUEL: usize = 40_000;
+
+/// How long an answer the player wants. Without one, the story's own length holds.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Length { Short, Normal, Long }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Found { pub id: String, pub text: String }
@@ -23,29 +31,80 @@ pub enum Emit {
     Text { text: String },
 }
 
-fn act_rules(g: &Game, who: Option<&str>) -> String {
+/// With more characters than this, the narrator gets one line on everyone and full cards of only those who matter this turn.
+const CROWD: usize = 20;
+const CARDS: usize = 12;
+fn crowded(w: &World) -> bool { w.characters.len() > CROWD }
+fn card(l: &Lang, c: &Character) -> String {
+    let faces = if c.moods.is_empty() { String::new() } else { l.say("moods", &[("list", &c.moods.join(", "))]) };
+    l.say("person", &[("name", &c.name), ("role", &c.role), ("voice", &c.voice), ("wants", &c.wants)]) + &faces + &sample(l, c)
+}
+/// In a crowded world: the cards of whoever is here or may well turn up in this answer, nearest first, and a few the player hasn't met yet.
+fn cards(g: &Game, s: &State, j: &Judgement, input: &str) -> String {
+    let (w, l) = (&g.world, g.lang());
+    if !crowded(w) || w.rules.is_none() { return String::new(); }
+    let cast: Vec<&Character> = g.on_stage(s).collect();
+    let beat = beats(g, s).into_iter().find(|b| Some(&b.id) == j.event.as_ref());
+    let crisis = s.crisis.as_ref().and_then(|d| w.event(&d.event));
+    let here: Vec<&str> = j.present.iter().chain(&j.speakers).chain(beat.as_ref().and_then(|b| b.who.as_ref())).chain(crisis.and_then(|e| e.who.as_ref())).map(String::as_str).collect();
+    let recent: String = g.turns.iter().rev().take(2).flat_map(|t| std::iter::once(t.player.as_str()).chain(t.lines.iter().map(|x| x.text.as_str()))).collect::<Vec<_>>().join("\n");
+    let place = if s.out { "" } else { w.place(&s.place).map_or("", |p| p.text.as_str()) };
+    let event = beat.as_ref().map_or("", |b| b.text.as_str());
+    let act = g.act(s).map_or("", |a| a.text.as_str());
+    let met: Vec<&String> = g.turns.iter().flat_map(|t| &t.judgement.present).chain(&w.start.present).collect();
+    let mut fresh: Vec<&Character> = cast.iter().copied().filter(|c| c.act.is_some() && c.act.as_deref() == g.act(s).map(|a| a.id.as_str()) && !met.contains(&&c.id)).collect();
+    let turn = g.turns.len() / 3 % fresh.len().max(1); // so that people in another town don't keep the rest from coming up
+    fresh.rotate_left(turn);
+    fresh.sort_by_key(|c| !place.contains(&c.name));
+    fresh.truncate(4);
+    let named = |text: &str| cast.iter().copied().filter(|c| text.contains(&c.name)).collect::<Vec<_>>();
+    let mut out: Vec<&Character> = Vec::new();
+    for c in cast.iter().copied().filter(|c| here.contains(&c.id.as_str())).chain(named(input)).chain(named(event)).chain(named(&recent)).chain(fresh.iter().copied()).chain(named(place)).chain(named(act)) {
+        if out.len() < CARDS && !out.iter().any(|x| x.id == c.id) { out.push(c); }
+    }
+    let names = |xs: &[&Character]| xs.iter().map(|c| c.name.as_str()).collect::<Vec<_>>().join(", ");
+    let new = if fresh.is_empty() { String::new() } else { format!("\n{}", l.say("cards_new", &[("names", &names(&fresh))])) };
+    format!("\n\n{}\n{}{new}", l.word("cards"), bullets(l, out.into_iter().map(|c| card(l, c))))
+}
+
+pub fn act_rules(g: &Game, s: &State, who: Option<&str>) -> String {
     let (w, l) = (&g.world, g.lang());
     let shared = l.prompt("shared", &[("outside", &l.word("outside"))]);
     let story = l.say("story", &[("title", &w.title), ("common", &w.common), ("style", &w.style)]);
     let Some(c) = who.and_then(|x| w.character(x)) else {
         let head = if let Some(r) = &w.rules {
             let hero = if r.hero.is_some() { format!("\n{}", l.prompt("hero", &[])) } else { String::new() };
-            let people = g.cast().map(|c| l.say("person", &[("name", &c.name), ("role", &c.role), ("voice", &c.voice), ("wants", &c.wants)]));
-            format!("{}{hero}\n\n{}\n{}{}", l.prompt("guide", &[]), l.word("people"), bullets(l, people), me_text(g))
+            let people = g.on_stage(s).map(|c| if crowded(w) { format!("{}: {}", c.name, c.role) } else { card(l, c) });
+            let mood = if g.cast().any(|c| !c.moods.is_empty()) { format!("\n{}", l.word("mood_rule")) } else { String::new() };
+            format!("{}{mood}{hero}{}\n\n{}\n{}{}", l.prompt("guide", &[]), own(l, "play_tell", r, |p| &p.tell), l.word("people"), bullets(l, people), me_text(g)) + &if crowded(w) { format!("\n\n{}", l.word("crowd")) } else { String::new() }
         } else { l.word("narrator_rules").into() };
         return format!("{head}\n{shared}\n\n{story}");
     };
     let me = g.as_.as_deref().and_then(|x| w.character(x)).map_or(String::new(), |m| format!("\n\n{}", l.say("playing", &[("name", &m.name), ("role", &m.role)])));
-    format!("{}\n{shared}\n\n{story}\n\n{}{me}", l.prompt("act", &[("name", &c.name)]), l.say("you", &[("name", &c.name), ("role", &c.role), ("voice", &c.voice), ("wants", &c.wants)]))
+    let talk = l.word(if w.rules.is_some() { "talk_adventure" } else { "talk" });
+    format!("{}\n{shared}\n\n{story}\n\n{}{}{me}", l.prompt("act", &[("name", &c.name), ("talk", &talk)]), l.say("you", &[("name", &c.name), ("role", &c.role), ("voice", &c.voice), ("wants", &c.wants)]), sample(l, c))
+}
+/// What the maker asks of whoever plays this character, and lines that show how they talk. A description of a voice alone comes out flat.
+fn sample(l: &Lang, c: &Character) -> String {
+    c.note.as_ref().map_or(String::new(), |x| format!("\n{}", l.say("keep", &[("note", x)]))) + &if c.lines.is_empty() { String::new() } else { format!("\n{}\n{}", l.word("sample"), c.lines.iter().map(|x| format!("  {x}")).collect::<Vec<_>>().join("\n")) }
 }
 
+/// What the maker of the world set for this kind of story. It comes after the defaults and wins over them.
+pub fn own(l: &Lang, key: &str, r: &Rules, of: fn(&Play) -> &Option<String>) -> String {
+    r.play.as_ref().and_then(|p| of(p).as_ref()).map_or(String::new(), |x| format!("\n\n{}", l.say(key, &[("text", x)])))
+}
 fn me_text(g: &Game) -> String {
     g.me.as_ref().map_or(String::new(), |x| format!("\n\n{}\n<<<\n{x}\n>>>", g.lang().word("me")))
 }
-/// Leaves out events that haven't happened. Seen in advance, they would be taken as already past.
-fn world_text(w: &World) -> String {
+/// Leaves out events that haven't happened and people who haven't come into the story. Seen in advance, they would be taken as already there.
+fn world_text(g: &Game, s: &State) -> String {
+    let mut w = g.world.clone();
+    let on: Vec<&String> = g.on_stage(s).map(|c| &c.id).chain(&g.as_).collect();
+    w.characters.retain(|c| on.contains(&&c.id));
+    w.facts.retain(|f| g.in_play(s, f));
+    if crowded(&g.world) { for c in &mut w.characters { c.voice.clear(); c.lines.clear(); (c.look, c.note) = (None, None); } } // how someone talks is for whoever plays them
     let mut v = serde_json::to_value(w).unwrap_or(Value::Null);
-    if let Some(m) = v.as_object_mut() { for k in ["opening", "start", "events", "rules"] { m.shift_remove(k); } }
+    if let Some(m) = v.as_object_mut() { for k in ["about", "opening", "start", "events", "acts", "rules"] { m.shift_remove(k); } }
     v.to_string()
 }
 /// The opening scene. Only characters who were there and the narrator know it.
@@ -53,17 +112,27 @@ fn first(g: &Game, who: Option<&str>, narrator: bool) -> String {
     if !narrator && !who.is_some_and(|x| g.world.start.present.iter().any(|p| p == x)) { return String::new(); }
     g.lang().say("opening", &[("opening", &g.world.opening)]) + "\n\n"
 }
-fn bullets(l: &Lang, xs: impl IntoIterator<Item = String>) -> String {
+pub fn bullets(l: &Lang, xs: impl IntoIterator<Item = String>) -> String {
     let rows: Vec<String> = xs.into_iter().map(|x| format!("- {x}")).collect();
     if rows.is_empty() { format!("- {}", l.word("nothing")) } else { rows.join("\n") }
 }
 
+/// The act and the crisis the story is in, for the judge.
+fn plot_now(g: &Game, s: &State) -> String {
+    let l = g.lang();
+    let act = g.act(s).map_or(String::new(), |a| {
+        let left: Vec<String> = a.until.iter().enumerate().filter(|(i, _)| !s.met.contains(&(i + 1))).map(|(i, x)| format!("  {}. {x}", i + 1)).collect();
+        format!("\n{}", l.say("judge_act", &[("title", &a.title), ("text", &a.text), ("until", &left.join("\n"))]))
+    });
+    let crisis = s.crisis.as_ref().and_then(|d| g.world.event(&d.event)).and_then(|e| Some((e, e.crisis.as_ref()?))).map_or(String::new(), |(e, c)| format!("\n{}", l.say("judge_crisis", &[("title", &c.title), ("text", &e.text), ("solve", &c.solve)])));
+    act + &crisis
+}
 fn judge_prompt(g: &Game, s: &State, input: &str, budget: usize) -> String {
     let l = g.lang();
     let or = |xs: &[String]| if xs.is_empty() { l.word("nothing").to_string() } else { xs.join(", ") };
     let waiting = g.cast().flat_map(|c| &c.beliefs).filter(|b| s.asked.contains(&b.id) && !is_broken(s, b)).map(|b| format!("{}: {}", b.id, b.objections[passed(s, &b.id)]));
     let recall = Recall { turns: vec![], words: vec![input.into()] };
-    let sheet = match (&g.world.rules, &s.sheet) { (Some(r), Some(x)) => format!("\n{}\n{}{}", l.word("player_sheet"), sheet::describe(l, r, x), me_text(g)), _ => String::new() };
+    let sheet = match (&g.world.rules, &s.sheet) { (Some(r), Some(x)) => format!("\n{}\n{}{}", l.word("player_sheet"), sheet::describe(l, r, x), me_text(g)), _ => String::new() } + &plot_now(g, s);
     l.say("judge_now", &[
         ("record", &memory(g, &visible(g, &[]), budget, &recall)), ("place", &if s.out { l.word("judge_out") } else { &s.place }), ("present", &or(&s.present)),
         ("player", &g.as_.as_ref().map_or(l.word("judge_stranger").into(), |x| l.say("judge_as", &[("id", x)]))), ("found", &or(&s.found)), ("exposed", &or(&s.exposed)), ("sheet", &sheet),
@@ -81,6 +150,12 @@ pub fn trim(g: &Game, who: Option<&str>, text: &str) -> String {
     rows.join("\n").trim().to_string()
 }
 
+/// What follows the name in `Name | "words"` or `Name(mood) | "words"`.
+fn is_spoken(rest: &str) -> bool {
+    let rest = rest.trim_start();
+    rest.strip_prefix('(').and_then(|x| x.split_once(')')).map_or(rest, |x| x.1).trim_start().starts_with('|')
+}
+
 pub struct Played {
     pub turn: Turn,
     /// What was left over because the listeners changed.
@@ -90,14 +165,14 @@ pub fn dice() -> [i64; 2] {
     [rand::random_range(1..=100), rand::random_range(1..=100)]
 }
 
-pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit) + Send + Sync), budget: usize, dice: [i64; 2]) -> Result<Played> {
+pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit) + Send + Sync), budget: usize, dice: [i64; 2], length: Option<Length>) -> Result<Played> {
     static EMAIL: OnceLock<Regex> = OnceLock::new();
     let before = replay(g);
-    let people = g.cast_ids();
+    let people: Vec<String> = g.on_stage(&before).map(|c| c.id.clone()).collect();
     let all = visible(g, &[]);
     let l = g.lang();
     let free = g.world.rules.is_some();
-    let judge = format!("{}{}\n\n{}\n{}", l.prompt("judge", &[]), match &g.world.rules { None => String::new(), Some(r) => format!("\n{}{}", l.prompt("free", &[]), if r.stats.is_empty() { String::new() } else { format!("\n{}", l.prompt("attempt", &[])) }) }, l.word("world"), world_text(&g.world));
+    let judge = format!("{}{}\n\n{}\n{}", l.prompt("judge", &[]), match &g.world.rules { None => String::new(), Some(r) => format!("\n{}{}", l.prompt("free", &[]), if r.stats.is_empty() { String::new() } else { format!("\n{}{}", l.prompt("attempt", &[]), own(l, "play_rolls", r, |p| &p.rolls)) } + &if r.waits() { format!("\n{}", l.word("judge_waits")) } else { String::new() }) + &if g.world.plotted() { format!("\n{}", l.prompt("plot", &[])) } else { String::new() } }, l.word("world"), world_text(g, &before));
     let ids: Vec<String> = beats(g, &before).into_iter().map(|b| b.id).collect();
     let ask = Call::new(Role::Judge, judge, judge_prompt(g, &before, input, budget)).json(judgement_schema(&g.world, &people, &ids));
     let (judged, found) = tokio::join!(parsed::<Judgement>(model, ask), seek(g, &all, input, budget, model));
@@ -108,7 +183,12 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
     said.speakers = rouse(g, &said, input); // before check() fills an empty speaker with the last one, put forward a character who heard the matter
     if free { said.speakers = raw.speakers.clone(); }
     let mut j = check(g, &before, &said, input);
-    if let (Some(a), Some(s)) = (&j.attempt, &before.sheet) { j.ruling = Some(sheet::rule(s, a, dice)); }
+    if let (Some(a), Some(s)) = (&j.attempt, &before.sheet) && let Some(r) = &g.world.rules { j.ruling = Some(sheet::rule(r, s, a, dice)); }
+    if j.ruling.as_ref().is_some_and(|r| r.tier == Tier::Fail) {
+        j.handled = false;
+        j.observed.clear();
+        if j.event.as_ref().and_then(|x| g.world.event(x)).is_some_and(|e| e.crisis.is_some()) { j.event = None; } // one blow at a time
+    }
     let (now, rest) = match j.rest.as_ref().filter(|x| !x.is_empty()).and_then(|x| input.find(x.as_str())).filter(|at| *at > 0) { Some(at) => (input[..at].trim(), input[at..].trim()), None => (input, "") };
     let s = step(g, &before, &j);
     let mut lines: Vec<Line> = j.observed.iter().filter_map(|id| g.world.fact(id)).map(|f| Line { speaker: None, text: f.text.clone(), fact: Some(f.id.clone()) }).collect();
@@ -133,13 +213,19 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
         let me: Vec<String> = who.map_or_else(|| if free { vec![] } else { j.present.clone() }, |x| vec![x.to_string()]); // the narrator knows everything the player went through
         let recall = Recall { turns: j.recall.turns.clone(), words: if late { vec![] } else { std::iter::once(now.to_string()).chain(j.recall.words.iter().cloned()).collect() } };
         let seen = visible(g, &me);
-        let prompt = format!("{}{}\n\n{}\n{}\n\n{}{}\n{}\n\n{}",
-            first(g, who.filter(|_| !late), who.is_none()), memory(g, &seen, budget, &recall), l.word("order"), brief(g, &before, &s, &j, who, closing),
+        // pace and length stand last, next to this turn: among the general rules they aren't kept
+        let size = if closing { String::new() } else { match (who, free) {
+            (None, true) => format!("\n{}\n{}", l.word("pace"), l.word(match length { None => "length_own", Some(Length::Short) => "length_short", Some(Length::Normal) => "length_normal", Some(Length::Long) => "length_long" })),
+            (Some(_), false) => length.map_or(String::new(), |x| format!("\n{}", l.word(match x { Length::Short => "talk_short", Length::Normal => "talk_normal", Length::Long => "talk_long" }))),
+            _ => String::new(),
+        } };
+        let prompt = format!("{}{}\n\n{}\n{}\n\n{}{}\n{}\n\n{}{size}",
+            first(g, who.filter(|_| !late), who.is_none()), memory(g, &seen, budget, &recall), l.word("order"), brief(g, &before, &s, &j, who, closing) + &if who.is_none() { cards(g, &s, &j, now) } else { String::new() },
             if who.is_some() && !late { remind(g, &seen, &j.recall.turns) } else { String::new() }, l.word("now"),
             if late { l.say("player_here", &[("name", &g.player_name())]) } else { std::iter::once(format!("{}: {now}", g.player_name())).chain(so_far).collect::<Vec<_>>().join("\n") },
             who.map_or(l.word("narrate").into(), |x| l.say("your_turn", &[("name", &g.name_of(Some(x)))])));
         let stream = |t: &str| emit(Emit::Text { text: t.into() });
-        let mut call = Call::new(Role::Act, act_rules(g, who), prompt);
+        let mut call = Call::new(Role::Act, act_rules(g, &s, who), prompt);
         call.careful = true;
         call.on_text = Some(&stream);
         let turn = async {
@@ -166,7 +252,7 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
     }
     j.speakers = spoke;
     if free { // a character brought in by the narrator saw and heard this turn too
-        for c in g.cast().filter(|c| lines.iter().any(|l| l.speaker.is_none() && l.text.lines().any(|x| x.trim_start().strip_prefix(&c.name).is_some_and(|x| x.trim_start().starts_with('|'))))) {
+        for c in g.cast().filter(|c| lines.iter().any(|l| l.speaker.is_none() && l.text.lines().any(|x| x.trim_start().strip_prefix(&c.name).is_some_and(is_spoken)))) {
             for xs in [&mut j.present, &mut j.hearers] { if !xs.contains(&c.id) { xs.push(c.id.clone()); } }
         }
     }
@@ -176,12 +262,30 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
 
 /// g must hold only the turns before this one.
 pub async fn review(g: &Game, t: &Turn, model: &dyn Model) -> Result<Review> {
-    let l = g.lang();
+    let (l, s) = (g.lang(), step(g, &replay(g), &t.judgement));
     let rows: Vec<String> = t.lines.iter().enumerate().map(|(i, x)| l.say(if x.fact.is_some() { "line_fact" } else { "line" }, &[("n", &i), ("name", &g.name_of(x.speaker.as_deref())), ("text", &x.text)])).collect();
-    let call = Call::new(Role::Review, format!("{}\n\n{}\n{}", l.prompt("review", &[]), l.word("world"), world_text(&g.world)), format!("{}: {}\n\n{}", g.player_name(), t.player, rows.join("\n"))).json(review_schema(&g.world, &g.cast_ids()));
-    let (r, notes, choices) = tokio::join!(parsed::<Review>(model, call), jot(g, t, model), offer(g, t, model));
+    let call = Call::new(Role::Review, format!("{}\n\n{}\n{}", l.prompt("review", &[]), l.word("world"), world_text(g, &s)), format!("{}: {}\n\n{}", g.player_name(), t.player, rows.join("\n"))).json(review_schema(&g.world, &g.on_stage(&s).map(|c| c.id.clone()).collect::<Vec<_>>()));
+    let (r, notes, choices, act) = tokio::join!(parsed::<Review>(model, call), jot(g, t, model), offer(g, t, model), sequel(g, t, model));
     let (notes, tally) = notes?;
-    Ok(Review { notes, tally, choices: choices.unwrap_or_default(), ..check_review(g, t, r?.0) })
+    Ok(Review { notes, tally, choices: choices.unwrap_or_default(), act: act.unwrap_or_default(), ..check_review(g, t, r?.0) })
+}
+
+/// A new act for a player who goes on after the last one, made from what they left open. The ending gets a few turns to itself first.
+/// It never gets the world's secrets, because the narrator reads it.
+async fn sequel(g: &Game, t: &Turn, model: &dyn Model) -> Result<Option<Act>> {
+    let mut now = g.clone();
+    now.turns.push(t.clone());
+    let (l, s) = (g.lang(), replay(&now));
+    let Some((r, sheet)) = g.world.rules.as_ref().zip(s.sheet.as_ref()) else { return Ok(None) };
+    if !now.over(&s) || s.out || s.act_turns < 3 || r.play.as_ref().is_some_and(|p| p.ends) { return Ok(None); }
+    let past = bullets(l, now.acts().map(|a| format!("{}: {}", a.title, a.text)));
+    let system = format!("{}{}\n\n{}\n\n{}\n{}{}", l.prompt("sequel", &[]), own(l, "play_tell", r, |p| &p.tell), l.say("story", &[("title", &g.world.title), ("common", &g.world.common), ("style", &g.world.style)]), l.word("people"), bullets(l, g.cast().map(|c| format!("{}: {}. {}", c.name, c.role, c.wants))), me_text(g));
+    let prompt = format!("{}\n\n{}\n{}\n\n{}\n{past}", memory(&now, &visible(&now, &[]), SEQUEL, &Recall::default()), l.word("player_sheet"), sheet::describe(l, r, sheet), l.word("sequel_past"));
+    let mut call = Call::new(Role::Review, system, prompt).json(sequel_schema());
+    call.careful = true;
+    let (a, _) = parsed::<Sequel>(model, call).await?;
+    let until: Vec<String> = a.until.into_iter().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).take(3).collect();
+    Ok((!until.is_empty() && !a.title.trim().is_empty() && !a.text.trim().is_empty()).then(|| Act { id: format!("more-{}", s.act + 1), title: a.title.trim().into(), text: a.text.trim().into(), until, day: None }))
 }
 
 /// Offers things to do. Each can be sent back exactly as it is.
@@ -197,7 +301,9 @@ pub async fn offer(g: &Game, t: &Turn, model: &dyn Model) -> Result<Vec<String>>
     let log = format!("{}{}", if seen.len() <= 6 { first(g, None, true) } else { String::new() }, transcript(&now, &seen[seen.len().saturating_sub(6)..]));
     let clean = |x: &str| x.trim_matches(|c: char| c.is_whitespace() || c == '(' || c == ')').to_string();
     if let (Some(r), Some(sheet)) = (&g.world.rules, &s.sheet) {
-        let call = Call::new(Role::Review, l.prompt("moves", &[("outside", &l.word("outside"))]), format!("{log}\n\n{}\n{}{}", l.word("player_sheet"), sheet::describe(l, r, sheet), me_text(g))).json(moves_schema());
+        let act = now.act(&s).map_or(String::new(), |a| format!("\n\n{}", l.say("moves_act", &[("title", &a.title), ("text", &a.text)])));
+        let rush = s.crisis.as_ref().and_then(|d| g.world.event(&d.event)).and_then(|e| e.crisis.as_ref()).map_or(String::new(), |c| format!("\n\n{}", l.say("moves_crisis", &[("title", &c.title)])));
+        let call = Call::new(Role::Review, l.prompt("moves", &[("outside", &l.word("outside")), ("kinds", &r.play.as_ref().and_then(|p| p.choices.as_deref()).unwrap_or(l.word("moves_kinds")))]), format!("{log}\n\n{}\n{}{}{act}{rush}", l.word("player_sheet"), sheet::describe(l, r, sheet), me_text(g))).json(moves_schema());
         let (m, _) = parsed::<Moves>(model, call).await?;
         return Ok(m.choices.iter().filter(|m| !clean(&m.act).is_empty()).take(3).map(|m| format!("({}) {}", clean(&m.act), m.say.as_deref().unwrap_or("").trim()).trim().to_string()).collect());
     }

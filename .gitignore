@@ -7,8 +7,10 @@ sessions/
 !/worlds/letters
 !/worlds/harbor
 !/worlds/coliseum
+!/worlds/duke-ransom
 /worlds/*/art/
 /ui/*.woff2
+/ui/stories.local.json
 # Working notes, not part of the project
 /research/
 /design-system/

@@ -124,7 +124,7 @@ fn blank(player: &str, like: &Turn, text: &str) -> Turn {
 }
 async fn say(g: &Game, text: &str, model: &dyn Model, budget: usize) -> Result<(Played, f64)> {
     let (t0, first) = (Instant::now(), Mutex::new(None));
-    let p = play(g, text, model, &|e| if matches!(e, Emit::Text { .. }) { first.lock().unwrap().get_or_insert_with(|| t0.elapsed().as_secs_f64()); }, budget, dice()).await?;
+    let p = play(g, text, model, &|e| if matches!(e, Emit::Text { .. }) { first.lock().unwrap().get_or_insert_with(|| t0.elapsed().as_secs_f64()); }, budget, dice(), None).await?;
     let secs = first.lock().unwrap().unwrap_or_else(|| t0.elapsed().as_secs_f64());
     Ok((p, secs))
 }

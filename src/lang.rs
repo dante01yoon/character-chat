@@ -29,7 +29,7 @@ macro_rules! lang {
     ($dir:literal) => {
         Lang {
             id: $dir,
-            prompts: files!($dir, "act" "adventure" "attempt" "events" "free" "grade" "guide" "hero" "judge" "mark" "moves" "note" "offer" "review" "seek" "shared" "tally" "world").into(),
+            prompts: files!($dir, "act" "adventure" "attempt" "events" "free" "grade" "growth" "guide" "hero" "judge" "mark" "moves" "note" "offer" "plot" "review" "seek" "sequel" "shared" "tally" "world").into(),
             words: toml::from_str(include_str!(concat!("prompts/", $dir, "/words.toml"))).expect(concat!($dir, "/words.toml")),
             checks: include_str!(concat!("prompts/", $dir, "/checks.json")),
         }

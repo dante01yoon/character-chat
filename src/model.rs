@@ -21,6 +21,8 @@ pub struct Call<'a> {
     pub prompt: String,
     /// If true, think a little longer.
     pub careful: bool,
+    /// How hard the player asked the model to think, one of its `efforts`. It replaces the usual level of a careful call.
+    pub effort: Option<String>,
     /// If set, the answer is JSON text of this shape.
     pub schema: Option<Value>,
     pub timeout: Duration,
@@ -28,14 +30,14 @@ pub struct Call<'a> {
 }
 impl Call<'_> {
     pub fn new(role: Role, system: impl Into<String>, prompt: impl Into<String>) -> Self {
-        Call { role, system: system.into(), prompt: prompt.into(), careful: false, schema: None, timeout: Duration::from_secs(120), on_text: None }
+        Call { role, system: system.into(), prompt: prompt.into(), careful: false, effort: None, schema: None, timeout: Duration::from_secs(120), on_text: None }
     }
     pub fn json(mut self, schema: Value) -> Self {
         self.schema = Some(schema);
         self
     }
-    fn effort(&self) -> &'static str {
-        if self.careful { "medium" } else { "low" }
+    pub fn effort(&self) -> &str {
+        if self.careful { self.effort.as_deref().unwrap_or("medium") } else { "low" }
     }
     fn piece(&self, text: &str) {
         if self.schema.is_none() && let Some(f) = self.on_text { f(text); }
@@ -46,6 +48,18 @@ pub struct Reply { pub text: String, pub tokens: u64 }
 
 pub trait Model: Send + Sync {
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>>;
+    /// The levels of thinking the player can choose from. Empty if there is nothing to choose.
+    fn efforts(&self) -> Vec<String> { vec![] }
+}
+fn levels() -> Vec<String> { ["low", "medium", "high", "xhigh", "max"].map(str::to_string).into() }
+
+/// The model with the effort the player chose. Only writing the answer changes. The jobs around it stay quick.
+pub struct Tuned<'m> { pub model: &'m dyn Model, pub effort: Option<String> }
+impl Model for Tuned<'_> {
+    fn call<'a>(&'a self, mut call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
+        if self.effort.is_some() { (call.effort, call.timeout) = (self.effort.clone(), Duration::from_secs(600)); }
+        self.model.call(call)
+    }
 }
 
 /// Reads a JSON answer. Asks once more if the shape is wrong.
@@ -60,11 +74,12 @@ impl Model for ByRole {
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         self.own.get(&call.role).unwrap_or(&self.rest).call(call)
     }
+    fn efforts(&self) -> Vec<String> { self.own.get(&Role::Act).unwrap_or(&self.rest).efforts() }
 }
 
 /// Runs a command and hands over its output line by line. Dropping it ends the command.
 async fn run(mut cmd: Command, input: &str, timeout: Duration, mut line: impl FnMut(&str)) -> Result<(bool, String)> {
-    let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true).spawn().context("could not start the command")?;
+    let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true).spawn().with_context(|| format!("Could not start `{}`. Is it installed and on your PATH? The README lists the other models you can use.", cmd.as_std().get_program().to_string_lossy()))?;
     let (mut stdin, stdout, mut stderr) = (child.stdin.take().context("stdin")?, child.stdout.take().context("stdout")?, child.stderr.take().context("stderr")?);
     let work = async {
         let write = async { let _ = stdin.write_all(input.as_bytes()).await; drop(stdin); };
@@ -80,16 +95,17 @@ fn head(x: &str, n: usize) -> String {
     x.chars().take(n).collect()
 }
 
-/// Your own Claude subscription. Calls the installed Claude Code without tools, in an empty folder.
+/// Claude through the installed Claude Code, signed in however its owner signed in: an API key if ANTHROPIC_API_KEY is set, the login otherwise. No tools, in an empty folder.
 pub struct Claude(pub String);
 impl Model for Claude {
+    fn efforts(&self) -> Vec<String> { levels() }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
             static EMPTY: OnceLock<tempfile::TempDir> = OnceLock::new();
             let empty = match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("character-chat-").tempdir()?; EMPTY.get_or_init(|| d) } };
             let mut cmd = Command::new("claude");
             cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--system-prompt", &call.system, "--output-format", "stream-json", "--verbose", "--include-partial-messages"])
-                .current_dir(empty.path()).env_remove("ANTHROPIC_API_KEY"); // if set, API credits would be spent instead of the subscription
+                .current_dir(empty.path());
             if let Some(s) = &call.schema { cmd.args(["--json-schema", &s.to_string()]); }
             let mut done = Value::Null;
             let (_, why) = run(cmd, &call.prompt, call.timeout, |x| {
@@ -113,6 +129,7 @@ pub fn codex_safe() -> Vec<&'static str> {
 /// Your own ChatGPT subscription. Calls the installed Codex in an empty folder with commands, web search and connected apps off. The text arrives in one piece.
 pub struct Codex(pub Option<String>);
 impl Model for Codex {
+    fn efforts(&self) -> Vec<String> { levels() }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
             let dir = tempfile::Builder::new().prefix("character-chat-").tempdir()?;
@@ -142,14 +159,19 @@ impl Model for Codex {
 }
 
 /// Any model behind an OpenAI-style address: LM Studio, Ollama, llama.cpp, vLLM, mlx_lm.
-pub struct OpenAi { pub url: String, pub model: String, pub key: Option<String> }
+pub struct OpenAi { pub url: String, pub model: String, pub key: Option<String>, pub efforts: Vec<String> }
 impl Model for OpenAi {
+    fn efforts(&self) -> Vec<String> { self.efforts.clone() }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
             let system = match &call.schema { Some(s) => format!("{}\n\n{}\n{s}", call.system, Lang::of(&call.system).word("json_only")), None => call.system.clone() };
             let mut body = json!({ "model": self.model, "stream": true, "stream_options": { "include_usage": true }, "max_tokens": 2000, "chat_template_kwargs": { "enable_thinking": false },
                 "messages": [{ "role": "system", "content": system }, { "role": "user", "content": call.prompt }] });
             if let Some(s) = &call.schema { body["response_format"] = json!({ "type": "json_schema", "json_schema": { "name": "result", "strict": true, "schema": s } }); }
+            if call.careful && let Some(e) = &call.effort { // thinking counts towards the length, so both limits go
+                body["reasoning_effort"] = json!(e);
+                if let Some(b) = body.as_object_mut() { b.remove("chat_template_kwargs"); b.remove("max_tokens"); }
+            }
             let mut req = reqwest::Client::new().post(format!("{}/chat/completions", self.url.trim_end_matches('/'))).timeout(call.timeout).json(&body);
             if let Some(k) = &self.key { req = req.bearer_auth(k); }
             let res = req.send().await.context("could not reach the model server")?;
@@ -173,13 +195,14 @@ impl Model for OpenAi {
 }
 
 /// A command of your own. It gets one call as JSON on standard input and writes the answer to standard output. Any language will do.
-pub struct Script(pub String);
+pub struct Script { pub line: String, pub efforts: Vec<String> }
 impl Model for Script {
+    fn efforts(&self) -> Vec<String> { self.efforts.clone() }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
             let input = json!({ "v": 1, "role": call.role, "system": call.system, "prompt": call.prompt, "effort": call.effort(), "schema": call.schema }).to_string();
             let mut rows: Vec<String> = Vec::new();
-            let (ok, why) = run(shell(&self.0), &input, call.timeout, |x| { call.piece(&if rows.is_empty() { x.to_string() } else { format!("\n{x}") }); rows.push(x.into()); }).await?;
+            let (ok, why) = run(shell(&self.line), &input, call.timeout, |x| { call.piece(&if rows.is_empty() { x.to_string() } else { format!("\n{x}") }); rows.push(x.into()); }).await?;
             if !ok { bail!("The text command failed. {}", head(&why, 300)); }
             Ok(Reply { text: rows.join("\n"), tokens: 0 })
         })

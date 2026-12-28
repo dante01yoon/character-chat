@@ -1,7 +1,10 @@
 - In this world the player may try anything. Whether it works is not yours to decide.
 - action: true if the player did more than talk: did something, went somewhere, bought something, looked something over, or dealt with someone who has no set name. false if they only talked with characters in present.
-- place: pick one wide district. A small spot inside it, like an alley or a shop, follows the last answer.
+- rest: always null. Several things in a row, or a change of place, all happen in this turn.
+- place: where the player is after doing everything they wrote. Pick one wide district. A small spot inside it, like an alley or a shop, follows the last answer.
 - exit: true only when the player wants to end the story or leave this world for good. Going to another district or town is not that.
 - present: named characters of this world who are here now or who spoke in the last answer. When the player moves, drop the ones who have no reason to follow.
 - speakers: only when the player touched something this character hides or firmly believes. Ordinary talk and fights belong to the narrator, so leave it empty.
 - If the player's own story is written down, it is true in this world. Don't read it as bragging or a misunderstanding.
+- unsure: put "narrator" in if what the player asks about or examines touches one of the world's facts and it isn't revealed this turn through observed or allowed. The narrator is never given hidden facts, and without this warning it may invent the opposite.
+- observed: include a fact when, in the right place, the player examines the thing, trace or body that holds it, or gets someone to show it. Include it even if a roll is needed. Don't keep putting it off once they look at the right thing.

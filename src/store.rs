@@ -1,5 +1,5 @@
 //! World and session files. Only names from the listing are ever opened.
-use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, atomic::AtomicBool}};
+use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, atomic::AtomicBool}};
 
 use anyhow::{Context, Result, bail};
 use futures::future::BoxFuture;
@@ -20,6 +20,8 @@ pub trait Storage: Send + Sync {
     /// Replaces the whole text. If it is interrupted, either the old or the new text must be left intact.
     fn write<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
     fn append<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
+    /// Takes it off the list. A story can be months of play, so keep a copy if you can.
+    fn remove<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<()>>;
 }
 pub struct Files(pub PathBuf);
 impl Files {
@@ -46,6 +48,14 @@ impl Storage for Files {
             let mut f = tokio::fs::OpenOptions::new().append(true).open(self.at(id)).await?;
             f.write_all(text.as_bytes()).await?;
             Ok(f.flush().await?)
+        })
+    }
+    /// Only moves the file to `removed`. Move it back to play it again.
+    fn remove<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let to = self.0.join("removed");
+            tokio::fs::create_dir_all(&to).await?;
+            Ok(tokio::fs::rename(self.at(id), to.join(format!("{id}.jsonl"))).await?)
         })
     }
 }
@@ -82,8 +92,13 @@ pub struct Session {
     pub busy: AtomicBool,
     /// Lets in one writer or rereader at a time.
     pub turn: tokio::sync::Mutex<()>,
+    /// The answer being made, so that a screen that was reloaded can pick it up again.
+    live: Mutex<Option<Live>>,
 }
+#[derive(Clone)]
+pub struct Live { pub text: String, pub after: usize, pub rows: tokio::sync::watch::Receiver<Vec<serde_json::Value>> }
 impl Session {
+    pub fn live(&self) -> MutexGuard<'_, Option<Live>> { self.live.lock().unwrap_or_else(|e| e.into_inner()) }
     pub fn game(&self) -> Game { self.game.lock().unwrap_or_else(|e| e.into_inner()).clone() }
     fn set(&self, turns: Vec<Turn>) { self.game.lock().unwrap_or_else(|e| e.into_inner()).turns = turns; }
 }
@@ -93,12 +108,15 @@ impl Store {
     pub fn new(storage: Arc<dyn Storage>, worlds: PathBuf) -> Self { Store { open: Default::default(), storage, worlds } }
     /// Returns the open one if there is one. If two requests open it together, only one remains.
     fn keep(&self, id: &str, game: Game) -> Arc<Session> {
-        self.open.lock().unwrap_or_else(|e| e.into_inner()).entry(id.into()).or_insert_with(|| Arc::new(Session { id: id.into(), game: Mutex::new(game), busy: Default::default(), turn: Default::default() })).clone()
+        self.open.lock().unwrap_or_else(|e| e.into_inner()).entry(id.into()).or_insert_with(|| Arc::new(Session { id: id.into(), game: Mutex::new(game), busy: Default::default(), turn: Default::default(), live: Mutex::new(None) })).clone()
     }
     pub async fn create(&self, setup: &Setup) -> Result<Arc<Session>> {
         let Some(found) = worlds(&self.worlds)?.into_iter().find(|w| w.id == setup.world) else { bail!("There is no such world.") };
         let world = found.world.map_err(|e| anyhow::anyhow!(e.join("\n")))?;
         let g = Game { world: stage(&world, setup)?, as_: setup.as_.clone(), from: Some(setup.world.clone()), me: setup.me.as_ref().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()), turns: vec![] };
+        self.add(g).await
+    }
+    pub async fn add(&self, g: Game) -> Result<Arc<Session>> {
         let id = format!("{}-{:08x}", jiff::Timestamp::now().strftime("%Y%m%d%H%M%S"), rand::random::<u32>());
         self.storage.write(&id, &write(&g)?).await?;
         Ok(self.keep(&id, g))
@@ -115,6 +133,12 @@ impl Store {
         let g = read(&text)?;
         if !text.ends_with('\n') { self.storage.write(id, &write(&g)?).await?; } // a broken last row would also break the next one appended to it
         Ok(Some(self.keep(id, g)))
+    }
+    /// Call it while holding s.turn, with s.busy set, so that nothing is written to it afterwards.
+    pub async fn remove(&self, s: &Session) -> Result<()> {
+        self.storage.remove(&s.id).await?;
+        self.open.lock().unwrap_or_else(|e| e.into_inner()).remove(&s.id);
+        Ok(())
     }
     /// Adds a turn after turn `after`. If the player rewound, the later turns disappear now.
     pub async fn add_turn(&self, s: &Session, after: usize, t: Turn) -> Result<()> {

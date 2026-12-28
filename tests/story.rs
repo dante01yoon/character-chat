@@ -249,7 +249,7 @@ async fn when_the_ledger_overflows_the_old_lines_are_searched_and_sent() {
         let (asked, seen) = (std::sync::atomic::AtomicUsize::new(0), std::sync::Mutex::new(String::new()));
         let m = Ask(|c: &Call| Ok(if c.system.contains("the memory of a story") { asked.fetch_add(1, std::sync::atomic::Ordering::SeqCst); json!({ "turns": if c.system.contains("Haru") { vec![1] } else { vec![] } }).to_string() }
             else if c.schema.is_some() { json!(j()).to_string() } else { *seen.lock().unwrap() += &c.prompt; "Fine.".into() }));
-        play(&g, "What do you call me?", &m, &|_| {}, 2000, [50, 50]).await.unwrap();
+        play(&g, "What do you call me?", &m, &|_| {}, 2000, [50, 50], None).await.unwrap();
         (asked.into_inner(), seen.into_inner().unwrap())
     };
     let (asked, seen) = run(long(100)).await;

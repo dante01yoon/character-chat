@@ -29,6 +29,7 @@ Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. B
 ## Plugging in your own screen
 
 - **The easy way.** Make a folder with an `index.html` and start with `UI=folder character-chat`. Try it: `UI=examples/mini-ui character-chat`.
+- **With a framework.** React, Vue, Svelte and the like work once built: `UI=my-app/dist character-chat`. Folders inside are served too. File names may hold only English letters, digits, `.`, `_` and `-`.
 - **With a separate dev server.** Start with `ORIGINS=http://localhost:5173 character-chat`.
 
 ```js
@@ -43,6 +44,8 @@ for await (const piece of res.body.pipeThrough(new TextDecoderStream())) {
 }
 ```
 
+A screen served by the engine can load only its own files, so put fonts and libraries in the folder instead of linking to other sites. The engine keeps everything that has to last, so a screen can be reloaded or swapped in the middle of a story: ask for the session again, and if it has `answering`, read `live`.
+
 Put text from models and worlds on the page with `textContent`, never as HTML. The world may come from a stranger.
 
 ## Addresses
@@ -50,16 +53,21 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 | Request | What it does |
 |---|---|
 | `GET /api/worlds` | The worlds. A broken one says why in `errors`. `art` counts its pictures |
+| `GET /api/worlds/:id/template` | The world and its pictures as one zip. **Spoilers** |
+| `POST /api/worlds` | Adds a template. The body is the zip, with `content-type: application/zip`. Returns `{ id, title, session }`. `session` is the id of the story that came with it, or `null` |
+| `GET /api/sessions/:id/template` | The same zip with this story in it, conversation and all |
 | `GET /api/worlds/:id/art/:character` | A portrait, or 404 |
 | `POST /api/worlds/:id/art` | Draws missing portraits. Streams one JSON per line. See [IMAGES.md](IMAGES.md) |
-| `GET /api/models` | Text models to choose from now, `{ id, name, group }`. The first is the default |
+| `GET /api/sessions/:id/live` | The answer being made, from its beginning and then as it comes, in the same rows as `say`. 404 if there is none. Use it after a reload: `GET /api/sessions/:id` has `answering` (`{ text, after }`) while one is being made |
+| `GET /api/models` | Text models to choose from now, `{ id, name, group, efforts }`. The first is the default |
 | `GET /api/sessions` | Saved stories |
 | `POST /api/sessions` | A new story. Returns the session |
 | `GET /api/sessions/:id` | A session |
+| `DELETE /api/sessions/:id` | Takes a story off the list. 409 while it is being answered. The file is moved to `sessions/removed`; move it back to play it again |
 | `POST /api/sessions/:id/say` | Say or do something. Streams one JSON per line |
 | `GET /api/sessions/:id/curtain` | Behind the curtain. **Spoilers** |
 
-A failure returns `{ "error": "reason" }`. The body of every `POST` must be `application/json`.
+A failure returns `{ "error": "reason" }`. Apart from a template, the body of every `POST` must be `application/json`.
 
 ### A new story
 
@@ -88,16 +96,26 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `found` | Facts you have found, `{ id, text }` |
 | `choices` | Things you could do now. Send the text back as it is |
 | `ended` | Whether the story has ended |
-| `cast` | Names and portraits. In an adventure the narrator writes several people into one text; a line shaped `Name \| "words"` belongs to that person |
-| `sheet` | Adventure only, otherwise `null`: `clock`, `spot`, `body`, `bodyMax`, `money`, `stats`, `items`, `marks` (condition), `goals`, `ties` (how people see you). If `bodyMax` is 0 or `money` is `null`, this world doesn't count it |
-| `turns[]` | `{ player, lines, clock, ruling, changes }` |
+| `cast` | Names, portraits and `moods` (expression → picture). In an adventure the narrator writes several people into one text; a line shaped `Name \| "words"` or `Name(mood) \| "words"` belongs to that person |
+| `extras` | Name → picture for people who are not in the world file, from `art/@<name>.png`. Use it when the name before the bar contains that name |
+| `cover` | A picture for the whole world, or `null` |
+| `act` | Where the story line stands, `{ n, of, title }`, or `null` |
+| `over` | `true` once the last act has ended. The player can still go on, and then a new act may open |
+| `crisis` | An emergency going on now, `{ title, left, of }`. `left` is how many turns remain |
+| `sheet` | Adventure only, otherwise `null`: `clock`, `spot`, `body`, `bodyMax`, `money`, `stats`, `items`, `gauges` (`{ id, now, max }`, and `moves: true` if it rises and falls with events), `traits` and `skills` (`{ name, text }`), `marks` (condition), `goals`, `ties` (`{ who, text, bond }`: how each person sees you now, and what the two of you are to each other). If `bodyMax` is 0 or `money` is `null`, this world doesn't count it |
+| `turns[]` | `{ player, lines, clock, ruling, growth, changes }` |
 | `turns[].lines[]` | `{ speaker, name, text, portrait, fact? }`. `speaker` `null` is narration. With `fact` it is a newly found fact. A line in parentheses is a gesture |
 | `turns[].ruling` | What the dice decided: `stat`, `difficulty` (`easy` `normal` `hard` `reckless`), `tier` (`great` `success` `cost` `fail`) |
-| `turns[].changes` | What changed that turn, ready to show |
+| `turns[].growth` | Abilities, limits, ranks, skills and values that rise and fall, whenever they changed, each with what made it happen, ready to show |
+| `turns[].changes` | Everything else that changed that turn, ready to show |
+| `turns[].scene` | A picture of the event that happened on that turn, or of the place, on the turn the player arrives there |
+| `turns[].act` | `{ n, title }` on the turn a new act opens |
+| `turns[].over` | `true` on the turn the last act ended |
+| `turns[].crisis` | `{ title, how }`, where `how` is `began`, `met` or `lost` |
 
 ### Saying something
 
-Send `{ "text": "...", "after": 3, "model": "..." }`. `model` is an `id` from `GET /api/models` and may change every turn; leave it out for the default. `after` is the number of turns to keep; leave it out to add at the end. To rewind and say something else, send a smaller number. The later turns disappear only once the new answer has succeeded.
+Send `{ "text": "...", "after": 3, "model": "..." }`. `model` is an `id` from `GET /api/models` and may change every turn; leave it out for the default. `effort` is one of the `efforts` of that model; leave it out for the usual one. `length` is `short`, `normal` or `long` and may change every turn; leave it out to keep the length the story sets (`rules.play.tell`, or the default). `after` is the number of turns to keep; leave it out to add at the end. To rewind and say something else, send a smaller number. The later turns disappear only once the new answer has succeeded.
 
 | `type` | Meaning |
 |---|---|
@@ -106,7 +124,7 @@ Send `{ "text": "...", "after": 3, "model": "..." }`. `model` is an `id` from `G
 | `ruling` | What the dice decided. `stat`, `difficulty`, `tier` |
 | `speaker` | This character speaks next. `speaker`, `name`, `portrait` |
 | `text` | A piece of their words, `text` |
-| `done` | Saved. `session` is what was saved. `rest` is what was left over because the listeners change; put it back in the input box |
+| `done` | Saved. `session` is what was saved. `rest` is what was left over because the listeners change; put it back in the input box. Always empty in an adventure |
 | `session` | A few seconds later: the session again, with `found`, `present` and `choices` updated after rereading the answer |
 | `error` | Failed, and nothing was saved. `message` is the reason, `text` what you sent |
 

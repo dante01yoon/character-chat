@@ -1,10 +1,15 @@
-- rules are for an adventure where the player may try anything. Look at the material and pick one of two kinds.
+- rules are for an adventure where the player may try anything. Look at the material and pick one of three kinds.
   - A story of growing stronger: hero is null; fill in stats and points.
   - A story of overwhelming power from the start: in hero, write one or two sentences telling the player what to write, with a short example. stats is an empty array, points and body are 0. If money doesn't matter, coins is an empty array too and purse is 0.
-- stats: 3 to 5. An id is one short word like "Strength". start is around 10 (10 is an ordinary person). points is 4 to 8.
-- body is around 100. List 2 or 3 coins, largest first, and the last one has worth 1. purse is counted in the smallest coin and gets the player through a few days at most. items: 0 to 3.
+  - A story that isn't about strength (romance, running a shop, daily life, a mystery): hero is null, stats is an empty array, points and body are 0. Write what matters here, like closeness or reputation, as gauges with max filled in or as traits. Use crisis only if it suits the story.
+- In play, write only how the genre of this material differs from the defaults. By default an answer is 300 to 600 words, it ends by making plain what the player could go after now, the three choices are head-on, a way around and the player's own plan, and events come by themselves when it is quiet. For a mystery, say in tell that answers end on a clue and nobody explains it. Fields where the default fits are null.
+- stats, if there are any: 3 to 5. An id is one short word like "Strength". start is around 10 (10 is an ordinary person). points is 4 to 8.
+- body is around 100 if people can fight or get hurt. List 2 or 3 coins, largest first, and the last one has worth 1. purse is counted in the smallest coin and gets the player through a few days at most. items: 0 to 3.
 - Put the prices of this place in common, in its own coins: a day's meals, a night's bed, a cheap weapon or tool. Also say who comes after people who break the law, which groups hold power, and what work a newcomer could find.
 - places are wide districts, not single alleys: 4 to 6 of them. Each offers something different to do and a different danger.
 - opening is the moment the player has just walked in, after spreading their points. End it with more than two ways to go in plain sight.
 - Write characters the player is likely to run into again and again. Each has one job to offer or one thing to give.
 - The narrator reads every character's role, voice and wants, so put no secrets there. Write 4 to 6 characters who know one another and have something to bicker about among themselves.
+- acts: 3 to 5. What one act leads to is the reason for the next, and the last is the biggest knot. Write `until` as a result the player can reach by fighting, by deceiving or by making a deal, one per line. All of them have to happen for the act to end, so three at most. Let the act end even if the player wants no part of it: put refusing or running out of time in the same line with "or". The `until` of the last act is how the story ends.
+- About three of the events are emergencies with `crisis` filled in, each in a different act. Give the other events the id of the act they belong to as well.
+- Fill in gauges, traits and skills only if the story has things like mana, affection, ranks or named techniques; otherwise leave them empty. Unless the player is already strong at the start, `even` is null.

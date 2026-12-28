@@ -31,6 +31,10 @@ worlds/letters/
 ```
 
 - `<character id>.<extension>`, PNG, JPEG or WebP, at most 10 MB. SVG is refused because it can carry code. The first bytes decide the type, not the extension.
+- `<character id>~<mood>.<extension>` is an expression. List the moods in `characters[].moods`, and the narrator picks one when it fits.
+- `~<place id>.<extension>` is shown when the player arrives there, and `~cover` at the start and in the list of worlds. The engine doesn't draw expressions, places or covers; put them there yourself.
+- `~<event id>.<extension>` is shown on the turn that event happens, in place of the place's picture. A mood can also name a situation (`jay~fighting.png`), because the narrator picks it by name alone.
+- `@<name>.<extension>` is for people who are not in `characters`, such as a gatekeeper. It is shown when the narrator gives a line to someone whose name contains it: `@Gatekeeper.png` also fits "Old Gatekeeper". The longest match wins.
 - Names are compared after Unicode NFC, because systems store Korean names differently.
 - If a character has two files, PNG wins over WebP over JPEG.
 - `made.json` lists only the pictures the engine drew, with a hash of the prompt. If the prompt has changed since, the picture counts as `stale` and can be redrawn. A picture not in `made.json` was put there by a person and is never overwritten.

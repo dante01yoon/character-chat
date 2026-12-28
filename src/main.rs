@@ -1,13 +1,15 @@
 use std::{path::{Path, PathBuf}, sync::Arc};
 
 use anyhow::{Context, Result, bail};
-use character_chat::{art, author, config, eval, model::*, schema::World, server, store};
+use character_chat::{art, author, config, eval, model::*, pack, schema::World, server, store};
 use serde_json::{Value, json};
 
 const HELP: &str = "Usage: character-chat [command]
   serve                                     start the server (also the default)
   make <new name> <text file> [--adventure]   write a world from a text
   make <existing world> --events            add events to a world that has none
+  export <world> [file.zip] [--story <id>]  put a world and its pictures in one file to share, and a played story if you say so
+  import <file.zip>                         add a shared world
   eval <world> [--runs 3] [--only name] [--show]   test a world with a real model
   recall <world> [--runs 1] [--budget 12000] [--held]   measure memory over a long record
   doctor [--image]                          check that the plugged-in models and storage keep their contract";
@@ -24,6 +26,23 @@ async fn main() -> Result<()> {
     match arg(0).unwrap_or("serve") {
         "serve" => serve(&root).await,
         "make" => make(&root, arg(1), arg(2), flag("--adventure")).await,
+        "export" => {
+            let id = arg(1).context(HELP)?;
+            open(&worlds, id)?;
+            let story = match value("--story") { Some(s) => Some(store::read(&config::load(&root)?.storage.read(s).await?.context("There is no such story.")?)?), None => None };
+            if story.as_ref().is_some_and(|g| g.from.as_deref() != Some(id)) { bail!("That story belongs to another world."); }
+            let file = arg(2).filter(|x| !x.starts_with("--")).map_or(format!("{id}.zip"), str::to_string);
+            if Path::new(&file).exists() { bail!("Already exists: {file}"); }
+            std::fs::write(&file, pack::pack(&worlds.join(id), story.as_ref())?)?;
+            println!("Wrote {file}. It holds the whole world, hidden facts included{}.", if story.is_some() { ", and everything said in that story" } else { "" });
+            Ok(())
+        }
+        "import" => {
+            let (id, w, story) = pack::unpack(&worlds, &std::fs::read(arg(1).context(HELP)?)?)?;
+            println!("Added \"{}\" as {id}.", w.title);
+            if let Some(g) = story { println!("A played story came with it: {}", store::Store::new(config::load(&root)?.storage, worlds).add(g).await?.id); }
+            Ok(())
+        }
         "doctor" => doctor(&root, flag("--image")).await,
         "eval" => {
             let id = arg(1).context(HELP)?;

@@ -6,6 +6,7 @@ pub mod eval;
 pub mod lang;
 pub mod memory;
 pub mod model;
+pub mod pack;
 pub mod schema;
 pub mod server;
 pub mod sheet;

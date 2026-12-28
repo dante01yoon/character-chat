@@ -13,6 +13,37 @@ character-chat eval myworld                         # test it with a real model
 
 If the text is someone else's, check the rights before you share the world.
 
+## Sharing: templates
+
+A template is one zip with a world and its pictures. Whoever gets it adds it and plays.
+
+```sh
+character-chat export letters            # writes letters.zip
+character-chat import letters.zip        # adds it to your worlds
+```
+
+On the screen these are "Save as a template" under a world and "Add a template" at the top of the list.
+
+```
+letters/
+  world.json      the only file it must have
+  checks.json     tests, if there are any
+  story.jsonl     a played story, only if you chose to share it
+  art/            pictures, named as in IMAGES.md
+```
+
+You can also zip the folder yourself. Say who made it in `about`:
+
+```json
+"about": { "author": "Name", "text": "Two lines without spoilers.", "tags": ["mystery"], "rating": "15+", "license": "CC BY 4.0", "version": "1.0" }
+```
+
+- A template holds the hidden facts too. Don't open the file if you want to play it.
+- What happened in your stories stays with you. A template has no conversation, no memory and no backstory unless you choose "Save with the story" under a story of yours (`export letters --story <id>`). Then all of it goes in, as `story.jsonl`, and whoever adds the file can go on from there or start afresh.
+- Adding never overwrites. If the name is taken, the new world becomes `letters-2`.
+- Only `world.json`, `checks.json`, `story.jsonl` and real PNG, JPEG or WebP pictures are taken out. Everything else in the zip is ignored. At most 10 MB per picture and 300 MB in all.
+- The text of someone else's world goes to your model. The bundled adapters give the model no tools, so keep it that way in your own.
+
 ## By hand
 
 `worlds/letters/world.json` is the shortest example. `World` in `src/schema.rs` is the exact shape. When something is wrong, the list of worlds says what and where.
@@ -21,9 +52,11 @@ If the text is someone else's, check the rights before you share the world.
 |---|---|
 | `common` | What everyone here knows. No secrets. Its language decides the language of the instructions |
 | `places` | Where one can go |
-| `facts` | Things one can find. `places` is where, `knownBy` who already knows |
+| `facts` | Things one can find. `places` is where, `knownBy` who already knows. `open` (optional) is the question without the answer, such as "whose seal is on the letter". The narrator never sees a hidden fact, so without `open` it may invent an answer that contradicts yours |
 | `characters[].beliefs` | Something the character firmly believes: a `reason`, `objections` they raise in order, facts that shake it (`contradictedBy`), and what they do when it falls (`whenBroken`) |
 | `characters[].lies` | What they say, the `truth`, the excuses in order (`covers`), and the facts that expose it (`exposedBy`) |
+| `characters[].lines` | Two to five things they would really say, each in a different mood, with the look or gesture in parentheses first. A `voice` alone only describes, and people come out stiff without examples |
+| `characters[].note` | Optional. Anything else whoever plays the character must keep to, in your own words. It goes to the model as it is, so no secrets: those belong in `facts` and `lies` |
 | `characters[].role` | Shown to the player. Use "he", "she" or "they" once so that everyone gets it right |
 | `events` | What happens even if the player does nothing, in this order |
 | `unknowns` | What nobody knows and the story won't answer |
@@ -41,6 +74,95 @@ A story keeps a copy of its world from the moment it began. Changes to the file 
 | Write | `stats`, `points`, `body`, `coins` | a prompt in `hero`; `stats` empty, `points` and `body` 0 |
 | Who decides | dice, rolled by code | the power the player wrote |
 | Example | `worlds/harbor` | `worlds/coliseum` |
+
+These two are only the common shapes. `stats` and `hero` can both be left out, for a story that is not about strength at all. See [Making your own genre](#making-your-own-genre).
+
+Optional fields for stories about growth. A world without them gets exactly the instructions it got before.
+
+| Field | What it does |
+|---|---|
+| `rules.stats[].even` | The value at which the dice favour nobody. 10 if left out. Set it near the starting value when the hero is already strong, or most rolls succeed. However high an ability is, the chance stops at 95% for something easy, 90% for normal, 65% for hard and 25% for reckless |
+| `rules.gauges` | Numbers of your own. Without `max` they are used up and a night's sleep fills them, like mana. With `max` they rise and fall with events and rest changes nothing, like affection, reputation or suspicion. `text` says what moves them and how much |
+| `rules.traits` | A rank, a guild, a title: words instead of numbers. `text` lists the steps |
+| `rules.skills`, `rules.known` | How skills are graded, and the ones known at the start |
+
+### Making your own genre
+
+The engine has no list of genres. It keeps the things every story needs (memory, secrets, time, counting, how people talk) and has defaults for the rest. In `rules.play` you write **only what your genre does differently**. Whatever you leave out keeps the default, so an empty `play` changes nothing.
+
+| Field | What you decide | Default |
+|---|---|---|
+| `tell` | How far one message carries, how long an answer is, what it ends on, what effort earns, the mood | 330 to 500 words, a plan is carried through to its end, ends with someone making plain what the player could go after, what it brings and what it risks. No riddles for their own sake. An order or "let's finish this" skips ahead to the result; talking to one person stays with that person |
+| `choices` | What each of the three suggested actions should be | head-on, a clever way around, the player's own plan |
+| `rolls` | What can fail and how hard it is. Only with `stats` | fights, lies, theft, haggling, dangerous roads |
+| `counts` | What money, growth and changes in your values are worth | only what the text says |
+| `eventsWait` | `true`: events and emergencies wait until the player goes toward them. `false`: they come when it has been quiet | `false` |
+| `ends` | `true`: nothing new begins after the last act. `false`: a player who goes on gets a new act | `false` |
+
+`tell`, `rolls` and `counts` are added after the defaults and win where they differ. `choices` replaces its default. Four things can't be changed here, because a story breaks without them: the narrator never speaks or decides for the player, doesn't know the secrets, writes spoken lines as `Name | "words"`, and records only what really happened in the text.
+
+A romance. Nothing is rolled, answers are short, and one value rises and falls:
+
+```json
+"rules": {
+  "startsAt": "19:00", "stats": [], "points": 0, "body": 0, "coins": [], "purse": 0, "items": [],
+  "gauges": [{ "id": "Fondness", "text": "How drawn Jay is to the player. A kind word or something remembered moves it by 2 to 5, a moment that touches him by 6 to 10. Carelessness lowers it as much.", "start": 15, "max": 100 }],
+  "play": {
+    "tell": "Answers are 100 to 250 words, nearly all of it words, looks and awkward pauses between two people. End on a line or a look the player will want to answer, never on danger. Feelings show later than words.",
+    "choices": "One is honest, one answers with a joke, one takes a step back or changes the subject."
+  }
+}
+```
+
+A story of growing stronger, with room to breathe:
+
+```json
+"play": {
+  "tell": "Winning or working hard always leaves something in hand: money, a skill, or people treating the player differently. A standoff or a chase is settled within an answer or two. After something urgent, end the next answer on something finished.",
+  "choices": "One ends the matter at hand, one turns the tables by wits, one leaves it for something that takes days: training, healing, earning, building a crew.",
+  "counts": "Several days of training add 1 to 4 to stats.",
+  "eventsWait": true
+}
+```
+
+A mystery, where not knowing is the fun. This turns the plain-spoken endings off:
+
+```json
+"play": {
+  "tell": "End on something that doesn't fit: an object in the wrong place, a line that contradicts an earlier one. Nobody sums up the case or says what to do next. A clue shows what it is, never what it means.",
+  "choices": "One looks closer at a thing, one presses a person, one compares two things already found."
+}
+```
+
+To reuse a genre, copy its `rules.play` into another world. Try it with a few turns, and put what must hold into [your own tests](#tests-for-your-world).
+
+### A story line and emergencies
+
+`acts` are the skeleton of an adventure, in order. The narrator knows only the current one. The judge says which lines of `until` have happened, by whatever route the player took, and points at the place where each did. The code keeps the ones that came true and opens the next act when none are left. An act lasts at least five turns, so its events get a chance, and the player is never pushed along it. After 40 turns in one act, a chance to settle it comes up now and then.
+
+```json
+"acts": [
+  { "id": "carriage", "title": "The white carriage", "text": "Someone important arrives at midnight and doesn't know the man they came to meet is dead.", "until": ["The player knows who came, or has met them and it ended one way or another.", "The letter is opened, or it is lost for good."] }
+],
+"events": [
+  { "id": "cordon", "who": null, "act": "carriage", "text": "Six masked guards with dogs close off both ends of the street.",
+    "crisis": { "title": "Surrounded", "turns": 3, "solve": "Slip away, fool the dogs, talk or fight a way out.", "fails": "They get out, but the letter is taken and their face is known." } }
+]
+```
+
+- `until` is a list, one thing per line, or a single sentence. **Every line needs a way out for a player who wants no part of it**: "or refuses", "or the tenth day has passed". Otherwise the story can get stuck there and never reach its end.
+- A story ends in three ways: the last act ends, the player leaves for good or asks to end it, or the player stops. The screen says so when the last act ends. A player who goes on gets a few quiet turns, then a new act made from what they left open. Set `rules.play.ends` to `true` if nothing should follow.
+- An event with an `act` waits for that act, and can still happen later if that act never got to it. One with a `crisis` stays in its act. One without an `act` can happen at any time. With `play.eventsWait` it also waits for the player to go toward it.
+- An event with a `crisis` starts a countdown the code keeps. While it runs, no other event starts and all three suggested actions deal with it. An unexpected way out counts if it is plausible, and a failed roll means it isn't over.
+- When the turns run out, `fails` really happens. Write something that hurts and can't be undone, but lets the story go on.
+- `day` on an act opens it on that day of the story even if the ones before aren't done, so a player who skips three months doesn't leave the story line behind. The first day is 1.
+- `text` and `title` reach the narrator and the screen, so keep secrets out of them.
+
+### A large cast
+
+A world can have up to 100 characters. Give someone who comes in later an `act`: until it begins, neither the narrator nor the judge knows they exist, or any fact that only such people know. From then on they are offered to the narrator until the player meets them. Put their own little plot in `note`: what is stuck when you meet them, what the turning point is, how it can split, and what they do if left alone. An event with them as `who` gives the player a way in.
+
+With more than 20 characters, the narrator always sees one line about each and gets the full card, with voice and sample lines, only of those who are here, were just mentioned, belong to this place or act, or haven't been met yet, 12 at most. So the answers don't get slower as the cast grows. Write names in full in the `text` of places and acts: that is how the code finds them.
 
 ## Tests for your world
 
@@ -73,3 +195,19 @@ To give a language its own instructions:
 2. Add it to `LANGS` in `src/lang.rs`, and tell `Lang::of` how to recognise it.
 3. Run `cargo test --test lang`. It reports missing keys and blanks.
 4. For the bundled screen, translate `ui/ko.json` into `ui/<code>.json`. The browser's language picks it, and `?lang=ko` in the address picks one by hand.
+
+## The introduction on the bundled screen
+
+Before a story starts, the bundled screen shows what it is about, who is in it and their pictures. A world works without any of this. To add it, put the world under its folder name in `ui/stories.json`, or in `ui/stories.local.json`, which git ignores, for a world you keep to yourself. Players read it before they begin, so keep secrets out.
+
+```json
+{ "letters": {
+  "tagline": "Every morning, letters arrive with no sender",
+  "genre": ["Mystery"], "tags": ["Island"], "rating": "All",
+  "long": "A few short paragraphs.", "guide": ["A tip for the first turn."],
+  "poster": "~poster", "places": [{ "id": "~post-office", "name": "Post office" }],
+  "characters": { "jay": { "tags": ["Quick"], "text": "Who they are to you.", "quote": "One line they say.", "art": true, "moods": ["smile"] } }
+} }
+```
+
+`poster`, `places[].id`, `art` and `moods` name files that are already in the world's `art` folder. Everything is optional.

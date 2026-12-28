@@ -3,7 +3,7 @@ use std::collections::HashSet;
 
 use anyhow::Result;
 
-use crate::{model::*, schema::*, sheet, story::*};
+use crate::{model::*, schema::*, sheet, story::*, turn::{bullets, own}};
 
 fn len(x: &str) -> usize {
     x.chars().count()
@@ -114,7 +114,24 @@ pub async fn jot(g: &Game, t: &Turn, model: &dyn Model) -> Result<(Vec<Note>, Op
     let state = g.world.rules.as_ref().map(|r| (r, step(g, &replay(g), &t.judgement)));
     if let Some((r, State { sheet: Some(s), .. })) = &state {
         system = format!("{system}\n\n{}", l.prompt("tally", &[]));
-        prompt = format!("{}\n{}\n\n{prompt}", l.word("jot_sheet"), sheet::describe(l, r, s));
+        if r.rich() {
+            let kinds: Vec<String> = r.gauges.iter().map(|x| format!("- {}: {}", x.id, x.text)).chain(r.traits.iter().map(|x| format!("- {}: {}", x.id, x.text))).chain(r.skills.iter().map(|x| format!("- {}: {x}", l.word("skill_name")))).collect();
+            let shifts = if r.gauges.iter().any(|x| x.max.is_some()) { format!("\n{}", l.word("shifts")) } else { String::new() };
+            system = format!("{system}\n{}{shifts}\n{}", l.prompt("growth", &[]), kinds.join("\n"));
+        }
+        system += &own(l, "play_counts", r, |p| &p.counts);
+        // coins counted out in one answer are often picked up in the next, and would be added twice
+        let last = g.turns.len().checked_sub(1).and_then(|n| { let (a, b) = (replay(&g.until(n)).sheet?, replay(g).sheet?); Some([sheet::grown(l, &a, &b, None), sheet::diff(l, r, &a, &b)].concat()) }).filter(|x| !x.is_empty());
+        let counted = last.map_or(String::new(), |x| format!("\n\n{}\n{}", l.word("jot_counted"), x.join(", ")));
+        let used = t.judgement.ruling.as_ref().map_or(String::new(), |x| format!("\n\n{}", l.say("jot_used", &[("stat", &x.stat)])));
+        let loose: Vec<&str> = s.ties.iter().filter(|x| x.bond.is_empty() && prompt.contains(&x.who)).map(|x| x.who.as_str()).collect(); // met before bonds were written down
+        let bonds = if loose.is_empty() { String::new() } else { format!("\n\n{}", l.say("jot_bonds", &[("names", &loose.join(", "))])) };
+        // three turns say little about what two people are to each other, so what the ledger says about it comes along. All of it, because the sheet belongs to the player
+        let near: Vec<&str> = s.ties.iter().map(|x| x.who.as_str()).filter(|x| prompt.contains(x)).collect();
+        let mut past: Vec<String> = visible(g, &[]).iter().rev().flat_map(|t| t.notes.iter().rev()).filter(|n| n.kind == NoteKind::Bond && near.iter().any(|x| n.text.contains(x))).map(|n| n.text.clone()).take(12).collect();
+        past.reverse();
+        let past = if past.is_empty() { String::new() } else { format!("\n\n{}\n{}", l.word("jot_past"), bullets(l, past)) };
+        prompt = format!("{}\n{}{counted}{used}{past}{bonds}\n\n{prompt}", l.word("jot_sheet"), sheet::describe(l, r, s));
     }
     let (r, _) = parsed::<Notes>(model, Call::new(Role::Note, system, prompt).json(notes_schema(l, g.world.rules.as_ref()))).await?;
     Ok((check_notes(t, r.notes), r.tally.filter(|_| state.is_some())))
