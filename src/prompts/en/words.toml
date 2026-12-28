@@ -80,7 +80,7 @@ length_own = "Length of this answer: the range this world's own way of playing g
 length_short = "Write 170 to 270 words this time. This comes before any length set above. Show one moment worth seeing, with only one or two people speaking."
 length_normal = "Write 330 to 500 words this time. This comes before any length set above. Write one scene worth seeing in full and cut the rest to a sentence or two."
 length_long = "Write 500 to 660 words this time. This comes before any length set above. Don't pad or repeat; show more of what people say and do, and of the place."
-arrive = "In this answer the player comes to {name} for the first time. Pass over the way there in a sentence or two, and let the place be seen before anyone speaks or anything starts. In the order the eye meets them, pick only two or three things that make this place unlike any other, and give them two to four sentences. Don't go through shape, sound, smell and cold in turn like a list. Let one of those things be used in what follows, and let the rest come out one by one while people move and talk. For this the answer may run up to 50 words over the length above. Never say what the player felt."
+arrive = "In this answer the player comes to {name} for the first time. Pass over the way there in one sentence. Don't give a paragraph to standing and looking around. Start at once with what the player does on coming in, or with what someone there was busy with, and let the place be seen by what that movement touches and runs into. Two things found only here are enough. Within two or three sentences someone speaks or something happens, and the rest of the place comes out one thing at a time, as it gets used. Don't begin the arrival the way the last one began. Never say what the player felt."
 talk_short = "Say only one sentence this time."
 talk_normal = "Say two or three sentences this time."
 talk_long = "Say four to six sentences this time. This comes before any length set above."
@@ -99,7 +99,7 @@ offer_end = "The big events are over. If this is a moment to leave here and clos
 # Instructions for one answer
 at = "Place: {name}. {text}"
 sight_new = "What one sees on walking in here (fit it to the hour, season and weather of now): {text}"
-sight = "What this place looks like (already shown; don't repeat it, bring up only what this turn uses or what has changed): {text}"
+sight = "What this place looks like (already shown, so don't repeat it. Bring up only what someone uses in action or what has changed, and while two people talk don't keep them handling things): {text}"
 at_out = "The player has left the stage of the story and is outside it. Those who stayed behind are not here."
 present = "Who is here: {names}"
 shown = "Just revealed (already on screen; don't repeat it)"
