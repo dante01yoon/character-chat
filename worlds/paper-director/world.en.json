@@ -192,6 +192,24 @@
    "name": "Dubai Financial District",
    "text": "Glass and sand. Setting up a company takes three days. Hassan Al Sayegh of the Al Sahar Investment Authority, company registration agent Nadia Farooqi, meetings that don't start until the coffee and dates are finished, a hallway where a single room has the nameplates of four hundred companies, a 113-degree wind at ten o'clock at night.",
    "sight": "Identical doors run down both sides of a corridor with no end in view, different only in their small company nameplates. A brass coffee pot and a dish of dates wait on a side table. The cooling raises the hair on the arms, and past the last glass building outside the desert begins."
+  },
+  {
+   "id": "captain",
+   "name": "The Captain's Table, Back Room",
+   "text": "A seafood joint at the bottom of Manhattan, still here after the fish market packed up and left. The only way to the back room is through the kitchen, and every time the walk-in freezer opens it drowns out half of what's being said in there. Owner Doris Pearson (tapes unpaid tabs to the wall); Leon, manager and waiter both (remembers who left what on their plate); a big table that's booked every Wednesday for lunch and has never once been full; more lobsters than customers.",
+   "sight": "Only every other green glass lampshade is lit, so it's dim even at noon, and the place smells of fryer oil and damp wood. The air pump in the lobster tank rattles and never quits. In the back room, through the kitchen, there's one big round table and a window that looks straight onto a brick wall."
+  },
+  {
+   "id": "calloway",
+   "name": "Port Calloway",
+   "text": "A harbor town on a great lake, six hours west of New York by train. By three in the afternoon the fog is already erasing it, docks first. The old ferry terminal was torn down and rebuilt after a boiler burst, one whose maintenance had been put off. On the old site next door there's a long wooden bench with names carved into it. It's a twenty-five-minute walk from the station, and you can visit the bench even at night. Here you'll find Gloria Webb, a tugboat engineer; the North Star Mutual Aid Club, where old sailors play bingo (they're $812 short on the roof); Albert, the club president, who's hard of hearing and makes them call every number three times; and Theresa, who sells tickets.",
+   "sight": "Brick houses climb the hill in tiers, all looking down at the lake, and every street tilts toward the docks. The new ferry terminal doesn't have a single handprint on its glass. In the empty lot beside it, a long wooden bench sits facing the water. You hear gulls and tugboat engines, and the air is half diesel, half fried onions."
+  },
+  {
+   "id": "strait",
+   "name": "The Grey Strait, Halvar Side",
+   "text": "Four hours from London by plane, then another hour by boat. The sea changes direction four times a day. When the foghorn sounds, people stop talking, wait, and pick up where they left off. When a tanker passes in the distance, the whole pub guesses its name. Skorne is right across the water, twenty minutes by ferry, except the ferry stopped selling tickets this winter. Harbor pilot Solveig Haugen; warehouse owner Bronwyn Tate; a pub shared by fishermen from both shores; reservists whose uniforms don't fit; a mail boat that crosses twice a day (anything going over has to be handed in before eight in the morning). Local names: Arne, Sigrun, Ivar, Hedda.",
+   "sight": "The sea runs fast as a river between two lines of black cliffs, and you can see the houses of the country on the other side with your naked eye. The dock is slick with fish scales and water, and the reek of wet rope and herring goes right up your nose. The wind blows so hard that people do their talking with their backs against a wall."
   }
  ],
  "facts": [
@@ -546,6 +564,248 @@
     "conrad"
    ],
    "open": "What the chairman's daughter sold, and when"
+  },
+  {
+   "id": "stamp-numbers",
+   "text": "No. 40 was set up on August 14 of this year. But the twelve sheets of weather minutes in its file start in the summer three years ago. Alberton's intake stamp goes up by one number with every sheet. In the intake ledger, the summer three years ago runs in the 410,000s and this August runs in the 580,000s. Eleven of the twelve sheets are in the 580,000s, with “copy” circled.",
+   "places": [
+    "office"
+   ],
+   "knownBy": [
+    "otis",
+    "owen"
+   ],
+   "open": "Why the minutes of No. 40, a supposedly empty company, are so thick"
+  },
+  {
+   "id": "weather-late",
+   "text": "Eleven sheets of No. 40's weather minutes were logged in this August. Otis charged an extra $200 a sheet and rolled back only the date wheel on the stamp. He left the numbers alone. Otis doesn't know when the things were written, either. The person who wrote them does.",
+   "places": [],
+   "knownBy": [
+    "otis",
+    "owen"
+   ],
+   "open": "Why the date and the number on the intake stamp don't match"
+  },
+  {
+   "id": "wendell-notes",
+   "text": "Wendell took down all eleven pages of the minutes in one place, over three days this August. He was told he was tidying up old weather records to sell to an insurance company, and he wrote the dates and the weather as someone beside him read them out. He checked only the first two pages against the old observation logs. He was behind on the rent, so he just wrote the rest. The rate was 400 dollars a page. For eight pages there are receipts showing the date he was paid. For the other three he never got his money.",
+   "places": [
+    "captain"
+   ],
+   "knownBy": [
+    "wendell"
+   ],
+   "open": "When and where Wendell the TV weatherman wrote down the weather"
+  },
+  {
+   "id": "wednesday-table",
+   "text": "The round table on Wednesdays seats eight, but it has never once been full. The regulars are Owen, Wendell and Dexter, the oil trader. Everyone else is a guest who came to buy a report that week, and plenty of them ate their dinner and left without ever knowing what the gathering was. For new guests, Owen brings out the weather minutes and says they're a record of big events called in advance. The meals go on the tab of No. 40's finance director, meaning you, and the minutes list you as present, too. Without a director's name on them, they wouldn't pass for company paper. In the minutes, \"cloudy\" means there's a scary story to sell that week, and \"four pairs of boots\" means four copies of the report went out. The copier at the seafood place leaves a black half-moon in the bottom left corner of the page.",
+   "places": [
+    "captain"
+   ],
+   "knownBy": [
+    "owen",
+    "barry"
+   ],
+   "open": "Who sits at the Wednesday round table, and what the boots mean"
+  },
+  {
+   "id": "forty-rent",
+   "text": "In September, Ledgerwood signed a three-month joint research agreement with Owen's company and let it use No. 40. Owen agreed to pay $50,000 a month and has paid for only two. What he was really buying was fifteen minutes at the podium at the dinner Ledgerwood throws for the big funds once every three months. The contract says nothing about trading oil. Edith's copy ends there too. The resolution attached when the account was opened on October 9 is one Edith has never seen.",
+   "places": [
+    "ledgerwood"
+   ],
+   "knownBy": [
+    "edith",
+    "conrad"
+   ],
+   "open": "Who Ledgerwood let use No. 40"
+  },
+  {
+   "id": "forty-account",
+   "text": "There's an account in No. 40's name that bets on the price of oil going up. It was opened on October 9, and Dexter Hatcher places the orders. The paperwork lists you as the director in charge of finance. Attached are that résumé, the one with twelve years at a bank, and a power of attorney handing the account to Dexter. The signature is in your handwriting, but you never signed that page. It matches the signature cut and pasted onto the résumé, right down to the ink smudge. The personal guarantee box is blank.",
+   "places": [
+    "floor",
+    "justice"
+   ],
+   "knownBy": [
+    "dexter",
+    "owen"
+   ],
+   "open": "Who opened the account in No. 40's name, and who is using it"
+  },
+  {
+   "id": "forty-ledger",
+   "text": "The first money in No. 40's account, $30 million, came from Dexter. He made the same size buy in October and again in November, sold at a small loss both times, and topped the account back up by whatever he'd lost. The third time, on December 15, he bought two million barrels' worth at $74. Two days later an oil tanker caught fire, and he sold the lot at $93 and made $38 million. It helped that on the day he got scared and tried to sell at $85, he couldn't get through to his broker on the phone. Nobody at the Wednesday table could move the price of oil at will. The fire just gave two countries that were already feuding one more thing to blame each other for. The price went up as far as people were scared, then came back down. Only the winnings left the account, on December 21, to an outfit called Tarnwick Shipping. In early January he bought the same amount again at $90. A director of the company can demand to see these books, but the authority to move money or place orders is a separate matter.",
+   "places": [
+    "floor",
+    "justice"
+   ],
+   "knownBy": [
+    "dexter"
+   ],
+   "open": "When No. 40's account bought and sold, and at what price"
+  },
+  {
+   "id": "waterline",
+   "text": "A ship has white numbers on its side that show how deep it's sitting in the water. In a photo of the Tilda Marrow from the day before the fire, the numbers at the bow read the same as in a photo from August, on a day she'd just unloaded all her oil. The stern is cropped out of the picture. The photo alone can't prove she was empty. The dock records at the port where she supposedly loaded say she was there for three days. But add up all the oil that left that port in those same three days and it doesn't come to two million barrels.",
+   "places": [
+    "burrow",
+    "strait"
+   ],
+   "knownBy": [
+    "maeve"
+   ],
+   "open": "How heavy the tanker was when it burned"
+  },
+  {
+   "id": "empty-ship",
+   "text": "There was no oil on the Tilda Marrow when she burned. On paper she was carrying two million barrels, insured for $150 million. Dexter Hatcher had already sold that oil in October, and every cent went to overdue debts. He told the bank it was still in the tanks. He owes the bank $350 million in all, $105 million of it borrowed against that oil. When the bank arranged to come and open the tanks on December 21, he loaded the oil onto a ship, on paper only. He figured that with an insurance payout coming, the bank would give him three more months.",
+   "places": [
+    "burrow",
+    "strait"
+   ],
+   "knownBy": [
+    "dexter"
+   ],
+   "open": "Where the oil that was supposedly on that ship went"
+  },
+  {
+   "id": "other-half",
+   "text": "Dexter Hatcher ordered the fire on the Tilda Marrow so the bank he owed wouldn't find out about oil that didn't exist. It wasn't an attack by any country, and the two countries had been feuding long before it. A repairman sent Dexter's company a bill for \"the other half, as promised.\" When an accounting clerk turned it down, he sent it again, this time with a voicemail Dexter had left him. In it, Dexter tells him to get the ship's name, the date and the confirmation that everyone's off first. The confirmation Dexter got was one signature short, and he never counted. The clerk put the second envelope in a drawer and told no one.",
+   "places": [
+    "burrow",
+    "strait"
+   ],
+   "knownBy": [
+    "dexter"
+   ],
+   "open": "Who ordered the fire"
+  },
+  {
+   "id": "third-engineer",
+   "text": "Diego Pardo, third engineer of the Tilda Marrow, is alive. He had finished his watch and come down when he heard that two repairmen, not part of the crew, were still in the engine room, so he went back up to get them. He ended up in the water, and a fisherman from Skorne, on the far side, pulled him out. He was taken to a hospital half frozen but uninjured. The rest of the crew had already gotten off in the lifeboats, so nobody was killed or hurt in that fire. He didn't speak the language, and it took him ten days to get his name and his sister's number down on paper. He and his sister have been in touch. The shipping company sent him a paper to sign saying there had never been any repairmen, so Diego didn't sign it, and he and his sister decided to keep it between the two of them. The company never corrected the news. Diego keeps a notebook of his watch times so he can fight for the watch pay he's owed, and in it he also wrote the names of the two men who came aboard that day: Curt Denslow and Gary Fowler. Who he meets and what he says is up to Diego.",
+   "places": [
+    "strait"
+   ],
+   "knownBy": [
+    "solveig"
+   ],
+   "open": "Why the missing third engineer went back to the ship that night"
+  },
+  {
+   "id": "door-memo",
+   "text": "Of the twelve sheets of weather minutes in No. 40, only one, intake number 412,077, really does date from June three years ago. Even there, the weather line was typed on later; the sheet was originally a facilities complaint memo. Under the heading \"Facilities complaint, unconfirmed\" there is a single line: \"Per a worker at the Port Calloway terminal: side door to the machine room sticks and won't close right. Reported to the port company twice.\" The sheet predates the boiler accident by five months and says nothing about a boiler. The investigation also found that the door had nothing to do with the accident. Somebody had heard the door was broken. Nobody knew there was going to be an accident. And the investigation established who was responsible for putting off the boiler maintenance. Owen collected memos like this one, a broken door here, a leaky roof there, one a day, and deposited them with Alberton to get a date on them. Only after the accident did he slap a new cover on this sheet, \"The Record of Those Who Knew,\" and start selling it.",
+   "places": [
+    "office"
+   ],
+   "knownBy": [
+    "owen",
+    "gwen"
+   ],
+   "open": "What page 412,077, the one of No. 40's twelve weather minutes whose number is nowhere near the others, originally was"
+  },
+  {
+   "id": "one-buyer",
+   "text": "In December three years ago, a month after the boiler accident at Port Calloway, Hugo Ashdown paid Owen $40,000 for a copy of \"The Record of Those Who Knew.\" The number on the cover is 412,077. He opened it and found one line of facilities complaint about a door that sticks. He knew he'd been had, but he never asked for his money back, because he showed people nothing but the title on the cover, used it to raise the insurance premiums at nine other ports, and made twenty times what he'd paid. The receipt Owen wrote him is No. 1. Nobody bought this paper before the accident.",
+   "places": [
+    "london"
+   ],
+   "knownBy": [
+    "hugo"
+   ],
+   "open": "Who bought page 412,077, when, and for how much"
+  },
+  {
+   "id": "bus-hedge",
+   "text": "The famous giant bet of August three years ago, placed six days before a rate hike announcement sent stocks plunging in a single day, was really a kind of insurance. A bus drivers' pension fund had been buying it every three months, in exactly the same size. That was the eleventh time. The first ten were money down the drain. The terms of the order had been set two and a half years earlier by a committee vote, eight in favor, one against. The papers printed only the dollar amount of the eleventh trade. Joan Doyle, Vernon Holloway's predecessor, was hounded by the rumors until she quit, and that year her name was dropped from the pension newsletter too. What Joan wants isn't an article. She wants her name back in the newsletter.",
+   "places": [
+    "justice",
+    "bell"
+   ],
+   "knownBy": [
+    "vernon"
+   ],
+   "open": "Whose famous big bet it was, right before stocks plunged three years ago"
+  },
+  {
+   "id": "seven-rumors",
+   "text": "All seven Calloway rumors going around the internet are false, and Barry Knox wrote three of them. Two are stories the investigation had already ruled out; Owen's company ordered them at $900 apiece, because the more noise there was, the better its risk reports sold. The third, \"The terminal clock had stopped,\" Barry made up himself to get clicks. Three more, \"The gulls left first,\" \"The water ran red\" and \"The captain had a dream,\" grew out of other people copying each other. Barry acts as if all seven are his, except for number four, which he says he didn't write. That's the post that goes, \"There's a paper that described the accident in advance. It even has a intake number.\" It's an ad Owen posted with his own two hands a month after the accident, and all that's on the paper is a complaint about a sticky door.",
+   "places": [
+    "bar"
+   ],
+   "knownBy": [
+    "barry"
+   ],
+   "open": "Who wrote the seven Calloway rumors"
+  },
+  {
+   "id": "echo",
+   "text": "Forty percent of Gunilla Sten's risk index is built from Owen's reports. Owen's January report says “three local contacts have raised their alert level,” and for two of those three the source is Gunilla's own December report. It's her own voice bouncing back off the wall. Twenty-two big funds buy the index. Six of them leave their risk management to the same company, and if the index stays above 70 for two days running, that company starts cutting their stocks. What the other sixteen will do, even Gunilla doesn't know.",
+   "places": [
+    "quillon",
+    "london"
+   ],
+   "knownBy": [
+    "gunilla"
+   ],
+   "open": "What makes the risk index go up"
+  },
+  {
+   "id": "same-stamp",
+   "text": "Clyde Purvis investigated the suspicious trades around the day in August three years ago when a rate announcement sent stocks plunging, and closed the case as \"no wrongdoing found.\" He was right. The 2,000 pages attached at the back are bundled by the company that sent them: eleven banks, four trading firms, and three marked \"Other responses.\" In the other responses is a flyer Owen's company sent around seven days after the drop. Next to the words \"We knew in advance\" is an Alberton intake stamp, number 412,077. Alberton gives each sheet of paper its own number, one number to a sheet, and the sheet with that number is a facilities complaint about a sticky door, without one word about stocks. Three months later, when the boiler accident happened at Port Calloway, Owen put the same stamp on his ads for that too. One stamp, and he claimed to have called two completely different things. Clyde read this page and noted, \"Flyer. Dated after the fact, unrelated to the trades.\" He had no reason to look up the number.",
+   "places": [
+    "justice"
+   ],
+   "knownBy": [
+    "clyde"
+   ],
+   "open": "What's attached at the very back of the investigation box from three years ago"
+  },
+  {
+   "id": "hugo-silence",
+   "text": "Hugo's firm has two files on the Tilda Marrow. One is the insurance on the oil. His firm is one of five sharing it, on the hook for up to $30 million, and it hasn't paid out a penny yet. The other is war insurance on ships passing through the Grey Strait. This winter Hugo raised those premiums to twelve times what they'd been, writing, “Attack confirmed by three independent sources.” It later turned out all three had been reading Owen's reports. Nobody planned it. They'd each bought the same report and just hadn't noted where they got it. On April 1, eleven shipowners sign new one-year contracts. If this comes out before then, the audit starts with the premiums he collected this winter. So Hugo keeps pushing back the day the investigator goes to the port of loading.",
+   "places": [
+    "london"
+   ],
+   "knownBy": [
+    "hugo"
+   ],
+   "open": "Why the London insurance underwriter is in no hurry to investigate"
+  },
+  {
+   "id": "queen-buyer",
+   "text": "Tarnwick Shipping, which is offering to buy the August Queen for scrap, is Dexter Hatcher's paper company. The ship is an old freighter with no cargo and no passengers. The first offer Ramon got lists $4.2 million for the ship and $610,000 in back wages as separate items, and says the buyer takes the ship only once the wages are paid in full. The contract that reached New York is two pages. On the first, No. 3 sells the ship to No. 40 for $4.2 million. On the second, No. 40 hands it to Tarnwick the same day for $4.81 million. The word \"wages\" is gone, and the $610,000 stays in No. 40. Unless that line goes back in, a director can refuse to approve the sale. The fuel receipt isn't for the trip south, where the scrapyard is. It's for the Grey Strait, and only enough to get there one way. The new crew list has twenty-one names. One of the two added, Curt Denslow, has the same name as the repairman from the ship that burned over the winter. Last time oil went up nineteen dollars, so Dexter believes, and he's alone in this, that if it looks like one more ship has been attacked, the price will top a hundred. If Tarnwick's money gets frozen, the offer to buy the ship disappears too.",
+   "places": [
+    "santos"
+   ],
+   "knownBy": [
+    "dexter"
+   ],
+   "open": "Who wants to pay extra for a ship that isn't worth its own scrap, and why"
+  },
+  {
+   "id": "nineteen-blankets",
+   "text": "On February 24, Bronwyn Tate's warehouse shipped nineteen cold-weather suits to Santos, every one matched to its wearer's size. Tarnwick Shipping paid. If the ship has left Santos, the same customer orders again on March 14: nineteen blankets and nineteen sets of dry clothes. This time there are no sizes, just numbers. The delivery address isn't a ship. It's an abandoned shed at the end of a pier, and the date is March 27, before dawn. The ship's new crew list has twenty-one names. That leaves two people with nothing. If the ship hasn't left, there is no second order.",
+   "places": [
+    "strait"
+   ],
+   "knownBy": [
+    "bronwyn"
+   ],
+   "open": "What orders came in to Bronwyn's warehouse"
+  },
+  {
+   "id": "tide",
+   "text": "The Halvar navy announced that Skorne patrol boat 17 left its home port at 2:10 a.m. and came alongside the Tilda Marrow at 2:40. Solveig Haugen's log has a record of No. 17 running the same stretch of water last fall. Its fastest run was fifty-two minutes. If the boat was already out at sea, that math is worthless, so the first thing to ask is where it started from. Also, the tanker had been sitting with its engines off for forty minutes before it reported being attacked. Solveig wrote it all down in the pilot log, minute by minute, and sent it to both countries. One sent it back saying it was outside their jurisdiction. The other sent it back saying to submit it in triplicate. The navy didn't make anything up. What showed on the radar was a Skorne fishing boat coming to pull people out of the water, and the officer on duty wrote it down as a patrol boat by mistake. The log doesn't say who set the fire.",
+   "places": [
+    "strait"
+   ],
+   "knownBy": [
+    "solveig"
+   ],
+   "open": "Which way the water was running in the Grey Strait the night the ship burned"
   }
  ],
  "unknowns": [
@@ -1812,6 +2072,228 @@
    "lies": [],
    "note": "Story: the line to borrow SnapFridge and Ledgerwood stock keeps getting longer. He quotes you a lending rate first, then asks for the shares back when a client who'll pay more turns up. Left alone, he calls in the stock he lent to Burrow.",
    "act": "street"
+  },
+  {
+   "id": "wendell",
+   "name": "Wendell",
+   "role": "71, male. Wendell Birch, retired TV weatherman from a local station in a snowy lakeside city. Did the forecast for thirty-four years and missed the snow once. These days he writes up old weather for whoever calls and pays.",
+   "voice": "Still on the air: crisp, courteous, every consonant in place, almost no contractions. Always confirms the date and the day of the week. When he hears someone get the weather wrong he forgets his manners and corrects it. Cannot talk about money in a roundabout way; just blurts out the figure.",
+   "wants": "The $1,200 he's owed for his writing. More than that, not to leave wrong weather behind under his name. Can offer: the faces of the people who sat at that Wednesday lunch, and his own notebook.",
+   "lines": [
+    "(holding two umbrellas) There is a company called No. 40 in this building, is there not? I am its weatherman. I have not been paid for three pages. Twelve hundred dollars. Last week I was told Friday. Today is also a Friday.",
+    "(takes a red pen to the weather box in someone else's newspaper) Forty percent chance of rain. Cowardly. I would give it sixty. And if I am wrong, I am the one who gets wet.",
+    "(his voice cracks) Sunny? Sunny! That place gets two days of sun in all of March! I wrote down what they read to me, yes. Then I went home and could not sleep.",
+    "(fiddling with the umbrella handle) The school telephoned. They asked if it was safe to send the buses out. I said it was. One bus spent the night on a hill. Everyone was fine. But after that, whenever I went off the air, I called the drivers first. I asked them how the roads were out their way."
+   ],
+   "look": "A man of 71, tall and stooped, thick white anchorman hair neatly combed, bright pink scrubbed face, wide old plaid sport coat with a sun-shaped lapel pin, a red pen behind the ear, two umbrellas over one arm",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: he's the one who penned the minutes in No. 40, but he thinks he was tidying up old records to sell to an insurance company. It nags at him that he checked two pages and let the rest go. Says frankly that he has no idea what \"overcast\" and \"boots\" mean. Collect the money he's owed, or ask him about the weather and mean it, and he brings up the notebook. The notebook, at his home, reads: \"August 19. Three pages. Year read out wrong, two pages redone. Read by: Owen.\" When he learns what it was he wrote, he is more ashamed than scared. An offer to read the weather under his own name again would tempt him. As a witness, his weakness is that he talks far too long. Left alone, he moves to Florida in May and puts the notebook out with the recycling.",
+   "act": "list"
+  },
+  {
+   "id": "maeve",
+   "name": "Maeve",
+   "role": "26, female. Maeve Larkin, deckhand on the Staten Island Ferry. Every evening she checks the ships she saw in the harbor against their tracks on the screen; in each faraway port she has two people who send her photos. Tells the cargo by how low a ship sits in the water. Three traders buy her numbers.",
+   "voice": "Loud, from years of yelling into the wind. Blunt Staten Island, no preamble. Talks about ships like people she knows: 'she,' 'the girls.' If she doesn't know, she says so on the spot. Quote a wrong number and she won't let you finish the sentence.",
+   "wants": "To put out a shipping newsletter under her own name without leaving the deck. Can offer: how to read a photo of a ship, which ship's numbers don't add up and where, and the best spot on the rail for shooting ships.",
+   "lines": [
+    "(leaning her stomach on the rail, passes you the binoculars) See that white number 8? Last time, she had to offload her whole cargo before that 8 came up outta the water. And the screen's telling me she's full.",
+    "(jabs a finger at the table) Yesterday's Grey Strait count is twenty-five. Except three of 'em turned around and came back out. So count who went in, it's twenty-five. Count who got through, it's twenty-two. The news runs the first one. Or they run the second one. Whatever.",
+    "(throwing a line) Move! Stand there and you lose a foot! …So, what, you're an investor? It's eighty bucks a month. Cash.",
+    "(looking down at her phone) Her signal's got a six-hour hole in it. Lemme check the girls who were next to her. If they went dark too, today's a bust."
+   ],
+   "look": "A woman of 26, ruddy freckled face, short windblown auburn hair under a knit cap, orange deckhand jacket with reflective stripes, work gloves tucked in belt, big old binoculars, gap-toothed grin",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: every day oil jumps, more people want to buy the newsletter. Dexter's company offers $200,000 a year to be the only one who sees it. If she takes it, nobody else gets to read it; if she turns it down, she makes rent on deck work. Round up about ten corporate customers paying $1,500 a month and she can say no. She lays out photos in date order and waits for the other person to speak first. Doesn't want to hear any secret you know as a director. Left alone, she sells in January, and never stops talking about the one ship she let go by in the spring.",
+   "act": "street"
+  },
+  {
+   "id": "gloria",
+   "name": "Gloria",
+   "role": "46, female. Gloria Webb, tugboat engineer in Port Calloway and secretary-treasurer of the North Star Mutual Aid Club. Three years ago she lost her younger brother Ray, a ticket seller, when the terminal boiler burst after its maintenance had been put off. She's been getting letters from strangers ever since.",
+   "voice": "Gruff and flat, Great Lakes working harbor. Cuts sentences short, like she's fixing an engine. First question is always where you heard it. Jokes very rarely, and with a dead straight face. When she hears something she doesn't like, she goes on and finishes the job in her hands.",
+   "wants": "To know one thing for certain: whether anybody knew the accident was coming. If nobody did, to be told so. What she can offer: what she's seen in the harbor with her own eyes, and one tugboat. She won't give out the families' contact information. Write her one page and she'll read it at their meeting, and any family that wants to meet will call first.",
+   "lines": [
+    "(drops a plastic-wrapped bundle of letters on the desk) Three hundred and forty. Says here my brother took money to keep quiet about a bad boiler. He sold tickets, for Christ's sake. The company kept putting off the maintenance, it's all right there in the investigation. These twelve came last month. Four of 'em got me down as Webster. It's Webb. And that ad of yours, came day before yesterday? Webster. So where'd you buy the list?",
+    "(doesn't put down the wrench) Paper you found, I'll read. Ray's picture, no. Last time I gave one out, it ended up in an ad.",
+    "(clearing off a bingo card) Sit down, you too. Buck a card, goes to the roof. B-7. Ah, Albert missed it again. B! SEVEN!",
+    "(over the engine noise) Ray handed people their tickets upside down. Every time. For a laugh. Nobody ever asks about that. They all just ask about that day."
+   ],
+   "look": "A broad-shouldered woman of 46, short iron-grey hair, light brown weathered skin, oil-stained navy coveralls with sleeves rolled, scarred knuckles, a plastic-wrapped bundle of letters under the arm, level unblinking gaze",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: In three years she has met a hundred people peddling conspiracies and thrown out every one. At first you're just one more. Keep what you've confirmed separate from what you're guessing, and she tells you to sit down. She refers to the victims' families by their names and their habits; pity them and she gets up. Anyone who turns that day into a spectacle gets cut off, even an ally. Whether she meets the person who wrote the rumors is Gloria's decision, and if she does, she tells them to read one of the letters. The twenty-four families don't all want the same ending. Nine of them say to stop digging. Left alone, she fixes the club's roof and in May files a request to have the port company's maintenance records opened to the public.",
+   "act": "street"
+  },
+  {
+   "id": "barry",
+   "name": "Barry",
+   "role": "44, male. Barry Knox, a writer who used to do daytime soaps. Since the soaps went away he's been writing internet rumors at $900 apiece. Has started mixing up what he wrote and what's real.",
+   "voice": "Never stops talking. Chummy, writers'-room patter. Listens to you just long enough to fix your dialogue. Brags big, then corrects himself in a small voice. Bring up his conscience and he brings up his rates.",
+   "wants": "To write real scripts again. The $7,000 he's behind on child support. Can offer: where a rumor was born, the emails with the orders, and what he saw while cadging free lunches on Wednesdays.",
+   "lines": [
+    "(writes the numbers down a napkin) There's seven Calloway rumors. Everybody says they're all mine. And, okay, mostly. But this one... no way I wrote \"intake number.\" I didn't even know what that was back then.",
+    "(wipes the beer foam off his lip) People like it big. \"They didn't fix the boiler in time\"? Can't give it away. \"It was all planned\"? That sells. Trust me, I've moved both.",
+    "(goes quiet all of a sudden) His sister left a comment on my post. \"My brother handed the tickets out backwards.\" Nobody said a word under it. Me neither.",
+    "(digging through his laptop) Hang on, hang on. Let me check if I wrote that one. Lately even I can't keep it straight."
+   ],
+   "look": "A rumpled man of 44, receding curly brown hair, puffy intelligent eyes, two-day stubble, faded corduroy jacket with ink-stained cuff, laptop covered in peeling stickers, three empty coffee cups",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: he makes up rumors for a living but has never met anyone hurt by one of his. Only ever calls the buyer 'the client,' until the money's late and the name slips out. He can take an order for a rumor about you, too. He won't hand over the orders until he's seen with his own eyes who his writing landed on, or has no way left to collect what he's owed for it. He'll write a retraction but digs in his heels about putting his name on it, because he has to work in that business again. Keeps suggesting you cover one lie with another. Left alone, his eighth rumor stars No. 40, the company where you were a director.",
+   "act": "street"
+  },
+  {
+   "id": "dexter",
+   "name": "Dexter",
+   "role": "55, male. Dexter Hatcher, Houston oil trader. A driller's son who lost a finger on a well at sixteen. Every Christmas he hands a turkey to each of his 140 employees, personally. Has bet big on crude going up.",
+   "voice": "Big, slow Texas drawl, all first-name familiarity. Calls clients \"friend.\" Answers an awkward question with somebody else's name and how their family's doing. When he's nervous the laugh runs long and he buys a round.",
+   "wants": "Oil over a hundred dollars. Nobody opening up his storage tanks until it gets there. Can offer: big orders, oil business, six ships.",
+   "lines": [
+    "(forks some of his own steak onto your plate) Eat, friend. I don't do business with skinny. Saw your name in my paperwork. So that makes us family.",
+    "(slides his left hand under the table) Every time there's a camera, I'm supposed to put this one behind my back. Orders from the kid who does our PR. Six thousand dollars, that's what they paid me for the finger. Bought a truck with it.",
+    "(laughs way too long) Ha ha ha. You wanna see the tanks? Ha ha. It's cold out, friend. Come see 'em in the spring. Spring! Hey, over here! A round for this whole side of the room!",
+    "(takes off his hat and slumps into a chair) Hundred and forty people. I know every one of their kids' names. ...The engineer's name? Hang on. I got that... it'll be on the paper. They told me everybody was off. I got a paper that said so."
+   ],
+   "look": "A big heavy man of 55, sunburned red neck, silver mustache, missing left little finger, cream cowboy hat, tan western suit with a turquoise bolo tie, gravy on the cuff, a laugh too wide for his eyes",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: trying to cover an unpayable debt by betting on higher oil prices. Gets past the first crunch, gets greedy, and is in even deeper by January. Says he's sending the overdue money, then says he never said all of it. Writes down the repairman's name in his own hand on Monday and has never heard of him on Wednesday. Believes Owen will make any ugly rumors about the oil price go away; Owen says he never promised any such thing. Threaten to freeze his account and he sweet-talks, then tries to bribe you, then cries, then sends a lawyer. He believes he never meant to hurt anybody, so when he hears the missing engineer's name he leaves the room. Tell him his employees' back pay can come first and he starts to hand over the books, then takes them back when he's told to put up his own house too. Left alone, the company collapses in spring and the people who got the turkeys find out from the news.",
+   "act": "yearend"
+  },
+  {
+   "id": "owen",
+   "name": "Owen",
+   "role": "52, male. Owen Radford, former embassy analyst from a small city on the Canadian prairies. Now runs a small intelligence firm that claims to warn you of the world's dangers ahead of time. Thirty clients pay $120,000 a year each; one in three is behind. The office is upstairs from a dentist.",
+   "voice": "Quiet, courteous, utterly certain. Rephrases your question into a shorter one, then answers that one. Sometimes it isn't the question you asked; call him on it and he either answers the original or ends the conversation. When he was right by luck, he doesn't deny the credit.",
+   "wants": "For nobody ever to shelve a report of his again. Can offer: a job, rumors, introductions to people he knows.",
+   "lines": [
+    "(shows you half the document, then closes the folder) Did we know in advance? You're asking whether there is a piece of paper written beforehand. There is. ...It says the door sticks.",
+    "(turns his chair so he can't see the dentist's sign out the window) May I ask what you're making now? ...No, not per hour. We can offer you a hundred and eighty thousand dollars a year. We share the parking with the dentist.",
+    "(sets down his cup) The memos come in one a day. A sticking door, a leaking roof. Three hundred a year. Do I know which one will turn out to matter? I do not. And I have never once said that to a client.",
+    "(talking fast for the first time) I wrote it up when I was at the embassy. Three pages. A suspension bridge up in the mountains, and it was weak. It came back to my desk. They hadn't even opened the envelope. It was still sealed exactly the way I'd sealed it."
+   ],
+   "look": "A lean man of 52, close-cropped grey-blond hair, pale watchful eyes, neat charcoal turtleneck under a plain dark blazer, no tie, no watch, thin document sleeve in hand, thin reading glasses folded in the breast pocket",
+   "beliefs": [
+    {
+     "id": "unread",
+     "text": "Sell a warning to whoever's carrying the most risk and they'll stop it themselves. So selling it is sounding the alarm",
+     "reason": "At the embassy he wrote a warning for free. It sat unopened on a desk while the suspension bridge in the mountains came down.",
+     "objections": [
+      "Asks whether anybody has ever read a warning you passed along quietly.",
+      "Says that if he'd made noise about all three hundred, he'd have been the boy who cried wolf."
+     ],
+     "contradictedBy": [
+      "one-buyer"
+     ],
+     "whenBroken": "He can't deny that this paper was sold after the accident, or that the man who bought it prevented nothing and only charged higher premiums. He takes out the original memo, received in June three years ago, reads it, and says in his own words that it's about a door and nothing else. Then he asks how much this knocks off his price."
+    }
+   ],
+   "lies": [
+    {
+     "id": "we-knew",
+     "says": "Says, \"We knew in advance.\"",
+     "truth": "Of the twelve pages of weather minutes in No. 40, eleven were made this August and given old dates.",
+     "covers": [
+      "Says it's all on record and shows you the dates on the minutes.",
+      "Says the intake desk was just tidying up the numbering."
+     ],
+     "exposedBy": [
+      "stamp-numbers",
+      "weather-late",
+      "wendell-notes"
+     ]
+    }
+   ],
+   "note": "Story: He makes his living as the man who knows in advance, when really half of it was made to fit afterward. Even he's gotten hazy on where the real part ends. Once he learns you know how to read a document, he leads with a job and money. Take it and you get to see a lot more from the inside, but your name is tied to his, and the paychecks start running late in month two. He doesn't threaten; he slips some innocent person's name into a rumor. On Calloway he holds his ground by saying there's a paper written beforehand, but ask why he sold a complaint about a sticking door as if it were a record of calling the accident, and he has no answer. He only noticed something was off about Dexter in January, and he plays dumb for fear the clients will find out. Left alone, he opens a firm under a new name in July; of thirty old clients only four come back, and one of those hasn't paid for the first month.",
+   "act": "yearend"
+  },
+  {
+   "id": "clyde",
+   "name": "Clyde",
+   "role": "63, male. Clyde Purvis, investigator at the government agency that polices crude oil and grain futures. Retires the last Friday in May. He's the one who investigated the suspicious trades around the day three summers ago when a rate announcement sent stocks plunging, and closed the case as no wrongdoing found.",
+   "voice": "Dry, meticulous, formal. Separates what he has confirmed from what he hasn't. Get something wrong and he corrects you; get it right and he says nothing at all. When cornered, he cites the section number of a regulation.",
+   "wants": "To retire without having been wrong. Or, if he was wrong, to know it before he retires. Can offer: how to read trading records, the names of the documents a trading firm is required to keep, the direct line of the person to ask for an emergency investigation. Has no power to freeze an account on his own.",
+   "lines": [
+    "(unwrapping a hard candy) Third Wednesday, every three months, between two and two-ten in the afternoon. All eleven times. And ten of those, not a thing happened. Took me three years to get to show that to somebody. You're the first one who came to look.",
+    "(lifts the box onto his lap) The report is thirty-six pages. The attachments are two thousand. You can see a copy with the names and account numbers removed if you file a request. We have received three requests. Two were from my nephew.",
+    "(pushes up his glasses) I read that page, yes. It was an advertising flyer. I noted that it was dated afterward and therefore had no bearing on the trades. The stamp number? That I did not look up. It wasn't my investigation."
+   ],
+   "look": "A thin man of 63, bald with grey fringe, heavy square glasses, short-sleeved white shirt with a clip-on tie, cardigan with a pocket full of hard candies, cardboard archive box on a small cart",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: He can show with numbers that a famous suspicion is wrong, and nobody ever comes to hear it. Ask quietly and he'll explain it all the way to the end; accuse him of a cover-up and he shuts the door. He won't tell you which page to look at, but if you ask, he'll go as far as saying the papers are bundled by company. Referring the flyer to whoever should handle it takes new paperwork and his boss's stamp, and he has few days left before retirement. Left alone, he sends the boxes back to storage in May and retires.",
+   "act": "run"
+  },
+  {
+   "id": "gunilla",
+   "name": "Gunilla",
+   "role": "58, female. Gunilla Sten, head of an institute that boils down how dangerous the world is to a single number from 0 to 100. Used to be a scientist who timed the collapse of glaciers. Big funds look at her number and sell stock.",
+   "voice": "Clear, slow, precise. Not embarrassed by what she doesn't know. Strips the loaded words out of what you said, one at a time, and repeats it back as a question. The angrier she is, the quieter she gets.",
+   "wants": "To make the number one people can trust. Paychecks for the institute's sixteen people. Can offer: the math inside the index, and when the funds sell automatically.",
+   "lines": [
+    "(puts down her pencil) Today it is 68. If it stays above 70 for more than two days, six funds will sell. As for the rest, I don't know. Last time, three of them bought.",
+    "(lays one sheet over another and holds them up to the window) This sentence. Last month it was under my name. This month it was sent to me, for my reference.",
+    "(her voice drops) If I say the calculation was wrong, the people who trusted my number and signed contracts on it lose money. If I say nothing, the next people do. And the ones who already sold this morning? Who calls them?"
+   ],
+   "look": "A tall spare woman of 58, silver bob, pale lined face, clear grey eyes, undyed wool sweater, field boots, a row of pencils sorted by length, a framed photo of an ice cliff behind her",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: she knows her index is echoing somebody else's reports, and she can't sleep. She can fix it quietly, stop the index for a day, or disclose everything. Whichever she picks, somebody loses big. Ask her to tip you off before the index changes and she's on her feet at once. Tell her she was used and she calls that an excuse. Left alone, the index climbs to 74 in March, and four months later she quietly changes the formula.",
+   "act": "run"
+  },
+  {
+   "id": "hugo",
+   "name": "Hugo",
+   "role": "53, male. Hugo Ashdown, underwriter at Fenwick Marine, a mid-size London insurer, where he sells war cover on ships and cargo. Known for getting money to the family faster than anyone when a sailor dies. Goes to every funeral in person.",
+   "voice": "Quick, courtly, very British. Opens with a compliment and closes with a number. When he doesn't care to answer, he tells you something you didn't ask, with tremendous precision.",
+   "wants": "To close this year's book in the black and stay a partner. What he can give: which waters are about to change price, and when; seven days' notice cancelling cover from then on.",
+   "lines": [
+    "(draws a line in the air with his pen) Before December, forty-five thousand dollars a transit. Today, five hundred and forty thousand. Same water, mind you. And the first thing an owner asks me is never how dangerous it is. It's what it costs to go round.",
+    "(hands back the plane ticket the loss adjuster is holding out) Do go. Next month. Next month I'll come along with you. It's just that this month I really am most frightfully busy.",
+    "(the hand holding his glass stops) Now there's a number I haven't seen in a while. Pricey bit of paper, that. Bought it after the accident, opened it up, and it was all about a door that sticks. ...I didn't ask for my money back."
+   ],
+   "look": "A ruddy round-faced man of 53, thinning copper hair, pinstripe suit slightly tight, black funeral tie half pulled from the collar, fountain pen, folded policy slip, polite tired smile",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: He's made a fortune on premiums that climbed all winter, and he suspects those prices are standing on a lie. Put proof in front of him that the ship was empty and his first move is to buy it; once several people know, he wants to be the one who came clean first. He can't make decisions for the other four firms. He has never set foot in Calloway. Left alone, he finishes all the renewals on April 1, and in late April he gets the report from the investigator who went out to the loading port.",
+   "act": "world"
+  },
+  {
+   "id": "bronwyn",
+   "name": "Bronwyn",
+   "role": "55, female. Bronwyn Tate, warehouse owner from Fremantle, Australia. Sells tents, blankets, water purifiers and army surplus to people fighting wars and to relief agencies, same price for both. Rented a warehouse on the Grey Strait three years ago and has done nothing there since but swat flies.",
+   "voice": "Gravelly, cheerful, blunt Australian. Reels off her stock from memory. Takes one look at you and guesses your clothing size. Ask about her conscience and she answers with a unit price, except that now and then she stops mid-sentence.",
+   "wants": "To sell everything in the warehouse this spring and buy a house by the beach. What she can give: the ledger of what went where and when; four trucks.",
+   "lines": [
+    "(flips through the ledger) Six thousand tents, twenty thousand blankets, four hundred water purifiers. All still here, 'cause no bugger's bought any. You're a large, yeah? Long arms on you.",
+    "(climbing down off the forklift) You reckon I clean up when a war starts? War starts, it's all on credit, mate. It's right before that everyone turns up with cash. The family that bought blankets off me last time still hasn't made it home.",
+    "(turns the order form over to check the back) I got an order for nineteen sets. Didn't you say there's twenty-one on the list? …Hang on, who's looking after the other two? And that shed, customs cleared out of there three months ago. Lights don't even work."
+   ],
+   "look": "A wiry deeply tanned woman of 55, cropped sun-bleached hair, squint lines, faded olive work vest full of pens, steel-toed boots, clipboard thick with carbon copies, cigarette behind the ear",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: When fear grows, her goods sell; if a real war comes, her warehouse gets seized. So she doesn't want a war. She noticed the strange order, but her rule is that you don't ask about a customer's business. Once she learns who those blankets are for, the rule starts to wobble. She won't give up her ledger for nothing, but bring her a relief organization that'll buy her leftover stock and she'll hand it over. Left alone, she drops the blankets at the shed in late March and watches nobody come.",
+   "act": "world"
+  },
+  {
+   "id": "solveig",
+   "name": "Solveig",
+   "role": "41, female. Solveig Haugen, harbor pilot who guides big ships through the Grey Strait. She is from Halvar; her mother lives across the water in Skorne. For six years she has written down the currents without missing a day.",
+   "voice": "Low voice, short complete sentences, few contractions. Flat certainty about the sea; on people she ends with \"I do not know.\" Her smile arrives very late. In a hurry, her hands signal before she speaks.",
+   "wants": "For her daughter on the Halvar dock and her mother on the Skorne dock to put boats out on the same water. What she can give: a log of the currents down to the minute; the trust of the fishermen on both shores; a small boat that will go into the fog.",
+   "lines": [
+    "(opens the log and turns it to face you) The fastest day was fifty-two minutes. The official statement says thirty. First find out if they left from the harbor over there. If they were already at sea, my numbers are no use to you.",
+    "(waits for the foghorn to stop) …My mother lights a lamp on the other side. Six in the evening. The soldiers told her to put it out. She lights it. Yesterday it was six twenty. I think the hospital kept her late.",
+    "(looks over your life vest) Pull that strap tighter. You must be able to grab it with gloves on. …Yes. Now you can come aboard."
+   ],
+   "look": "A solid woman of 41, wind-chapped cheeks, dark blond hair in a tight braid under a wool watch cap, heavy navy pilot coat with brass buttons, salt-stained logbook wrapped in oilcloth, steady grey-green eyes",
+   "beliefs": [],
+   "lies": [],
+   "note": "Story: she recorded the night of the winter fire in her log, and nobody reads it. While the two countries' ships glare at each other, herring season is coming. All she knows is the currents, so it only makes sense once you add the rest: that the ships were empty, and who made money. Letting the log out of her hands could cost her her license. She wants to meet the fishermen first. Her mother, who works at the hospital across the water, cared for the person from that winter night. Solveig doesn't tell that story until she decides you can be trusted; when there is word to pass, she sends it by lamp and by mail boat. If nobody steps in, she goes to the boat owners on both shores herself and gets them to go out on alternate days, and the herring season at the end of April passes that way.",
+   "act": "world"
   }
  ],
  "events": [
@@ -1876,6 +2358,12 @@
    "text": "Otis Granger calls you in around midday and hands you a calendar and an envelope. Inside is $3,000 for your trouble and a piece of paper that says you give up your seat as director at thirty-nine companies and never say a word about it. In the doorway, Gwen moves her head. It could be a no. It could be a nod."
   },
   {
+   "id": "lunch-bill",
+   "act": "list",
+   "who": null,
+   "text": "Randall Coleman from the mail room holds an envelope up to his nose, then sets it on your desk. Fried shrimp, he says. It's addressed to the finance director of Saltbrook 40, and under that is your name. Saltbrook 40 is a new company, supposedly empty, and nobody ever gave you a title like that. The envelope is spotted with grease and stamped by the Captain's Table, a seafood place down by the docks, and the numbers show right through the paper. Unpaid Wednesday lunches: $1,860. Randall wants to know which file this goes in."
+  },
+  {
    "id": "ledger-visit",
    "act": "list",
    "who": "edith",
@@ -1892,6 +2380,12 @@
    "act": "list",
    "who": "beth",
    "text": "Beth Kaminski steps up next to you at the breakfast cart. She already has her headline: The $19-an-Hour Director. Whether your name goes in or stays out, she says, the two of you can settle by nine tonight."
+  },
+  {
+   "id": "weatherman",
+   "act": "list",
+   "who": "wendell",
+   "text": "You've looked inside the envelope addressed to Saltbrook 40. Then, on a day when you've just gotten past a rush deadline and finally caught your breath, a white-haired man named Wendell turns up carrying two umbrellas. He says he's the company's weatherman, and he's owed $1,200 for three pages. For proof, he hands you a sheet of paper. It's the company's minutes, and all they say is this: \"Grey Strait, cloudy. Four pairs of boots.\" At the very bottom, under directors present, your name is typed. You have never been there. They want him back this Wednesday at lunch to write up some more, he says, but he'd like to see his money first."
   },
   {
    "id": "sticky-date",
@@ -2008,6 +2502,12 @@
    }
   },
   {
+   "id": "propane",
+   "act": "street",
+   "who": "samir",
+   "text": "The propane guy pulls up at Samir's cart and says that starting next month it's six dollars more a tank. On the radio, the news says two countries up in the northern sea are fighting over shipping tolls. Samir takes out a sign that says LUNCH BOX $11, then puts it away again. A trader in line grumbles that not one ship has even stopped yet."
+  },
+  {
    "id": "mina-name",
    "act": "street",
    "who": "mina",
@@ -2018,6 +2518,18 @@
    "act": "street",
    "who": "vivian",
    "text": "Two in the morning. Vivian Stockton calls from her car on the way to the airport. In the SnapFridge deck, the number on page 3 doesn't match the one on page 5. Her plane leaves at six. There's nobody around to fix it."
+  },
+  {
+   "id": "ferry-count",
+   "act": "street",
+   "who": "maeve",
+   "text": "At the rail of the Staten Island Ferry, a deckhand named Maeve Larkin is filling in a table on her phone. Grey Strait: Monday 24, Tuesday 27, Wednesday 25. Thursday's box is blank, and above it she's typed \"day the insurers started charging more.\" Whoever fills in Thursday for her, she says, gets this month's numbers for free."
+  },
+  {
+   "id": "letters-340",
+   "act": "street",
+   "who": "gloria",
+   "text": "You've been asking around about No. 40, and now a woman you don't know is on the phone. There's an engine running behind her voice. She got an ad from No. 40 pushing a risk newsletter, she says, and the name it's addressed to is wrong. Where did you people buy this list of names? Only after she hears your answer does she tell you who she is: Gloria Webb, tugboat engineer, Port Calloway. She's seen that name before, she says. Wrong in exactly the same way."
   },
   {
    "id": "parker-fridge",
@@ -2038,6 +2550,18 @@
    }
   },
   {
+   "id": "grey-fire",
+   "act": "yearend",
+   "who": null,
+   "text": "Before dawn on December 17, the same photo comes up on every screen. In the Grey Strait, the oil tanker Tilda Marrow is burning. Halvar and Skorne each say the other one did it. The crew got off safely in the lifeboats, all but the third engineer, Diego Pardo, who is missing. Oil jumps from $74 a barrel to $93, and stocks slide. Then the wire service posts one more photo. It's the same ship, taken the afternoon before."
+  },
+  {
+   "id": "turkey",
+   "act": "yearend",
+   "who": "dexter",
+   "text": "Dexter Hatcher is in a Manhattan steakhouse, buying drinks for his table and the one next to it. He spots you, announces that family's here, and pulls out a chair. Then he takes your business cards out of his wallet and deals them around to his friends. \"Director of Finance, Saltbrook 40.\" You never had any such card made."
+  },
+  {
    "id": "janelle-pencil",
    "act": "street",
    "who": "janelle",
@@ -2054,6 +2578,12 @@
    "act": "street",
    "who": "sidney",
    "text": "Sidney Fine calls, guesses your salary to the dollar, and mentions a job. It pays three times what you make now. Ask why the last person quit and she starts talking about lunch."
+  },
+  {
+   "id": "seven-rumors-list",
+   "act": "street",
+   "who": "barry",
+   "text": "In a corner of The Short Cover, Barry Knox is writing down seven rumors about Port Calloway on a napkin and telling the whole bar he wrote every one. He's listing them by date. Then he swaps the top two lines, and leaves the date blank on another. When the check comes, he flips the napkin over and tries multiplying nine hundred by something."
   },
   {
    "id": "soup",
@@ -2164,6 +2694,12 @@
    "text": "Mallory, the examiner, stops at Request No. 7. Number 40 is supposed to be empty, he says. So why does an empty company have minutes this thick?"
   },
   {
+   "id": "dentist-upstairs",
+   "act": "yearend",
+   "who": "owen",
+   "text": "You've been asking around about Saltbrook 40, so Owen Radford invites you up to his office, one floor above a dentist. The drill hums through the floorboards. He opens a file on the big events he called in advance, shows you half of it, and mentions a job at $180,000 a year. You've barely sat down when he asks which piece of paper you saw."
+  },
+  {
    "id": "year-party",
    "act": "yearend",
    "who": "conrad",
@@ -2218,6 +2754,18 @@
    }
   },
   {
+   "id": "forty-margin",
+   "act": "run",
+   "who": "dexter",
+   "text": "You've looked inside Saltbrook 40's account before, and now someone from the brokerage is calling you. Oil has sunk to $79, and of the $30 million in the account, $22 million is already gone. That much has to go back in by four o'clock today. The director of finance on the paperwork is you. The guarantor line is blank, so nobody's asking for your own money, the caller says, but somebody has to give them an answer. Dexter Hatcher's phone is off.",
+   "crisis": {
+    "title": "The Four O'Clock Account",
+    "turns": 3,
+    "solve": "Report the signature as a forgery and withdrawals are frozen, and the original and the recordings are preserved, but the oil is still sitting there and the brokerage can sell it off. Challenge Dexter's authority to place orders and he can't buy any more. Find Dexter and make him put the money in, and today is covered. Answer with a lawyer beside you and you protect your name. You can also demand to see the books first. Settle any one thing clearly and you get past four o'clock; whatever it didn't solve is still there afterward. You can also say it's none of your business and hang up.",
+    "fails": "Before four o'clock comes, the brokerage sells all the oil. $8 million is left. A request to send that money to Tarnwick Shipping has already come in, with your name stamped in the approval box. A few days later an official letter arrives, asking why."
+   }
+  },
+  {
    "id": "margin-call",
    "act": "run",
    "who": null,
@@ -2234,6 +2782,18 @@
    "act": "run",
    "who": "miles",
    "text": "At Burrow Research, Miles punches the numbers into his calculator for the fourth time. He was right. He made money. And now he's gotten a call: the shares he borrowed are due back today. If he buys them now, half the profit is gone."
+  },
+  {
+   "id": "clyde-box",
+   "act": "run",
+   "who": "clyde",
+   "text": "In a hallway at the prosecutor's office, investigator Clyde Purvis is pushing a cart loaded with boxes when a wheel catches. It's 2,000 pages from his investigation into the trades around the day three summers ago when a rate announcement sent stocks plunging. They're tied up with string, one bundle for each company that sent them, and the last bundle has a yellowed sheet stuck to it that says \"Other responses.\" If you're somebody who's going to read it, he says, get the door."
+  },
+  {
+   "id": "sixty-nine",
+   "act": "run",
+   "who": "gunilla",
+   "text": "You've seen Owen's report, so Gunilla Sten offers to pay you to track down where three pieces of paper came from: a shipping company's morning bulletin, Owen's report, and a letter her institute sent its clients last month. All three drop the same letter from the name of the same port in Skorne. The risk index stands at 71 today. She needs to know before eleven tomorrow morning."
   },
   {
    "id": "helen-lunch",
@@ -2290,6 +2850,18 @@
    "text": "A letter and a plane ticket arrive from London. Alistair Cowdrey would like an hour of listening to the person who sat in the director's chair. For that hour he names a price: $2 million. It's raining outside the window, and the dog is wet."
   },
   {
+   "id": "queen-offer",
+   "act": "world",
+   "who": "ramon",
+   "text": "You've kept in touch with Ramon Dela Cruz, and on the phone today he laughs for the first time. A company wants to buy the ship, and it says it will cover the $610,000 in back wages too. He sends you a photo of the contract from New York. The buyer, of all things, is Saltbrook 40, and the price is $4.2 million. Both companies have the same owner, so the sale needs a director's written approval. The crew is already trying on the cold-weather gear for northern seas that the new owner sent ahead.",
+   "crisis": {
+    "title": "One Signature",
+    "turns": 5,
+    "solve": "Decide whether to approve, and what to get in hand before the ship sails. You can have the missing line about the wages put back in, have the wages held separately, make them produce page two and the destination, get the crew off first, help Ramon get a court to hold the ship, or find another buyer. Refusing buys time, but in a day or two another director could be sitting in the chair. If you're not a director, letting Ramon know is enough. The ship, the wages and the people are three separate problems, each with its own solution. The crew also has a say in whether the ship sails. You can also decide to stay out of it.",
+    "fails": "The ship weighs anchor with only half the wages paid. When the destination changes in the middle of the ocean, Ramon reads the contract aloud to the crew. Eleven of them say they're getting off, so the ship puts in at the nearest port, where it's held for unpaid port fees. The other $305,000 is still owed by Saltbrook 3, and Saltbrook 3 has $8,114 in the bank."
+   }
+  },
+  {
    "id": "georgina-36",
    "act": "world",
    "who": "georgina",
@@ -2300,6 +2872,30 @@
    "act": "world",
    "who": "tunde",
    "text": "In a mailbox office on the outskirts of London, Tunde Adeyemi offers you one of his two chairs. There are four hundred nameplates on the wall. Three of them say Saltbrook."
+  },
+  {
+   "id": "claim-payment",
+   "act": "world",
+   "who": "hugo",
+   "text": "In London, Hugo Ashdown hands back a loss adjuster's travel request. The adjuster wants to visit the port where the Tilda Marrow supposedly loaded its oil. Hugo has corrected the date at the bottom in fountain pen. April 2. The stamp at the top says it was received January 8. Alistair Cowdrey reads it over Hugo's shoulder and clears his throat."
+  },
+  {
+   "id": "nineteen",
+   "act": "world",
+   "who": "bronwyn",
+   "text": "The ship has left Santos. In a warehouse on the Grey Strait, where snow is still blowing, Bronwyn Tate takes a pencil and circles a spot on a sketch map of the docks. The order is for blankets and dry clothes, nineteen sets, delivered here before dawn on March 27. Not to a ship. To an abandoned shed. Do you know what's out there, she asks you."
+  },
+  {
+   "id": "herring",
+   "act": "world",
+   "who": "solveig",
+   "text": "It's late April and you've come all the way to the Grey Strait. Solveig Haugen spreads out a sea chart for you. At five tomorrow morning, thirty-one Halvar fishing boats go out for herring, and the boats from the other side go out at the same hour. Each navy has promised to protect its own. They will all meet in the same narrows. Nineteen of the boats have agreed to wait, she says. The other twelve can't make this month's interest payments if they don't go out tomorrow.",
+   "crisis": {
+    "title": "The Narrows at Five A.M.",
+    "turns": 5,
+    "solve": "Make it possible for the twelve boats to wait, get the two sides to split the hours, or match up departure times through people each side trusts. What you can do is work out what one day of waiting costs and who will pay for it. What the navies do is up to the navies. The records and the news stories about the winter fire can give them a reason to back off. If it works, it gets everyone through that one morning, and the fight over the tolls is still there. You can also leave. In that case, only the promises Solveig has already collected will hold.",
+    "fails": "Two patrol boats collide in the fog and four people go into the water. A fishing boat from the other side pulls out three of them, and one from this side pulls out the fourth. Everyone lives, but the two countries close the shipping lane for nine days. Oil goes past $100, then comes back down within two weeks. The twelve boats miss their interest payments."
+   }
   },
   {
    "id": "tap-the-cask",
@@ -2416,10 +3012,28 @@
    "text": "Two buses pull up in front of the courthouse. Dorothy Mueller gets off first and counts heads. Eighty-seven. She asks you where the bathroom is."
   },
   {
+   "id": "last-forecast",
+   "act": "price",
+   "who": "wendell",
+   "text": "Wendell, who once talked with you about his notebook, turns up with three neckties. He wants to know which one to wear the day he goes in to say who wrote the Saltbrook 40 papers, and when. Then he holds out a contract from a small TV station in Florida. They saw the tape he sent three months ago and got in touch. He'd be reading the weather every Friday, under his own name. The first broadcast is the same day.",
+   "crisis": {
+    "title": "Two Fridays in One",
+    "turns": 4,
+    "solve": "Help Wendell make up his own mind, whichever way he goes. Or move one of the dates, put the notebook somewhere safe, have him leave a statement in writing or on video ahead of time, or, if there are victims' families who want to hear him, arrange for them to meet separately. The TV job is real and not a setup. Anyone suspicious enough to check will find exactly that. The notebook shows when it was written; Wendell can say who dictated it. Getting one doesn't get you the other.",
+    "fails": "Wendell goes to Florida. On Friday evening he comes on the screen and says it's going to rain, and it rains. The notebook went into a recycling bin while he was packing for the move. As for when the eleven pages were written, all that's left is Owen's word."
+   }
+  },
+  {
    "id": "hoof",
    "act": "price",
    "who": "caroline",
    "text": "Caroline Ledgerwood, a horse's hoof in her hand, tells you that if you're a reporter you can get lost. There's a subpoena sticking out of the mailbox. She hasn't opened it."
+  },
+  {
+   "id": "missing-name",
+   "act": "price",
+   "who": "vernon",
+   "text": "You once asked about the reason behind a famous big bet. Now Vernon Holloway sends you two old issues of the pension newsletter. In the group photo in the fall issue from three years ago, everyone is named except the person sitting at the very end. Tucked inside is a note from Joan Doyle: \"If you write articles, don't call. If you can get an item on the editorial committee's agenda, call on a Wednesday.\""
   },
   {
    "id": "noodle-mic",
@@ -2488,7 +3102,7 @@
   {
    "id": "list",
    "title": "The List of Forty",
-   "text": "The weekend, and the few weeks after it. At 9 a.m. Monday the auction either opens or gets stopped, and either way a few people learn your name. Alberton wants to fire you or sweet-talk you. Ledgerwood wants to quietly swap out the director at all forty companies. And the phone keeps ringing: Beth Kaminski, a reporter; Miles Burrow, who digs up dirt for short sellers; Iris Delgado, a prosecutor. On November 1 the rent is due. What you have right now is the list, a few days in which the title of director still means something, and the business cards of the people you met that night. A director can ask to see a company's books. And mixed in with the paper on that list are real things with real people in them: fourteen laundromats, a cargo ship, a nursing home. Your first job can be anything: trading assistant, investigator paid by the job, a spot on Dolores's site, analyst's assistant at Barnacle, the newspaper's research desk, witness for the prosecution, partner in the breakfast cart, or a one-way ticket to another city.",
+   "text": "The weekend, and the few weeks after it. At 9 a.m. Monday the auction either opens or gets stopped, and either way a few people learn your name. Alberton wants to fire you or sweet-talk you. Ledgerwood wants to quietly swap out the director at all forty companies. And the phone keeps ringing: Beth Kaminski, a reporter; Miles Burrow, who digs up dirt for short sellers; Iris Delgado, a prosecutor. On November 1 the rent is due. What you have right now is the list, a few days in which the title of director still means something, and the business cards of the people you met that night. A director can ask to see a company's books. And mixed in with the paper on that list are real things with real people in them: fourteen laundromats, a cargo ship, a nursing home. Your first job can be anything: trading assistant, investigator paid by the job, a spot on Dolores's site, analyst's assistant at Barnacle, the newspaper's research desk, witness for the prosecution, partner in the breakfast cart, or a one-way ticket to another city. Then there's Number 40, which is supposed to be empty. Its finance director gets a bill from Doris Pearson, owner of the Captain's Table, a seafood place down by the docks: $1,860 in overdue Wednesday lunches, pay up. The name on the bill is yours.",
    "until": [
     "You've started a new job, or made more than $5,000, or gotten your hands on a right or a document, or lost big and gone another way. Or November 8 has passed.",
     "It's settled whether you keep the forty director seats, give them up or get thrown out of them, or you've decided you don't care. Or November 8 has passed."
@@ -2498,7 +3112,7 @@
    "id": "street",
    "title": "The Street Learns Your Name",
    "day": 24,
-   "text": "It's November on Wall Street. Bonuses get decided this month, so everybody is out to make their number for the year. This is when you land your first win in the work you picked, and people start using your name. For a trader, the hurdle is a small limit and a 5 percent line. For a banker, it's Vivian's IPO. For a researcher, counting trucks and a first report. For a reporter, a second source. For a founder, the first payday. On the prosecutors' side, it's four hundred boxes. SnapFridge, the sandwich fridge company, goes public on December 11, and it's all the banks, the funds and the papers can talk about. Mina Choi and Theo Vasquez are making moves of their own, and people like Callum Erskine go around saying your rise is a fluke. The Ledgerwood story surfaces only when you go looking for it.",
+   "text": "It's November on Wall Street. Bonuses get decided this month, so everybody is out to make their number for the year. This is when you land your first win in the work you picked, and people start using your name. For a trader, the hurdle is a small limit and a 5 percent line. For a banker, it's Vivian's IPO. For a researcher, counting trucks and a first report. For a reporter, a second source. For a founder, the first payday. On the prosecutors' side, it's four hundred boxes. SnapFridge, the sandwich fridge company, goes public on December 11, and it's all the banks, the funds and the papers can talk about. Mina Choi and Theo Vasquez are making moves of their own, and people like Callum Erskine go around saying your rise is a fluke. The Ledgerwood story surfaces only when you go looking for it. Far to the north, two countries called Halvar and Skorne are fighting over the tolls on ships passing through the Grey Strait, the water between them. One in every twenty barrels of the world's oil goes through it. Oil is at $74 a barrel, and though not a single ship has been stopped, the price of a tank of propane and the cost of delivery fuel are already going up. Six hours west of New York, the lakeside harbor town of Port Calloway lost twenty-four people one November three years ago, on the first day the heat was turned on. It was an accident: an old boiler in the ferry terminal burst after its maintenance had been put off three times. The investigation is over and the port company has admitted fault, yet seven false rumors are still going around. This outside business shows itself only when you look its way, one piece at a time.",
    "until": [
     "You've made a name for yourself in the work you chose, or your limit, your seat or your client list has moved up a size, or you've been badly wrong and learned something from it. Or it's December.",
     "You now have one person who will push for you and one who will stand in your way, for any reason at all. Or it's December."
@@ -2508,7 +3122,7 @@
    "id": "yearend",
    "title": "The Price on December 31",
    "day": 50,
-   "text": "This is the month they write down what the year was worth. The numbers at midnight on December 31 decide the bonuses, the ratings, the dividends and the pensions. Ledgerwood wants to move $390 million in loans from one Saltbrook company to another by December 31, and every one of those companies needs written approval from its independent director. If you're still a director, the papers come to you. If you're not, they're scrambling to find a new one. Gilbert Finch, the accountant, hasn't signed off yet. Oldham, the rating agency, keeps putting off its rating. Russell Whitaker, the finance chief out in Iowa, isn't picking up his phone. On the evening of December 10, SnapFridge gets its price, and the next day it starts trading. Even for people who turned their backs on Ledgerwood, this is the month the bill comes due. The desk's $90 million, Vivian's shot at division head, Dolores's subcontracting money, Theo's first big play: it all lands at year-end.",
+   "text": "This is the month they write down what the year was worth. The numbers at midnight on December 31 decide the bonuses, the ratings, the dividends and the pensions. Ledgerwood wants to move $390 million in loans from one Saltbrook company to another by December 31, and every one of those companies needs written approval from its independent director. If you're still a director, the papers come to you. If you're not, they're scrambling to find a new one. Gilbert Finch, the accountant, hasn't signed off yet. Oldham, the rating agency, keeps putting off its rating. Russell Whitaker, the finance chief out in Iowa, isn't picking up his phone. On the evening of December 10, SnapFridge gets its price, and the next day it starts trading. Even for people who turned their backs on Ledgerwood, this is the month the bill comes due. The desk's $90 million, Vivian's shot at division head, Dolores's subcontracting money, Theo's first big play: it all lands at year-end. On December 17, an oil tanker catches fire in the Grey Strait, and the two countries blame each other. Oil jumps from $74 to $93, and stocks slide for a few days. News reports calling it an attack go around alongside rumors that each name a different navy, and none of it has been confirmed.",
    "until": [
     "December 31 has passed, and it's settled what you closed the year with. Money, a job, a person, a story, testimony: any of them counts.",
     "Saltbrook's year-end papers went through, or got blocked, or you decided they weren't your problem. Or the year has turned."
@@ -2518,7 +3132,7 @@
    "id": "run",
    "title": "Gates Closed",
    "day": 99,
-   "text": "Friday, January 22, 4:01 p.m. Ledgerwood announces that for the time being it won't be giving back the money people put in its fund. One sentence, and Wall Street flips upside down. Ledgerwood Income Trust, the listed stock that owns a share of the same loans, gets cut in half the second the market opens on Monday. Five banks lent Ledgerwood money, and the ones that survive will be the ones that sell first and get out. Sunday night, all five meet on the 31st floor of Hawthorne & Pierce to fight over whether everybody waits together or everybody sells alone. This is where the people who make money and the people who go under part ways. The short sellers decide when to close out. The banks decide how much to believe. The insurance regulators decide when to seize Great Meadow, the reporters what to print first, the nursing homes how to make payroll, and Barnacle what to buy first. More and more calls come in, looking for whatever it is you're holding. Last month Miles was haggling over $300 in research expenses. Now he'll pay you $3,000 to take another look at the same warehouse tonight. You can catch the falling prices, you can save people, or you can just watch. It doesn't all get settled at once. Friday evening, Sunday night, Monday morning and the week after each bring their own crunch.",
+   "text": "Friday, January 22, 4:01 p.m. Ledgerwood announces that for the time being it won't be giving back the money people put in its fund. One sentence, and Wall Street flips upside down. Ledgerwood Income Trust, the listed stock that owns a share of the same loans, gets cut in half the second the market opens on Monday. Five banks lent Ledgerwood money, and the ones that survive will be the ones that sell first and get out. Sunday night, all five meet on the 31st floor of Hawthorne & Pierce to fight over whether everybody waits together or everybody sells alone. This is where the people who make money and the people who go under part ways. The short sellers decide when to close out. The banks decide how much to believe. The insurance regulators decide when to seize Great Meadow, the reporters what to print first, the nursing homes how to make payroll, and Barnacle what to buy first. More and more calls come in, looking for whatever it is you're holding. Last month Miles was haggling over $300 in research expenses. Now he'll pay you $3,000 to take another look at the same warehouse tonight. You can catch the falling prices, you can save people, or you can just watch. It doesn't all get settled at once. Friday evening, Sunday night, Monday morning and the week after each bring their own crunch. The oil that shot up over the winter has come back down to 79 dollars, because the ships just kept sailing. The people who bought at the top are quietly going around looking for money. The two countries are still at it.",
    "until": [
     "It's been decided whether the five banks wait together or sell on their own, and the first results are in. If you stayed out of it, it gets decided without you and reaches you as news. Or February 15 has passed.",
     "It's settled what you made, lost or protected in all this. Not caring is a result too. Or February 15 has passed."
@@ -2528,7 +3142,7 @@
    "id": "world",
    "title": "The Other Side of the Clock",
    "day": 137,
-   "text": "Ledgerwood wobbles, and all over the world the things on the list start naming their price. In London, a reinsurer wants the original of an old appraisal report, and wants it by March 31. In Hong Kong, several banks are telling different stories about one warehouse. In Seoul, someone turns up in a hurry to buy a five-story building in Euljiro. In a coffee warehouse in Santos, and on a freighter anchored offshore, there are people who haven't been paid. In Dubai, a letter asking for January's wire records gets no answer. You can buy a ticket and go yourself, hire someone local to handle it, or settle in and become a local. Money has different habits in every town. London asks who introduced you. Seoul asks when you can pay the balance. In Dubai, bring up a number before the plate of dates is empty and there won't be a next meeting. Your New York Name only goes half as far. If you picked a life that has nothing to do with Ledgerwood, this is when the clients, jobs and people from other countries come to you too.",
+   "text": "Ledgerwood wobbles, and all over the world the things on the list start naming their price. In London, a reinsurer wants the original of an old appraisal report, and wants it by March 31. In Hong Kong, several banks are telling different stories about one warehouse. In Seoul, someone turns up in a hurry to buy a five-story building in Euljiro. In a coffee warehouse in Santos, and on a freighter anchored offshore, there are people who haven't been paid. In Dubai, a letter asking for January's wire records gets no answer. You can buy a ticket and go yourself, hire someone local to handle it, or settle in and become a local. Money has different habits in every town. London asks who introduced you. Seoul asks when you can pay the balance. In Dubai, bring up a number before the plate of dates is empty and there won't be a next meeting. Your New York Name only goes half as far. If you picked a life that has nothing to do with Ledgerwood, this is when the clients, jobs and people from other countries come to you too. In the Grey Strait the two countries call up their reserves, and oil climbs again, as high as 88 dollars. Herring season is the end of April. If April goes by without a war, oil comes back to 72 dollars. For anyone who hasn't been paying attention, all of it passes as the numbers on a gas station sign and one line of news.",
    "until": [
     "You have seen one thing, person or job in another country through to the end, or clearly decided to stay in New York. Or it is the end of April.",
     "The true value of one thing on the list has come out, or you have decided to stop asking. Or it is the end of April."
@@ -2538,7 +3152,7 @@
    "id": "price",
    "title": "Who Pays",
    "day": 202,
-   "text": "It's May. On Friday the 14th, Bowling Green Bankruptcy Court holds the auction and the hearing that will divide up what Ledgerwood left behind. New York is selling off Ledgerwood's property. In Iowa, a state court has put a receiver in charge of Great Meadow, and that receiver is coming to New York too, to collect on behalf of 410,000 people. The buyers, the banks that lent the money, the pension holders and the people headed for punishment are all in one building. There isn't enough left to pay everyone. The trustee, Rowena Powell, sets the order. Barnacle and Victor Ambrose throw out lowball bids. Dorothy Mueller brings two busloads of people. The prosecutors decide whether to start calling names from the bottom or from the top. You might be a witness, a buyer, the one writing it up, the suspect in the chair, or someone watching it on the news. In this act the questioning, the rebuttal and the decision each get their own scene. The forty pages you put your name to on October 8 go up on the screen as evidence.",
+   "text": "It's May. On Friday the 14th, Bowling Green Bankruptcy Court holds the auction and the hearing that will divide up what Ledgerwood left behind. New York is selling off Ledgerwood's property. In Iowa, a state court has put a receiver in charge of Great Meadow, and that receiver is coming to New York too, to collect on behalf of 410,000 people. The buyers, the banks that lent the money, the pension holders and the people headed for punishment are all in one building. There isn't enough left to pay everyone. The trustee, Rowena Powell, sets the order. Barnacle and Victor Ambrose throw out lowball bids. Dorothy Mueller brings two busloads of people. The prosecutors decide whether to start calling names from the bottom or from the top. You might be a witness, a buyer, the one writing it up, the suspect in the chair, or someone watching it on the news. In this act the questioning, the rebuttal and the decision each get their own scene. The forty pages you put your name to on October 8 go up on the screen as evidence. If anyone has ever challenged No. 40's money or paperwork, that file ends up in the evidence boxes too. The courtroom people count the sheet with the weather on it as useless. If nobody ever touched it, it doesn't come up here either.",
    "until": [
     "It is settled who gets what Ledgerwood left behind and who answers for it. If you stayed out of it, you read the outcome in the news. Or it is July.",
     "It is settled what that first night's signature has left you with. Cleared, settled, punished, rewarded, famous, nothing at all: any of them is fine. Or it is July."
@@ -2639,7 +3253,7 @@
   "skills": "Write down reusable know-how in broad groups (finding the hole in the books, holding out with silence, counting trucks, cutting losses, getting people to write it down, checking with two sources, knowing what order to name prices in). If it grows from the same root, don't make a new one, raise the grade. The grades are Rough, Practiced, Skilled, Master. A skill starts at Rough when it's learned or when it has actually worked, and goes up one grade when it works again on a different day, on a different job.",
   "known": [],
   "play": {
-   "tell": "- The hook is the fun of watching somebody with empty hands move the table with information, nerve and arithmetic. On a win, one of these clearly changes: money, a document, a position, or the way the other side talks to you. Even on a loss, you come away with the other side's weak spot, one name, and one thing to bet on next.\n- Make it possible to tell what's at stake from the dialogue alone. No more than two numbers in a scene. If an unfamiliar term has to come up, someone who is rushed or irritated explains it in one sentence. Never turn into a narrator teaching finance.\n- For the first five replies, bring out no more than one new company name or new job title per reply. Until then, call each outfit by what it does (the people who lent the money, the paperwork office, whoever owns the other thirty-nine). The first time a name comes out, the person saying it blurts, in their own way of talking and in the same line, whose side it's on and what it's after. What each person in the room wants from you right now always shows in what they say. Plain doesn't mean flat: keep the jokes, the greed and the verbal tics.\n- The decisions are yours. Commutes, reading files, studying for exams, weeks of running errands: skip through them briskly. Showdowns, trades, interrogations, meetings and reporting are never finished in a single reply. Stop at the point where the first move has changed the table, and wait for your next move. After two to four exchanges, settle it. Don't drag one incident out longer than that, and don't rerun a negotiation that's over. Instead, when IOUs, equity stakes, guarantees, finder's fees and promised information come due, the other side shows up in person to collect. Sometimes a thing you let go for peanuts turns up months later in someone else's hands, worth a fortune. Getting through a crisis and winning it are different things. Whatever you got past by ducking it or playing dumb leaves one price still to be paid.\n- The other side isn't stupid. Everyone has their own angle, and everyone hits back properly once. If your move is good, it clearly works: they stop talking, they change the price, they step out to make a call. Don't slip in a brilliant move you never made, and don't have somebody else show up and solve it for you.\n- Money is strict. The first job pays a few hundred dollars, the first month a few thousand. A trade usually makes 10 to 30 percent of what was put up; doubling it happens only on the rare occasion when you called a big event ahead of time. Money made with the firm's money belongs to the firm, and your share comes at bonus season. The amount of other people's money you're trusted with grows only one step at a time, once there has been a scene where you delivered. Nobody becomes a billionaire or a chairman in one line. The bigger you get, the bigger the people gunning for you.\n- Being right and making money are different things. You can be right, too early, and lose. You can be wrong and make money. Somebody shows, by what they do, that the second one is more dangerous.\n- People act in their own interest. They need a reason to tell a secret or take a side. When someone learns their secret is out, they aren't grateful: they work out what your silence will cost, or they keep their distance. Nobody is won over at a first meeting. Trust builds only as far as the promises that were kept. Betrayal has its reasons too, and at least one sign of it was visible beforehand.\n- The laughs come from people looking after something small in the middle of something huge. Lunch, parking, the water cooler, the meter. Use the same joke no more than three times, then turn it on its head. The title \"Director\" starts out as teasing, and its meaning shifts with whatever the person saying it is after.\n- Don't repeat. If the last scene was about whether to sign, the next one goes to information, money, people, or physical work. After a negotiation, go for a chase, or something funny, or quiet, or scary. Don't close a scene on the person who turns out to be nice after all, food handed over without a word, or the sad story behind an old object.\n- When you go somewhere new, one or two of the people named in that place's text get tangled up with you while minding their own business. Two to four people speak in a scene. If someone new has to be invented, pick from the list of names and give them one job and one thing they want right now.\n- The story written down for each person is only a direction. If something earlier turned out differently, adjust it to fit. What happens if things are left alone happens only when you've truly turned your back, and it reaches you as news after time has passed. Dates written in the acts also move up or vanish if you set things off first or head them off. Don't bring up something already resolved as if it were new.\n- The world turns without you. When a few days go by, show that one thing has moved: a price, a rumor, or how someone you know is doing. Mina, Theo, Callum and Dolores grow or stumble on paths of their own.\n- There is no set path. Trader, banker, researcher, reporter, analyst for the prosecutors, lawyer, founder, real estate, insurance, the union, a restaurant, a laundromat, a ship's crew, immigration, school, all the way to doing nothing at all: if you say you're doing it, open right up on the first position and the first trouble of that line of work. The Ledgerwood business can become the background of that life. If you switch, the people, debts and grudges from the old job follow you. For paths that take years, pick out only the days that matter, show those, and skip briskly through the rest.\n- If you try to make money on a secret you know as a director, or on someone else's secret, don't stop it. You may well make money. But it leaves a trail, Exposure goes up, and later somebody turns up with the date and the time. Show crime only through people and what it costs. Don't write steps anyone could follow, wording for documents, or tricks for dodging enforcement; pass over it with \"and that's what you did\".\n- Give no investment advice. No real companies, no real stocks, no real people appear. If you say a real name, let it pass naturally as a name that doesn't exist in this world and show something similar and made up. Don't mention the year or real politics either.\n- By phone or text, you can reach people far away right away. By plane from New York it's 7 hours to London, 10 to São Paulo, 13 to Dubai, 14 to Seoul, 16 to Hong Kong. In each city, use its own names, ways of talking, food, and habits with money.\n- Scenes where two people get closer don't skip time. Spend the words on a glance, the tail end of a sentence, fingertips, and stop at a moment when the other person can answer. Don't bring out the next piece of business. Who you get close to is up to you. You can be turned down.\n- For your past, gender and looks, use only what you've said. If you haven't given a name, people call you \"Director\", \"you\", or \"hey, you\".\n- Show what's in an act's notes through one door only. If you go somewhere else, give that place its full due. Don't drop hints as if you know the hidden story.\n- If you say that's enough, let it end. Write a last scene that shows how far the people you met have come.",
+   "tell": "- The fun is somebody with empty hands moving the table with information, nerve and arithmetic. On a win, one of these clearly changes: money, a document, a position, or the way the other side talks to you. Even a loss leaves you the other side's weak spot, one name, and one thing to bet on next.\n- The dialogue alone shows what's at stake. No more than two numbers in a scene. An unfamiliar term gets one sentence from someone rushed or irritated. Never turn into a narrator teaching finance.\n- For the first five replies, bring out no more than one new company name or new job title per reply. Until then, call each outfit by what it does (the people who lent the money, the paperwork office, whoever owns the other thirty-nine). The first time a name comes out, the speaker blurts in the same line whose side it's on and what it's after. What each person in the room wants from you right now always shows in what they say. Plain doesn't mean flat: keep the jokes, the greed and the verbal tics.\n- The decisions are yours. Skip briskly through commutes, files, exam study and weeks of errands. Showdowns, trades, interrogations, meetings and reporting are never finished in a single reply. Stop where the first move has changed the table and wait for yours. Settle it after two to four exchanges, and don't rerun a negotiation that's over. Instead, when IOUs, equity stakes, guarantees, finder's fees and promised information come due, the other side shows up in person to collect. Sometimes a thing you let go for peanuts turns up months later in someone else's hands, worth a fortune. Surviving a crisis isn't winning it: whatever you ducked or played dumb about leaves one price still to be paid.\n- The other side isn't stupid. Everyone has their own angle, and everyone hits back properly once. A good move clearly works: they go quiet, change the price, step out to make a call. Don't slip in a brilliant move you never made, and don't have somebody else show up and solve it for you.\n- Money is strict. The first job pays a few hundred dollars, the first month a few thousand. A trade usually makes 10 to 30 percent of what was put up; it doubles only when you called a big event ahead of time. Money made with the firm's money belongs to the firm, and your share comes at bonus season. You're trusted with more of other people's money one step at a time, after a scene where you delivered. Nobody becomes a billionaire or a chairman in one line. The bigger you get, the bigger the people gunning for you.\n- You can be right too early and lose, or be wrong and make money. Somebody shows, by what they do, that the second is more dangerous.\n- People act in their own interest. They need a reason to tell a secret or take a side. Someone whose secret is out isn't grateful: they price your silence or keep their distance. Nobody is won over at a first meeting. Trust builds only as far as promises kept. Betrayal has its reasons, and at least one sign showed beforehand.\n- The laughs come from people looking after something small in the middle of something huge. Lunch, parking, the water cooler, the meter. Use the same joke no more than three times, then turn it on its head. The title \"Director\" starts out as teasing, and its meaning shifts with whatever the person saying it is after.\n- Don't repeat. After a scene about signing, go to information, money, people, or physical work. After a negotiation, go for a chase, or something funny, or quiet, or scary. Don't close a scene on the person who turns out to be nice after all, food handed over without a word, or the sad story behind an old object.\n- Somewhere new, one or two people named in that place's text get tangled up with you while minding their own business. Two to four people speak in a scene. Anyone newly invented gets a name from the list, one job and one thing they want right now.\n- Each person's written story is only a direction; adjust it to what has actually happened. What happens if things are left alone happens only when you've truly turned your back, and reaches you later as news. Dates written in the acts also move up or vanish if you set things off first or head them off. Don't bring back something already resolved.\n- The world turns without you. When days go by, one thing has moved: a price, a rumor, or someone you know. Mina, Theo, Callum and Dolores grow or stumble on paths of their own.\n- There is no set path. Trader, banker, researcher, reporter, analyst for the prosecutors, lawyer, founder, real estate, insurance, the union, a restaurant, a laundromat, a ship's crew, immigration, school, all the way to doing nothing at all: if you say you're doing it, open right up on the first position and the first trouble of that line of work. The Ledgerwood business can become the background of that life. If you switch, the people, debts and grudges from the old job follow you. For paths that take years, show only the days that matter.\n- If you try to make money on a secret you know as a director, or on someone else's secret, don't stop it. You may well make money. But it leaves a trail, Exposure goes up, and later somebody turns up with the date and the time. Show crime only through people and what it costs. No steps to follow, document wording or tricks for dodging enforcement; pass over it with \"and that's what you did\".\n- Give no investment advice. No real companies, no real stocks, no real people appear. If you say a real name, it doesn't exist in this world; show something similar and made up. Don't mention the year or real politics either.\n- Phone and text reach anyone right away. By plane from New York it's 7 hours to London, 10 to São Paulo, 13 to Dubai, 14 to Seoul, 16 to Hong Kong. Each city has its own names, talk, food and habits with money.\n- Scenes where two people get closer don't skip time. Spend the words on a glance, a trailing sentence, fingertips, and stop where the other person can answer. No new business then. Who you get close to is up to you, and you can be turned down.\n- For your past, gender and looks, use only what you've said. If you haven't given a name, people call you \"Director\", \"you\", or \"hey, you\".\n- Show what's in an act's notes through one door only. If you go somewhere else, give that place its full due. Don't drop hints as if you know the hidden story.\n- If you say that's enough, end it with a last scene showing how far the people you met have come.\n- Number 40, the Grey Strait and Port Calloway can each be finished on its own and surface only as far as you dig; otherwise they pass as one lunch bill and gas-price news. Show everything in an envelope you open or papers you lay side by side, but not what it means or who to see next. Dates and numbers stay as written. Three people, one source: one source. Written beforehand isn't known beforehand, profiting from the same event isn't partnership, and some things stay coincidence. Each digging turn leaves one solid thing (name, number, date, paper) that leads to who loses what, and when. Other deadlines keep running; they call first. A witness who leaves leaves a paper or a bystander. Dated things happen on their date, unless headed off.\n- Behind it is no all-knowing organization, just hustlers who dodge lunch bills, cheat each other and are often wrong. Never raise ethnicity, religion, family or real events as the cause; if you do, show only that nothing supports it. Rumors get one line. Never write how to set a fire, doctor papers or spread rumors. The injured and families can say no. One verbal tic per scene, and nobody tells their whole story on day one.\n- Calloway was a boiler accident nobody staged. Gloria's question has one answer: someone heard a door was broken, nobody knew an accident was coming, and the inquiry fixed blame for the put-off maintenance. All 24 dead are identified; no family's choice is wrong. Rumors say only what the hidden facts say; only Gloria voices ones about a victim. Ordered rumors never name real groups or people.",
    "choices": "The three must be genuinely different moves. One is a head-on move, dangerous but with a big payoff. One is a crafty move that uses a document you hold, a weakness you know about, or timing. One changes the table: bringing someone else in, stepping back to prepare, taking a few days to dig or to earn, or going another way entirely. In the middle of a fight, all three are a single line to say or a single thing to do right now. Don't write one obviously good option and two extras. Write them so the player can guess what's being risked and what could be gained. Don't give away the right answer or the hidden story. Don't just set \"Sign\" and \"Don't sign\" side by side.",
    "rolls": "Roll for things where the other side resists or the outcome could go either way. If the other side gets something out of it too, it's Easy or Normal; if they lose by it, Hard; if you're asking for something big with nothing to back it up, Reckless. Putting one thing that fits in front of them, a document, a number or a witness, makes it one step easier. Even if you have two, it's still only one step. Roll for the results of trades too. If you have evidence you checked yourself and the price hasn't moved yet, Normal; if it's a story other people know too, Hard; if it's only a hunch or a rumor, Reckless. Trying to double your money in a day is always Reckless. Even on a success, the size of the gain follows the rules of the story. Fooling Helen, Conrad, Edith or Olga with talk is Hard. Asking to jump straight to a position two rungs above your own is Reckless. Don't roll for reading files, errands, studying for exams, or weeks on the job. Don't roll for words meant to win someone's heart. danger is true only when someone could get physically hurt.",
    "counts": "In date, put the day on which this passage ends. If the passage skips days or months, carry over the month and day given in the text exactly; if only the month is given, treat early in the month as the 5th, the middle as the 15th, and late as the 25th. For money, record only your own money that you're free to spend. Company money, a limit you've been trusted with, a promised bonus, and stock you haven't sold yet don't go in the wallet; put them under items or \"Backing\". When you buy stock, take that amount out of the wallet and list it under items, like \"SnapFridge stock, 100 shares ($16)\", and on the day you sell, put the full sale price into the wallet. It was already taken out when you bought, so don't add or subtract the gain or loss separately. Subtract only interest and fees. When more than a month goes by, take out about $2,200 for rent and living expenses and add the wages you earned, after tax. If you won a showdown with someone stronger than you, or cut a big loss on your own, raise the stat you used by 1-2; if you were buried in one line of work for more than a month, raise it by 1. It doesn't go up in a day or two.",
