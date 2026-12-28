@@ -231,6 +231,9 @@ pub struct Coin {
 pub struct Rules {
     /// When the story starts, like "21:00"
     pub starts_at: String,
+    /// The date the story starts, month and day like "09-28", if this world keeps our calendar. Then everyone is told today's date and jumps in time land on the right day
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starts_on: Option<String>,
     /// Leave empty to decide nothing by dice
     pub stats: Vec<Stat>,
     /// Points the player spreads over the stats at the start. 0 if stats is empty
@@ -403,6 +406,7 @@ impl World {
         if [&self.title, &self.opening, &self.common, &self.style].iter().any(|x| x.trim().is_empty()) { bad.push("title, opening, common and style can't be empty".into()); }
         if serde_json::to_string(self).map_or(0, |x| x.len()) > 400_000 { bad.push("the world is too large".into()); }
         if let Some(r) = rules {
+            if r.starts_on.as_deref().is_some_and(|x| year_day(x).is_none()) { bad.push("rules.startsOn must look like \"09-28\"".into()); }
             if r.starts().is_none() { bad.push("rules.startsAt must look like \"21:00\"".into()); }
             if r.stats.is_empty() && r.points != 0 { bad.push("if rules.stats is empty, points must be 0".into()); }
             if r.stats.iter().any(|s| !(1..=100).contains(&s.start)) || !(0..=100).contains(&r.points) || !(0..=10_000).contains(&r.body) { bad.push("in rules, stats are 1 to 100, points 0 to 100, body 0 to 10000".into()); }
@@ -428,6 +432,14 @@ impl Rules {
         ((0..24).contains(&h) && (0..60).contains(&m)).then_some(h * 60 + m)
     }
 }
+
+/// Which day of the year a date like "09-28" is, from 0. Leap days don't exist in stories.
+pub fn year_day(x: &str) -> Option<i64> {
+    let (m, d) = x.trim().split_once('-')?;
+    let (m, d) = (m.parse::<usize>().ok()?, d.parse::<i64>().ok()?);
+    (d >= 1 && d <= *MONTHS.get(m.checked_sub(1)?)?).then(|| MONTHS[..m - 1].iter().sum::<i64>() + d - 1)
+}
+pub const MONTHS: [i64; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 /// How to play a world. Leave everything empty to enter it as yourself.
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -630,6 +642,9 @@ pub struct Count {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Tally {
     pub minutes: i64,
+    /// The date the answer ends on, like "09-28". Models read a date well and count days badly, so it corrects `minutes`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub date: String,
     pub spot: String,
     pub coins: Vec<Count>,
     pub items: Vec<Count>,
@@ -894,21 +909,23 @@ pub fn notes_schema(l: &Lang, rules: Option<&Rules>) -> Value {
             "items": { "type": "array", "items": obj(json!({ "name": s, "by": { "type": "integer" } })) },
             "marks": list, "goals": list, "done": list, "ties": { "type": "array", "items": obj(json!({ "who": s, "text": s, "bond": s })) }, "whys": { "type": "array", "items": obj(json!({ "name": s, "text": s })) }, "rest": { "type": "string", "enum": l.list("rest") },
         }));
+        let mut more = json!({});
+        if r.starts_on.is_some() { more["date"] = s.clone(); }
         if r.rich() {
             let counts = |xs: Vec<String>| json!({ "type": "array", "items": obj(json!({ "name": one(&xs), "by": { "type": "integer" } })) });
             let labels = |name: Value| json!({ "type": "array", "items": obj(json!({ "name": name, "text": s })) });
             let of = |moves: bool| r.gauges.iter().filter(|x| x.max.is_some() == moves).map(|x| x.id.clone()).collect::<Vec<_>>();
             let (gauges, moving) = (of(false), of(true));
             let body = (r.body > 0).then(|| l.word("body_name").to_string());
-            let mut more = json!({ "grows": counts(r.stats.iter().map(|x| x.id.clone()).chain(gauges.clone()).chain(body).collect()) });
+            more["grows"] = counts(r.stats.iter().map(|x| x.id.clone()).chain(gauges.clone()).chain(body).collect());
             if !gauges.is_empty() { more["spent"] = counts(gauges); }
             if !moving.is_empty() { more["shifts"] = counts(moving); }
             if !r.traits.is_empty() { more["traits"] = labels(one(&r.traits.iter().map(|x| x.id.clone()).collect::<Vec<_>>())); }
             if r.skills.is_some() { more["skills"] = labels(s.clone()); }
-            let mut all = p["tally"]["properties"].clone();
-            if let (Some(a), Value::Object(b)) = (all.as_object_mut(), more) { a.extend(b); }
-            p["tally"] = obj(all);
         }
+        let mut all = p["tally"]["properties"].clone();
+        if let (Some(a), Value::Object(b)) = (all.as_object_mut(), more) { a.extend(b); }
+        p["tally"] = obj(all);
     }
     obj(p)
 }

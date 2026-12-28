@@ -84,6 +84,7 @@ Optional fields for stories about growth. A world without them gets exactly the 
 | `rules.stats[].even` | The value at which the dice favour nobody. 10 if left out. Set it near the starting value when the hero is already strong, or most rolls succeed. However high an ability is, the chance stops at 95% for something easy, 90% for normal, 65% for hard and 25% for reckless |
 | `rules.gauges` | Numbers of your own. Without `max` they are used up and a night's sleep fills them, like mana. With `max` they rise and fall with events and rest changes nothing, like affection, reputation or suspicion. `text` says what moves them and how much |
 | `rules.traits` | A rank, a guild, a title: words instead of numbers. `text` lists the steps |
+| `rules.startsOn` | The date of day 1, like `"09-28"`, for a world that keeps our calendar. The clock then shows the date, the narrator knows what day it is, and a jump to a date lands on that day. Without it only days are counted |
 | `rules.skills`, `rules.known` | How skills are graded, and the ones known at the start |
 
 ### Making your own genre

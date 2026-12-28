@@ -1,6 +1,7 @@
 Read "This turn" and also write the changes to the player's situation in tally. Only what the text really says. The code does the sums, so write only how much changed.
 
 - minutes: how many minutes passed this turn. A few words: 2 to 5. A fight: 5 to 10. A walk: as long as it took. Hours of practice or a night's sleep: that long.
+- date: if this field exists, the month and day this turn ends on, like "09-28". The date the text gives, or, for something like "three days later", counted from the date in "When and where". Today's date if the day hasn't changed.
 - spot: where they are now, about 5 words. Like "empty warehouse outside the south gate".
 - coins: money really received or paid. Positive if gained, negative if spent. If they paid with one gold piece and got change, write both. Leave out prices only heard and money someone only claims to have. Picking up, pocketing or recounting what "Already counted" lists is not a new gain.
 - items: things really gained or lost. For something they already have, use the name in "Belongings" exactly. Leave out things thrown and picked up again or taken out for a moment. Eaten or broken things are negative.
