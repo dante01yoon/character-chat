@@ -215,6 +215,7 @@
 .gauge.low > span { color: var(--bad); font-weight: 600; }
 .panel { display: grid; gap: 1.25rem; padding: 1rem 1.25rem 1.5rem; font-size: 15px; }
 .state:not([open]) .panel { display: none; }
+.state.past :is(.gauges, .clock, .spot, .panel) { opacity: .45; } /* rewound, but this is still how things stood after the last turn */
 .panel .now, .panel > .gauges { display: none; }
 .panel .then { color: var(--dim); font-size: 14px; }
 .panel .act-now { color: var(--found); font-weight: 600; }

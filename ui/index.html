@@ -258,7 +258,7 @@ async function story(id) {
   const parts = [], part = (name, count, ...body) => { const s = el("section", "part"), h = el("h2", "", t(name)); if (count) h.append(el("small", "", ` ${count}`)); s.append(h, ...body); parts.push([name, s]); return s; };
   const about = el("div", "about"), long = el("div", "long"); about.append(long); long.append(...x.long.split("\n").filter(Boolean).map(p => el("p", "", p)));
   if (x.guide.length) { const g = el("div", "guide"), u = el("ul"); u.append(...x.guide.map(q => el("li", "", q))); g.append(el("h3", "", t("How to enjoy it")), u); about.append(g); }
-  part("About", 0, about);
+  if (x.guide.length || x.long && x.long !== x.tagline) part("About", 0, about);
   const people = el("ul", "people"); people.append(...x.people.map(p => {
     const li = el("li"), of = all.filter(a => a.of === p.id), box = el("div");
     if (p.face) { const b = el("button", "peek"); b.type = "button"; b.setAttribute("aria-label", t("See pictures of {name}", { name: p.name })); b.append(picture(p.face, "", "")); b.onclick = () => view(of, 0); if (of.length > 1) b.append(el("small", "", t("Pictures: {n}", { n: of.length }))); li.append(b); }
@@ -372,7 +372,7 @@ const given = () => [...$("stats").querySelectorAll("input")].map(i => [i.name.s
 function points() {
   const left = (world.rules?.points ?? 0) - given().reduce((n, x) => n + x[1], 0);
   $("pointsLeft").textContent = left < 0 ? t("{n} points too many", { n: -left }) : t("Share out your points. Left: {n}", { n: left });
-  $("pointsLeft").classList.toggle("over", left < 0);
+  $("pointsLeft").classList.toggle("over", left < 0); return left;
 }
 $("stats").oninput = points;
 function mode() {
@@ -383,7 +383,8 @@ function mode() {
 $("modes").onchange = mode;
 $("beginForm").onsubmit = async e => {
   e.preventDefault();
-  const f = new FormData(e.target), m = f.get("mode"), who = f.getAll("person");
+  const f = new FormData(e.target), m = f.get("mode"), who = f.getAll("person"), left = $("points").hidden ? 0 : points();
+  if (left > 0) { if (!confirm(t("Points left: {n}. Share them out evenly and begin?", { n: left }))) return; const all = [...$("stats").querySelectorAll("input")]; for (let i = 0; i < left; i++) { const x = all[i % all.length]; x.value = (+x.value || 0) + 1; } points(); }
   try { const made = await api("sessions", { world: world.id, lang, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("hero").value.trim() ? { me: $("hero").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) }); history.pushState(null, "", "#" + made.id); localStorage.setItem("last", made.id); from = 0; draw(made); show("talk"); $("input").focus(); }
   catch (x) { $("beginError").textContent = m === "with" && !who.length ? t("Pick someone to call.") : x.message; }
 };
@@ -505,7 +506,7 @@ function draw(next) {
   const facts = session.found.map(f => el("li", "", f.text));
   if (session.me) facts.unshift(el("li", "", t("I am {name}. {role} Wants: {wants}", session.me)), ...session.me.secrets.map(x => el("li", "", t("Hiding: {x}", { x }))));
   $("facts").replaceChildren(...(facts.length ? facts : [el("li", "", t("Nothing yet. What you find by looking around or asking gathers here."))]));
-  $("rewound").hidden = cut === null; $("rewoundText").textContent = cut === null ? "" : t("Turns rewound: {n}. Sending something new makes it final.", { n: session.turns.length - cut });
+  $("state").classList.toggle("past", cut !== null); $("rewound").hidden = cut === null; $("rewoundText").textContent = cut === null ? "" : t("Turns rewound: {n}. Sending something new makes it final.", { n: session.turns.length - cut });
   $("send").disabled = busy; $("end").disabled = busy;
 }
 let settling = false; // the answer is written, but what it changed isn't counted yet
