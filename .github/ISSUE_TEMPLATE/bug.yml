@@ -1,0 +1,42 @@
+name: Bug
+description: Something broke, or a story went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't paste your conversation, a file from `sessions` or a key.** This page is public. Describe the scene in your own words instead.
+        To report a security hole, use "Report a vulnerability" on the Security tab.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: If there was an error message, copy it. Take out keys and personal things first.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options: [macOS (Apple chip), macOS (Intel), Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: Claude Opus 5.6 through Claude Code
+    validations:
+      required: true
+  - type: input
+    id: turn
+    attributes:
+      label: Story and turn
+      description: Which story, and about how many messages in? Leave it empty if it didn't happen in a story.
+      placeholder: My Captive Was the Grand Duke, turn 12
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The number in the name of the folder you unpacked, or the commit you built.
+      placeholder: 0.1.0

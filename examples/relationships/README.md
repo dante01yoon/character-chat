@@ -5,7 +5,7 @@
 ## See it
 
 ```sh
-UI=examples/relationships ./target/release/storyajar
+UI=examples/relationships ./storyajar
 ```
 
 Open <http://127.0.0.1:4317>. It opens a saved story, or starts an adventure if there is none, and you can play on from there. To rewind, go back to a turn, tick the box and send something else. <http://127.0.0.1:4317/?demo> shows a recorded one and uses no model.

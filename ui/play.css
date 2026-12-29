@@ -94,6 +94,9 @@
 .bar.bad { border-color: var(--bad); }
 .bar.bad strong { color: var(--bad); }
 .bar[hidden] { display: none; }
+#unready { margin-inline: 0; }
+#unready p { flex-basis: 24rem; }
+#unready p a { overflow-wrap: anywhere; }
 
 /* Input */
 .say-box { display: flex; align-items: flex-end; gap: .75rem; padding: .75rem 1.25rem 1rem; border-top: 1px solid var(--line); }

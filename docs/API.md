@@ -5,11 +5,10 @@ The bundled screen in `ui/` uses only what is on this page, so a screen of your 
 ## Starting the server
 
 ```sh
-cargo build --release
-./target/release/storyajar      # http://127.0.0.1:4317
+./storyajar      # http://127.0.0.1:4317
 ```
 
-Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. Below, `storyajar` means this binary.
+[The README](../README.md#start-playing) says how to get it. Below, `storyajar` means this program. It uses the folder you run it in if that holds `worlds`, and otherwise the folder it is in.
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -20,7 +19,7 @@ Run it in the project folder, or point `ROOT` at a folder that holds `worlds`. B
 | `IMAGE` | `codex` draws portraits with your ChatGPT subscription | none |
 | `IMAGE_COMMAND` | A command that draws portraits. See [IMAGES.md](IMAGES.md) | none |
 | `CONFIG` | The file that lists models. See [ADAPTERS.md](ADAPTERS.md) | `chat.toml` if it exists |
-| `ROOT` | The folder with `worlds`, `sessions` and `ui` | current folder |
+| `ROOT` | The folder with `worlds`, `sessions` and `ui` | current folder, or the program's own |
 | `PORT` | Port | `4317` |
 | `UI` | The folder of your own screen | `ROOT/ui` |
 | `ORIGINS` | Other origins allowed to call the server, separated by commas | none |
@@ -65,6 +64,7 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 | `GET /api/worlds/:id/art/:character` | A portrait, or 404 |
 | `POST /api/worlds/:id/art` | Draws missing portraits. Streams one JSON per line. See [IMAGES.md](IMAGES.md) |
 | `GET /api/sessions/:id/live` | The answer being made, from its beginning and then as it comes, in the same rows as `say`. 404 if there is none. Use it after a reload: `GET /api/sessions/:id` has `answering` (`{ text, after }`) while one is being made |
+| `GET /api/ready` | Whether a model could answer: `{ problem, models }`. `problem` is a sentence that says what is missing and how to fix it, in the language of `?lang=ko`, or `null` if nothing is known to be wrong. `models` is the page about other models. `?model=` takes an id from `GET /api/models`. It calls no model |
 | `GET /api/models` | Text models to choose from now, `{ id, name, group, efforts }`. The first is the default |
 | `GET /api/sessions` | Saved stories. `world` is the id of the world each one began in |
 | `POST /api/sessions` | A new story. Returns the session |

@@ -144,7 +144,12 @@ async function loadModels() {
 async function ready() {
   const now = model, x = await api(`ready?lang=${encodeURIComponent(lang)}&model=${encodeURIComponent(now)}`).catch(() => ({}));
   if (now !== model) return;
-  $("unready").hidden = !x.problem; $("unreadyWhy").textContent = x.problem ?? ""; if (x.models) $("otherModels").href = x.models;
+  $("unreadyWhy").replaceChildren(...(x.problem ?? "").split(/(https:\/\/\S+|`[^`]+`)/).map(part => {
+    if (part[0] === "`") return el("code", "", part.slice(1, -1));
+    if (!part.startsWith("https:")) return part;
+    const a = el("a", "", part); Object.assign(a, { href: part, target: "_blank", rel: "noopener" }); return a;
+  }));
+  $("unready").hidden = !x.problem; if (x.models) $("otherModels").href = x.models;
 }
 $("recheck").onclick = async () => { $("recheck").disabled = true; await ready(); $("recheck").disabled = false; };
 let length = localStorage.getItem("length") ?? "";

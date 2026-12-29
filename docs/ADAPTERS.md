@@ -49,7 +49,9 @@ A model is exactly one of `claude`, `codex`, `url` (with `model`) or `command`.
 
 A smaller model isn't always faster. On the Korean island world, moving judge, review and note to Haiku 5.5 made the first letter take 9.5 seconds instead of 5.3 (four runs each, 2026-12-24). Compare with `storyajar eval` before and after.
 
-After any change run `storyajar doctor` (`--image` also draws one picture). It checks the contract. Whether the model plays well is what `storyajar eval letters` is for.
+When it starts, the engine looks whether `text` and the models per job are there: Claude Code and Codex installed and signed in, a `url` that answers and takes the key. It says what is wrong in the terminal and on the first page. That calls no model, and a `command` isn't checked.
+
+After any change run `storyajar doctor` (`--image` also draws one picture). It looks for the same things and then calls the model to check the contract. Whether the model plays well is what `storyajar eval letters` is for.
 
 ## The model menu
 
@@ -78,6 +80,7 @@ Add this crate as a dependency, implement `Model` and hand it to `server::serve`
 pub trait Model: Send + Sync {
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>>;
     fn efforts(&self) -> Vec<String> { vec![] }   // what the player can choose from
+    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> { Box::pin(async { None }) }   // why it can't answer, if that shows without a call
 }
 ```
 
