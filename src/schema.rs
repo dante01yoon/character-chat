@@ -354,6 +354,7 @@ impl World {
     pub fn parse(text: &str) -> Result<World, Vec<String>> {
         let mut de = serde_json::Deserializer::from_str(text);
         let w: World = serde_path_to_error::deserialize(&mut de).map_err(|e| vec![format!("{}: {}", e.path(), e.inner())])?;
+        de.end().map_err(|e| vec![e.to_string()])?;
         let bad = w.problems();
         if bad.is_empty() { Ok(w) } else { Err(bad) }
     }
