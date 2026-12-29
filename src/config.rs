@@ -89,6 +89,7 @@ impl ImageSpec {
             (false, None, None, None, Some(line)) => ("Your own command", String::new(), Pays::Unknown, Arc::new(Command { line: line.clone(), references: self.references == Some(true) })),
             _ => bail!("Give each image model exactly one of codex, higgsfield, comfy, url and command."),
         };
+        let pays = if self.price.is_some_and(|p| p > 0.) && matches!(pays, Pays::Free | Pays::Unknown) { Pays::Money } else { pays };
         Ok(Pen { id: "default".into(), name: name.into(), note, pays, price: self.price, image })
     }
 }

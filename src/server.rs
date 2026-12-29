@@ -309,7 +309,7 @@ impl App {
             }
         });
     }
-    async fn set_fill(&self, s: &Session, body: &Value) -> Result<Response, Bad> {
+    async fn set_fill(self: &Arc<Self>, s: &Arc<Session>, body: &Value) -> Result<Response, Bad> {
         let Some(max) = body["max"].as_u64().map(|n| n as usize).filter(|n| *n <= FILL) else { return bad(format!("max is the most pictures to draw, up to {FILL}. 0 turns it off.")) };
         if max == 0 { s.easel().fill = None; return Ok(reply(StatusCode::OK, easel(s))); }
         let pen = self.pen(&body["with"]).await?;
@@ -317,6 +317,7 @@ impl App {
         let now = e.fill.take().map(|f| f.now).unwrap_or_default();
         e.fill = Some(Fill { pen, left: max, max, now, last: None, why: None });
         drop(e);
+        self.fill(s); // what is on the screen now
         Ok(reply(StatusCode::OK, easel(s)))
     }
 

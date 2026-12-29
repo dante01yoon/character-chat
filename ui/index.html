@@ -50,11 +50,27 @@
     </form>
   </section>
 
+  <section id="paint" hidden>
+    <header class="head"><h2 id="paintTitle"></h2><a class="link" id="paintBack">Back to the introduction</a></header>
+    <form class="start" id="paintForm">
+      <div class="tip"><h3>Draw only what you come across</h3><p>Recommended. While you play, a person or a place without a picture is drawn when you meet it, up to a number you set. In a story you have already begun, turn it on under Menu.</p><button class="btn main" type="button" id="paintLater">Start anew</button></div>
+      <h3>Or draw them all now</h3>
+      <fieldset><legend>What should draw?</legend><div class="pens" data-pens="with"></div></fieldset>
+      <fieldset><legend>What should be drawn?</legend><div class="pens" id="kinds"></div></fieldset>
+      <div class="sum"><p aria-live="polite"><strong id="paintSum"></strong><span id="paintCost"></span></p><div class="row"><button class="btn" id="paintGo"></button></div></div>
+    </form>
+    <div class="start" id="painting" hidden>
+      <div class="sum"><p role="status"><strong id="paintNow"></strong><span id="paintMore"></span></p><progress id="paintBar"></progress></div>
+      <div class="bar bad" id="paintBad" role="alert" hidden><p id="paintWhy"></p></div>
+      <div class="row"><button class="btn" type="button" id="paintStop">Finish this one and stop</button><button class="btn main" type="button" id="paintAgain">Go on choosing</button></div>
+    </div>
+  </section>
+
   <section id="talk" hidden>
     <div class="top" id="top">
       <header class="head">
         <div><h2 id="title"></h2><p class="act-now" id="actNow" hidden></p><p class="where" id="where"></p></div>
-        <details class="menu" id="menu"><summary>Menu</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><button class="link" type="button" id="end">Look behind the curtain</button><button class="link" type="button" data-home>Back to the list</button></div></details>
+        <details class="menu" id="menu"><summary>Menu</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><button class="link" type="button" id="drawing" hidden>Pictures while you play</button><button class="link" type="button" id="end">Look behind the curtain</button><button class="link" type="button" data-home>Back to the list</button></div></details>
         <details id="known"><summary id="count"></summary><ul class="facts" id="facts"></ul></details>
       </header>
       <details class="state" id="state" hidden>
@@ -81,6 +97,7 @@
       <div class="bar" id="left" hidden><p>Stopped where the listeners change. The rest of your text is below.</p></div>
       <div class="bar bad" id="failed" role="alert" hidden><p><strong>No answer came.</strong> <span id="why"></span> Your text is still below.</p></div>
       <div class="bar bad" id="crisis" role="status" hidden><p><strong id="crisisText"></strong> <span id="crisisLeft"></span></p></div>
+      <div class="bar" id="fillEnd" role="status" hidden><p id="fillWhy"></p><button class="btn" type="button" id="fillMore">Choose again</button><button class="btn" type="button" id="fillOff">Close</button></div>
       <div class="choices" id="choices" role="group" aria-label="Things you can do" hidden></div>
       <form class="say-box" id="form">
         <button class="btn" type="button" id="latest" aria-label="Go to the latest" hidden></button>
@@ -91,6 +108,14 @@
     </div>
   </section>
 
+  <dialog class="sheet" id="pens" aria-labelledby="pensTitle"><form class="start" id="pensForm">
+    <h2 id="pensTitle">Pictures while you play</h2>
+    <fieldset><legend>What should draw?</legend><div class="pens" data-pens="scene"></div></fieldset>
+    <fieldset><legend>Along the way</legend><div class="pens"><label><input type="checkbox" id="fillOn"><span>Draw missing people and places when I come to them</span><small>They stay with the story and are used again. It stops at the number below.</small></label></div>
+      <label class="most" id="fillMost">At most <select id="fillMax"><option>5</option><option>10</option><option>20</option><option>50</option></select> pictures</label></fieldset>
+    <p id="pensCost" aria-live="polite"></p><p class="broken" id="pensBad" role="alert"></p>
+    <div class="row"><button class="btn main" id="pensGo"></button><button class="btn" type="button" id="pensNo">Close</button></div>
+  </form></dialog>
   <dialog class="viewer" id="viewer" aria-label="Illustration"><figure><img id="viewed" alt=""><figcaption id="viewedText"></figcaption></figure><button class="btn" type="button" id="viewPrev">Previous</button><button class="btn" type="button" id="viewNext">Next</button><button class="btn" type="button" id="viewClose">Close</button></dialog>
 
   <section id="curtain" hidden>
@@ -160,7 +185,7 @@ document.querySelectorAll("[data-length]").forEach(s => {
 let homeY = 0; // coming back to the list keeps the place in it
 function show(name) {
   if (!$("home").hidden) homeY = scrollY;
-  for (const id of ["home", "story", "get", "begin", "talk", "curtain"]) $(id).hidden = id !== name;
+  for (const id of ["home", "story", "get", "begin", "paint", "talk", "curtain"]) $(id).hidden = id !== name;
   document.body.toggleAttribute("data-wide", name === "home" || name === "story"); if (name !== "talk" && name !== "curtain") { document.body.removeAttribute("data-sheet"); document.title = "StoryAjar"; }
   document.body.toggleAttribute("data-curtain", name === "curtain"); stage(name === "talk"); scrollTo(0, 0);
 }
@@ -276,7 +301,7 @@ async function story(id) {
   const extra = el("div", "part extra");
   if (mine.length) extra.append(el("h2", "", t("Your saved stories")), ...mine.map(s => { const d = el("p"), a = el("a", "link", t("Save with the story")); a.href = `/api/sessions/${s.id}/template`; a.download = ""; a.onclick = () => confirm(t("The file will hold this whole conversation: everything you wrote, your own story and what the characters remember. Whoever gets it can read it all. Save it?")); d.append(link("", `${s.title} (${t("Turns: {n}", { n: s.turns })})`, s.id), a, remover(s, async () => { await load(); await story(w.id); })); return d; }));
   const save = el("a", "link", t("Save as a template")); save.href = `/api/worlds/${encodeURIComponent(w.id)}/template`; save.download = "";
-  if (w.art.canDraw && (w.art.ready < w.art.total || w.art.stale)) extra.append(painter(w)); const share = el("a", "link", t("Publish it on storyajar.com")); share.href = "https://storyajar.com/publish"; share.target = "_blank"; share.rel = "noopener";
+  const lacks = Object.values(w.art.kinds ?? {}).reduce((n, k) => n + k.total - k.ready + k.stale, 0), paint = link("link", t("Draw missing pictures ({n})", { n: lacks }), "draw/" + w.id); paint.hidden = true; extra.append(paint); if (lacks) penning.then(() => (paint.hidden = !pens.length)); const share = el("a", "link", t("Publish it on storyajar.com")); share.href = "https://storyajar.com/publish"; share.target = "_blank"; share.rel = "noopener";
   const out = el("p"); out.append(save, share); extra.append(out);
   if (w.about) extra.append(el("small", "", [w.about.author && t("By {author}", w.about), w.about.license].filter(Boolean).join(" · ")));
   const nav = el("nav", "tabs"); nav.setAttribute("aria-label", t("On this page")); nav.append(...parts.map(([name, s]) => { const b = el("button", "", t(name)); b.type = "button"; b.onclick = () => s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return b; }));
@@ -294,15 +319,16 @@ $("viewPrev").onclick = () => view(viewing, seen - 1); $("viewNext").onclick = (
 $("viewer").onclick = e => { if (e.target === $("viewer")) $("viewer").close(); };
 $("viewer").onkeydown = e => { if (e.key === "ArrowLeft") view(viewing, seen - 1); if (e.key === "ArrowRight") view(viewing, seen + 1); };
 
-/** The address says what is on the screen, so the browser's own back button works: nothing, #get=<id or address of a shared story>, #story/<world>, #begin/<world>, or #<session>. */
+/** The address says what is on the screen, so the browser's own back button works: nothing, #get=<id or address of a shared story>, #story/<world>, #begin/<world>, #draw/<world>, or #<session>. */
 function route() {
-  if ($("viewer").open) $("viewer").close();
+  for (const x of ["viewer", "pens"]) if ($(x).open) $(x).close();
   if (busy) return history.pushState(null, "", "#" + session.id); // an answer is being written
   const from = new URLSearchParams(location.hash.slice(1)).get("get"); if (from) return get(from);
   const [kind, id] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (!kind) return home();
   if (kind === "story") return story(id).catch(leave);
   if (kind === "begin") return (worlds.length ? Promise.resolve() : load()).then(() => { const w = worlds.find(x => x.id === id && !x.errors.length); w ? begin(w) : leave(); }, leave);
+  if (kind === "draw") return easel(id).catch(leave);
   return open(kind).catch(leave);
 }
 const leave = () => { if (busy) return; if (location.hash) history.pushState(null, "", location.pathname); return home(); };
@@ -334,23 +360,142 @@ async function get(from) {
   };
 }
 $("byAddress").onsubmit = e => { e.preventDefault(); location.hash = "get=" + encodeURIComponent($("address").value.trim()); $("address").value = ""; $("settings").open = false; };
-function painter(w) {
-  const n = w.art.total - w.art.ready + w.art.stale, b = el("button", "link", t("Draw the characters (pictures: {n})", { n })); b.type = "button";
-  b.onclick = async () => {
-    if (!confirm(t("Pictures to draw: {n}. This uses the quota or credit of your picture model. Once drawn, they are reused.", { n }))) return;
-    b.disabled = true; let why = "";
-    try {
-      const r = await fetch(`/api/worlds/${encodeURIComponent(w.id)}/art`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ stale: w.art.stale > 0 }) });
-      if (!r.ok) throw new Error((await r.json()).error);
-      let rest = ""; const read = r.body.pipeThrough(new TextDecoderStream()).getReader();
-      for (;;) {
-        const { value, done } = await read.read(); if (done) break;
-        const rows = (rest + value).split("\n"); rest = rows.pop();
-        for (const x of rows) { const e = JSON.parse(x); if (e.type === "drawing") b.textContent = t("Drawing ({done}/{total}). You can enter without waiting.", e); if (e.message) why = e.message; if (e.type === "done") b.textContent = why ? t("Some could not be drawn. {why}", { why }) : t("All pictures are done."); }
+/** The ways to draw that the server knows. Without any, or with an older engine, nothing about drawing shows. */
+let pens = [], pen = localStorage.getItem("pen"), art = null;
+const COST = { free: "No charge", plan: "Plan limits", credit: "Credits", money: "Billed", unknown: "Cost unknown" };
+const chosen = () => pens.find(p => p.id === pen && !p.problem);
+const penning = (async () => { pens = await api("images?lang=" + encodeURIComponent(lang)).catch(() => []); $("drawing").hidden = !pens.length; if (session && !$("talk").hidden) steady(); })();
+/** Who pays, said before anything is sent. The price of one picture is only known if its owner wrote it down. */
+const cost = (p, n) => p.price ? t("About ${sum}, by the price in the settings.", { sum: (p.price * n).toFixed(2) }) : t({ free: "Drawn on this computer. No charge.", plan: "This uses the limits of your ChatGPT subscription.", credit: "This uses the credits of your plan there.", money: "Each picture is billed by the server that draws it.", unknown: "Whether this costs money can't be told from here." }[p.pays]);
+function penList(name, then) {
+  document.querySelector(`[data-pens="${name}"]`).replaceChildren(...pens.map(p => {
+    const l = option("radio", name, p.id, t(p.name), [p.note, p.problem ?? (p.faces ? "" : t("Can't be shown a portrait, so faces may differ."))].filter(Boolean).join(". "), p === (chosen() ?? pens.find(x => !x.problem)));
+    l.querySelector("input").disabled = !!p.problem; l.querySelector("span").after(el("b", p.pays, t(COST[p.pays]))); return l;
+  }));
+  then();
+}
+const picked = form => pens.find(p => p.id === new FormData(form).get(form === $("pensForm") ? "scene" : "with"));
+
+/** Drawing the pictures of a world: with what, how many and who pays, before anything is sent. */
+let run = null; // goes on when the page is left
+async function easel(id) {
+  await penning; if (!worlds.length) await load();
+  const w = worlds.find(x => x.id === id && !x.errors.length); if (!w || !pens.length) return leave();
+  $("paintTitle").textContent = w.title; $("paintBack").href = "#story/" + id; $("paintForm").dataset.world = id;
+  const names = { portrait: "Portraits", place: "Places" }, stale = Object.values(w.art.kinds).reduce((n, k) => n + k.stale, 0);
+  $("kinds").replaceChildren(...Object.entries(w.art.kinds).map(([kind, k]) => {
+    const n = k.total - k.ready, l = option("checkbox", "kind", kind, t(names[kind]), [k.ready && t("Already there: {n}.", { n: k.ready }), k.bare && t("Left out, because the story doesn't say how they look: {n}.", { n: k.bare })].filter(Boolean).join(" "), false);
+    l.querySelector("input").disabled = !n && !k.stale; l.querySelector("span").after(el("b", "", t("Pictures: {n}", { n }))); return l;
+  }), ...(stale ? [option("checkbox", "stale", "1", t("Also draw again what the story describes differently now"), t("Pictures you put there yourself are never replaced."), false)] : []));
+  penList("with", sums); show("paint"); painted();
+}
+const agreed = () => {
+  const f = new FormData($("paintForm")), w = worlds.find(x => x.id === $("paintForm").dataset.world), kinds = f.getAll("kind"), stale = !!f.get("stale");
+  return { w, kinds, stale, max: kinds.reduce((n, k) => n + w.art.kinds[k].total - w.art.kinds[k].ready + (stale ? w.art.kinds[k].stale : 0), 0) };
+};
+function sums() {
+  const { max: n, kinds } = agreed(), p = picked($("paintForm"));
+  $("paintSum").textContent = n && p ? t("Pictures to draw: {n}", { n }) : t("Choose what to draw"); $("paintCost").textContent = n && p ? cost(p, n) : "";
+  $("paintGo").textContent = !n ? t("Draw") : t(kinds.length > 1 ? "Draw {n} pictures" : kinds[0] === "place" ? "Draw places: {n}" : "Draw portraits: {n}", { n }); $("paintGo").disabled = !n || !p;
+}
+$("paintForm").onchange = sums;
+let wish = null; // the world whose next story begins with the question what to draw on the way
+$("paintLater").onclick = () => { wish = $("paintForm").dataset.world; location.hash = "#begin/" + wish; };
+function painted() {
+  const on = run && run.world === $("paintForm").dataset.world; $("paintForm").hidden = on; $("painting").hidden = !on; if (!on) return;
+  $("paintBar").max = run.total; $("paintBar").value = run.done;
+  $("paintNow").textContent = run.on ? t("Drawing picture {n} of {total}", { n: Math.min(run.done + 1, run.total), total: run.total }) : t("Drawn: {n} of {total}", { n: run.drawn, total: run.total });
+  $("paintMore").textContent = run.on ? t("You can begin the story without waiting.") : run.left ? t("Not sent: {n}.", { n: run.left }) : "";
+  $("paintBad").hidden = !run.why; $("paintWhy").textContent = run.why ? run.gave ? t("Stopped, because it failed twice for the same reason. {why}", { why: t(run.why) }) : t("Could not draw. {why}", { why: t(run.why) }) : "";
+  $("paintStop").hidden = !run.on; $("paintStop").disabled = run.stopping; $("paintAgain").hidden = run.on;
+}
+$("paintForm").onsubmit = async e => {
+  e.preventDefault(); const { w, kinds, stale, max } = agreed(), p = picked($("paintForm")); if (!max || !p || run?.on) return;
+  pen = p.id; localStorage.setItem("pen", pen); const me = run = { world: w.id, on: true, total: max, done: 0, drawn: 0, left: 0, why: "" }; painted();
+  try {
+    const res = await fetch(`/api/worlds/${encodeURIComponent(w.id)}/art`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ with: p.id, kinds, stale, max }) });
+    if (!res.ok) throw new Error((await res.json()).error);
+    let rest = "", failed = 0; const read = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) {
+      const { value, done } = await read.read(); if (done) break;
+      const rows = (rest + value).split("\n"); rest = rows.pop();
+      for (const x of rows.map(x => JSON.parse(x))) {
+        if (x.type === "drawing" || x.type === "stopped") { me.done = x.done; me.total = x.total; }
+        if (x.type === "stopped") { me.left = x.total - x.done; me.gave = !!x.why; }
+        if (x.message) { me.why = x.message; if (x.type === "failed") failed++; }
+        me.drawn = me.done - failed; painted();
       }
-    } catch (e) { b.disabled = false; b.textContent = t("Could not draw. {why}", { why: e.message }); }
-  };
-  return b;
+    }
+  } catch (x) { me.why = x.message; }
+  me.on = false; await load().catch(() => {}); painted();
+};
+$("paintStop").onclick = () => { run.stopping = true; painted(); fetch(`/api/worlds/${encodeURIComponent(run.world)}/art`, { method: "DELETE" }); };
+$("paintAgain").onclick = () => { run = null; route(); };
+
+/** What draws while a story is played. `then` goes on with the press that led here. */
+let press = null;
+function askPen(then = null, on = !!art?.fill?.on) {
+  press = then; $("pensBad").textContent = ""; const f = art?.fill;
+  $("fillOn").checked = on; $("fillMax").value = f?.max ?? 10; penList("scene", pensSay); $("pens").showModal();
+}
+function pensSay() {
+  const p = picked($("pensForm")), on = $("fillOn").checked; $("fillMost").hidden = !on; $("pensGo").disabled = !p; $("pensGo").textContent = press ? t("Draw this scene") : t("Save");
+  $("pensCost").textContent = p ? `${cost(p, on ? +$("fillMax").value : 1)} ${on ? "" : t("Each press draws one picture.")}` : "";
+}
+$("pensForm").onchange = pensSay; $("pensNo").onclick = () => $("pens").close(); $("drawing").onclick = () => askPen();
+$("pensForm").onsubmit = async e => {
+  e.preventDefault(); const p = picked($("pensForm")), max = $("fillOn").checked ? +$("fillMax").value : 0, f = art?.fill; if (!p) return;
+  pen = p.id; localStorage.setItem("pen", pen);
+  try { if (max ? !f?.on || f.with !== pen || f.max !== max : f) await arts(await api(`sessions/${session.id}/fill`, { with: pen, max })); } // the same choice again doesn't begin a new count
+  catch (x) { $("pensBad").textContent = t(x.message); return; }
+  $("pens").close(); if (press) press(); else steady();
+};
+$("fillMore").onclick = () => askPen(); $("fillOff").onclick = async () => arts(await api(`sessions/${session.id}/fill`, { max: 0 }));
+/** Takes in what the server says about the pictures of this session. */
+async function arts(x) {
+  const state = () => JSON.stringify([art, session.turns.map(turn => turn.picture)]), before = state(), was = art, id = session.id, soon = a => a?.fill?.drawing.length ?? 0; let next;
+  if (was?.scene?.drawing && x.scene === null && x.pictures[was.scene.turn] !== session.turns[was.scene.turn]?.picture) $("live").textContent = t("The picture is ready.");
+  if (soon(x) < soon(was) && !busy) { // a face or a place that is used all over the page
+    next = await api("sessions/" + id); const faces = v => v.cast.map(c => c.portrait).filter(Boolean), old = new Set(faces(session));
+    await Promise.all(faces(next).filter(f => !old.has(f)).map(src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); })); // its height is known before it takes its place
+    if (busy || session.id !== id || next.turns.length !== session.turns.length) next = null;
+  }
+  if (session.id !== id) return;
+  art = next?.art ?? { scene: x.scene, fill: x.fill }; if (!next) x.pictures.forEach((p, i) => { if (session.turns[i]) session.turns[i].picture = p; });
+  if (next || state() !== before) steady(next); watch();
+}
+let watching = 0;
+async function watch() {
+  const id = session.id, me = ++watching; if (!art?.scene?.drawing && !art?.fill?.drawing.length) return;
+  await new Promise(r => setTimeout(r, 2000)); if (me !== watching || session.id !== id) return;
+  const x = await api(`sessions/${id}/art`).catch(() => null); if (me !== watching || session.id !== id) return;
+  x ? arts(x) : watch();
+}
+async function sketch(i) {
+  if (!chosen()) return askPen(() => sketch(i));
+  const id = session.id, say = why => { if (session.id === id) { art = { ...art, scene: { turn: i, drawing: false, why } }; steady(); } };
+  try { const x = await api(`sessions/${id}/art`, { turn: i, with: pen }); if (session.id !== id) return; await arts(x);
+    const box = document.querySelector(`[data-keep="art${i}"]`)?.closest(".scene-box").getBoundingClientRect(), foot = Math.min(...[document.querySelector(".foot"), $("form")].map(e => e.getBoundingClientRect().top));
+    if (box?.bottom > foot) scrollBy(0, box.bottom - foot); // only right after the press, never when the picture comes
+  } catch (e) { say(e.message); }
+}
+const rid = async path => { const id = session.id, x = await api(path.replace("/api/", ""), {}, "DELETE").catch(() => null); if (x && session.id === id) arts(x); };
+/** Under an answer: its picture, or the way to get one. The frame is there from the press on, so nothing moves when the picture comes. */
+function sceneBox(i, turn) {
+  const now = art?.scene?.turn === i ? art.scene : null, on = now?.drawing, box = el("div", "scene-box"), links = el("div", "row"), p = chosen();
+  if (!turn.picture && !now && !pens.length) return [];
+  const press = (text, go, key) => { const b = el("button", "link", t(text)); b.type = "button"; b.onclick = go; b.dataset.keep = key + i; links.append(b); };
+  if (turn.picture || on) {
+    const frame = el("div", "frame"); frame.toggleAttribute("data-on", !!on); box.append(frame);
+    if (turn.picture) { const b = el("button", "peek"), img = picture(turn.picture, "", ""); b.type = "button"; b.setAttribute("aria-label", t("The picture of this scene")); b.append(img); b.onclick = () => view([{ src: turn.picture, text: session.title }], 0); frame.append(b); }
+    if (on) frame.append(el("p", "", t("Drawing this scene. You can go on.")));
+  }
+  if (now?.why) { const why = el("p", "broken", t("Could not draw. {why}", { why: t(now.why) })); why.setAttribute("role", "alert"); box.append(why); }
+  if (on) press("Stop", () => rid(`sessions/${session.id}/art`), "art");
+  else { if (pens.length) press(turn.picture ? "Draw it again" : now ? "Try again" : "Draw this scene", () => sketch(i), "art"); if (turn.picture) press("Remove the picture", () => confirm(t("Remove this picture for good?")) && rid(turn.picture), "rid"); else if (now) press("Close", () => rid(`sessions/${session.id}/art`), "rid"); }
+  if (p && !on && !art?.scene?.drawing) links.append(el("small", "", [t(COST[p.pays]), !p.faces && session.cast.some(c => c.portrait) && t("Faces may differ from the portraits.")].filter(Boolean).join(" · ")));
+  if (art?.scene?.drawing && !on) links.querySelector("[data-keep^=art]").disabled = true;
+  box.append(links); return [row("drawn", "", box)];
 }
 function option(type, name, value, title, note, checked) {
   const l = el("label"), i = el("input"); Object.assign(i, { type, name, value, checked }); l.append(i, el("span", "", title)); if (note) l.append(el("small", "", note)); return l;
@@ -380,7 +525,7 @@ $("modes").onchange = mode;
 $("beginForm").onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), m = f.get("mode"), who = f.getAll("person");
-  try { const made = await api("sessions", { world: world.id, lang, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("hero").value.trim() ? { me: $("hero").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) }); history.pushState(null, "", "#" + made.id); localStorage.setItem("last", made.id); from = 0; draw(made); show("talk"); $("input").focus(); }
+  try { const made = await api("sessions", { world: world.id, lang, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("hero").value.trim() ? { me: $("hero").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) }); history.pushState(null, "", "#" + made.id); localStorage.setItem("last", made.id); from = 0; draw(made); show("talk"); $("input").focus(); if (wish === world.id) askPen(null, true); wish = null; }
   catch (x) { $("beginError").textContent = m === "with" && !who.length ? t("Pick someone to call.") : x.message; }
 };
 
@@ -398,6 +543,7 @@ function say(text, of = session, notes = []) {
       const p = el("p", "voice"), one = of?.cast?.find(c => voice[1] === c.name || voice[1].startsWith(c.name) && /^\s*[(（].*[)）]$/.test(voice[1].slice(c.name.length)));
       const name = one?.name ?? voice[1], mood = one && voice[1].slice(name.length).replace(/[\s()（）]/g, ""), extra = one ? null : Object.keys(of?.extras ?? {}).filter(x => name.includes(x)).sort((a, b) => b.length - a.length)[0], face = one ? one.moods?.[mood] ?? one.portrait : of?.extras?.[extra];
       if (face && met.get(name) !== face) { met.set(name, face); p.append(picture(face, name)); }
+      else if (!face && coming.has(name) && !met.has(name)) { met.set(name, ""); p.append(waiting()); }
       p.append(el("b", "", name), el("span", "", voice[2])); box.append(p);
     } else box.append(el("p", "", part));
     box.append(...chips(notes.filter(n => n.after === i)));
@@ -424,13 +570,15 @@ const mine = (text, rewind) => { const box = el("div"), b = el("button", "link",
 const listed = xs => { const u = el("ul"); u.append(...xs.map(x => el("li", "", x))); return u; };
 const row = (cls, who, body) => { const li = el("li", cls); li.append(el("span", "who", who), body); return li; };
 let met = new Map(); // name -> the picture last shown. In the narrator's text a face appears the first time in a turn, and again when the expression changes
+let coming = new Set(); // the names of those whose portrait is being drawn
+const waiting = () => el("div", "face soon");
 let faced = null; // a face is shown only when the speaker changes
 /** In an adventure the narrator shows how something came to light, so the note about it waits until after the scene. */
 const inOrder = lines => session.sheet ? [...lines.filter(l => !l.fact), ...lines.filter(l => l.fact)] : lines;
 function lineRow(l, notes) {
   if (l.fact) return row("note", t("Found"), el("div", "say", l.text));
   const body = say(l.text, session, notes);
-  if (l.portrait && l.speaker !== faced) body.prepend(picture(l.portrait, l.name));
+  if (l.portrait && l.speaker !== faced) body.prepend(picture(l.portrait, l.name)); else if (!l.portrait && coming.has(l.name) && l.speaker !== faced) body.prepend(waiting());
   if (l.speaker !== null) faced = l.speaker;
   return row("", l.speaker === null ? "" : l.name, body);
 }
@@ -457,7 +605,8 @@ function state() {
   pairs("abilities", s.stats.map(x => [x.id, x.value])); pairs("skills", (s.skills ?? []).map(x => [x.name, x.text])); pairs("items", s.items.map(x => [x.name, x.count > 1 ? x.count : ""]));
 }
 function draw(next) {
-  if (next) session = next;
+  if (next) { session = next; art = next.art ?? null; }
+  const held = document.activeElement?.dataset?.keep, soon = art?.fill?.drawing ?? []; coming = new Set(soon.map(x => x.name).filter(Boolean));
   faced = null; met = new Map();
   const shown = session.turns.slice(0, cut ?? session.turns.length), list = [...(session.cover ? [row("scene", "", picture(session.cover, "", "view"))] : []), row("", "", say(session.opening))];
   if (from) list.length = 0;
@@ -467,7 +616,7 @@ function draw(next) {
     const first = list.length;
     const box = mine(turn.player, () => { cut = i; $("input").value = turn.player; note(); draw(); $("input").focus(); });
     const notes = settling && i === shown.length - 1 ? [] : turn.notices, act = turn.act && !settling && !notes.some(n => n.kind === "act" && n.line !== null);
-    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : []), ...inOrder(turn.lines).map(l => lineRow(l, notes.filter(n => n.line === turn.lines.indexOf(l) && n.kind !== "ended"))), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...after(notes));
+    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : i === session.turns.length - 1 && soon.some(x => x.kind === "place") ? [row("scene", "", el("div", "view soon"))] : []), ...inOrder(turn.lines).map(l => lineRow(l, notes.filter(n => n.line === turn.lines.indexOf(l) && n.kind !== "ended"))), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...after(notes), ...sceneBox(i, turn));
     list.slice(first).forEach((li, k) => (li.dataset.at = `${i}.${k}`));
   });
   if (pending) {
@@ -478,6 +627,8 @@ function draw(next) {
   }
   if (session.ended && !pending && cut === null) list.push(row("end", "", el("p", "say", t("The end"))));
   const y = scrollY; $("script").replaceChildren(...list); choices(); room();
+  if (held) document.querySelector(`[data-keep="${held}"]`)?.focus({ preventScroll: true });
+  const f = !pending && cut === null && art?.fill, over = f && !f.on && !f.drawing.length; $("fillEnd").hidden = !over; if (over) $("fillWhy").textContent = f.why ? t("Drawing along the way has stopped, because it failed twice for the same reason. {why}", { why: t(f.why) }) : t("The {n} pictures you agreed to along the way are used up.", { n: f.max });
   if (scrollY !== y) scrollTo(0, y); // Safari looks for the row it was holding on to, and jumps to the top when that row was drawn anew
   $("title").textContent = session.title; $("talk").lang = $("curtain").lang = session.lang; state(); if (!$("talk").hidden) stage(true);
   const act = cut === null && session.act, rush = cut === null && !pending && session.crisis;
@@ -568,7 +719,7 @@ async function listen(text, after, whole, was, ask) {
         if (e.type === "speaker") pending.lines.push({ speaker: e.speaker, name: e.name, portrait: e.portrait, text: "" });
         if (e.type === "text") pending.lines.at(-1).text += e.text;
         if (e.type === "error") return failed(e.message);
-        if (e.type === "done") { done = true; busy = false; pending = null; settling = !!e.session.sheet; $("input").value ||= e.rest; note("", !!e.rest); $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); steady(e.session); if (!touch.matches) $("input").focus({ preventScroll: true }); }
+        if (e.type === "done") { done = true; busy = false; pending = null; settling = !!e.session.sheet; art = e.session.art ?? null; $("input").value ||= e.rest; note("", !!e.rest); $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); steady(e.session); watch(); if (!touch.matches) $("input").focus({ preventScroll: true }); }
         else if (e.type === "session") { if (session.id === e.session.id && !busy) { settling = false; if (cut === null) steady(e.session); } }
         else draw();
       }
@@ -590,7 +741,7 @@ async function open(id) {
     const li = was.at && document.querySelector(`[data-at="${was.at}"]`);
     if (li) scrollTo({ top: li.getBoundingClientRect().top + scrollY - was.by }); else if (was.end) down(); else toLast();
   };
-  place(); const on = session.answering; if (on) listen(on.text, on.after, session, null, () => fetch(`/api/sessions/${id}/live`));
+  place(); watch(); const on = session.answering; if (on) listen(on.text, on.after, session, null, () => fetch(`/api/sessions/${id}/live`));
   const put = scrollY; // the story's font changes the height of every line when it arrives
   document.fonts.load("18px MaruBuri", "가").then(() => { if (session.id === id && Math.abs(scrollY - put) < 2) requestAnimationFrame(() => (busy ? (room(), toLast()) : place())); }, () => {});
 }

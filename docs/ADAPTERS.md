@@ -11,8 +11,11 @@ A screen is not an adapter: anything that speaks the HTTP of [API.md](API.md) wi
 | Claude, through the Claude Code you installed and signed in to. If `ANTHROPIC_API_KEY` is set, it is used and billed | `storyajar` |
 | your ChatGPT subscription | `MODEL=codex storyajar` |
 | a local model | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 storyajar` |
-| portraits from your ChatGPT subscription | `IMAGE=codex storyajar` |
-| portraits from your own command | `IMAGE_COMMAND="python3 my-image.py" storyajar` |
+| pictures from your ChatGPT subscription | `IMAGE=codex storyajar` |
+| pictures from ComfyUI on this computer | `IMAGE=comfy storyajar` |
+| pictures from your own command | `IMAGE_COMMAND="python3 my-image.py" storyajar` |
+
+[IMAGES.md](IMAGES.md#ways-to-have-them) has the other ways to draw: Comfy Cloud, Higgsfield and servers with OpenAI's image API.
 
 Subscriptions work through Claude Code or Codex, which must be installed and logged in. Check that the terms of your plan allow what you do with it.
 
@@ -21,7 +24,7 @@ Subscriptions work through Claude Code or Codex, which must be installed and log
 Put a `chat.toml` in the project folder (or point `CONFIG` at one). What you leave out follows the environment variables above.
 
 ```toml
-image = "codex"                                  # or a command that draws
+image = "codex"                                  # or a command that draws, or a table [image]. See IMAGES.md
 
 [text]                                           # does every job not listed below
 claude = "claude-opus-5-6"
@@ -36,6 +39,9 @@ model = "name"
 key_env = "MY_KEY"                               # the environment variable that holds the key, if there is one
 efforts = ["low", "high"]                        # the efforts to offer on screen, if the model has any
 budget = 60000                                   # letters of past conversation it can take, if less than the others
+
+[images."Workshop"]                              # one more choice for drawing
+comfy = "http://192.168.0.5:8188"
 ```
 
 A model is exactly one of `claude`, `codex`, `url` (with `model`) or `command`.
@@ -90,6 +96,16 @@ pub trait Model: Send + Sync {
 
 Implement `ImageModel` in `src/art.rs`: return the bytes of a PNG, JPEG or WebP of at most 10 MB. Saving, reusing and protecting hand-made pictures is the engine's job. See [IMAGES.md](IMAGES.md).
 
+```rust
+pub trait ImageModel: Send + Sync {
+    fn draw<'a>(&'a self, call: &'a ImageCall) -> BoxFuture<'a, Result<Vec<u8>>>;
+    fn references(&self) -> bool { false }   // whether it draws after the portraits in call.references
+    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> { Box::pin(async { None }) }   // why it can't draw, if that shows without drawing
+}
+```
+
+`draw` is dropped when the player stops it, so cancel in `Drop` what would go on costing. Send a request only once: the engine doesn't repeat one either.
+
 ## Storage
 
 A session is a name and one piece of text. You don't need to know what is inside. The example is `Files` in `src/store.rs`.
@@ -100,11 +116,19 @@ pub trait Storage: Send + Sync {
     fn read<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<String>>>;
     fn write<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
     fn append<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
+    fn remove<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<()>>;
+
+    // pictures of scenes. Leave them out and everything else works
+    fn pictures<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Vec<String>>>;
+    fn picture<'a>(&'a self, id: &'a str, name: &'a str) -> BoxFuture<'a, Result<Option<Vec<u8>>>>;
+    fn keep_picture<'a>(&'a self, id: &'a str, name: &'a str, data: Option<&'a [u8]>) -> BoxFuture<'a, Result<()>>;
 }
 ```
 
 - `read` returns `None` for a name that doesn't exist.
 - `write` replaces everything. If it is cut off, either the old or the new text must survive whole.
+- `remove` takes a session off the list, with its pictures. Keep it somewhere a person can get it back.
+- `keep_picture` without `data` deletes that picture. The engine chooses the names.
 - The server keeps opened sessions in memory. Several servers sharing one storage is not supported.
 
 ## What can't be replaced

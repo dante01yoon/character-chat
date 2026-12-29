@@ -18,8 +18,12 @@ It answers at `http://127.0.0.1:4317`.
 | `MODEL_URL` | An OpenAI-style address. If set, it is used instead of Claude | none |
 | `MODEL_KEY` | The key for that address | none |
 | `BUDGET` | How many letters of past conversation to send. Lower it for small models | `120000` |
-| `IMAGE` | `codex` draws portraits with your ChatGPT subscription | none |
-| `IMAGE_COMMAND` | A command that draws portraits. See [IMAGES.md](IMAGES.md) | none |
+| `IMAGE` | What draws: `codex`, `comfy`, `higgsfield:<model>` or a command. See [IMAGES.md](IMAGES.md) | none |
+| `IMAGE_COMMAND` | A command that draws, before `IMAGE` | none |
+| `IMAGE_URL`, `IMAGE_MODEL`, `IMAGE_KEY` | A server with OpenAI's image API, its model and key | none |
+| `COMFY_URL` | Where ComfyUI is | `http://127.0.0.1:8188` |
+| `COMFY_WORKFLOW`, `COMFY_EDIT` | Exported workflows, the second for scenes with known faces | Z-Image Turbo, none |
+| `COMFY_API_KEY` | The key for Comfy Cloud. With it, Comfy Cloud is one of the choices on screen | none |
 | `CONFIG` | The file that lists models. See [ADAPTERS.md](ADAPTERS.md) | `chat.toml` if it exists |
 | `ROOT` | The folder with `worlds`, `sessions` and `ui` | the program's own folder, or the current one |
 | `PORT` | Port | `4317` |
@@ -64,14 +68,17 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 | `POST /api/worlds` with `{ "from": "https://storyajar.com/stories/<id>" }` | Gets that story and adds it. Returns the same as the zip does |
 | `GET /api/sessions/:id/template` | The same zip with this story in it, conversation and all |
 | `GET /api/worlds/:id/art/:character` | A portrait, or 404 |
-| `POST /api/worlds/:id/art` | Draws missing portraits. Streams one JSON per line. See [IMAGES.md](IMAGES.md) |
+| `GET /api/images` | What can draw, and who pays. See [IMAGES.md](IMAGES.md#addresses) for this and the next three |
+| `POST` and `DELETE /api/worlds/:id/art` | Draws missing portraits and places, streaming one JSON per line, and stops |
+| `GET`, `POST` and `DELETE /api/sessions/:id/art` | The pictures of scenes: which there are, draw one, stop |
+| `POST /api/sessions/:id/fill` | Draws what is missing on the way |
 | `GET /api/sessions/:id/live` | The answer being made, from its beginning and then as it comes, in the same rows as `say`. 404 if there is none. Use it after a reload: `GET /api/sessions/:id` has `answering` (`{ text, after }`) while one is being made |
 | `GET /api/ready` | Whether a model could answer: `{ problem, models }`. `problem` is a sentence that says what is missing and how to fix it, in the language of `?lang=ko`, or `null` if nothing is known to be wrong. `models` is the page about other models. `?model=` takes an id from `GET /api/models`. It calls no model |
 | `GET /api/models` | Text models to choose from now, `{ id, name, group, efforts }`. The first is the default |
 | `GET /api/sessions` | Saved stories. `world` is the id of the world each one began in |
 | `POST /api/sessions` | A new story. Returns the session |
 | `GET /api/sessions/:id` | A session |
-| `DELETE /api/sessions/:id` | Takes a story off the list. 409 while it is being answered. The file is moved to `sessions/removed`; move it back to play it again |
+| `DELETE /api/sessions/:id` | Takes a story off the list. 409 while it is being answered. The file and its pictures are moved to `sessions/removed`; move them back to play it again |
 | `POST /api/sessions/:id/say` | Say or do something. Streams one JSON per line |
 | `GET /api/sessions/:id/curtain` | Behind the curtain. **Spoilers** |
 
@@ -123,6 +130,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `act` | Where the story line stands, `{ n, of, title }`, or `null` |
 | `over` | `true` once the last act has ended. The player can still go on, and then a new act may open |
 | `crisis` | An emergency going on now, `{ title, left, of }`. `left` is how many turns remain |
+| `art` | What is being drawn for this story, `{ scene, fill }`. See [IMAGES.md](IMAGES.md#the-pictures-of-a-story) |
 | `sheet` | Adventure only, otherwise `null`: `clock`, `spot`, `body`, `bodyMax`, `money`, `stats`, `items`, `gauges` (`{ id, now, max }`, and `moves: true` if it rises and falls with events), `traits` and `skills` (`{ name, text }`), `marks` (condition), `goals`, `ties` (`{ who, text, bond }`: how each person sees you now, and what the two of you are to each other). If `bodyMax` is 0 or `money` is `null`, this world doesn't count it |
 | `turns[]` | `{ player, lines, clock, ruling, growth, changes, ties, present, notices }` |
 | `turns[].lines[]` | `{ speaker, name, text, portrait, fact? }`. `speaker` `null` is narration. With `fact` it is a newly found fact. A line in parentheses is a gesture |
@@ -133,6 +141,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `turns[].present` | The characters who were there during that turn, also those who left in it, `{ id, name, portrait }`. `who` in `ties` is the name as the story wrote it. It may be someone who isn't in the world file, or a longer form of a name here, such as "Jacques Ferrand" for "Jacques" |
 | `turns[].notices` | Adventure only, otherwise empty. What the code counted that turn, each to show where it happened: `{ kind, label, text, why?, line, after }`. `kind` is `act`, `ruling`, `crisis`, `growth`, `gauge`, `skill`, `body`, `money`, `item`, `loss`, `mark`, `goal`, `done`, `ended` (a goal dropped or replaced) or `tie`. `line` is the index in `lines` and `after` the paragraph in it, both from 0 and counting only paragraphs that aren't blank. Both are `null` when nobody could tell where. They arrive with the last `session` of the turn. Says the same things as `ruling`, `growth`, `changes` and `crisis`, so show one or the other |
 | `turns[].scene` | A picture of the event that happened on that turn, or of the place, on the turn the player arrives there |
+| `turns[].picture` | The picture the player had drawn of this turn, or `null` |
 | `turns[].act` | `{ n, title }` on the turn a new act opens |
 | `turns[].over` | `true` on the turn the last act ended |
 | `turns[].crisis` | `{ title, how }`, where `how` is `began`, `met` or `lost` |

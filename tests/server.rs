@@ -643,11 +643,12 @@ async fn what_is_missing_is_drawn_on_the_way_only_when_asked_and_only_so_often()
     assert_eq!((pen.asked().len(), a.see(&format!("/api/sessions/{id}")).await["art"]["fill"].clone()), (0, Value::Null)); // off until the player turns it on
     for bad in [json!({}), json!({ "max": 51 }), json!({ "max": -1 }), json!({ "max": 3, "with": "nothing" })] { assert_eq!(a.post(&fill, bad.clone()).await.status(), 400, "{bad}"); }
     assert_eq!(a.post(&fill, json!({ "max": 2, "with": "default" })).await.status(), 200);
+    a.until(&id, |x| x["fill"]["left"] == 1 && x["fill"]["drawing"] == json!([])).await; // who is on the screen now
     a.set(fake(Judgement { place: other.clone(), present: xs(&["moonsun"]), ..j() }));
     a.say(&id, json!({ "text": "Two" })).await;
     let x = a.until(&id, |x| x["fill"]["left"] == 0 && x["fill"]["drawing"] == json!([])).await;
-    assert_eq!(pen.asked().iter().map(|c| c.kind).collect::<Vec<_>>(), ["place", "portrait"]);
-    assert!(pen.asked()[0].prompt.contains(&format!("the sight of {other}")) && x["fill"]["on"] == false);
+    assert_eq!(pen.asked().iter().map(|c| c.kind).collect::<Vec<_>>(), ["portrait", "place"]);
+    assert!(pen.asked()[1].prompt.contains(&format!("the sight of {other}")) && x["fill"]["on"] == false);
     let now = a.see(&format!("/api/sessions/{id}")).await;
     assert!(now["turns"][1]["scene"].is_string() && now["turns"][0]["lines"][0]["portrait"].is_string(), "{now}");
     a.set(fake(Judgement { place: "post-office".into(), speakers: xs(&["jay"]), ..j() }));
@@ -655,8 +656,20 @@ async fn what_is_missing_is_drawn_on_the_way_only_when_asked_and_only_so_often()
     assert_eq!(a.post(&fill, json!({ "max": 9 })).await.status(), 200);
     a.say(&id, json!({ "text": "Four" })).await;
     a.until(&id, |x| x["fill"]["drawing"] == json!([])).await;
-    assert_eq!(pen.asked().iter().map(|c| c.kind).collect::<Vec<_>>(), ["place", "portrait", "portrait"]); // what is there is used again
+    assert_eq!(pen.asked().iter().map(|c| c.kind).collect::<Vec<_>>(), ["portrait", "place", "place", "portrait"]); // the place it was turned on in, too. What is there is used again
     assert_eq!(a.post(&fill, json!({ "max": 0 })).await.json::<Value>().await.unwrap()["fill"], Value::Null);
+}
+#[tokio::test]
+async fn those_who_speak_in_the_opening_are_drawn_as_soon_as_it_is_turned_on() {
+    let pen = brush(None, false);
+    let a = app(Some(pen.clone()), vec![]).await;
+    let mut w = drawn();
+    w.opening += &format!("\n{} | \"Come in.\"", w.characters[0].name);
+    std::fs::write(a.dir.path().join("worlds/letters/world.json"), json!(w).to_string()).unwrap();
+    let id = a.new_story().await;
+    a.post(&format!("/api/sessions/{id}/fill"), json!({ "max": 9 })).await;
+    a.until(&id, |x| x["fill"]["left"] == 8 && x["fill"]["drawing"] == json!([])).await;
+    assert_eq!(pen.asked().iter().map(|c| c.prompt.contains("grey hair")).collect::<Vec<_>>(), [true]);
 }
 #[tokio::test]
 async fn drawing_on_the_way_stops_after_the_same_failure_twice() {
@@ -665,6 +678,7 @@ async fn drawing_on_the_way_stops_after_the_same_failure_twice() {
     let a = app(Some(pen.clone()), vec![]).await;
     let id = a.new_story().await;
     a.post(&format!("/api/sessions/{id}/fill"), json!({ "max": 9 })).await;
+    assert_eq!(pen.asked().len(), 0); // nobody speaks in the opening
     for n in 0..4 { a.say(&id, json!({ "text": "Hello" })).await; a.until(&id, |x| x["fill"]["drawing"] == json!([])).await; assert_eq!(pen.asked().len(), (n + 1).min(2)); }
     let x = a.see(&format!("/api/sessions/{id}/art")).await;
     assert_eq!((&x["fill"]["on"], &x["fill"]["left"], &x["fill"]["why"]), (&json!(false), &json!(7), &json!("no credit left, request 81")));

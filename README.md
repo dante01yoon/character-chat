@@ -266,7 +266,7 @@ Still to build: screens you can share the way you share a story. The guides are 
 | make your own screen | anything that speaks HTTP | [API.md](docs/API.md) |
 | show how people see the player, turn by turn | one file, [relation-graph.js](examples/relationships/relation-graph.js), and one HTML tag you hand the session to | [examples/relationships](examples/relationships/README.md) |
 | use another model, or a different one per job | a few lines of `chat.toml`, or a command in any language like [examples/adapter.py](examples/adapter.py) | [ADAPTERS.md](docs/ADAPTERS.md) |
-| draw portraits | a command that turns JSON into an image | [IMAGES.md](docs/IMAGES.md) |
+| draw portraits, places and scenes | nothing for Codex, Higgsfield or a running ComfyUI, a few lines of `chat.toml` for others, or a command that turns JSON into an image like [examples/comfyui.py](examples/comfyui.py) | [IMAGES.md](docs/IMAGES.md) |
 | store sessions elsewhere | the Rust trait `Storage` | [ADAPTERS.md](docs/ADAPTERS.md) |
 | make a world | a text file and `storyajar make`, or JSON by hand | [WORLDS.md](docs/WORLDS.md) |
 | make a genre | `rules.play` in the world: pace, choices, what can fail, what counts, whether events wait. Write only what differs | [WORLDS.md](docs/WORLDS.md#making-your-own-genre) |

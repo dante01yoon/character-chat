@@ -8,7 +8,7 @@ use sha2::{Digest, Sha256};
 use tokio::io::AsyncWriteExt;
 use unicode_normalization::UnicodeNormalization;
 
-use crate::{lang::Lang, model::{Codex, Model, Trouble, codex_safe, shell}, schema::{Game, World}, story::replay, turn::voices};
+use crate::{lang::Lang, model::{Codex, Model, Trouble, codex_safe, shell}, schema::{Game, Line, World}, story::replay, turn::voices};
 
 pub const TIMEOUT: Duration = Duration::from_secs(300);
 pub const MAX: usize = 10 * 1024 * 1024;
@@ -53,7 +53,7 @@ pub async fn run(mut cmd: tokio::process::Command, input: &str) -> Result<(Vec<u
     let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true).spawn().context("could not start the image command")?;
     let mut stdin = child.stdin.take().context("stdin")?;
     let write = async move { let _ = stdin.write_all(input.as_bytes()).await; };
-    let (_, out) = tokio::time::timeout(TIMEOUT, async { tokio::join!(write, child.wait_with_output()) }).await.context("the image didn't arrive in time")?;
+    let (_, out) = tokio::time::timeout(TIMEOUT, async { tokio::join!(write, child.wait_with_output()) }).await.context("The image didn't arrive in time.")?;
     let out = out?;
     Ok((out.stdout, out.status.success(), String::from_utf8_lossy(&out.stderr).trim().to_string()))
 }
@@ -138,9 +138,9 @@ pub fn turn_key(g: &Game, n: usize) -> String {
     let t = &g.turns[n];
     format!("{:04}-{}", n + 1, hash(&std::iter::once(&t.player).chain(t.lines.iter().map(|l| &l.text)).map(String::as_str).collect::<Vec<_>>().join("\n")))
 }
-/// The pictures the last turn would show if they were there: of the place just reached, and of those who spoke.
+/// The pictures the last turn would show if they were there: of the place just reached, and of those who spoke. Before the first turn, of those who speak in the opening.
 pub fn wanted(g: &Game) -> Vec<String> {
-    let Some(t) = g.turns.last() else { return vec![] };
+    let Some(t) = g.turns.last() else { return voices(g, &[Line { speaker: None, text: g.world.opening.clone(), fact: None }]) };
     let came = replay(&g.until(g.turns.len() - 1)).place != t.place;
     came.then(|| format!("~{}", t.place)).into_iter().chain(voices(g, &t.lines)).collect()
 }
