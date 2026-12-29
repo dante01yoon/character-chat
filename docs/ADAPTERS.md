@@ -48,6 +48,8 @@ The text of a story may come from a stranger, and these products can run command
 
 None of these was tried on Linux or Windows.
 
+Expect to wait. With Gemini Neon through Antigravity (2026-12-29, six turns each) the first letter came after 14 to 25 seconds in the small world `letters` and after 32 to 57 in the large Korean `duke-ransom`. Opening the session was 0.7 to 1.7 seconds of each call. The effort `low` brought one first turn from 18 seconds to 12.
+
 OpenCode's own free models refuse this way of use ("Free usage limit reached"), so OpenCode needs a provider you signed in to. What a model there costs can't be told from here.
 
 ### Left out, and why
