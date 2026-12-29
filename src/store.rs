@@ -46,7 +46,19 @@ impl Storage for Files {
         Box::pin(async { Ok(std::fs::read_dir(&self.0).map(|d| d.flatten().filter_map(|f| f.file_name().to_string_lossy().strip_suffix(".jsonl").filter(|x| !x.starts_with('.')).map(str::to_string)).collect()).unwrap_or_default()) })
     }
     fn read<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<String>>> {
-        Box::pin(async move { match tokio::fs::read_to_string(self.at(id)).await { Ok(x) => Ok(Some(x)), Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None), Err(e) => Err(e.into()) } })
+        Box::pin(async move {
+            let bytes = match tokio::fs::read(self.at(id)).await {
+                Ok(x) => x,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+                Err(e) => return Err(e.into()),
+            };
+            Ok(Some(match String::from_utf8(bytes) {
+                Ok(text) => text,
+                // Leave a cut row unterminated so Store::get repairs it before the next append.
+                Err(e) if e.utf8_error().error_len().is_none() => String::from_utf8_lossy(e.as_bytes()).into_owned(),
+                Err(e) => return Err(e.into()),
+            }))
+        })
     }
     fn write<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>> {
         Box::pin(async move {
