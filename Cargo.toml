@@ -1,6 +1,6 @@
 [package]
 name = "storyajar"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 description = "A story chat engine and server"
 repository = "https://github.com/dante01yoon/storyajar"
