@@ -1,7 +1,7 @@
 use std::{path::{Path, PathBuf}, sync::Arc};
 
 use anyhow::{Context, Result, bail};
-use storyajar::{art, author, config, eval, get, model::*, pack, schema::World, server, store};
+use storyajar::{art, author, config, eval, get, lang::{LANGS, Lang}, model::*, pack, schema::World, server, store};
 use serde_json::{Value, json};
 
 const HELP: &str = "Usage: storyajar [command]
@@ -20,9 +20,9 @@ async fn main() -> Result<()> {
     let arg = |i: usize| args.get(i).map(String::as_str);
     let flag = |x: &str| args.iter().any(|a| a == x);
     let value = |x: &str| args.iter().position(|a| a == x).and_then(|i| arg(i + 1));
-    let root = std::env::var_os("ROOT").map(PathBuf::from).unwrap_or(std::env::current_dir()?);
+    let root = root()?;
     let worlds = root.join("worlds");
-    if !worlds.is_dir() && !flag("--help") { bail!("There is no worlds folder: {}\nRun this in the project folder, or point ROOT at it.", worlds.display()); }
+    if !worlds.is_dir() && !flag("--help") { bail!("There is no worlds folder: {}\nRun this in the StoryAjar folder, or point ROOT at it.", worlds.display()); }
     match arg(0).unwrap_or("serve") {
         "serve" => serve(&root).await,
         "make" => make(&root, arg(1), arg(2), flag("--adventure")).await,
@@ -59,6 +59,18 @@ async fn main() -> Result<()> {
     }
 }
 
+/// ROOT, or this folder, or the one the program is in, so that a downloaded StoryAjar starts from anywhere.
+fn root() -> Result<PathBuf> {
+    if let Some(x) = std::env::var_os("ROOT") { return Ok(x.into()); }
+    let here = std::env::current_dir()?;
+    let own = std::env::current_exe().into_iter().flat_map(|x| [Some(x.clone()), x.canonicalize().ok()]).flatten().filter_map(|x| x.parent().map(Path::to_path_buf)); // a link to it may be on the PATH
+    Ok(std::iter::once(here.clone()).chain(own).find(|x| x.join("worlds").is_dir()).unwrap_or(here))
+}
+/// The language of the terminal, if it is one of ours.
+fn terminal() -> &'static Lang {
+    ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|k| std::env::var(k).ok().filter(|x| !x.is_empty())).and_then(|x| Lang::get(x.get(..2)?)).unwrap_or(&LANGS[0])
+}
+
 fn stories() -> Result<get::Stories> { get::Stories::new(&std::env::var("STORIES").unwrap_or(get::HOME.into())) }
 
 fn open(worlds: &Path, id: &str) -> Result<World> {
@@ -78,6 +90,7 @@ async fn serve(root: &Path) -> Result<()> {
         ui: std::env::var_os("UI").map(PathBuf::from).unwrap_or(root.join("ui")), hosts: list("HOSTS"), origins: list("ORIGINS"), stories: stories()?,
     }, port).await?;
     println!("http://127.0.0.1:{port}");
+    tokio::spawn(async move { if let Some(t) = plugged.text.trouble().await { let l = terminal(); eprintln!("\n{}\n{}", t.say(l), l.say("model_meanwhile", &[("page", &l.word("models_page"))])); } });
     run.await
 }
 
@@ -139,9 +152,13 @@ async fn doctor(root: &Path, image: bool) -> Result<()> {
         let call = art::ImageCall { v: 1, kind: "portrait", prompt: "Appearance: a lighthouse keeper in a fur hat\nStyle: watercolour".into(), width: 1024, height: 1024 };
         Some(m.draw(&call).await.and_then(|b| art::kind_of(&b).map(|k| format!("{k} {:.1}MB", b.len() as f64 / 1e6)).context("Not a PNG, JPEG or WebP of at most 10 MB.")))
     };
-    let (a, f, k, p) = tokio::join!(act, forms, keep, picture);
-    let mut ok = show("text: answers, and the pieces add up to the answer", a);
-    for (role, r) in ["judge", "review", "note"].iter().zip(f) { ok &= show(&format!("text: {role} returns JSON of the right shape"), r); }
+    let mut ok = show("text: the model is there and signed in", c.text.trouble().await.map_or(Ok(String::new()), |t| Err(anyhow::anyhow!(t.say(terminal())))));
+    let text = async { if ok { Some(tokio::join!(act, forms)) } else { None } };
+    let (t, k, p) = tokio::join!(text, keep, picture);
+    if let Some((a, f)) = t {
+        ok &= show("text: answers, and the pieces add up to the answer", a);
+        for (role, r) in ["judge", "review", "note"].iter().zip(f) { ok &= show(&format!("text: {role} returns JSON of the right shape"), r); }
+    }
     ok &= show("storage: writes, appends, replaces and lists", k);
     if let Some(p) = p { ok &= show("image: returns a PNG, JPEG or WebP", p); }
     std::process::exit(if ok { 0 } else { 1 })

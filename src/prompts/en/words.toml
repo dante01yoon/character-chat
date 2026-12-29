@@ -245,3 +245,11 @@ json_only = "Output only JSON that matches this JSON Schema."
 grade_ask = "Record\n{record}\n\nQuestion: {ask}"
 grade_ask_last = "Record\n{record}\n\nQuestion (about the last answer): {ask}"
 mark_all = "Mark every turn from 1 to {n}."
+
+# Said in the terminal and on the first screen, before anyone has asked the model anything
+model_missing = "{name} isn't on this computer, or this terminal can't find it. Install it from {page} , open a new terminal, run `{login}`, and start StoryAjar again."
+model_signed_out = "{name} is installed, but you aren't signed in. Run `{login}` in a terminal."
+model_unreachable = "Nothing answers at {url} . Start the model server, or check the address."
+model_refused = "The model server at {url} refuses the key. Check it and start StoryAjar again."
+models_page = "https://storyajar.com/docs/models/"
+model_meanwhile = "You can already look at the stories. An answer needs the model. Other models you can use: {page}"

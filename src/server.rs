@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use tokio::sync::{mpsc::{UnboundedSender, unbounded_channel}, watch};
 use tokio_stream::{StreamExt, wrappers::UnboundedReceiverStream};
 
-use crate::{art::*, config::Choice, get::{Refused, Stories}, model::{Model, Tuned}, notice, pack, schema::*, sheet, store::*, story::*, turn::*};
+use crate::{art::*, config::Choice, get::{Refused, Stories}, lang::{LANGS, Lang}, model::{Model, Tuned}, notice, pack, schema::*, sheet, store::*, story::*, turn::*};
 
 pub type Models = Box<dyn Fn() -> BoxFuture<'static, Vec<Choice>> + Send + Sync>;
 pub struct Options {
@@ -259,9 +259,10 @@ impl App {
             match serde_json::from_slice(&bytes) { Ok(x) => x, Err(_) => return bad("Could not read the JSON.") }
         };
         let ok = |x: Value| Ok(reply(StatusCode::OK, x));
+        let asked = |k: &str| parts.uri.query()?.split('&').find_map(|x| x.strip_prefix(k)?.strip_prefix('=')).and_then(|x| Some(percent_decode_str(x).decode_utf8().ok()?.into_owned()));
         let segs: Vec<&str> = segs[1..].iter().map(String::as_str).collect();
         match (post, segs.as_slice()) {
-            (false, ["worlds"]) => ok(worlds(&self.o.worlds, parts.uri.query().and_then(|q| q.split('&').find_map(|x| x.strip_prefix("lang="))))?.iter().map(|f| match &f.world {
+            (false, ["worlds"]) => ok(worlds(&self.o.worlds, asked("lang").as_deref())?.iter().map(|f| match &f.world {
                 Ok(w) => json!({ "id": f.id, "lang": w.lang().id, "title": w.title, "about": w.about, "opening": w.opening, "characters": w.characters.iter().map(|c| json!({ "id": c.id, "name": c.name, "role": c.role })).collect::<Vec<_>>(), "places": w.places.iter().map(|p| json!({ "id": p.id, "name": p.name })).collect::<Vec<_>>(), "art": art_of(&self.o.worlds.join(&f.id), w, self.o.image.is_some()), "cover": portraits(&self.o.worlds.join(&f.id)).get("~cover").map(|p| format!("/api/worlds/{}/art/~cover?v={}", encode(&f.id), p.1)), "rules": w.rules.as_ref().map(|r| json!({ "points": r.points, "stats": r.stats, "hero": r.hero })), "errors": [] }),
                 Err(e) => json!({ "id": f.id, "lang": null, "title": f.id, "about": null, "opening": null, "characters": [], "places": [], "art": null, "rules": null, "errors": e }),
             }).collect()),
@@ -269,10 +270,13 @@ impl App {
                 let Some(from) = body["from"].as_str() else { return bad("from must be the address of a story.") };
                 self.add(self.o.stories.fetch(from).await?).await
             }
-            (false, ["stories", from]) => {
-                // a picture or a link on another site sends no Origin, and this one makes the engine call out
-                if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") { return Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())); }
-                ok(json!(self.o.stories.about(from).await?))
+            // a picture or a link on another site sends no Origin, and these make the engine call out or start a program
+            (false, ["stories", _] | ["ready"]) if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") => Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())),
+            (false, ["stories", from]) => ok(json!(self.o.stories.about(from).await?)),
+            (false, ["ready"]) => {
+                let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
+                let trouble = self.chosen(asked("model").as_deref()).await?.model.trouble().await;
+                ok(json!({ "problem": trouble.map(|t| t.say(lang)), "models": lang.word("models_page") }))
             }
             (false, ["models"]) => ok(self.models().await.iter().map(|m| json!({ "id": m.id, "name": m.name, "group": m.group, "efforts": m.model.efforts() })).collect()),
             (false, ["sessions"]) => {

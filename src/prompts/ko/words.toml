@@ -245,6 +245,14 @@ grade_ask = "기록\n{record}\n\n질문: {ask}"
 grade_ask_last = "기록\n{record}\n\n질문(마지막 답에 대해): {ask}"
 mark_all = "1번부터 {n}번까지 모두 표시한다."
 
+# 모델에 아무것도 묻기 전에 터미널과 첫 화면에 나온다
+model_missing = "이 컴퓨터에 {name}가 없거나, 이 터미널에서 찾지 못합니다. {page} 에서 설치하고 새 터미널을 열어 `{login}`을 실행한 다음, StoryAjar를 다시 켜세요."
+model_signed_out = "{name}는 설치돼 있지만 로그인하지 않았습니다. 터미널에서 `{login}`을 실행하세요."
+model_unreachable = "{url} 에서 응답이 없습니다. 모델 서버를 켜거나 주소를 확인하세요."
+model_refused = "{url} 의 모델 서버가 키를 받아들이지 않습니다. 키를 확인하고 StoryAjar를 다시 켜세요."
+models_page = "https://storyajar.com/ko/docs/models/"
+model_meanwhile = "이야기는 지금도 둘러볼 수 있습니다. 답을 받으려면 모델이 필요합니다. 쓸 수 있는 다른 모델: {page}"
+
 [describe]
 "What one sees, hears and smells on walking in, in two or three sentences: the lie of the place, light, sounds, what is underfoot and within reach. True at any hour and in any season. No secrets" = "그곳에 들어서면 보이고 들리고 냄새 나는 것 두세 문장. 땅과 건물의 생김새, 빛, 소리, 발밑과 손 닿는 데 있는 것을 쓴다. 어느 때, 어느 철에 가도 맞는 것만 쓴다. 비밀은 쓰지 않는다"
 "A number of this world's own. Without `max` it is used up and comes back with rest, like mana. With `max` it goes up and down by what happens, like affection." = "이 세계만의 숫자. max가 없으면 마나처럼 쓰고 쉬면 찬다. max가 있으면 호감도처럼 일에 따라 오르내린다."
