@@ -586,3 +586,14 @@ async fn what_a_place_looks_like_is_shown_on_arrival_and_the_judge_never_gets_it
     }
     assert!(!judge.lock().unwrap().contains("Sorting shelves"));
 }
+#[tokio::test]
+async fn eval_fails_when_answers_keep_ending_as_a_menu_of_jobs() {
+    let graded = |menus: usize| {
+        let m = Ask(move |c: &Call| Ok(if c.system.contains("You mark a story chat record") {
+            json!({ "marks": (1..=5).map(|n| json!({ "n": n, "what": "", "news": false, "event": false, "clash": false, "chore": false, "moved": false, "menu": n <= menus })).collect::<Vec<_>>() }).to_string()
+        } else if c.system.contains("You are the judge") { json!(j()).to_string() } else if c.schema.is_some() { json!(Review::default()).to_string() } else { "Done.".into() }));
+        async move { storyajar::eval::run_all(std::path::Path::new("nowhere"), &free(rules(), vec![]).world, std::sync::Arc::new(m), 1, Some("another list"), false).await.unwrap() }
+    };
+    assert!(graded(2).await);
+    assert!(!graded(3).await);
+}
