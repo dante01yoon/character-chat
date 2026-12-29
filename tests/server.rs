@@ -395,6 +395,29 @@ async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
 }
 
 #[tokio::test]
+async fn a_world_may_be_as_long_as_it_takes_and_an_answer_cut_short_says_so() {
+    let l = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = l.local_addr().unwrap().port();
+    let asked = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let log = asked.clone();
+    tokio::spawn(async move { loop {
+        let (mut s, _) = l.accept().await.unwrap();
+        let mut got = Vec::new();
+        let body: Value = loop {
+            let mut b = [0; 4096];
+            let n = s.read(&mut b).await.unwrap();
+            got.extend_from_slice(&b[..n]);
+            if let Some((_, x)) = String::from_utf8_lossy(&got).split_once("\r\n\r\n") && let Ok(x) = serde_json::from_str(x) { break x; }
+        };
+        log.lock().unwrap().push(body);
+        s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"{\\\"a\\\":{}\"}}]}\n\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: [DONE]\n").await.unwrap();
+    } });
+    let m = OpenAi { url: format!("http://127.0.0.1:{port}/v1"), model: "x".into(), key: None, efforts: vec![] };
+    for role in [Role::Write, Role::Judge] { assert!(m.call(Call::new(role, "", "").json(json!({}))).await.unwrap_err().to_string().contains("length limit")); }
+    assert_eq!(m.call(Call::new(Role::Act, "", "")).await.unwrap().text, "{\"a\":{}");
+    assert_eq!(asked.lock().unwrap().iter().map(|b| b["max_tokens"].as_i64()).collect::<Vec<_>>(), [None, Some(2000), Some(2000)]);
+}
+#[tokio::test]
 async fn the_roll_is_sent_in_words_before_the_answer_and_again_with_the_turn() {
     let a = app(None, vec![]).await;
     let mut w = drawn();

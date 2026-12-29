@@ -7,7 +7,7 @@ use serde_json::json;
 
 use crate::{lang::Lang, model::*, schema::*};
 
-const LONG: Duration = Duration::from_secs(600);
+const LONG: Duration = Duration::from_secs(1800); // a model on your own computer takes this long for a whole world
 
 fn rules(l: &Lang, adventure: bool) -> String {
     let base = l.prompt("world", &[("events", &l.prompt("events", &[]))]);

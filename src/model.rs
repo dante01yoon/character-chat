@@ -267,6 +267,7 @@ impl Model for OpenAi {
             let system = match &call.schema { Some(s) => format!("{}\n\n{}\n{s}", call.system, Lang::of(&call.system).word("json_only")), None => call.system.clone() };
             let mut body = json!({ "model": self.model, "stream": true, "stream_options": { "include_usage": true }, "max_tokens": 2000, "chat_template_kwargs": { "enable_thinking": false },
                 "messages": [{ "role": "system", "content": system }, { "role": "user", "content": call.prompt }] });
+            if call.role == Role::Write && let Some(b) = body.as_object_mut() { b.remove("max_tokens"); } // a whole world is ten times as long
             if let Some(s) = &call.schema { body["response_format"] = json!({ "type": "json_schema", "json_schema": { "name": "result", "strict": true, "schema": s } }); }
             if call.careful && let Some(e) = &call.effort { // thinking counts towards the length, so both limits go
                 body["reasoning_effort"] = json!(e);
@@ -276,10 +277,11 @@ impl Model for OpenAi {
             if let Some(k) = &self.key { req = req.bearer_auth(k); }
             let res = req.send().await.context("could not reach the model server")?;
             if !res.status().is_success() { let s = res.status().as_u16(); bail!("The model server answered with {s}. {}", head(&res.text().await.unwrap_or_default(), 300)); }
-            let (mut text, mut tokens, mut rest, mut body) = (String::new(), Tokens::default(), Vec::new(), res.bytes_stream());
+            let (mut text, mut tokens, mut cut, mut rest, mut body) = (String::new(), Tokens::default(), false, Vec::new(), res.bytes_stream());
             let mut read = |row: &[u8]| {
                 let Some(m) = std::str::from_utf8(row).ok().and_then(|x| x.trim().strip_prefix("data:")).and_then(|x| serde_json::from_str::<Value>(x.trim()).ok()) else { return };
                 if let Some(t) = m["choices"][0]["delta"]["content"].as_str().filter(|t| !t.is_empty()) { text.push_str(t); call.piece(t); }
+                cut |= m["choices"][0]["finish_reason"] == "length";
                 if let Some(total) = m["usage"]["prompt_tokens"].as_u64() { tokens = Tokens { total, read: m["usage"]["prompt_tokens_details"]["cached_tokens"].as_u64().unwrap_or(0), write: 0 }; }
             };
             while let Some(chunk) = body.next().await {
@@ -287,6 +289,8 @@ impl Model for OpenAi {
                 while let Some(at) = rest.iter().position(|b| *b == b'\n') { let row: Vec<u8> = rest.drain(..=at).collect(); read(&row); }
             }
             read(&rest);
+            // half a story answer can still be read, half a JSON can't
+            if cut && (call.schema.is_some() || text.trim().is_empty()) { bail!("The answer was cut off at the length limit before it was finished. If the model server has a limit of its own, raise it: often it is called the context length. Or use another model."); }
             if call.schema.is_some() { text = match (text.find('{'), text.rfind('}')) { (Some(a), Some(b)) if a < b => text[a..=b].into(), _ => String::new() }; }
             if text.trim().is_empty() { bail!("The model server sent an empty answer."); }
             Ok(Reply { text, tokens })
