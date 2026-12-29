@@ -25,19 +25,19 @@ jobs:
       - uses: actions/checkout@v7
       - name: The tag and Cargo.toml name the same version
         if: github.ref_type == 'tag'
-        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+        run: grep -Fqx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
       - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.target }}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
       - run: cargo build --release --locked --target ${{ matrix.target }}
-      - run: scripts/package.sh target/${{ matrix.target }}/release/storyajar${{ matrix.exe }} ${{ matrix.file }}
+      - run: scripts/package.sh target/${{ matrix.target }}/release/storyajar${{ matrix.exe }} ${{ matrix.file }} ${{ matrix.target }}
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.file }}
           path: ${{ matrix.file }}
           if-no-files-found: error
   draft:
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
     permissions:

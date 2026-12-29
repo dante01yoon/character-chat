@@ -52,9 +52,11 @@ async fn without_a_model_it_says_so_at_once_in_the_players_language_and_still_sh
 #[tokio::test]
 async fn a_model_server_is_asked_whether_it_is_there_and_takes_the_key() {
     let nothing = tempfile::tempdir().unwrap();
-    let closed = { let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap(); format!("http://{}/v1", l.local_addr().unwrap()) };
-    let s = start(nothing.path(), &[("MODEL_URL", &closed), ("MODEL", "x")]);
-    assert!(get(&s, "/api/ready").await["problem"].as_str().unwrap().contains(&format!("Nothing answers at {closed}")));
+    let closed = { let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap(); l.local_addr().unwrap() };
+    let (closed, with_key) = (format!("http://{closed}/v1"), format!("http://me:secret@{closed}/v1?key=secret"));
+    let s = start(nothing.path(), &[("MODEL_URL", &with_key), ("MODEL", "x")]);
+    let problem = get(&s, "/api/ready").await["problem"].as_str().unwrap().to_string();
+    assert!(problem.contains(&format!("Nothing answers at {closed}")) && !problem.contains("secret"), "{problem}");
     let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}/v1", l.local_addr().unwrap());
     let app = axum::Router::new().route("/v1/models", axum::routing::get(|h: axum::http::HeaderMap| async move { if h.get("authorization").is_some_and(|x| x == "Bearer right") { axum::http::StatusCode::OK } else { axum::http::StatusCode::UNAUTHORIZED } }));

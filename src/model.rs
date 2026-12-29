@@ -131,6 +131,13 @@ fn empty() -> Result<&'static Path> {
     static EMPTY: OnceLock<tempfile::TempDir> = OnceLock::new();
     Ok(match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("storyajar-").tempdir()?; EMPTY.get_or_init(|| d) } }.path())
 }
+/// An address without a password or key that may be in it.
+fn shown(url: &str) -> String {
+    let Ok(mut u) = reqwest::Url::parse(url) else { return "MODEL_URL".into() };
+    let _ = (u.set_username(""), u.set_password(None));
+    u.set_query(None);
+    u.to_string()
+}
 fn head(x: &str, n: usize) -> String {
     x.chars().take(n).collect()
 }
@@ -212,7 +219,10 @@ impl Model for OpenAi {
         Box::pin(async move {
             let mut req = reqwest::Client::new().get(format!("{}/models", self.url.trim_end_matches('/'))).timeout(Duration::from_secs(5));
             if let Some(k) = &self.key { req = req.bearer_auth(k); }
-            match req.send().await { Err(_) => Some(Trouble::Unreachable(self.url.clone())), Ok(r) if matches!(r.status().as_u16(), 401 | 403) => Some(Trouble::Refused(self.url.clone())), _ => None }
+            match req.send().await { Err(_) => Some(Trouble::Unreachable(shown(&self.url))),
+                Ok(r) if r.status() == 401 => Some(Trouble::Refused(shown(&self.url))), // 403 can be a good key that may not list models
+                _ => None,
+            }
         })
     }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {

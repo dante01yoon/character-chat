@@ -75,6 +75,8 @@ cp -R storyajar-OLD/sessions storyajar-NEW/      # your saved stories
 cp storyajar-OLD/chat.toml storyajar-NEW/        # your settings, if you made that file
 ```
 
+With two versions side by side, write the new folder's full name after `cd`.
+
 Stories you added or made are folders in `worlds`. Copy those too. Delete the old folder only after you have seen your stories in the new one.
 
 ### Build it yourself
@@ -163,7 +165,7 @@ These four pictures are ideas for stories, not stories in the box. The [stories 
 | a local model in LM Studio, Ollama, llama.cpp or vLLM | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 ./storyajar` |
 | another service that speaks the OpenAI API | the same, with its address in `MODEL_URL` and its key in `MODEL_KEY` |
 
-On Windows, set them first: `$env:MODEL = "codex"; .\storyajar.exe`.
+On Windows, set them first: `$env:MODEL = "codex"; .\storyajar.exe`. There StoryAjar needs `claude.exe` or `codex.exe` on the `PATH`. The `.cmd` file that npm installs won't do.
 
 Then `./storyajar doctor` tells you whether the model keeps the contract. That is a check of the format. How well a model writes is for you to judge: the quality of local models over a whole story hasn't been measured. You can also give each job a different model. See [ADAPTERS.md](docs/ADAPTERS.md).
 

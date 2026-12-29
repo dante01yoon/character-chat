@@ -59,12 +59,12 @@ async fn main() -> Result<()> {
     }
 }
 
-/// ROOT, or this folder, or the one the program is in, so that a downloaded StoryAjar starts from anywhere.
+/// ROOT, or the folder the program is in, or this one. A downloaded StoryAjar keeps its stories and saves together wherever it is started from.
 fn root() -> Result<PathBuf> {
     if let Some(x) = std::env::var_os("ROOT") { return Ok(x.into()); }
     let here = std::env::current_dir()?;
     let own = std::env::current_exe().into_iter().flat_map(|x| [Some(x.clone()), x.canonicalize().ok()]).flatten().filter_map(|x| x.parent().map(Path::to_path_buf)); // a link to it may be on the PATH
-    Ok(std::iter::once(here.clone()).chain(own).find(|x| x.join("worlds").is_dir()).unwrap_or(here))
+    Ok(own.chain([here.clone()]).find(|x| x.join("worlds").is_dir()).unwrap_or(here))
 }
 /// The language of the terminal, if it is one of ours.
 fn terminal() -> &'static Lang {
