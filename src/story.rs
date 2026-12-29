@@ -298,7 +298,7 @@ pub fn check(g: &Game, s: &State, j: &Judgement, said: &str) -> Judgement {
     let out = exit || (s.out && present.is_empty()); // neither events nor characters follow someone who left
     let next = j.cut.clone().filter(|x| !exit && l.list("cuts").contains(x));
     let short = !said.is_empty() && said.trim().chars().count() < l.room(12) && !digging;
-    let patience = match (free, j.event.is_some()) { (true, chosen) if waits(w) => if chosen { 1 } else { usize::MAX }, (true, true) => if w.plotted() { 3 } else { 5 }, (true, false) => if w.plotted() { 6 } else { 8 }, _ if short => 1, (_, false) => 4, _ if digging => 4, _ => 2 };
+    let patience = match (free, now.iter().any(|b| Some(&b.id) == j.event.as_ref())) { (true, chosen) if waits(w) => if chosen { 1 } else { usize::MAX }, (true, true) => if w.plotted() { 3 } else { 5 }, (true, false) => if w.plotted() { 6 } else { 8 }, _ if short => 1, (_, false) => 4, _ if digging => 4, _ => 2 };
     let until = g.act(s).map_or(0, |a| a.until.len());
     let met: Vec<Met> = j.met.iter().filter(|m| (1..=until).contains(&m.n) && !m.proof.trim().is_empty() && !s.met.contains(&m.n)).cloned().collect();
     let finished = until > 0 && (1..=until).all(|n| s.met.contains(&n) || met.iter().any(|m| m.n == n)) && s.act_turns >= 5 && s.crisis.is_none() && !g.early(s) || s.crisis.is_none() && g.due(s).is_some();

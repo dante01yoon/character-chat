@@ -156,6 +156,14 @@ fn what_could_happen_is_not_part_of_the_shape_and_an_event_that_is_not_waiting_i
     assert!(got("parade").stale.is_empty());
 }
 #[test]
+fn an_event_that_is_not_waiting_does_not_bring_another_one_forward() {
+    let mut w = with_events(vec![event("fire", None), event("parade", None)]);
+    w.rules = serde_json::from_value(json!({ "startsAt": "21:00", "stats": [], "points": 0, "body": 0, "coins": [], "purse": 0, "items": [], "hero": null })).unwrap();
+    let g = on(w, (0..5).map(|i| plain(&i.to_string())).collect());
+    let got = |x: Option<&str>| checked(&g, Judgement { event: x.map(Into::into), ..j() }).event;
+    assert_eq!((got(None), got(Some("made-up")), got(Some("parade")).as_deref()), (None, None, Some("parade")));
+}
+#[test]
 fn a_ledger_line_goes_only_to_those_who_heard_it() {
     let g = game(vec![
         t("whisper", Judgement { hearers: xs(&["jay"]), ..j() }, Review { notes: vec![note(NoteKind::Secret, "Can't swim", -1)], ..Default::default() }),
@@ -178,7 +186,7 @@ fn events_happen_when_it_is_quiet_and_wait_while_the_player_digs() {
     assert_eq!(picks(&game(still(1)), j()), None); // if the judge picks nothing it waits, but not forever
     assert!(picks(&game(still(3)), j()).is_some());
     assert_eq!(picks(&on(w.clone(), still(1)), event_is("bell")).as_deref(), Some("bell"));
-    assert_eq!(picks(&on(w.clone(), still(1)), event_is("no-such-thing")).as_deref(), Some("guest"));
+    assert_eq!(picks(&on(w.clone(), still(1)), event_is("no-such-thing")), None);
     assert_eq!(picks(&game(still(1)), press.clone()), None);
     assert!(picks(&game(still(3)), press).is_some());
     assert_eq!(quiet(&game(vec![plain("ok"), judged("I look", Judgement { observed: xs(&["two-days-early"]), ..j() })])), 0);
