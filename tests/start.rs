@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 struct Started { at: String, child: Child, _dir: tempfile::TempDir }
 impl Drop for Started { fn drop(&mut self) { let _ = self.child.kill(); let _ = self.child.wait(); } }
-/// `path` is all the program finds when it looks for claude.
+/// `path` is all the program finds when it looks for claude. A ComfyUI that runs on this computer stays out of it.
 fn start(path: &Path, more: &[(&str, &str)]) -> Started {
     let dir = tempfile::tempdir().unwrap();
     let (home, away) = (dir.path().join("storyajar"), dir.path().join("away"));
@@ -20,7 +20,7 @@ fn start(path: &Path, more: &[(&str, &str)]) -> Started {
     std::fs::copy(&built, &program).unwrap();
     let mut cmd = Command::new(program);
     for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "IMAGE", "IMAGE_COMMAND", "IMAGE_URL", "IMAGE_KEY", "COMFY_URL", "COMFY_API_KEY", "LC_ALL", "LC_MESSAGES"] { cmd.env_remove(k); }
-    let mut child = cmd.current_dir(away).env("PATH", path).env("PORT", "0").env("LANG", "en_US.UTF-8").envs(more.iter().copied()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut child = cmd.current_dir(away).env("PATH", path).env("PORT", "0").env("LANG", "en_US.UTF-8").env("COMFY_URL", "http://127.0.0.1:1").envs(more.iter().copied()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     let mut at = String::new();
     BufReader::new(child.stdout.take().unwrap()).read_line(&mut at).unwrap();
     Started { at: at.trim().into(), child, _dir: dir }
