@@ -59,7 +59,7 @@ Nothing is ever sent twice by itself, because a request that failed may have bee
 | Connection | Tried with |
 |---|---|
 | Codex | the real thing |
-| Comfy Router | The engine itself only against a stand-in, never with a real key. The requests it made were sent to the real Router by hand, with the portrait as a web address instead of a `data:` address, and all six came back as pictures |
+| Comfy Router | The engine itself only against a stand-in, never with a real key. The requests it made were sent to the real Router by hand, with the portrait as a web address instead of a `data:` address, and all seven came back as pictures |
 | Gemini, fal, Replicate, Stability AI | stand-ins only, written from their documentation in December 2026 |
 
 If one of them refuses, the screen shows its reason. Please open an issue with it.
@@ -75,7 +75,7 @@ It draws with Seedream 5.5 (`byteplus/seedream-5-5-261028`) unless you name anot
 | The face, hairpin and clothes of the portrait in the scene | kept | kept |
 | What the text says | closer: the four stools, the stripes | three stools, marks like writing on a notebook |
 
-Each was drawn once, so the seconds are only a rough idea. Seedream 5.5 is the default because it followed the text better for almost the same price. For the faster portraits and scenes, use `IMAGE=comfy-router:byteplus/seedream-5-0-flash-260915`. Neither gets everything right: both put stools outside that belong inside.
+Each was drawn once, so the seconds are only a rough idea. Seedream 5.5 is the default because it followed the text better for almost the same price. For the faster portraits and scenes, use `IMAGE=comfy-router:byteplus/seedream-5-0-flash-260915`. The engine asks for JPEG: the place took 0.4 MB that way and 2.6 MB as PNG. Neither gets everything right: both put stools outside that belong inside.
 
 The screen shows the price of a picture before anything is drawn. It comes from Router, which is asked what a scene with one portrait would cost, with no text of the story in the question. The final charge is Comfy's to make.
 
