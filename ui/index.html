@@ -162,7 +162,7 @@ function show(name) {
   if (!$("home").hidden) homeY = scrollY;
   for (const id of ["home", "story", "get", "begin", "talk", "curtain"]) $(id).hidden = id !== name;
   document.body.toggleAttribute("data-wide", name === "home" || name === "story"); if (name !== "talk" && name !== "curtain") { document.body.removeAttribute("data-sheet"); document.title = "StoryAjar"; }
-  document.body.toggleAttribute("data-curtain", name === "curtain"); stage(name === "talk"); scrollTo(0, 0);
+  document.body.toggleAttribute("data-curtain", name === "curtain"); stage(name === "talk"); if (name === "talk") fold(); scrollTo(0, 0);
 }
 /** A world with a cover is played in the dark, with the place it is in behind the page, so that its pictures and the screen belong together. */
 function stage(on) {
@@ -406,9 +406,18 @@ function say(text, of = session, notes = []) {
 }
 /** What the code counted, said in colour and in words. A new act is a heading rather than a chip. */
 function chips(notes) {
-  const box = el("p", "notices"); box.append(...notes.map(n => { const x = el("span", "notice"); x.dataset.kind = n.kind; x.append(el("b", "", n.label), ` ${n.text}`); return x; }));
-  return notes.length ? [box] : [];
+  const box = el("p", "notices"), line = el("span"), more = el("button"); line.append(...notes.flatMap(n => { const x = el("span", "notice"); x.dataset.kind = n.kind; x.append(el("b", "", n.label), ` ${n.text}`); return [x, " "]; }));
+  more.type = "button"; more.setAttribute("aria-label", t("Show all notices")); more.onclick = () => { const x = line.textContent; opened.delete(x) || opened.add(x); fold(); };
+  box.append(line, more); return notes.length ? [box] : [];
 }
+const opened = new Set(); // the notices pressed open, by their text, because every new piece of an answer draws the page again
+/** Keeps notices on one line. Only a line that is cut off gets the button that opens it. */
+function fold() {
+  const all = [...document.querySelectorAll("#script .notices")]; all.forEach(p => { p.classList.remove("open"); p.lastChild.hidden = true; });
+  const cut = all.map(p => p.firstChild.scrollWidth > p.firstChild.clientWidth);
+  all.forEach((p, i) => { const on = cut[i] && opened.has(p.firstChild.textContent); p.classList.toggle("open", on); p.lastChild.hidden = !cut[i]; p.lastChild.setAttribute("aria-expanded", on); });
+}
+addEventListener("resize", fold);
 function choices() {
   const box = $("choices"), on = !busy && cut === null && !pending, list = on ? (session.ended ? [[t("I come back to this place"), () => send(`(${t("I come back to this place")})`)], [t("Choose another story"), leave]] : session.choices.map(c => [c, () => send(c), true])) : [];
   box.hidden = !list.length;
@@ -449,7 +458,7 @@ function state() {
   const list = (id, xs) => { $(id).replaceChildren(...xs.map(x => el("li", "", x))); $(id).parentElement.hidden = !xs.length; };
   const bars = [[t("Body"), s.body, s.bodyMax, "body"], ...(s.gauges ?? []).map(g => [g.id, g.now, g.max, "other", g.moves])].filter(x => x[2]);
   each("spot", e => (e.textContent = s.spot)); each("clock", e => (e.textContent = s.clock));
-  each("gauges", e => e.replaceChildren(...bars.map(([name, now, max, kind, moves]) => { const g = el("span", `gauge ${kind}`), b = el("i"); g.classList.toggle("low", !moves && now * 10 < max * 3); b.style.setProperty("--full", `${Math.min(100, (now / max) * 100)}%`); g.append(el("b", "", name), el("span", "", `${now} / ${max}`), b); return g; })));
+  each("gauges", e => e.replaceChildren(...bars.map(([name, now, max, kind, moves]) => { const g = el("span", `gauge ${kind}`), b = el("i"); g.classList.toggle("low", !moves && now * 10 < max * 3); b.style.setProperty("--full", `${Math.min(100, (now / max) * 100)}%`); g.append(el("b", "", name), el("span", "", `${now}/${max}`), b); return g; })));
   pairs("purse", [[t("Money"), s.money], ...(s.traits ?? []).map(x => [x.name, x.text])].filter(x => x[1]));
   list("marks", s.marks); const goals = [...s.goals].reverse(); list("later", goals.slice(5)); list("goals", goals.slice(0, 5)); 
   const near = x => session.present.some(p => p.name === x.who) ? 2 : session.cast.some(c => c.name === x.who) ? 1 : 0, ties = [...s.ties].reverse().sort((a, b) => near(b) - near(a)).map(x => [x.who, [x.bond, x.text].filter(Boolean).join(t(". "))]), first = Math.max(6, s.ties.filter(near).length);
@@ -477,7 +486,7 @@ function draw(next) {
     if (!now.at(-1)?.text || now.at(-1).fact) list.push(row("wait", "", el("div", "say", t("Waiting for an answer"))));
   }
   if (session.ended && !pending && cut === null) list.push(row("end", "", el("p", "say", t("The end"))));
-  const y = scrollY; $("script").replaceChildren(...list); choices(); room();
+  const y = scrollY; $("script").replaceChildren(...list); fold(); choices(); room();
   if (scrollY !== y) scrollTo(0, y); // Safari looks for the row it was holding on to, and jumps to the top when that row was drawn anew
   $("title").textContent = session.title; $("talk").lang = $("curtain").lang = session.lang; state(); if (!$("talk").hidden) stage(true);
   const act = cut === null && session.act, rush = cut === null && !pending && session.crisis;
