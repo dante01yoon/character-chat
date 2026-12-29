@@ -256,6 +256,8 @@ models_page = "https://storyajar.com/ja/docs/models/"
 model_meanwhile = "物語は今すぐ見て回れます。返事をもらうにはモデルが必要です。使えるほかのモデル：{page}"
 
 [describe]
+"What people read before they choose this story. Two short sentences without spoilers" = "この物語を選ぶ前に読む文。短い二文。先の展開を明かさない"
+"3 to 5 short tags, such as the genre and the mood" = "ジャンルや雰囲気を伝える短いタグを3〜5個"
 "A number of this world's own. Without `max` it is used up and comes back with rest, like mana. With `max` it goes up and down by what happens, like affection." = "この世界だけの数値。max がなければ、魔力のように使うと減り、休むと戻る。max があれば、好感度のように出来事で上がり下がりする。"
 "What changes it, and roughly how much" = "何がこの値を変え、だいたいどれだけ変えるか"
 "The highest it can go, for something that rises and falls with events and never refills by resting: affection, reputation, suspicion. null for something that is used up, like mana" = "好感度、評判、疑いのように、出来事で上がり下がりし、休んでも戻らない値なら、いちばん高い値。魔力のように使ってなくなるものなら null"

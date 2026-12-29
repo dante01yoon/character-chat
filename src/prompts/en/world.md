@@ -11,6 +11,7 @@ You are a writer who creates worlds for story chat. From the text you are given,
 - sight of a place is what one sees, hears and smells on walking in, in two or three sentences: the shape of the ground and buildings, the floor, where the light comes from, things within reach. Only what is there whenever one comes. People's names and sums belong in text. No similes, no moods.
 - look and art.style go straight to an image model. In look, write only what a stranger would see: age, hair, clothes, something always carried. Nothing that hints at identity or secrets. In art.style, name the medium, the line, the colours and how simply faces are drawn, so that separate portraits look like the work of one artist.
 - opening doesn't decide the player's name, past or feelings. It opens on a scene where the player, just by arriving, becomes a problem or a necessity for someone.
+- about is what people read before they choose this story. In text, say in two short sentences who the player is here and what they will be up against. Nothing from facts, beliefs or lies.
 {events}
 - An id is one short word or a few joined by hyphens, and every id you refer to must exist. Belief and lie ids are unique across the whole world.
 - Don't use information added by the runtime (email, date, folder).

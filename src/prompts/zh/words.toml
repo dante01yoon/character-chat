@@ -256,6 +256,8 @@ models_page = "https://storyajar.com/zh/docs/models/"
 model_meanwhile = "现在就可以浏览故事，但要得到回答需要模型。可以使用的其他模型：{page}"
 
 [describe]
+"What people read before they choose this story. Two short sentences without spoilers" = "选这个故事之前读到的文字。短短两句，不剧透"
+"3 to 5 short tags, such as the genre and the mood" = "3~5 个短标签，写类型和气氛"
 "What one sees, hears and smells on walking in, in two or three sentences: the lie of the place, light, sounds, what is underfoot and within reach. True at any hour and in any season. No secrets" = "走进那里看到、听到、闻到的东西，两三句。写地形和房屋的样子、光、声音、脚下和手边有什么。只写什么时辰、什么季节去都对的。不写秘密"
 "A number of this world's own. Without `max` it is used up and comes back with rest, like mana. With `max` it goes up and down by what happens, like affection." = "这个世界自己的数值。没有 max 的，像法力那样用了就少、歇了就回。有 max 的，像好感那样随着发生的事升降。"
 "What changes it, and roughly how much" = "什么会改变这个数值，大约改变多少"

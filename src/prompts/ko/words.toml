@@ -255,6 +255,8 @@ models_page = "https://storyajar.com/ko/docs/models/"
 model_meanwhile = "이야기는 지금도 둘러볼 수 있습니다. 답을 받으려면 모델이 필요합니다. 쓸 수 있는 다른 모델: {page}"
 
 [describe]
+"What people read before they choose this story. Two short sentences without spoilers" = "이 이야기를 고르기 전에 읽는 글. 짧은 두 문장. 뒷일을 미리 말하지 않는다"
+"3 to 5 short tags, such as the genre and the mood" = "분위기나 갈래를 알려 주는 짧은 태그 3~5개"
 "What one sees, hears and smells on walking in, in two or three sentences: the lie of the place, light, sounds, what is underfoot and within reach. True at any hour and in any season. No secrets" = "그곳에 들어서면 보이고 들리고 냄새 나는 것 두세 문장. 땅과 건물의 생김새, 빛, 소리, 발밑과 손 닿는 데 있는 것을 쓴다. 어느 때, 어느 철에 가도 맞는 것만 쓴다. 비밀은 쓰지 않는다"
 "A number of this world's own. Without `max` it is used up and comes back with rest, like mana. With `max` it goes up and down by what happens, like affection." = "이 세계만의 숫자. max가 없으면 마나처럼 쓰고 쉬면 찬다. max가 있으면 호감도처럼 일에 따라 오르내린다."
 "What changes it, and roughly how much" = "무엇이 이 값을 바꾸고 대략 얼마나 바꾸는지"

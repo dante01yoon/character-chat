@@ -279,8 +279,9 @@ pub struct Rules {
 #[serde(default, deny_unknown_fields)]
 pub struct About {
     pub author: String,
-    /// A few lines without spoilers
+    /// What people read before they choose this story. Two short sentences without spoilers
     pub text: String,
+    /// 3 to 5 short tags, such as the genre and the mood
     pub tags: Vec<String>,
     /// Who it is for, such as "15+"
     pub rating: String,
@@ -1002,15 +1003,18 @@ pub fn world_schema(l: &Lang, adventure: bool) -> Value {
         let drop = |v: Option<&mut Value>, k: &str| { if let Some(m) = v.and_then(|v| v["items"]["properties"].as_object_mut()) { m.shift_remove(k); } };
         drop(p.get_mut("characters"), "moods"); // pictures come later, and with them their moods
         drop(p.get_mut("characters"), "note"); // these two are for the person who made it
-        p.shift_remove("about");
         if !adventure {
             p.shift_remove("rules");
             p.shift_remove("acts");
             for k in ["act", "crisis"] { drop(p.get_mut("events"), k); }
         }
-        for k in ["art", "rules"] { // drop the null from optional fields
+        for k in ["about", "art", "rules"] { // drop the null from optional fields
             let full = p.get(k).and_then(|x| x["anyOf"].as_array()).and_then(|xs| xs.iter().find(|x| x["type"] == "object")).cloned();
             if let Some(full) = full { p.insert(k.into(), full); }
+        }
+        if let Some(about) = p.get_mut("about").and_then(Value::as_object_mut) { // the rest is for the person who made it to say
+            about.shift_remove("description");
+            if let Some(m) = about["properties"].as_object_mut() { m.retain(|k, _| k == "text" || k == "tags"); }
         }
         if let Some(play) = p.get_mut("rules").and_then(|r| r["properties"]["play"]["properties"].as_object_mut()) { play.shift_remove("labels"); }
     }

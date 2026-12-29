@@ -319,6 +319,7 @@ fn pictures_are_optional_but_a_newly_written_world_must_describe_them() {
     let has = |v: &serde_json::Value, k: &str| v["required"].as_array().unwrap().contains(&json!(k));
     assert!(has(&s, "art") && has(&s["properties"]["characters"]["items"], "look") && !has(&s, "rules"));
     assert!(has(&world_schema(l, true), "rules"));
+    assert_eq!(s["properties"]["about"]["required"], json!(["text", "tags"])); // who made it and what others may do with it is not for a model to say
 }
 #[test]
 fn a_session_remembers_its_world_and_old_sessions_without_it_still_open() {

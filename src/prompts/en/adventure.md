@@ -13,3 +13,4 @@
 - acts: 3 to 5. What one act leads to is the reason for the next, and the last is the biggest knot. Write `until` as a result the player can reach by fighting, by deceiving or by making a deal, one per line. All of them have to happen for the act to end, so three at most. Let the act end even if the player wants no part of it: put refusing or running out of time in the same line with "or". The `until` of the last act is how the story ends.
 - About three of the events are emergencies with `crisis` filled in, each in a different act. Give the other events the id of the act they belong to as well.
 - Fill in gauges, traits and skills only if the story has things like mana, affection, ranks or named techniques; otherwise leave them empty. Unless the player is already strong at the start, `even` is null.
+- The ids of stats, gauges, traits and coins are shown to the player as names. Make each one plain word, like "Trust", never several joined by a hyphen or _.
