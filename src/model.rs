@@ -5,7 +5,7 @@ use anyhow::{Context, Result, bail};
 use futures::{StreamExt, future::BoxFuture};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
-use crate::lang::Lang;
+use crate::{connect::Service, lang::Lang};
 use tokio::{io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader}, process::Command};
 
 /// What a call is for. Used to pick a different model per job.
@@ -41,7 +41,11 @@ impl Call<'_> {
     pub fn effort(&self) -> &str {
         if self.careful { self.effort.as_deref().unwrap_or("medium") } else { "low" }
     }
-    fn piece(&self, text: &str) {
+    /// The instructions, with the shape in words for a model that can't be given a schema.
+    pub(crate) fn instructions(&self) -> String {
+        match &self.schema { Some(s) => format!("{}\n\n{}\n{s}", self.system, Lang::of(&self.system).word("json_only")), None => self.system.clone() }
+    }
+    pub(crate) fn piece(&self, text: &str) {
         if self.schema.is_none() && let Some(f) = self.on_text { f(text); }
     }
 }
@@ -72,24 +76,32 @@ pub trait Model: Send + Sync {
 }
 /// A program that brings a subscription.
 #[derive(Debug, PartialEq)]
-pub struct Program { pub command: &'static str, name: &'static str, page: &'static str, login: &'static str }
-const CLAUDE: Program = Program { command: "claude", name: "Claude Code", page: "https://code.claude.com/docs/en/setup", login: "claude auth login" };
-const CODEX: Program = Program { command: "codex", name: "Codex", page: "https://learn.chatgpt.com/docs/codex/cli", login: "codex login" };
+pub struct Program { pub command: &'static str, pub name: &'static str, pub page: &'static str, pub login: &'static str }
+pub const CLAUDE: Program = Program { command: "claude", name: "Claude Code", page: "https://code.claude.com/docs/en/setup", login: "claude auth login" };
+pub const CODEX: Program = Program { command: "codex", name: "Codex", page: "https://learn.chatgpt.com/docs/codex/cli", login: "codex login" };
 pub const HIGGSFIELD: Program = Program { command: "higgsfield", name: "Higgsfield CLI", page: "https://github.com/higgsfield-ai/cli", login: "higgsfield auth login" };
 #[derive(Debug, PartialEq)]
-pub enum Trouble { Missing(&'static Program), SignedOut(&'static Program), Unreachable(String), Refused(String) }
+pub enum Trouble { Missing(&'static Program), SignedOut(&'static Program), /// The first version that will do.
+    Old(&'static Program, String), Odd(&'static Program), Unreachable(String), Refused(String), NoKey(&'static Service) }
 impl Trouble {
+    /// One word for a screen.
+    pub fn kind(&self) -> &'static str {
+        match self { Trouble::Missing(_) => "missing", Trouble::SignedOut(_) => "signed_out", Trouble::Old(..) => "old", Trouble::Odd(_) => "odd", Trouble::Unreachable(_) => "unreachable", Trouble::Refused(_) => "refused", Trouble::NoKey(_) => "no_key" }
+    }
     /// What is wrong and how to put it right.
     pub fn say(&self, l: &Lang) -> String {
         match self {
             Trouble::Missing(p) => l.say("model_missing", &[("name", &p.name), ("page", &p.page), ("login", &p.login)]),
             Trouble::SignedOut(p) => l.say("model_signed_out", &[("name", &p.name), ("login", &p.login)]),
+            Trouble::Old(p, since) => l.say("model_old", &[("name", &p.name), ("since", since), ("page", &p.page)]),
+            Trouble::Odd(p) => l.say("model_odd", &[("name", &p.name), ("login", &p.login)]),
+            Trouble::NoKey(s) => l.say("model_no_key", &[("name", &s.name), ("page", &s.page), ("command", &format!("storyajar connect {}", s.id)), ("key", &s.key)]),
             Trouble::Unreachable(url) => l.say("model_unreachable", &[("url", url)]),
             Trouble::Refused(url) => l.say("model_refused", &[("url", url)]),
         }
     }
 }
-fn levels() -> Vec<String> { ["low", "medium", "high", "xhigh", "max"].map(str::to_string).into() }
+pub fn levels() -> Vec<String> { ["low", "medium", "high", "xhigh", "max"].map(str::to_string).into() }
 
 /// The model with the effort the player chose. Only writing the answer changes. The jobs around it stay quick.
 pub struct Tuned<'m> { pub model: &'m dyn Model, pub effort: Option<String> }
@@ -158,9 +170,12 @@ fn shown(url: &str) -> String {
     u.set_query(None);
     u.to_string()
 }
-fn head(x: &str, n: usize) -> String {
+pub(crate) fn head(x: &str, n: usize) -> String {
     x.chars().take(n).collect()
 }
+
+/// The JSON in an answer that may have words or a fence around it.
+pub(crate) fn object(x: &str) -> String { match (x.find('{'), x.rfind('}')) { (Some(a), Some(b)) if a < b => x[a..=b].into(), _ => String::new() } }
 
 /// How long Claude keeps the record: as long as Claude Code keeps the rest, or it refuses the call. That is an hour with a subscription and five minutes with a key.
 /// Which one it takes shows only when it refuses. The last is no mark at all.
@@ -254,12 +269,13 @@ pub async fn answers(url: &str, path: &str, key: Option<&str>) -> Option<Trouble
     let mut req = reqwest::Client::new().get(format!("{}/{path}", url.trim_end_matches('/'))).timeout(Duration::from_secs(5));
     if let Some(k) = key { req = req.bearer_auth(k); }
     match req.send().await { Err(_) => Some(Trouble::Unreachable(shown(url))),
-        Ok(r) if r.status() == 401 => Some(Trouble::Refused(shown(url))), // 403 can be a good key that may not list models
+        Ok(r) if r.status() == 401 || r.status() == 400 && key.is_some() => Some(Trouble::Refused(shown(url))), // Gemini and xAI say 400 to a wrong key. 403 can be a good one that may not list models
         _ => None,
     }
 }
 /// Any model behind an OpenAI-style address: LM Studio, Ollama, llama.cpp, vLLM, mlx_lm.
-pub struct OpenAi { pub url: String, pub model: String, pub key: Option<String>, pub efforts: Vec<String> }
+pub struct OpenAi { pub url: String, pub model: String, pub key: Option<String>, pub efforts: Vec<String>, /// One of the services in `connect.rs`. They get only the fields that all of them know, and each job says how hard to think.
+    pub service: bool }
 impl Model for OpenAi {
     fn efforts(&self) -> Vec<String> { self.efforts.clone() }
     fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> {
@@ -267,9 +283,12 @@ impl Model for OpenAi {
     }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
-            let system = match &call.schema { Some(s) => format!("{}\n\n{}\n{s}", call.system, Lang::of(&call.system).word("json_only")), None => call.system.clone() };
             let mut body = json!({ "model": self.model, "stream": true, "stream_options": { "include_usage": true }, "max_tokens": 2000, "chat_template_kwargs": { "enable_thinking": false },
-                "messages": [{ "role": "system", "content": system }, { "role": "user", "content": call.prompt }] });
+                "messages": [{ "role": "system", "content": call.instructions() }, { "role": "user", "content": call.prompt }] });
+            if self.service {
+                if let Some(b) = body.as_object_mut() { for k in ["chat_template_kwargs", "max_tokens", "stream_options"] { b.remove(k); } }
+                if self.efforts.iter().any(|e| e == call.effort()) { body["reasoning_effort"] = json!(call.effort()); }
+            }
             if call.role == Role::Write && let Some(b) = body.as_object_mut() { b.remove("max_tokens"); } // a whole world is ten times as long
             if let Some(s) = &call.schema { body["response_format"] = json!({ "type": "json_schema", "json_schema": { "name": "result", "strict": true, "schema": s } }); }
             if call.careful && let Some(e) = &call.effort { // thinking counts towards the length, so both limits go
@@ -279,7 +298,12 @@ impl Model for OpenAi {
             let mut req = reqwest::Client::new().post(format!("{}/chat/completions", self.url.trim_end_matches('/'))).timeout(call.timeout).json(&body);
             if let Some(k) = &self.key { req = req.bearer_auth(k); }
             let res = req.send().await.context("could not reach the model server")?;
-            if !res.status().is_success() { let s = res.status().as_u16(); bail!("The model server answered with {s}. {}", head(&res.text().await.unwrap_or_default(), 300)); }
+            if res.status() == 401 { bail!("The model server refuses the key."); } // some repeat a part of it
+            if !res.status().is_success() {
+                let (s, mut why) = (res.status().as_u16(), res.text().await.unwrap_or_default());
+                if let Some(k) = &self.key { why = why.replace(k.as_str(), "***"); }
+                bail!("The model server answered with {s}. {}", head(&why, 300));
+            }
             let (mut text, mut tokens, mut cut, mut rest, mut body) = (String::new(), Tokens::default(), false, Vec::new(), res.bytes_stream());
             let mut read = |row: &[u8]| {
                 let Some(m) = std::str::from_utf8(row).ok().and_then(|x| x.trim().strip_prefix("data:")).and_then(|x| serde_json::from_str::<Value>(x.trim()).ok()) else { return };
@@ -294,7 +318,7 @@ impl Model for OpenAi {
             read(&rest);
             // half a story answer can still be read, half a JSON can't
             if cut && (call.schema.is_some() || text.trim().is_empty()) { bail!("The answer was cut off at the length limit before it was finished. If the model server has a limit of its own, raise it: often it is called the context length. Or use another model."); }
-            if call.schema.is_some() { text = match (text.find('{'), text.rfind('}')) { (Some(a), Some(b)) if a < b => text[a..=b].into(), _ => String::new() }; }
+            if call.schema.is_some() { text = object(&text); }
             if text.trim().is_empty() { bail!("The model server sent an empty answer."); }
             Ok(Reply { text, tokens })
         })

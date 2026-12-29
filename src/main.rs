@@ -1,11 +1,12 @@
 use std::{path::{Path, PathBuf}, sync::Arc};
 
 use anyhow::{Context, Result, bail};
-use storyajar::{art, author, config, eval, get, lang::{LANGS, Lang}, model::*, pack, schema::World, server, store};
+use storyajar::{art, author, config, connect, eval, get, lang::{LANGS, Lang}, model::*, pack, schema::World, server, store};
 use serde_json::{Value, json};
 
 const HELP: &str = "Usage: storyajar [command]
   serve                                     start the server (also the default)
+  connect [name]                            save a key for a service without showing it, or see which ones there are
   make <new name> <text file> [--adventure]   write a world from a text
   make <existing world> --events            add events to a world that has none
   export <world> [file.zip] [--story <id>]  put a world and its pictures in one file to share, and a played story if you say so
@@ -20,6 +21,7 @@ async fn main() -> Result<()> {
     let arg = |i: usize| args.get(i).map(String::as_str);
     let flag = |x: &str| args.iter().any(|a| a == x);
     let value = |x: &str| args.iter().position(|a| a == x).and_then(|i| arg(i + 1));
+    if arg(0) == Some("connect") { return connect::connect(arg(1)).await; } // it needs no stories
     let root = root()?;
     let worlds = root.join("worlds");
     if !worlds.is_dir() && !flag("--help") { bail!("There is no worlds folder: {}\nRun this in the StoryAjar folder, or point ROOT at it.", worlds.display()); }
@@ -49,11 +51,11 @@ async fn main() -> Result<()> {
         "eval" => {
             let id = arg(1).context(HELP)?;
             let good = eval::run_all(&worlds.join(id), &open(&worlds, id)?, config::load(&root)?.text, value("--runs").unwrap_or("1").parse()?, value("--only"), flag("--show")).await?;
-            std::process::exit(if good { 0 } else { 1 })
+            end(good).await
         }
         "recall" => {
             let good = eval::recall(&worlds.join(arg(1).context(HELP)?), config::load(&root)?.text, value("--runs").unwrap_or("1").parse()?, value("--budget").unwrap_or("12000").parse()?, flag("--held"), flag("--show")).await?;
-            std::process::exit(if good { 0 } else { 1 })
+            end(good).await
         }
         _ => { println!("{HELP}"); Ok(()) }
     }
@@ -83,14 +85,17 @@ async fn serve(root: &Path) -> Result<()> {
     let list = |k: &str| std::env::var(k).unwrap_or_default().split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect::<Vec<_>>();
     let plugged = Arc::new(config::load(root)?);
     let port = std::env::var("PORT").ok().map(|x| x.parse().context("PORT must be a number")).transpose()?.unwrap_or(4317);
-    let default = config::Choice { id: "default".into(), name: plugged.name.clone(), group: "Default".into(), model: plugged.text.clone(), budget: plugged.budget };
-    let finder = plugged.clone();
+    let default = config::Choice { id: "default".into(), name: plugged.name.clone(), group: "Default".into(), model: plugged.text.clone(), budget: plugged.budget, more: false };
+    let (finder, page) = (plugged.clone(), plugged.clone());
     let (port, run) = server::serve(server::Options {
         models: Box::new(move || { let p = finder.clone(); Box::pin(async move { p.models().await }) }), default,
+        connections: Box::new(move |again| { let p = page.clone(); Box::pin(async move { p.connections(again).await }) }),
         images: { let p = plugged.clone(); Box::new(move || { let p = p.clone(); Box::pin(async move { p.images().await }) }) }, image: plugged.image.clone(), worlds: root.join("worlds"), storage: plugged.storage.clone(),
         ui: std::env::var_os("UI").map(PathBuf::from).unwrap_or(root.join("ui")), hosts: list("HOSTS"), origins: list("ORIGINS"), stories: stories()?,
     }, port).await?;
     println!("http://127.0.0.1:{port}");
+    let early = plugged.clone();
+    tokio::spawn(async move { early.connections(false).await; }); // products take seconds to start, so it is known by the time a browser asks
     tokio::spawn(async move { if let Some(t) = plugged.text.trouble().await { let l = terminal(); eprintln!("\n{}\n{}", t.say(l), l.say("model_meanwhile", &[("page", &l.word("models_page"))])); } });
     run.await
 }
@@ -116,6 +121,12 @@ async fn make(root: &Path, id: Option<&str>, file: Option<&str>, adventure: bool
     author::save(&dir, &w)?;
     println!("Made \"{}\": {} characters, {} places, {} facts, {} events\nTest it: storyajar eval {id}", w.title, w.characters.len(), w.places.len(), w.facts.len(), w.events.len());
     Ok(())
+}
+
+/// A product that was just used gets the moment it needs to end, so that its folder with the story text goes too.
+async fn end(good: bool) -> ! {
+    tokio::time::sleep(std::time::Duration::from_millis(1200)).await;
+    std::process::exit(if good { 0 } else { 1 })
 }
 
 async fn doctor(root: &Path, image: bool) -> Result<()> {
@@ -168,5 +179,5 @@ async fn doctor(root: &Path, image: bool) -> Result<()> {
     ok &= show("storage: writes, appends, replaces and lists", k);
     for (name, t) in pens { ok &= show(name.trim(), t.map_or(Ok(String::new()), |t| Err(anyhow::anyhow!(t.say(terminal()))))); }
     if let Some(p) = p { ok &= show("image: returns a PNG, JPEG or WebP", p); }
-    std::process::exit(if ok { 0 } else { 1 })
+    end(ok).await
 }

@@ -1,7 +1,9 @@
 //! A story chat engine. Screens connect over HTTP; models and storage are swapped through traits.
+pub mod acp;
 pub mod art;
 pub mod author;
 pub mod config;
+pub mod connect;
 pub mod eval;
 pub mod get;
 pub mod image;

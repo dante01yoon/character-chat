@@ -20,16 +20,26 @@
 <main>
   <section id="home">
     <header class="site"><h1>StoryAjar</h1>
-      <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="link" type="button" id="bring">Add a template</button><form id="byAddress"><label for="address">Or paste the address of a story</label><div class="row"><input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" required placeholder="https://storyajar.com/stories/…"><button class="btn">Look</button></div></form></div></details>
+      <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><a class="link" href="#connect">Connect another AI</a><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="link" type="button" id="bring">Add a template</button><form id="byAddress"><label for="address">Or paste the address of a story</label><div class="row"><input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" required placeholder="https://storyajar.com/stories/…"><button class="btn">Look</button></div></form></div></details>
       <input type="file" id="template" accept=".zip,application/zip" hidden></header>
     <p class="broken" id="bringError" role="alert"></p>
-    <div class="bar bad" id="unready" role="status" hidden><p><strong>The model isn't ready.</strong> <span id="unreadyWhy"></span> You can already look at the stories.</p><a class="link" id="otherModels" target="_blank" rel="noopener">Other models you can use</a><button class="btn" type="button" id="recheck">Check again</button></div>
+    <div class="bar bad" id="unready" role="status" hidden><p><strong>The model isn't ready.</strong> <span id="unreadyWhy"></span> You can already look at the stories.</p><a class="link" href="#connect">Connect another AI</a><button class="btn" type="button" id="recheck">Check again</button></div>
     <div id="hero"></div>
     <section id="resume" hidden><h2>Continue your story</h2><ul class="strip" id="saved"></ul></section>
     <section><div class="titled"><h2>Choose a story</h2><a class="link" href="https://storyajar.com/stories" target="_blank" rel="noopener">Find more stories on storyajar.com</a></div><div class="chips" id="genres" role="group" aria-label="Genre"></div><ul class="shelf" id="worlds"></ul></section>
   </section>
 
   <section id="story" hidden></section>
+
+  <section id="connect" hidden>
+    <header class="head"><h2>Connect an AI</h2><button class="link" type="button" data-home>All stories</button></header>
+    <form class="start" id="connectForm">
+      <fieldset><legend>What should write?</legend><p class="hint" id="connectSaid" role="status"></p><div class="pens" id="writers"></div></fieldset>
+      <div id="using" hidden><label class="model">Model <select id="connectModel"></select></label><label class="model">Effort <select data-effort></select></label></div>
+      <fieldset id="drawers"><legend>What should draw?</legend><p class="hint">Nothing is drawn until you ask for it.</p><div class="pens" data-pens="connect"></div></fieldset>
+      <div class="row"><button class="btn main" type="button" data-home>Done</button><button class="btn" type="button" id="connectAgain">Check again</button><a class="link" id="otherModels" target="_blank" rel="noopener" hidden>Something that isn't here</a></div>
+    </form>
+  </section>
 
   <section id="get" hidden>
     <button class="link" type="button" data-home>All stories</button>
@@ -149,8 +159,9 @@ let session, cut = null, busy = false, pending = null, world;
 /** This browser remembers the chosen model and effort. If one is gone, the default takes over. */
 let model = localStorage.getItem("model"), effort = localStorage.getItem("effort");
 async function loadModels() {
-  const all = await api("models"), groups = [...new Set(all.map(m => m.group))];
+  const all = await api("models");
   if (!all.some(m => m.id === model)) model = all[0].id;
+  const shown = all.filter(m => !m.more || m.id === model), groups = [...new Set(shown.map(m => m.group))]; // the rest is on the page that connects
   const efforts = () => {
     const have = all.find(m => m.id === model).efforts, now = have.includes(effort) ? effort : "";
     document.querySelectorAll("[data-effort]").forEach(s => {
@@ -160,7 +171,7 @@ async function loadModels() {
   };
   efforts();
   document.querySelectorAll("[data-model]").forEach(s => {
-    s.replaceChildren(...groups.map(g => { const o = el("optgroup"); o.label = g; o.append(...all.filter(m => m.group === g).map(m => { const x = el("option", "", m.name); x.value = m.id; return x; })); return o; }));
+    s.replaceChildren(...groups.map(g => { const o = el("optgroup"); o.label = g; o.append(...shown.filter(m => m.group === g).map(m => { const x = el("option", "", m.name); x.value = m.id; return x; })); return o; }));
     s.value = model; s.onchange = () => { model = s.value; localStorage.setItem("model", model); document.querySelectorAll("[data-model]").forEach(x => (x.value = model)); efforts(); ready(); };
   });
   ready();
@@ -169,13 +180,15 @@ async function loadModels() {
 async function ready() {
   const now = model, x = await api(`ready?lang=${encodeURIComponent(lang)}&model=${encodeURIComponent(now)}`).catch(() => ({}));
   if (now !== model) return;
-  $("unreadyWhy").replaceChildren(...(x.problem ?? "").split(/(https:\/\/\S+|`[^`]+`)/).map(part => {
-    if (part[0] === "`") return el("code", "", part.slice(1, -1));
-    if (!part.startsWith("https:")) return part;
-    const a = el("a", "", part); Object.assign(a, { href: part, target: "_blank", rel: "noopener" }); return a;
-  }));
-  $("unready").hidden = !x.problem; if (x.models) $("otherModels").href = x.models;
+  $("unreadyWhy").replaceChildren(...told(x.problem ?? ""));
+  $("unready").hidden = !x.problem; $("otherModels").hidden = !x.models; if (x.models) $("otherModels").href = x.models;
 }
+/** What to do about a problem, with its addresses and commands marked. */
+const told = text => text.split(/(https:\/\/\S+|`[^`]+`)/).map(part => {
+  if (part[0] === "`") return el("code", "", part.slice(1, -1));
+  if (!part.startsWith("https:")) return part;
+  const a = el("a", "", part); Object.assign(a, { href: part, target: "_blank", rel: "noopener" }); return a;
+});
 $("recheck").onclick = async () => { $("recheck").disabled = true; await ready(); $("recheck").disabled = false; };
 let length = localStorage.getItem("length") ?? "";
 document.querySelectorAll("[data-length]").forEach(s => {
@@ -185,7 +198,7 @@ document.querySelectorAll("[data-length]").forEach(s => {
 let homeY = 0; // coming back to the list keeps the place in it
 function show(name) {
   if (!$("home").hidden) homeY = scrollY;
-  for (const id of ["home", "story", "get", "begin", "paint", "talk", "curtain"]) $(id).hidden = id !== name;
+  for (const id of ["home", "story", "connect", "get", "begin", "paint", "talk", "curtain"]) $(id).hidden = id !== name;
   document.body.toggleAttribute("data-wide", name === "home" || name === "story"); if (name !== "talk" && name !== "curtain") { document.body.removeAttribute("data-sheet"); document.title = "StoryAjar"; }
   document.body.toggleAttribute("data-curtain", name === "curtain"); stage(name === "talk"); if (name === "talk") fold(); scrollTo(0, 0);
 }
@@ -319,7 +332,7 @@ $("viewPrev").onclick = () => view(viewing, seen - 1); $("viewNext").onclick = (
 $("viewer").onclick = e => { if (e.target === $("viewer")) $("viewer").close(); };
 $("viewer").onkeydown = e => { if (e.key === "ArrowLeft") view(viewing, seen - 1); if (e.key === "ArrowRight") view(viewing, seen + 1); };
 
-/** The address says what is on the screen, so the browser's own back button works: nothing, #get=<id or address of a shared story>, #story/<world>, #begin/<world>, #draw/<world>, or #<session>. */
+/** The address says what is on the screen, so the browser's own back button works: nothing, #connect, #get=<id or address of a shared story>, #story/<world>, #begin/<world>, #draw/<world>, or #<session>. */
 function route() {
   for (const x of ["viewer", "pens"]) if ($(x).open) $(x).close();
   if (busy && location.hash === "#" + session.id) return;
@@ -327,6 +340,7 @@ function route() {
   const from = new URLSearchParams(location.hash.slice(1)).get("get"); if (from) return get(from);
   const [kind, id] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (!kind) return home();
+  if (kind === "connect") return connect();
   if (kind === "story") return story(id).catch(back);
   if (kind === "begin") return (worlds.length ? Promise.resolve() : load()).then(() => { if (here !== visit) return; const w = worlds.find(x => x.id === id && !x.errors.length); w ? begin(w) : leave(); }, back);
   if (kind === "draw") return easel(id).catch(back);
@@ -378,6 +392,35 @@ function penList(name, then) {
   }));
   then();
 }
+/** Everything that could write or draw here: what is ready can be chosen, and the rest says what it still needs. */
+async function connect(again) {
+  show("connect"); $("connectSaid").textContent = t("Looking at what this computer has"); $("connectAgain").disabled = true;
+  const here = visit, all = await api(`connections?lang=${encodeURIComponent(lang)}${again ? "&again=1" : ""}`).catch(e => { $("connectSaid").textContent = t(e.message); });
+  if (again) pens = await api("images?lang=" + encodeURIComponent(lang)).catch(() => pens); else await penning;
+  if (here !== visit) return;
+  $("connectAgain").disabled = false; $("drawers").hidden = !pens.length; penList("connect", () => {}); if (!all) return; $("connectSaid").textContent = "";
+  const card = c => {
+    const ready = c.state === "ready", l = option("radio", "writer", c.id, c.name, ready ? t(c.models.length === 1 ? "1 model" : "{n} models", { n: c.models.length }) : " ", c.models.some(m => m.id === model));
+    l.querySelector("input").disabled = !ready; l.querySelector("span").after(el("b", c.pays, t(COST[c.pays]))); if (!ready) l.querySelector("small").replaceChildren(...told(c.problem)); return l;
+  };
+  $("writers").replaceChildren(...Object.entries({ app: "With an app you sign in to", key: "With a key of your own", local: "On this computer" }).flatMap(([kind, title]) => {
+    const own = all.filter(c => c.kind === kind), far = own.filter(c => ["missing", "no_key", "unreachable"].includes(c.state)), near = own.filter(c => !far.includes(c)), rest = el("details", "far");
+    rest.append(el("summary", "", t("Not set up yet: {names}", { names: far.map(c => c.name).join(", ") })), ...far.map(card));
+    return [el("h3", "", t(title)), ...near.map(card), ...(far.length ? [rest] : [])];
+  }));
+  const use = () => {
+    const c = all.find(c => c.models.some(m => m.id === model)), many = c?.models.length > 8, group = m => many && m.name.includes("/") ? m.name.split("/")[0] : ""; $("using").hidden = !c; if (!c) return;
+    document.querySelector(`[name="writer"][value="${c.id}"]`).closest("label").after($("using"));
+    $("connectModel").replaceChildren(...[...new Set(c.models.map(group))].flatMap(g => { const xs = c.models.filter(m => group(m) === g).map(m => { const x = el("option", "", g ? m.name.slice(g.length + 1) : m.name); x.value = m.id; return x; }); if (!g) return xs; const o = el("optgroup"); o.label = g; o.append(...xs); return [o]; }));
+    $("connectModel").value = model;
+  };
+  const choose = async id => { model = id; localStorage.setItem("model", id); use(); await loadModels(); };
+  $("connectModel").onchange = () => choose($("connectModel").value);
+  $("writers").onchange = e => { if (e.target.name === "writer") choose(all.find(c => c.id === e.target.value).models[0].id); };
+  use(); await loadModels();
+}
+$("connectAgain").onclick = () => connect(true);
+document.querySelector('[data-pens="connect"]').onchange = e => { pen = e.target.value; localStorage.setItem("pen", pen); };
 const picked = form => pens.find(p => p.id === new FormData(form).get(form === $("pensForm") ? "scene" : "with"));
 
 /** Drawing the pictures of a world: with what, how many and who pays, before anything is sent. */

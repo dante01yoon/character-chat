@@ -10,6 +10,8 @@ A screen is not an adapter: anything that speaks the HTTP of [API.md](API.md) wi
 |---|---|
 | Claude, through the Claude Code you installed and signed in to. If `ANTHROPIC_API_KEY` is set, it is used and billed | `storyajar` |
 | your ChatGPT subscription | `MODEL=codex storyajar` |
+| another app you are signed in to: Antigravity CLI, GitHub Copilot CLI, Kimi Code or OpenCode | nothing. Choose it on the page **Connect an AI**. To make it the default, `MODEL=antigravity storyajar` or `MODEL=antigravity:<model> storyajar` |
+| a service with your own key: OpenRouter, OpenAI, Gemini, xAI, Mistral, Kimi or Vercel AI Gateway | `storyajar connect openrouter`, then choose it on the same page |
 | a local model | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 storyajar` |
 | pictures from your ChatGPT subscription | `IMAGE=codex storyajar` |
 | pictures from ComfyUI on this computer | `IMAGE=comfy storyajar` |
@@ -17,7 +19,72 @@ A screen is not an adapter: anything that speaks the HTTP of [API.md](API.md) wi
 
 [IMAGES.md](IMAGES.md#ways-to-have-them) has the other ways to draw: Comfy Cloud, Higgsfield and servers with OpenAI's image API.
 
-Subscriptions work through Claude Code or Codex, which must be installed and logged in. Check that the terms of your plan allow what you do with it.
+Subscriptions work through the program of whoever sells them, installed and signed in. Check that the terms of your plan allow what you do with it.
+
+## The page that connects
+
+**Settings**, then **Connect an AI**, lists what this computer has. For each it says whether it is ready, installed but signed out, or missing, what to do about it, and who pays. Looking calls no model and costs nothing. A key that is found is used for nothing but asking the service for its list of models, until you choose one of them. The default never changes by itself.
+
+The same page shows what can draw. A model menu shows at most eight models of each kind, so a service with hundreds of them has the rest on this page.
+
+### Keys
+
+`storyajar connect <name>` asks for a key without showing it, asks the service whether it takes the key, and keeps it. `storyajar connect` alone lists the names. Enter alone removes a saved key. Any name of an environment variable works too, so `storyajar connect MY_KEY` serves a `key_env = "MY_KEY"`. A variable that is set in the environment comes first.
+
+Keys are kept in `~/.storyajar/keys`, one `NAME=key` per line, readable only by you (mode 600). The file isn't encrypted. It is in the home folder and not beside the stories so that no zip of a story, no commit and no new version of StoryAjar takes it along or leaves it behind. `KEYS=/another/file` moves it. No page can read, change or show a key.
+
+## Apps that speak ACP
+
+The [Agent Client Protocol](https://agentclientprotocol.com) is how editors talk to coding agents. StoryAjar uses it to have the model behind an agent write, without the agent. One table in [src/acp.rs](../src/acp.rs) holds one entry per product.
+
+The text of a story may come from a stranger, and these products can run commands. So every call starts its own process in a new empty folder that is deleted afterwards. It offers no files, no terminal and no MCP servers, doesn't pass on the keys it knows, and ends the process at the first tool call or request for permission. That comes on top of the main thing: the product is started without tools. Only products where that was seen to work are in the table.
+
+| Product | How its tools are taken away | Seen | What stays |
+|---|---|---|---|
+| Antigravity CLI 1.6.4 | an agent of our own without tools, `--sandbox`, and a settings folder of its own for each call | played with a real account on macOS | a tool that lists background tasks. A message holds at most 192,000 bytes |
+| OpenCode 1.19.6 | a configuration of our own without tools, nothing read from yours, and its history in memory | the real program, with a stand-in server and with a local model | no tool. Providers you wrote into its settings yourself don't show |
+| GitHub Copilot CLI 1.0.129 | `--available-tools=`, no built-in MCP, no custom instructions. Before 1.0.115 an empty list meant every tool, so older ones are refused | the real program against a stand-in server. **Not tried with an account** | its own system prompt, in front of ours, and its history |
+| Kimi Code 2.9.1 | an agent file of our own without tools, which replaces its system prompt | the real program against a stand-in server. **Not tried with an account** | its history |
+
+None of these was tried on Linux or Windows.
+
+OpenCode's own free models refuse this way of use ("Free usage limit reached"), so OpenCode needs a provider you signed in to. What a model there costs can't be told from here.
+
+### Left out, and why
+
+| Product | Why |
+|---|---|
+| Cursor | no documented way to start it without tools |
+| Grok Build | the list of tools is only for its headless mode. It reads files and searches the web without asking |
+| Qwen Code | tools can only be named one by one to forbid them, so a new one would be allowed |
+| Goose 1.64.0 | one tool stayed (`load_skill`), and it sends the first message a second time to make a title |
+| Cline, Kiro, Factory Droid, Mistral Vibe, Auggie | no way to take the tools away that we could confirm |
+| Gemini CLI | its sign-in moved to Antigravity |
+
+### Adding one
+
+Add an entry to `AGENTS` in `src/acp.rs`: name, command, address to install it from, command to sign in, arguments, environment, and the file that takes its tools away. Before it goes in, show with the real program that
+
+1. the request that reaches the model lists no tools, or none that can do harm;
+2. a model that asks for a command, a file and a web page gets none of them;
+3. it reads nothing of yours: no instructions, skills, hooks or MCP servers;
+4. signed out, it says so before a model is called.
+
+Point the product at a server of your own that answers in OpenAI's shape and look at what arrives. Reading its documentation isn't enough. For one of the four above, the documented flag did nothing.
+
+## Services with a key
+
+| Name for `storyajar connect` | Environment variable |
+|---|---|
+| `openrouter` | `OPENROUTER_API_KEY` |
+| `openai` | `OPENAI_API_KEY` |
+| `gemini` | `GEMINI_API_KEY` |
+| `xai` | `XAI_API_KEY` |
+| `mistral` | `MISTRAL_API_KEY` |
+| `moonshot` (Kimi) | `MOONSHOT_API_KEY` |
+| `vercel` (AI Gateway) | `AI_GATEWAY_API_KEY` |
+
+They are here because their documentation says they take a JSON schema, which the judge and the notes need. The addresses were checked without a key. **None of them was played with a real one yet.** `storyajar doctor` with `MODEL_URL`, `MODEL` and `MODEL_KEY` tells you whether yours keeps the contract. DeepSeek, Z.ai and MiniMax are left out because they promise JSON without a schema, and Groq because its schemas don't stream. Any other service works as a `url` with a `key_env`.
 
 ## A different model per job
 
@@ -44,7 +111,7 @@ budget = 60000                                   # letters of past conversation 
 comfy = "http://192.168.0.5:8188"
 ```
 
-A model is exactly one of `claude`, `codex`, `url` (with `model`) or `command`.
+A model is exactly one of `claude`, `codex`, `app` (`"antigravity"`, or `"antigravity:<model>"`), `url` (with `model`) or `command`.
 
 | Job | What it does | What to look for |
 |---|---|---|
@@ -61,13 +128,13 @@ After any change run `storyajar doctor` (`--image` also draws one picture). It l
 
 ## The model menu
 
-The server finds what is running: Claude Code, Codex, Ollama (port 11434) and LM Studio (port 1234). Add more with `[models."name"]`. Local models found this way get only 8,000 letters of past conversation; raise `BUDGET` if yours has a larger context.
+The server finds what is there: the apps and services above, Ollama (port 11434), LM Studio (port 1234), and, if they answer, llama.cpp and vLLM on ports 8080, 8000 and 9931 and KoboldCpp on 5001. Add more with `[models."name"]`. Local models found this way get only 8,000 letters of past conversation; raise `BUDGET` if yours has a larger context.
 
-Next to the model, the player chooses an effort: how hard the model thinks. It changes only the writing of the answer (`act`), which otherwise runs at `medium`. The other jobs stay at `low`, so the wait before the first letter and the tidying up don't grow with it. Claude and Codex offer `low` to `max`. A `url` or `command` model offers what `efforts` lists: a `url` gets the choice as `reasoning_effort`, a command as `effort`.
+Next to the model, the player chooses an effort: how hard the model thinks. It changes only the writing of the answer (`act`), which otherwise runs at `medium`. The other jobs stay at `low`, so the wait before the first letter and the tidying up don't grow with it. Claude and Codex offer `low` to `max`, and the other apps and services what they say they have. A `url` or `command` model offers what `efforts` lists: a `url` gets the choice as `reasoning_effort`, a command as `effort`.
 
 ## A text model as a command
 
-Write `command = "python3 my-model.py"` in `chat.toml`. The engine runs it once per call. [examples/adapter.py](../examples/adapter.py) is a working one, and [examples/antigravity.py](../examples/antigravity.py) connects Gemini through the Antigravity CLI.
+Write `command = "python3 my-model.py"` in `chat.toml`. The engine runs it once per call. [examples/adapter.py](../examples/adapter.py) is a working one, and [examples/antigravity.py](../examples/antigravity.py) shows the same for the Antigravity CLI, which no longer needs it.
 
 | | Contract |
 |---|---|

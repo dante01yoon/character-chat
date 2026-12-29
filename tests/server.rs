@@ -34,13 +34,13 @@ async fn app_with(image: Option<Arc<dyn ImageModel>>, more: Vec<Choice>, stories
     std::fs::create_dir_all(dir.path().join("ui/assets")).unwrap();
     for f in ["index.html", "assets/app-1x.js"] { std::fs::write(dir.path().join("ui").join(f), "ui").unwrap(); }
     let model = Arc::new(Swap(Mutex::new(Arc::new(fake(j())))));
-    let default = Choice { id: "default".into(), name: "Default".into(), group: "Default".into(), model: model.clone(), budget: 120_000 };
+    let default = Choice { id: "default".into(), name: "Default".into(), group: "Default".into(), model: model.clone(), budget: 120_000, more: false };
     let all: Vec<Choice> = std::iter::once(default.clone()).chain(more).collect();
     let image = image.map(|image| config::Pen { id: "default".into(), name: "Test pen".into(), note: String::new(), pays: Pays::Free, price: None, image });
     let pens: Vec<config::Pen> = image.iter().cloned().collect();
     let (port, run) = serve(Options {
         images: Box::new(move || { let pens = pens.clone(); Box::pin(async move { pens }) }),
-        models: Box::new(move || { let all = all.clone(); Box::pin(async move { all }) }), default, image, worlds: dir.path().join("worlds"), storage: Arc::new(Files(dir.path().join("sessions"))),
+        models: Box::new(move || { let all = all.clone(); Box::pin(async move { all }) }), default, connections: Box::new(|_| Box::pin(async { vec![] })), image, worlds: dir.path().join("worlds"), storage: Arc::new(Files(dir.path().join("sessions"))),
         ui: dir.path().join("ui"), hosts: vec![], origins: vec!["http://my-ui.test".into()], stories: Stories::new(stories).unwrap(),
     }, 0).await.unwrap();
     tokio::spawn(run);
@@ -141,8 +141,8 @@ async fn only_listed_models_can_be_chosen() {
     let used = Arc::new(Mutex::new(0));
     let n = used.clone();
     let m = Arc::new(Ask(move |c: &Call| { *n.lock().unwrap() += 1; Ok(if c.system.contains("You are the judge") { json!(j()).to_string() } else if c.schema.is_some() { json!({ "disclosed": [], "raised": [], "left": [], "slips": [], "notes": [], "choices": [], "fork": false }).to_string() } else { "B answers.".into() }) }));
-    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: m, budget: 9000 }]).await;
-    assert_eq!(a.get("/api/models").await.json::<Value>().await.unwrap()[1], json!({ "id": "b", "name": "B", "group": "My models", "efforts": [] }));
+    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: m, budget: 9000, more: false }]).await;
+    assert_eq!(a.get("/api/models").await.json::<Value>().await.unwrap()[1], json!({ "id": "b", "name": "B", "group": "My models", "efforts": [], "more": false }));
     let id = a.new_story().await;
     assert!(json!(a.say(&id, json!({ "text": "Hello", "model": "b" })).await).to_string().contains("B answers."));
     assert!(*used.lock().unwrap() > 0);
@@ -155,7 +155,7 @@ async fn the_player_can_choose_how_long_an_answer_is() {
     impl Model for Ear {
         fn call<'a>(&'a self, call: Call<'a>) -> futures::future::BoxFuture<'a, anyhow::Result<Reply>> { if call.role == Role::Act { self.0.lock().unwrap().push(call.prompt.clone()); } self.1.call(call) }
     }
-    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Ear(seen.clone(), Arc::new(fake(j())))), budget: 9000 }]).await;
+    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Ear(seen.clone(), Arc::new(fake(j())))), budget: 9000, more: false }]).await;
     let id = a.new_story().await;
     a.say(&id, json!({ "text": "Hello", "model": "b" })).await;
     assert!(!seen.lock().unwrap().iter().any(|p| p.contains("this time.")));
@@ -171,7 +171,7 @@ async fn the_chosen_effort_changes_only_the_writing_of_the_answer() {
         fn efforts(&self) -> Vec<String> { vec!["high".into()] }
     }
     let seen = Arc::new(Mutex::new(vec![]));
-    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Deep(seen.clone(), Arc::new(fake(j())))), budget: 9000 }]).await;
+    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Deep(seen.clone(), Arc::new(fake(j())))), budget: 9000, more: false }]).await;
     let id = a.new_story().await;
     a.say(&id, json!({ "text": "Hello", "model": "b", "effort": "high" })).await;
     let seen = seen.lock().unwrap().clone();
@@ -183,7 +183,7 @@ async fn a_reloaded_screen_picks_up_the_answer_being_made() {
     struct Slow(Arc<Notify>, Arc<dyn Model>);
     impl Model for Slow { fn call<'a>(&'a self, call: Call<'a>) -> futures::future::BoxFuture<'a, anyhow::Result<Reply>> { Box::pin(async move { if call.role == Role::Act { self.0.notified().await; } self.1.call(call).await }) } }
     let go = Arc::new(Notify::new());
-    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Slow(go.clone(), Arc::new(fake(j())))), budget: 9000 }]).await;
+    let a = app(None, vec![Choice { id: "b".into(), name: "B".into(), group: "My models".into(), model: Arc::new(Slow(go.clone(), Arc::new(fake(j())))), budget: 9000, more: false }]).await;
     let id = a.new_story().await;
     let look = async || a.get(&format!("/api/sessions/{id}")).await.json::<Value>().await.unwrap();
     assert_eq!((look().await["answering"].clone(), a.get(&format!("/api/sessions/{id}/live")).await.status().as_u16()), (Value::Null, 404));
@@ -393,7 +393,7 @@ async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
         s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n").await.unwrap();
         for piece in out.as_bytes().chunks(5) { s.write_all(piece).await.unwrap(); s.flush().await.unwrap(); } // one letter arrives split in two
     } });
-    let m = OpenAi { url: format!("http://127.0.0.1:{port}/v1/"), model: "x".into(), key: None, efforts: vec![] };
+    let m = OpenAi { url: format!("http://127.0.0.1:{port}/v1/"), model: "x".into(), key: None, efforts: vec![], service: false };
     let got = Mutex::new(String::new());
     let grow = |x: &str| *got.lock().unwrap() += x;
     let mut c = Call::new(Role::Act, "", "");
@@ -421,7 +421,7 @@ async fn a_world_may_be_as_long_as_it_takes_and_an_answer_cut_short_says_so() {
         log.lock().unwrap().push(body);
         s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"{\\\"a\\\":{}\"}}]}\n\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: [DONE]\n").await.unwrap();
     } });
-    let m = OpenAi { url: format!("http://127.0.0.1:{port}/v1"), model: "x".into(), key: None, efforts: vec![] };
+    let m = OpenAi { url: format!("http://127.0.0.1:{port}/v1"), model: "x".into(), key: None, efforts: vec![], service: false };
     for role in [Role::Write, Role::Judge] { assert!(m.call(Call::new(role, "", "").json(json!({}))).await.unwrap_err().to_string().contains("length limit")); }
     assert_eq!(m.call(Call::new(Role::Act, "", "")).await.unwrap().text, "{\"a\":{}");
     assert_eq!(asked.lock().unwrap().iter().map(|b| b["max_tokens"].as_i64()).collect::<Vec<_>>(), [None, Some(2000), Some(2000)]);
@@ -797,4 +797,39 @@ async fn a_batch_keeps_to_what_was_agreed_and_stops_when_told_or_when_it_makes_n
     run(&*pen, vec![Kind::Place], 1, false).await;
     assert_eq!((pen.asked().len(), pen.asked()[0].kind, art_of(d.path(), &w, true).kinds[&Kind::Place].ready), (1, "place", 1));
     assert!(pen.asked()[0].prompt.contains("a counter") && !pen.asked()[0].prompt.contains(&w.places[0].text));
+}
+/// A service with a key says itself what it has. What can't write a story stays out, and the key stays out of every message.
+#[tokio::test]
+async fn a_service_shows_its_models_and_never_its_key() {
+    use storyajar::connect::{Service, list};
+    let l = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url: &'static str = format!("http://{}/v1", l.local_addr().unwrap()).leak();
+    let asked = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let log = asked.clone();
+    tokio::spawn(async move { loop {
+        let (mut s, _) = l.accept().await.unwrap();
+        let mut got = Vec::new();
+        let (head, body) = loop {
+            let mut b = [0; 4096];
+            let n = s.read(&mut b).await.unwrap();
+            got.extend_from_slice(&b[..n]);
+            let text = String::from_utf8_lossy(&got).into_owned();
+            if let Some((h, x)) = text.split_once("\r\n\r\n") && (h.starts_with("GET") || serde_json::from_str::<Value>(x).is_ok()) { break (h.to_string(), x.to_string()); }
+        };
+        let good = head.to_lowercase().contains("bearer good-key");
+        let (status, out) = if head.starts_with("GET /v1/models?all ") {
+            if good { (200, json!({ "data": [
+                { "id": "models/old", "created": 1, "reasoning": { "supported_efforts": ["high", "low", "odd"] } }, { "id": "new", "created": 2 }, { "id": "text-embedding-9" }, { "id": "draws", "type": "image" }, { "id": "no-shape", "supported_parameters": ["tools"] },
+            ] }).to_string()) } else { (400, "bad-key is wrong".into()) }
+        } else { log.lock().unwrap().push(serde_json::from_str(&body).unwrap()); (402, "No credit left for good-key".into()) };
+        s.write_all(format!("HTTP/1.1 {status} x\r\nConnection: close\r\n\r\n{out}").as_bytes()).await.unwrap();
+    } });
+    let service: &'static Service = Box::leak(Box::new(Service { id: "x", name: "X", url, key: "X_KEY", page: "", ask: "?all" }));
+    assert!(matches!(list(service, "bad-key").await, Err(Trouble::Refused(_))));
+    let all = list(service, "good-key").await.unwrap_or_default();
+    assert_eq!(all.iter().map(|x| (x.0.as_str(), x.1.as_str(), x.2.efforts())).collect::<Vec<_>>(), [("models/old", "old", vec!["low".to_string(), "high".into()]), ("new", "new", vec![])]);
+    let why = all[0].2.call(Call::new(Role::Judge, "", "").json(json!({}))).await.unwrap_err().to_string();
+    assert!(why.contains("402") && why.contains("No credit left") && !why.contains("good-key"), "{why}");
+    let sent = asked.lock().unwrap()[0].clone();
+    assert_eq!([&sent["reasoning_effort"], &sent["response_format"]["type"], &sent["max_tokens"], &sent["chat_template_kwargs"], &sent["stream_options"]], [&json!("low"), &json!("json_schema"), &Value::Null, &Value::Null, &Value::Null]);
 }

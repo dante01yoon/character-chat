@@ -9,16 +9,20 @@ use serde_json::{Value, json};
 use tokio::sync::{mpsc::{UnboundedSender, unbounded_channel}, watch};
 use tokio_stream::{StreamExt, wrappers::UnboundedReceiverStream};
 
-use crate::{art::*, config::{Choice, Pen}, get::{Refused, Stories}, lang::{LANGS, Lang}, model::{Model, Tuned}, notice, pack, schema::*, sheet, store::*, story::*, turn::*};
+use crate::{art::*, config::{Choice, Pen}, connect::Connection, get::{Refused, Stories}, lang::{LANGS, Lang}, model::{Model, Tuned}, notice, pack, schema::*, sheet, store::*, story::*, turn::*};
 
 pub type Models = Box<dyn Fn() -> BoxFuture<'static, Vec<Choice>> + Send + Sync>;
 pub type Pens = Box<dyn Fn() -> BoxFuture<'static, Vec<Pen>> + Send + Sync>;
+/// With `true` it looks anew.
+pub type Connections = Box<dyn Fn(bool) -> BoxFuture<'static, Vec<Arc<Connection>>> + Send + Sync>;
 /// The most pictures one agreement of the player can stand for while a story goes on.
 const FILL: usize = 50;
 pub struct Options {
     /// The first is the default.
     pub models: Models,
     pub default: Choice,
+    /// What the models come from, for the page that says what is ready and what is missing.
+    pub connections: Connections,
     /// Every way to draw that can be chosen now. The connected one comes first.
     pub images: Pens,
     /// Draws when a request doesn't choose.
@@ -43,6 +47,8 @@ impl From<Refused> for Bad { fn from(Refused(status, why): Refused) -> Self { Ba
 fn reply(status: StatusCode, x: Value) -> Response { (status, axum::Json(x)).into_response() }
 const COMPONENT: &AsciiSet = &NON_ALPHANUMERIC.remove(b'-').remove(b'_').remove(b'.').remove(b'!').remove(b'~').remove(b'*').remove(b'\'').remove(b'(').remove(b')');
 fn encode(x: &str) -> String { utf8_percent_encode(x, COMPONENT).to_string() }
+
+fn offer(m: &Choice) -> Value { json!({ "id": m.id, "name": m.name, "group": m.group, "efforts": m.model.efforts(), "more": m.more }) }
 
 /// One JSON object per line. Work goes on to the end even if the receiver disconnects.
 fn stream() -> (UnboundedSender<Value>, Response) {
@@ -398,7 +404,7 @@ impl App {
                 self.add(self.o.stories.fetch(from).await?).await
             }
             // a picture or a link on another site sends no Origin, and these make the engine call out or start a program
-            (false, ["stories", _] | ["ready"] | ["images"]) if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") => Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())),
+            (false, ["stories", _] | ["ready"] | ["images"] | ["connections"]) if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") => Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())),
             (false, ["stories", from]) => ok(json!(self.o.stories.about(from).await?)),
             (false, ["ready"]) => {
                 let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
@@ -409,7 +415,13 @@ impl App {
                 let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
                 ok(futures::future::join_all((self.o.images)().await.into_iter().map(|p| async move { json!({ "id": p.id, "name": p.name, "note": p.note, "pays": p.pays, "price": p.price, "faces": p.image.references(), "problem": p.image.trouble().await.map(|t| t.say(lang)) }) })).await.into())
             }
-            (false, ["models"]) => ok(self.models().await.iter().map(|m| json!({ "id": m.id, "name": m.name, "group": m.group, "efforts": m.model.efforts() })).collect()),
+            (false, ["models"]) => ok(self.models().await.iter().map(offer).collect()),
+            (false, ["connections"]) => {
+                let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
+                let all = (self.o.connections)(asked("again").is_some()).await;
+                self.models().await; // so that what the page offers can be chosen
+                ok(all.iter().map(|c| json!({ "id": c.id, "name": c.name, "kind": c.kind, "pays": c.pays, "state": c.trouble.as_ref().map_or("ready", |t| t.kind()), "problem": c.trouble.as_ref().map(|t| t.say(lang)), "models": c.models.iter().map(offer).collect::<Vec<_>>() })).collect())
+            }
             (false, ["sessions"]) => {
                 let mut out = Vec::new();
                 for id in self.store.list().await? {

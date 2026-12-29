@@ -146,6 +146,20 @@
 .pens label:has(input:disabled) { color: var(--dim); cursor: default; }
 .tip { padding: 1rem; border: 1px solid var(--mine); border-radius: 6px; background: var(--raised); }
 .tip p { margin: .25rem 0 .75rem; color: var(--dim); font-size: 14px; }
+#using { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding-left: 2rem; }
+#using[hidden] { display: none; }
+#using label { display: flex; align-items: center; padding: 0; border: 0; background: none; max-width: 100%; }
+#using label[hidden] { display: none; }
+#using select { min-width: 0; max-width: min(100%, 20rem); }
+#writers { margin-top: .25rem; }
+#writers h3:not(:first-child) { margin-top: .75rem; }
+#writers small { overflow-wrap: anywhere; }
+#writers a { color: inherit; }
+#connectForm > .row { align-items: center; }
+.far { display: grid; gap: .5rem; }
+.far summary { min-height: 44px; padding: .6rem 0; color: var(--dim); font-size: 14px; cursor: pointer; }
+.far label { margin-bottom: .5rem; }
+.start .hint { margin: 0; color: var(--dim); font-size: 14px; }
 .start h3 { font: 400 18px/1.4 var(--story); }
 .sum { display: grid; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .sum strong { display: block; font: 400 21px/1.4 var(--story); }

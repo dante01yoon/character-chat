@@ -14,9 +14,10 @@ It answers at `http://127.0.0.1:4317`.
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `MODEL` | Model name. `codex` or `codex:name` uses your ChatGPT subscription | `claude-opus-5-6` |
+| `MODEL` | Model name. `codex` or `codex:name` uses your ChatGPT subscription, and `antigravity`, `copilot`, `kimi` or `opencode`, with or without `:name`, that app | `claude-opus-5-6` |
 | `MODEL_URL` | An OpenAI-style address. If set, it is used instead of Claude | none |
 | `MODEL_KEY` | The key for that address | none |
+| `KEYS` | The file with the keys that `storyajar connect` saved | `~/.storyajar/keys` |
 | `BUDGET` | How many letters of past conversation to send. Lower it for small models | `120000` |
 | `IMAGE` | What draws: `codex`, `comfy`, `higgsfield:<model>` or a command. See [IMAGES.md](IMAGES.md) | none |
 | `IMAGE_COMMAND` | A command that draws, before `IMAGE` | none |
@@ -74,7 +75,8 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 | `POST /api/sessions/:id/fill` | Draws what is missing on the way |
 | `GET /api/sessions/:id/live` | The answer being made, from its beginning and then as it comes, in the same rows as `say`. 404 if there is none. Use it after a reload: `GET /api/sessions/:id` has `answering` (`{ text, after, key }`) while one is being made |
 | `GET /api/ready` | Whether a model could answer: `{ problem, models }`. `problem` is a sentence that says what is missing and how to fix it, in the language of `?lang=ko`, or `null` if nothing is known to be wrong. `models` is the page about other models. `?model=` takes an id from `GET /api/models`. It calls no model |
-| `GET /api/models` | Text models to choose from now, `{ id, name, group, efforts }`. The first is the default |
+| `GET /api/models` | Text models to choose from now, `{ id, name, group, efforts, more }`. The first is the default. `more` is true for those beyond the first eight of a group, which a short menu can leave out |
+| `GET /api/connections` | Everything that could write here, ready or not: `{ id, name, kind, pays, state, problem, models }`. `kind` is `app`, `key` or `local`, and `pays` is as in `GET /api/images`. `state` is `ready`, `missing`, `signed_out`, `no_key`, `refused`, `unreachable`, `old` or `odd`. `problem` says what to do, in the language of `?lang=ko`, or is `null`. `?again=1` looks again instead of answering from memory. It calls no model and never holds a key. Another website can't ask |
 | `GET /api/sessions` | Saved stories. `world` is the id of the world each one began in |
 | `POST /api/sessions` | A new story. Returns the session |
 | `GET /api/sessions/:id` | A session |

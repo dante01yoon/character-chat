@@ -163,6 +163,8 @@ These four pictures are ideas for stories, not stories in the box. The [stories 
 | a Claude subscription, through Claude Code | `./storyajar` |
 | an Anthropic API key | the same, with `ANTHROPIC_API_KEY` set. You pay per use |
 | a ChatGPT subscription, through Codex | `MODEL=codex ./storyajar` |
+| Antigravity CLI, GitHub Copilot CLI, Kimi Code or OpenCode, signed in | nothing. Pick it under **Settings**, **Connect another AI** |
+| OpenRouter, OpenAI, Gemini, xAI, Mistral, Kimi or Vercel AI Gateway, with your key | `./storyajar connect openrouter`, then pick it in the same place |
 | a local model in LM Studio, Ollama, llama.cpp or vLLM | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 ./storyajar` |
 | another service that speaks the OpenAI API | the same, with its address in `MODEL_URL` and its key in `MODEL_KEY` |
 

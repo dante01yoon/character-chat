@@ -94,7 +94,7 @@ IMAGE_COMMAND="python3 my-image.py" storyajar
 | Time | 5 minutes per picture |
 
 - Pictures are drawn one at a time on the whole server, because many people have one graphics card.
-- Only the person who starts the server sets the command, addresses and keys. A world file or a screen can't.
+- Only the person who starts the server sets the command, addresses and keys. A world file or a screen can't. `storyajar connect comfy` keeps a key, so that it doesn't have to be in the environment. See [ADAPTERS.md](ADAPTERS.md#keys).
 
 [examples/comfyui.py](../examples/comfyui.py) is a complete one: it sends a Z-Image Turbo workflow to a local ComfyUI. The engine does this without a script now, so use it as a starting point for something else.
 
