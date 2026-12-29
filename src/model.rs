@@ -269,7 +269,7 @@ pub async fn answers(url: &str, path: &str, key: Option<&str>) -> Option<Trouble
     let mut req = reqwest::Client::new().get(format!("{}/{path}", url.trim_end_matches('/'))).timeout(Duration::from_secs(5));
     if let Some(k) = key { req = req.bearer_auth(k); }
     match req.send().await { Err(_) => Some(Trouble::Unreachable(shown(url))),
-        Ok(r) if r.status() == 401 || r.status() == 400 && key.is_some() => Some(Trouble::Refused(shown(url))), // Gemini and xAI say 400 to a wrong key. 403 can be a good one that may not list models
+        Ok(r) if r.status() == 401 => Some(Trouble::Refused(shown(url))), // 403 can be a good one that may not list models
         _ => None,
     }
 }

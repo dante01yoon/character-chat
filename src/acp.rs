@@ -74,8 +74,7 @@ fn choices<'a>(options: &'a Value, category: &str) -> Option<(&'a str, Vec<&'a V
 }
 
 /// A running product with one session.
-struct Talk { agent: &'static Agent, to: ChildStdin, from: Lines<BufReader<ChildStdout>>, why: watch::Receiver<String>, at: i64, session: String, options: Value, child: Child, /// Last, because the folder goes when the program is gone.
-    dir: tempfile::TempDir }
+struct Talk { agent: &'static Agent, to: Option<ChildStdin>, from: Lines<BufReader<ChildStdout>>, why: watch::Receiver<String>, at: i64, session: String, options: Value, child: Option<Child>, dir: Option<tempfile::TempDir> }
 impl Talk {
     /// Starts it and opens a session. That asks no model anything.
     async fn open(agent: &'static Agent, system: &str) -> Result<Talk, Failed> {
@@ -87,7 +86,7 @@ impl Talk {
             std::fs::write(file, format!("{front}{system}"))?;
         }
         let mut cmd = Command::new(agent.program.command);
-        for k in SERVICES.iter().map(|s| s.key).chain(DRAW.map(|x| x.2)) { cmd.env_remove(k); } // it is here for its own sign-in, and a key lying around must not be billed
+        for k in SERVICES.iter().map(|s| s.key).chain(DRAW.map(|x| x.2)).chain(["MODEL_KEY", "IMAGE_KEY"]) { cmd.env_remove(k); } // it is here for its own sign-in, and a key lying around must not be billed
         cmd.args(agent.args.iter().map(|x| x.replace("{dir}", &here))).envs(agent.env.iter().map(|(k, v)| (k, v.replace("{dir}", &here)))).current_dir(&dir);
         let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true).spawn().map_err(|e| if e.kind() == std::io::ErrorKind::NotFound { Failed::Trouble(Trouble::Missing(&agent.program)) } else { e.into() })?;
         let (to, from, err) = (child.stdin.take().context("stdin")?, child.stdout.take().context("stdout")?, child.stderr.take().context("stderr")?);
@@ -96,7 +95,7 @@ impl Talk {
             let mut rows = BufReader::new(err).lines();
             while let Ok(Some(x)) = rows.next_line().await { if let Some((_, why)) = agent.fails.and_then(|f| x.split_once(f)) { let _ = tell.send(head(why.trim_matches('"'), 300)); } }
         });
-        let mut t = Talk { agent, to, from: BufReader::new(from).lines(), why, at: 0, session: String::new(), options: Value::Null, child, dir };
+        let mut t = Talk { agent, to: Some(to), from: BufReader::new(from).lines(), why, at: 0, session: String::new(), options: Value::Null, child: Some(child), dir: Some(dir) };
         let hello = t.ask("initialize", json!({ "protocolVersion": 1, "clientCapabilities": {}, "clientInfo": { "name": "storyajar", "version": env!("CARGO_PKG_VERSION") } }), &mut |_| {}).await?;
         let version: Vec<u32> = hello["agentInfo"]["version"].as_str().unwrap_or("").split(['.', '-', '+']).map_while(|x| x.parse().ok()).collect();
         if version[..] < agent.since[..] { return Err(Failed::Trouble(Trouble::Old(&agent.program, agent.since.map(|n| n.to_string()).join(".")))); }
@@ -108,8 +107,9 @@ impl Talk {
     /// Sends one request and reads up to its answer. It was started without tools, so a sign of one means that something got around that, and ends the call.
     async fn ask(&mut self, method: &str, params: Value, text: &mut (dyn FnMut(&str) + Send)) -> Result<Value, Failed> {
         self.at += 1;
-        self.to.write_all(format!("{}\n", json!({ "jsonrpc": "2.0", "id": self.at, "method": method, "params": params })).as_bytes()).await?;
-        self.to.flush().await?;
+        let to = self.to.as_mut().context("it is closed")?;
+        to.write_all(format!("{}\n", json!({ "jsonrpc": "2.0", "id": self.at, "method": method, "params": params })).as_bytes()).await?;
+        to.flush().await?;
         loop {
             let row = tokio::select! {
                 row = self.from.next_line() => row?.context("it stopped without an answer")?,
@@ -125,8 +125,8 @@ impl Talk {
             let u = &m["params"]["update"];
             match u["sessionUpdate"].as_str() {
                 Some("agent_message_chunk") => if let Some(x) = u["content"]["text"].as_str() { text(x); },
-                Some("tool_call" | "tool_call_update") => return Err(anyhow::anyhow!("It tried to use a tool ({}), so it was stopped.", head(u["title"].as_str().unwrap_or("?"), 60)).into()),
-                _ if !m["id"].is_null() => return Err(anyhow::anyhow!("It asked for something it must not have ({}), so it was stopped.", head(m["method"].as_str().unwrap_or("?"), 60)).into()),
+                Some("tool_call" | "tool_call_update") => return self.stop("tried to use a tool", &u["title"]),
+                _ if !m["id"].is_null() => return self.stop("asked for something it must not have", &m["method"]),
                 _ => {}
             }
         }
@@ -139,11 +139,17 @@ impl Talk {
         if now["configOptions"].is_array() { self.options = now["configOptions"].take(); } // another model can have other efforts
         Ok(true)
     }
-    /// Lets it end by itself for a moment, so that nothing is still writing in the folder when that goes.
-    fn close(self) {
-        let Talk { to, mut child, dir, .. } = self;
-        drop(to);
-        tokio::spawn(async move { let _ = tokio::time::timeout(Duration::from_secs(1), child.wait()).await; let _ = child.kill().await; drop(dir); });
+    fn stop(&mut self, what: &str, name: &Value) -> Result<Value, Failed> {
+        if let Some(c) = &mut self.child { let _ = c.start_kill(); }
+        Err(anyhow::anyhow!("It {what} ({}), so it was stopped.", head(name.as_str().unwrap_or("?"), 60)).into())
+    }
+}
+/// However it ends, the product gets a moment to do so by itself, and its folder goes after it, when nothing writes there any more.
+impl Drop for Talk {
+    fn drop(&mut self) {
+        self.to = None;
+        let (Some(mut child), Some(dir), Ok(rt)) = (self.child.take(), self.dir.take(), tokio::runtime::Handle::try_current()) else { return };
+        rt.spawn(async move { let _ = tokio::time::timeout(Duration::from_secs(1), child.wait()).await; let _ = child.kill().await; drop(dir); });
     }
 }
 
@@ -157,7 +163,6 @@ pub async fn look(agent: &'static Agent) -> Result<(Vec<(String, String)>, Vec<S
             let (mut models, efforts) = (all("model"), all("thought_level").into_iter().map(|x| x.0).filter(|x| x != "default").collect());
             let own = t.options.as_array().into_iter().flatten().find(|o| o["category"] == "model").map(|o| o["currentValue"].clone()).unwrap_or_default();
             models.sort_by_key(|x| own != x.0.as_str());
-            t.close();
             Ok((models, efforts))
         }
     }
@@ -176,14 +181,12 @@ impl Model for Acp {
             let mut said = String::new();
             let work = async {
                 let mut t = Talk::open(a, &system).await?;
-                let done = async {
+                async {
                     if let Some(m) = &self.model && !t.choose("model", m).await? { return Err(anyhow::anyhow!("It doesn't offer {m} now. Choose another model.").into()); }
                     t.choose("thought_level", call.effort()).await?;
                     let ask = json!({ "sessionId": t.session, "prompt": [{ "type": "text", "text": prompt }] });
                     t.ask("session/prompt", ask, &mut |x| { said.push_str(x); call.piece(x); }).await
-                }.await;
-                t.close();
-                done
+                }.await
             };
             let done = match tokio::time::timeout(call.timeout, work).await.context("the model didn't answer in time")? {
                 Ok(x) => x,

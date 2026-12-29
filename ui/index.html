@@ -403,6 +403,7 @@ async function connect(again) {
     const ready = c.state === "ready", l = option("radio", "writer", c.id, c.name, ready ? t(c.models.length === 1 ? "1 model" : "{n} models", { n: c.models.length }) : " ", c.models.some(m => m.id === model));
     l.querySelector("input").disabled = !ready; l.querySelector("span").after(el("b", c.pays, t(COST[c.pays]))); if (!ready) l.querySelector("small").replaceChildren(...told(c.problem)); return l;
   };
+  $("writers").after($("using")); // or it would go with the old cards
   $("writers").replaceChildren(...Object.entries({ app: "With an app you sign in to", key: "With a key of your own", local: "On this computer" }).flatMap(([kind, title]) => {
     const own = all.filter(c => c.kind === kind), far = own.filter(c => ["missing", "no_key", "unreachable"].includes(c.state)), near = own.filter(c => !far.includes(c)), rest = el("details", "far");
     rest.append(el("summary", "", t("Not set up yet: {names}", { names: far.map(c => c.name).join(", ") })), ...far.map(card));

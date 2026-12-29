@@ -19,7 +19,7 @@ fn start(path: &Path, more: &[(&str, &str)]) -> Started {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     std::fs::copy(&built, &program).unwrap();
     let mut cmd = Command::new(program);
-    for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "IMAGE", "IMAGE_COMMAND", "IMAGE_URL", "IMAGE_KEY", "COMFY_URL", "COMFY_API_KEY", "LC_ALL", "LC_MESSAGES", "KEYS", "BUDGET", "ANTHROPIC_API_KEY"] { cmd.env_remove(k); }
+    for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "IMAGE", "IMAGE_COMMAND", "IMAGE_URL", "IMAGE_KEY", "COMFY_URL", "COMFY_API_KEY", "LC_ALL", "LC_MESSAGES", "BUDGET", "ANTHROPIC_API_KEY"] { cmd.env_remove(k); }
     for s in storyajar::connect::SERVICES { cmd.env_remove(s.key); }
     let mut child = cmd.current_dir(&away).env("HOME", &away).env("USERPROFILE", &away).env("PATH", path).env("PORT", "0").env("LANG", "en_US.UTF-8").env("COMFY_URL", "http://127.0.0.1:1").envs(more.iter().copied()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     let mut at = String::new();
@@ -243,7 +243,7 @@ fn a_key_is_saved_for_its_owner_only_and_never_shown_or_put_beside_the_stories()
     let home = tempfile::tempdir().unwrap();
     let run = |args: &[&str], typed: &str| {
         let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
-        let mut c = Command::new(env!("CARGO_BIN_EXE_storyajar")).args(args).current_dir(home.path()).env("HOME", home.path()).env("USERPROFILE", home.path()).env_remove("KEYS").env_remove("COMFY_API_KEY").env_remove("MY_KEY").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut c = Command::new(env!("CARGO_BIN_EXE_storyajar")).args(args).current_dir(home.path()).env("HOME", home.path()).env("USERPROFILE", home.path()).env_remove("COMFY_API_KEY").env_remove("MY_KEY").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
         c.stdin.take().unwrap().write_all(typed.as_bytes()).unwrap();
         let out = c.wait_with_output().unwrap();
         (out.status.success(), String::from_utf8(out.stdout).unwrap() + &String::from_utf8(out.stderr).unwrap())
@@ -258,17 +258,19 @@ fn a_key_is_saved_for_its_owner_only_and_never_shown_or_put_beside_the_stories()
     assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&file).unwrap().permissions()) & 0o777, 0o600);
     let (_, said) = run(&["connect"], "");
     assert!(said.lines().any(|x| x.contains("Comfy, for pictures") && x.ends_with("saved")) && !said.contains("secret"), "{said}");
-    assert!(!run(&["connect", "sk-secret"], "").0); // a key where the name goes is not saved as a name
+    let (ok, said) = run(&["connect", "sk-secret"], "");
+    assert!(!ok && !said.contains("sk-secret"), "{said}"); // a key where the name goes is not saved as a name
     assert!(run(&["connect", "comfy"], "\n").0 && !std::fs::read_to_string(&file).unwrap().contains("COMFY"));
 }
 /// A key kept by `storyajar connect` opens Comfy Cloud and a server from chat.toml, as one in the environment does.
 #[tokio::test]
 async fn a_saved_key_works_for_pictures_and_for_a_server_in_the_settings() {
     let dir = tempfile::tempdir().unwrap();
-    let (keys, config) = (dir.path().join("k"), dir.path().join("chat.toml"));
+    let (keys, config) = (dir.path().join(".storyajar/keys"), dir.path().join("chat.toml"));
+    std::fs::create_dir(keys.parent().unwrap()).unwrap();
     std::fs::write(&keys, "COMFY_API_KEY=third-secret\nMY_KEY=second-secret\n").unwrap();
     std::fs::write(&config, "[models.\"Mine\"]\nurl = \"http://127.0.0.1:1/v1\"\nkey_env = \"MY_KEY\"\n").unwrap();
-    let s = start(dir.path(), &[("KEYS", keys.to_str().unwrap()), ("CONFIG", config.to_str().unwrap())]);
+    let s = start(dir.path(), &[("HOME", dir.path().to_str().unwrap()), ("USERPROFILE", dir.path().to_str().unwrap()), ("CONFIG", config.to_str().unwrap())]);
     assert!(get(&s, "/api/models").await.as_array().unwrap().iter().any(|m| m["id"] == "My models:Mine"));
     let images = reqwest::get(format!("{}/api/images", s.at)).await.unwrap().text().await.unwrap();
     assert!(images.contains("comfy-cloud") && !images.contains("secret"), "{images}");

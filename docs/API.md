@@ -17,7 +17,6 @@ It answers at `http://127.0.0.1:4317`.
 | `MODEL` | Model name. `codex` or `codex:name` uses your ChatGPT subscription, and `antigravity`, `copilot`, `kimi` or `opencode`, with or without `:name`, that app | `claude-opus-5-6` |
 | `MODEL_URL` | An OpenAI-style address. If set, it is used instead of Claude | none |
 | `MODEL_KEY` | The key for that address | none |
-| `KEYS` | The file with the keys that `storyajar connect` saved | `~/.storyajar/keys` |
 | `BUDGET` | How many letters of past conversation to send. Lower it for small models | `120000` |
 | `IMAGE` | What draws: `codex`, `comfy`, `higgsfield:<model>` or a command. See [IMAGES.md](IMAGES.md) | none |
 | `IMAGE_COMMAND` | A command that draws, before `IMAGE` | none |

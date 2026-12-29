@@ -3,9 +3,8 @@ sessions/
 .DS_Store
 # Your own settings, worlds and pictures stay on your computer
 /chat.toml
-# Keys, in case KEYS points in here. They are in the home folder otherwise
+# Keys are in the home folder, which could be this one
 .storyajar/
-/keys
 /worlds/*
 !/worlds/letters
 !/worlds/harbor

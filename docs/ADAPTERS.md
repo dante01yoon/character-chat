@@ -31,7 +31,7 @@ The same page shows what can draw. A model menu shows at most eight models of ea
 
 `storyajar connect <name>` asks for a key without showing it, asks the service whether it takes the key, and keeps it. `storyajar connect` alone lists the names. Enter alone removes a saved key. Any name of an environment variable works too, so `storyajar connect MY_KEY` serves a `key_env = "MY_KEY"`. A variable that is set in the environment comes first.
 
-Keys are kept in `~/.storyajar/keys`, one `NAME=key` per line, readable only by you (mode 600). The file isn't encrypted. It is in the home folder and not beside the stories so that no zip of a story, no commit and no new version of StoryAjar takes it along or leaves it behind. `KEYS=/another/file` moves it. No page can read, change or show a key.
+Keys are kept in `~/.storyajar/keys`, one `NAME=key` per line, readable only by you (mode 600). The file isn't encrypted. It is in the home folder and not beside the stories so that no zip of a story, no commit and no new version of StoryAjar takes it along or leaves it behind. No page can read, change or show a key.
 
 ## Apps that speak ACP
 

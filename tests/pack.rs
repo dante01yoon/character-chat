@@ -61,7 +61,6 @@ fn a_note_reaches_whoever_plays_the_character_and_about_never_does() {
     let text = act_rules(&g, &storyajar::story::replay(&g), Some(&g.world.characters[0].id));
     assert!(text.contains("Never laughs.") && !text.contains("Somebody"));
 }
-/// They are kept in the home folder, but someone may point KEYS at any place.
 #[test]
 fn a_key_never_gets_into_a_template_or_the_repository() {
     let dir = tempfile::tempdir().unwrap();
@@ -73,5 +72,5 @@ fn a_key_never_gets_into_a_template_or_the_repository() {
     let mut z = zip::ZipArchive::new(Cursor::new(pack(&world, None).unwrap())).unwrap();
     assert_eq!((0..z.len()).map(|i| z.by_index(i).unwrap().name().unwrap().to_string()).collect::<Vec<_>>(), ["letters/world.json"]);
     let ignored = std::fs::read_to_string(".gitignore").unwrap();
-    for f in [".storyajar/", "/keys", "/chat.toml"] { assert!(ignored.lines().any(|x| x == f), "{f}"); }
+    for f in [".storyajar/", "/chat.toml"] { assert!(ignored.lines().any(|x| x == f), "{f}"); }
 }

@@ -114,7 +114,7 @@ pub async fn locals(budget: usize) -> Vec<Connection> {
 }
 
 /// Keys kept by `storyajar connect`, one `NAME=key` per line. It is in the home folder and not beside the stories, so no zip, commit or new version takes it along or leaves it behind.
-fn file() -> Option<PathBuf> { env("KEYS").map(PathBuf::from).or_else(|| std::env::home_dir().map(|h| h.join(".storyajar").join("keys"))) }
+fn file() -> Option<PathBuf> { std::env::home_dir().map(|h| h.join(".storyajar").join("keys")) }
 fn kept() -> Vec<(String, String)> {
     file().and_then(|f| std::fs::read_to_string(f).ok()).unwrap_or_default().lines().filter_map(|x| x.split_once('=')).map(|(k, v)| (k.trim().to_string(), v.trim().to_string())).collect()
 }
@@ -122,7 +122,7 @@ fn kept() -> Vec<(String, String)> {
 pub fn secret(name: &str) -> Option<String> { kept().into_iter().find(|(k, _)| k == name).map(|x| x.1).filter(|x| !x.is_empty()) }
 /// Replaces the file in one step. Only its owner can read it, from the moment it exists.
 fn keep(name: &str, key: &str) -> Result<PathBuf> {
-    let file = file().context("There is no home folder. Point KEYS at a file.")?;
+    let file = file().context("There is no home folder to keep it in. Set the environment variable instead.")?;
     let dir = file.parent().filter(|x| !x.as_os_str().is_empty()).unwrap_or(std::path::Path::new("."));
     std::fs::create_dir_all(dir)?;
     let mut all = kept();
@@ -157,7 +157,7 @@ pub async fn connect(name: Option<&str>) -> Result<()> {
     let (what, key, page) = match known.iter().find(|x| x.0 == name.to_lowercase()) {
         Some((_, what, key, page)) => (*what, *key, *page),
         None if name.starts_with(|c: char| c.is_ascii_uppercase()) && name.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_') => (name, name, ""),
-        None => bail!("There is nothing called {name}. Run `storyajar connect` to see the names."), // a key given here by mistake would already be in the history of the shell
+        None => bail!("There is no service with that name. Run `storyajar connect` to see the names. If that was a key, it is now in the history of your shell."),
     };
     if !page.is_empty() { println!("Get a key for {what} at {page}"); }
     println!("Paste the key and press Enter. It doesn't show. Enter alone removes the saved one.");
