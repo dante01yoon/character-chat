@@ -10,6 +10,7 @@ pub mod memory;
 pub mod model;
 pub mod notice;
 pub mod pack;
+pub mod recipe;
 pub mod schema;
 pub mod server;
 pub mod sheet;

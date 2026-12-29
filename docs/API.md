@@ -18,12 +18,13 @@ It answers at `http://127.0.0.1:4317`.
 | `MODEL_URL` | An OpenAI-style address. If set, it is used instead of Claude | none |
 | `MODEL_KEY` | The key for that address | none |
 | `BUDGET` | How many letters of past conversation to send. Lower it for small models | `120000` |
-| `IMAGE` | What draws: `codex`, `comfy`, `higgsfield:<model>` or a command. See [IMAGES.md](IMAGES.md) | none |
+| `IMAGE` | What draws: `codex`, `comfy`, `higgsfield:<model>`, a service (`comfy-router`, `gemini`, `fal`, `replicate`, `stability`) or a command. See [IMAGES.md](IMAGES.md) | none |
 | `IMAGE_COMMAND` | A command that draws, before `IMAGE` | none |
 | `IMAGE_URL`, `IMAGE_MODEL`, `IMAGE_KEY` | A server with OpenAI's image API, its model and key | none |
 | `COMFY_URL` | Where ComfyUI is | `http://127.0.0.1:8188` |
 | `COMFY_WORKFLOW`, `COMFY_EDIT` | Exported workflows, the second for scenes with known faces | Z-Image Turbo, none |
-| `COMFY_API_KEY` | The key for Comfy Cloud. With it, Comfy Cloud is one of the choices on screen | none |
+| `COMFY_API_KEY` | The key for Comfy. With it, Comfy Router and Comfy Cloud are among the choices on screen | none |
+| `GEMINI_API_KEY`, `FAL_KEY`, `REPLICATE_API_TOKEN`, `STABILITY_API_KEY` | The keys of other services that draw. Each puts its service among the choices on screen | none |
 | `CONFIG` | The file that lists models. See [ADAPTERS.md](ADAPTERS.md) | `chat.toml` if it exists |
 | `ROOT` | The folder with `worlds`, `sessions` and `ui` | the program's own folder, or the current one |
 | `PORT` | Port | `4317` |

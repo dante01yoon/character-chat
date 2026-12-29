@@ -38,6 +38,8 @@ pub trait ImageModel: Send + Sync {
     fn references(&self) -> bool { false }
     /// Why it can't draw, found out without drawing anything.
     fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> { Box::pin(async { None }) }
+    /// What one picture costs in US dollars, if the service says so without drawing.
+    fn price(&self) -> BoxFuture<'_, Option<f64>> { Box::pin(async { None }) }
 }
 
 /// Looks at the bytes rather than the extension. SVG can carry code, so it isn't accepted.

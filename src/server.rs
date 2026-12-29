@@ -407,7 +407,10 @@ impl App {
             }
             (false, ["images"]) => {
                 let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
-                ok(futures::future::join_all((self.o.images)().await.into_iter().map(|p| async move { json!({ "id": p.id, "name": p.name, "note": p.note, "pays": p.pays, "price": p.price, "faces": p.image.references(), "problem": p.image.trouble().await.map(|t| t.say(lang)) }) })).await.into())
+                ok(futures::future::join_all((self.o.images)().await.into_iter().map(|p| async move {
+                    let (trouble, price) = tokio::join!(p.image.trouble(), async { if p.price.is_some() { p.price } else { p.image.price().await } });
+                    json!({ "id": p.id, "name": p.name, "note": p.note, "pays": p.pays, "price": price, "faces": p.image.references(), "problem": trouble.map(|t| t.say(lang)) })
+                })).await.into())
             }
             (false, ["models"]) => ok(self.models().await.iter().map(|m| json!({ "id": m.id, "name": m.name, "group": m.group, "efforts": m.model.efforts() })).collect()),
             (false, ["sessions"]) => {

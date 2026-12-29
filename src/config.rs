@@ -4,7 +4,7 @@ use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}, sync::Arc, ti
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use crate::{art::*, image::*, model::*, store::*, turn::BUDGET};
+use crate::{art::*, image::*, model::*, recipe::Recipe, store::*, turn::BUDGET};
 
 fn key(name: &Option<String>) -> Result<Option<String>> { name.as_ref().map(|k| std::env::var(k).with_context(|| format!("environment variable {k} is not set"))).transpose() }
 /// One text model: { claude = "name" }, { codex = "name" }, { url = "...", model = "..." } or { command = "..." }.
@@ -46,9 +46,16 @@ pub struct ImageSpec {
     pub comfy: Option<String>,
     /// A workflow exported from ComfyUI with `%prompt%` in it, next to this file. Z-Image Turbo without one.
     pub workflow: Option<PathBuf>,
-    /// Another one, for pictures of people who have a portrait already. It has a node titled `%reference%`.
+    /// Another one, for pictures of people who have a portrait already. It has a node titled `%reference%`. With `body`, another address.
     pub edit: Option<PathBuf>,
     pub url: Option<String>,
+    /// What to send to `url`, if it doesn't speak OpenAI's shape. See `recipe.rs` for this and the next four.
+    pub body: Option<serde_json::Value>,
+    pub headers: BTreeMap<String, String>,
+    pub form: bool,
+    pub image: Option<String>,
+    pub poll: Option<String>,
+    pub name: Option<String>,
     pub model: Option<String>,
     pub quality: Option<String>,
     pub command: Option<String>,
@@ -81,6 +88,17 @@ impl ImageSpec {
                 let pays = if v2 { Pays::Credit } else if is_here(url) { Pays::Free } else { Pays::Unknown };
                 (if v2 { "Comfy Cloud" } else { "ComfyUI" }, note, pays, Arc::new(Comfy { url: url.clone(), key, workflow: flows.0.unwrap_or_else(Workflow::own), edit: flows.1, v2 }))
             }
+            (false, None, None, Some(url), None) if let Some(body) = &self.body => {
+                let model = self.model.as_deref().unwrap_or("");
+                if model.is_empty() && url.contains("%model%") { bail!("The url has %model% in it, so it needs a model."); }
+                let of = |x: &str| x.replace("%model%", model);
+                let url = of(url);
+                let note = [host(&url)?, model.into()].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(", ");
+                let router = note.split(',').next() == Some("api.comfy.org");
+                let recipe = Recipe { edit: self.edit.as_ref().map(|x| of(&x.to_string_lossy())), key: key(&self.key_env)?, headers: self.headers.clone(), body: body.clone(), form: self.form, image: self.image.clone(), poll: self.poll.clone(), router, url: url.clone() };
+                ("Image server", note, if is_here(&url) { Pays::Free } else { Pays::Money }, Arc::new(recipe.checked()?))
+            }
+            _ if self.form || self.image.is_some() || self.poll.is_some() || !self.headers.is_empty() || self.body.is_some() => bail!("headers, body, form, image and poll go together with a url and a body."),
             (false, None, None, Some(url), None) => {
                 let (model, host) = (self.model.clone().context("An image model with a url needs a model.")?, host(url)?);
                 let references = self.references.unwrap_or(host == "api.openai.com");
@@ -90,7 +108,7 @@ impl ImageSpec {
             _ => bail!("Give each image model exactly one of codex, higgsfield, comfy, url and command."),
         };
         let pays = if self.price.is_some_and(|p| p > 0.) && matches!(pays, Pays::Free | Pays::Unknown) { Pays::Money } else { pays };
-        Ok(Pen { id: "default".into(), name: name.into(), note, pays, price: self.price, image })
+        Ok(Pen { id: "default".into(), name: self.name.clone().unwrap_or(name.into()), note, pays, price: self.price, image })
     }
 }
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -161,9 +179,15 @@ fn named(x: &str) -> ImageSpec {
     match x {
         "codex" => ImageSpec { codex: true, ..Default::default() },
         "comfy" => comfy(env("COMFY_URL").unwrap_or(COMFY.into())),
-        _ => match x.strip_prefix("higgsfield:") { Some(m) => ImageSpec { higgsfield: Some(m.into()), ..Default::default() }, None => ImageSpec { command: Some(x.into()), ..Default::default() } },
+        _ => {
+            let (name, model) = x.split_once(':').map_or((x, None), |(a, b)| (a, Some(b.to_string())));
+            if let (true, Some(_)) = (name == "higgsfield", &model) { return ImageSpec { higgsfield: model, ..Default::default() }; }
+            match services().remove(name) { Some(s) => ImageSpec { model: model.or(s.model), ..s }, None => ImageSpec { command: Some(x.into()), ..Default::default() } }
+        }
     }
 }
+/// The services known by name.
+fn services() -> BTreeMap<String, ImageSpec> { toml::from_str(include_str!("recipes.toml")).expect("recipes.toml") }
 
 fn installed(name: &str) -> bool {
     std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(format!("{name}{}", std::env::consts::EXE_SUFFIX)).is_file())) // on Windows npm also leaves a `name` that can't be started
@@ -180,6 +204,7 @@ impl Plugged {
         if installed(HIGGSFIELD.command) { add("higgsfield", ImageSpec { higgsfield: Some("z_image".into()), ..Default::default() }); }
         let here = env("COMFY_URL").unwrap_or(COMFY.into());
         if is_cloud(&here) && env("COMFY_API_KEY").is_some() || reqwest::Client::new().get(format!("{}/system_stats", here.trim_end_matches('/'))).timeout(Duration::from_millis(700)).send().await.is_ok_and(|r| r.status().is_success()) { add("comfy", comfy(here)); }
+        for (id, x) in services() { if x.key_env.as_deref().and_then(env).is_some() { add(&id, x); } }
         if env("COMFY_API_KEY").is_some() { add("comfy-cloud", comfy("https://cloud.comfy.org".into())); }
         out
     }

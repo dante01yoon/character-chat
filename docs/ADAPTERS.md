@@ -13,9 +13,10 @@ A screen is not an adapter: anything that speaks the HTTP of [API.md](API.md) wi
 | a local model | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 storyajar` |
 | pictures from your ChatGPT subscription | `IMAGE=codex storyajar` |
 | pictures from ComfyUI on this computer | `IMAGE=comfy storyajar` |
+| pictures from Comfy Router, with a Comfy key and credits | `IMAGE=comfy-router COMFY_API_KEY=... storyajar` |
 | pictures from your own command | `IMAGE_COMMAND="python3 my-image.py" storyajar` |
 
-[IMAGES.md](IMAGES.md#ways-to-have-them) has the other ways to draw: Comfy Cloud, Higgsfield and servers with OpenAI's image API.
+[IMAGES.md](IMAGES.md#ways-to-have-them) has the other ways to draw: Gemini, fal, Replicate, Stability AI, Comfy Cloud, Higgsfield, servers with OpenAI's image API, and any other service in a few lines of settings.
 
 Subscriptions work through Claude Code or Codex, which must be installed and logged in. Check that the terms of your plan allow what you do with it.
 

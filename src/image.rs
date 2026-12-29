@@ -1,10 +1,10 @@
-//! Image models that need no script: ComfyUI, Comfy Cloud, the OpenAI shape and the Higgsfield CLI. docs/IMAGES.md says how to connect them.
+//! Image models that need no script: ComfyUI, Comfy Cloud, the OpenAI shape and the Higgsfield CLI. Other services are in recipe.rs. docs/IMAGES.md says how to connect them.
 use std::{path::Path, time::Duration};
 
 use anyhow::{Context, Result, bail};
 use base64::{Engine, prelude::BASE64_STANDARD};
 use futures::future::BoxFuture;
-use reqwest::{Client, RequestBuilder, StatusCode, Url, header::CONTENT_TYPE, redirect::Policy};
+use reqwest::{Client, RequestBuilder, StatusCode, Url, header::{CONTENT_TYPE, RETRY_AFTER}, redirect::Policy};
 use serde_json::{Value, json};
 
 use crate::{art::{ImageCall, ImageModel, MAX, TIMEOUT, kind_of, run}, model::{HIGGSFIELD, Trouble, answers, signed_in}};
@@ -16,42 +16,49 @@ fn client() -> Client {
 }
 /// Why a server refused, in its own words.
 fn reason(body: &[u8]) -> String {
-    let v: Value = serde_json::from_slice(body).unwrap_or_default();
+    let said = said(&serde_json::from_slice(body).unwrap_or_default());
+    if said.is_empty() { String::from_utf8_lossy(body).trim().to_string() } else { said }
+}
+pub(crate) fn said(v: &Value) -> String {
     let node = v["node_errors"].as_object().or(v["error"]["details"]["node_errors"].as_object()).and_then(|m| m.values().next()).map(|n| &n["errors"][0]);
-    let of = [v["error"]["message"].as_str(), v["error"].as_str(), v["message"].as_str(), node.and_then(|n| n["message"].as_str()), node.and_then(|n| n["details"].as_str())];
-    let said: Vec<&str> = of.into_iter().flatten().filter(|x| !x.is_empty()).collect();
-    if said.is_empty() { String::from_utf8_lossy(body).trim().to_string() } else { said.join(" ") }
+    let of = [v["error"]["message"].as_str(), v["error"].as_str(), v["message"].as_str(), node.and_then(|n| n["message"].as_str()), node.and_then(|n| n["details"].as_str()),
+        v["detail"].as_str(), v["detail"][0]["msg"].as_str(), v["errors"][0].as_str(), v["promptFeedback"]["blockReason"].as_str(), v["candidates"][0]["finishReason"].as_str()];
+    of.into_iter().flatten().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" ")
 }
 /// Sends one request once. The address and the key never get into the reason of a failure.
-async fn ask(req: RequestBuilder, key: Option<&str>, most: usize) -> Result<Vec<u8>, Failed> {
-    let lost = |e: reqwest::Error| Failed { status: None, why: if e.is_timeout() { "The image didn't arrive in time.".into() } else { "The image server couldn't be reached.".into() } };
+pub(crate) async fn ask(req: RequestBuilder, key: Option<&str>, most: usize) -> Result<Vec<u8>, Failed> {
+    let lost = |e: reqwest::Error| Failed { status: None, wait: None, why: if e.is_timeout() { "The image didn't arrive in time.".into() } else { "The image server couldn't be reached.".into() } };
     let mut res = req.send().await.map_err(lost)?;
+    let wait = res.headers().get(RETRY_AFTER).and_then(|x| x.to_str().ok()?.parse().ok());
     let (status, mut out) = (res.status(), Vec::new());
     while let Some(x) = res.chunk().await.map_err(lost)? {
         out.extend_from_slice(&x);
-        if out.len() > most { return Err(Failed { status: Some(status), why: "What arrived is too large.".into() }); }
+        if out.len() > most { return Err(Failed { status: Some(status), wait: None, why: "What arrived is too large.".into() }); }
     }
     if status.is_success() { return Ok(out); }
     let said = reason(&out);
-    Err(Failed { status: Some(status), why: if status == StatusCode::UNAUTHORIZED { "The key wasn't accepted.".into() } else { format!("The image server answered with {}. {}", status.as_u16(), told(&said, key)) } })
+    Err(Failed { status: Some(status), wait, why: if status == StatusCode::UNAUTHORIZED { "The key wasn't accepted.".into() } else { format!("The image server answered with {}. {}", status.as_u16(), told(&said, key)) } })
 }
 /// What a server said, fit to be shown.
-fn told(said: &str, key: Option<&str>) -> String { key.map_or(said.to_string(), |k| said.replace(k, "***")).trim().chars().take(300).collect() }
+pub(crate) fn told(said: &str, key: Option<&str>) -> String { key.map_or(said.to_string(), |k| said.replace(k, "***")).trim().chars().take(300).collect() }
 #[derive(Debug)]
-struct Failed { status: Option<StatusCode>, why: String }
+pub(crate) struct Failed { pub status: Option<StatusCode>, why: String, /// Seconds after which the server wants to be asked again.
+    pub wait: Option<u64> }
+impl Failed { /// Whether asking the same again may go better.
+    pub(crate) fn passing(&self) -> bool { self.status.is_none_or(|s| s.is_server_error() || s == StatusCode::TOO_MANY_REQUESTS) } }
 impl std::fmt::Display for Failed { fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { f.write_str(&self.why) } }
 impl std::error::Error for Failed {}
 
 fn signed(req: RequestBuilder, key: Option<&str>) -> RequestBuilder { match key { Some(k) => req.bearer_auth(k), None => req } }
 /// Gets a finished picture. The key goes only to the server it belongs to.
-async fn fetch(url: &str, base: Option<&Url>, key: Option<&str>) -> Result<Vec<u8>> {
+pub(crate) async fn fetch(url: &str, base: Option<&Url>, key: Option<&str>) -> Result<Vec<u8>> {
     let url = match base { Some(b) => b.join(url), None => Url::parse(url) }.context("The address of the image is broken.")?;
     let ours = base.is_some_and(|b| b.origin() == url.origin());
     if url.scheme() != "https" && !ours { bail!("The address of the image isn't safe."); }
     Ok(ask(signed(client().get(url).timeout(TIMEOUT), key.filter(|_| ours)), key, MAX).await?)
 }
 /// A form with files. `parts` keep their order, because Comfy reads nothing after the file.
-fn form(req: RequestBuilder, parts: &[(&str, &str)], files: &[(&str, Vec<u8>)]) -> RequestBuilder {
+pub(crate) fn form(req: RequestBuilder, parts: &[(&str, &str)], files: &[(&str, Vec<u8>)]) -> RequestBuilder {
     let edge = format!("storyajar{:032x}", rand::random::<u128>());
     let mut out = Vec::new();
     for (k, v) in parts { out.extend(format!("--{edge}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n").bytes()); }
@@ -64,7 +71,7 @@ fn form(req: RequestBuilder, parts: &[(&str, &str)], files: &[(&str, Vec<u8>)]) 
     out.extend(format!("--{edge}--\r\n").bytes());
     req.header(CONTENT_TYPE, format!("multipart/form-data; boundary={edge}")).body(out)
 }
-fn read_all(call: &ImageCall) -> Result<Vec<Vec<u8>>> { call.references.iter().map(|p| std::fs::read(p).context("Could not read a portrait.")).collect() }
+pub(crate) fn read_all(call: &ImageCall) -> Result<Vec<Vec<u8>>> { call.references.iter().map(|p| std::fs::read(p).context("Could not read a portrait.")).collect() }
 pub fn is_here(url: &str) -> bool {
     Url::parse(url).ok().and_then(|u| u.host_str().map(|h| h == "localhost" || h.trim_matches(['[', ']']).parse::<std::net::IpAddr>().is_ok_and(|x| x.is_loopback()))).unwrap_or(false)
 }
@@ -146,7 +153,7 @@ impl Comfy {
         loop {
             tokio::time::sleep(Duration::from_millis(500)).await;
             match self.send(client().get(url.clone())).await {
-                Err(e) if e.downcast_ref::<Failed>().is_some_and(|f| f.status.is_none_or(|s| s.is_server_error() || s == StatusCode::TOO_MANY_REQUESTS)) => {}
+                Err(e) if e.downcast_ref::<Failed>().is_some_and(Failed::passing) => {}
                 x => return x,
             }
         }
@@ -167,7 +174,10 @@ impl Comfy {
         for x in read_all(call)? { faces.push(self.hand_over(&base, x).await?); }
         let graph = if faces.is_empty() { &self.workflow } else { self.edit.as_ref().unwrap_or(&self.workflow) }.fill(call, &faces);
         if self.v2 {
-            let mut job = self.send(client().post(base.join("/api/v2/jobs")?).json(&json!({ "workflow": graph }))).await?;
+            let mut job = self.send(client().post(base.join("/api/v2/jobs")?).json(&json!({ "workflow": graph }))).await.map_err(|e| match e.downcast_ref::<Failed>() {
+                Some(f) if f.status == Some(StatusCode::PAYMENT_REQUIRED) || f.why.to_lowercase().contains("subscription") => anyhow::anyhow!("Comfy runs a workflow only with a subscription and credits left. With credits alone, choose Comfy Router. It draws with the same key."),
+                _ => e,
+            })?;
             let link = |k: &str| base.join(job["urls"][k].as_str().context("Comfy sent no address for the job.")?).context("address");
             let (me, stop) = (link("self")?, link("cancel")?);
             if [&me, &stop].iter().any(|x| x.origin() != base.origin()) { bail!("Comfy sent an address on another server."); } // the key goes there

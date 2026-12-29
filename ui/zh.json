@@ -199,7 +199,8 @@
   "Credits": "点数",
   "Billed": "收费",
   "Cost unknown": "费用未知",
-  "About ${sum}, by the price in the settings.": "约 ${sum}，按设置里写的单价计算。",
+  "About ${sum} each": "每张约 ${sum}",
+  "About ${sum} in all, at ${each} a picture.": "共约 ${sum}，每张 ${each}。",
   "Drawn on this computer. No charge.": "在这台电脑上画，不收费。",
   "This uses the limits of your ChatGPT subscription.": "会用掉你 ChatGPT 订阅的额度。",
   "This uses the credits of your plan there.": "会用掉你在那家服务的点数。",
@@ -248,5 +249,6 @@
   "The key wasn't accepted.": "密钥没有被接受。请启动服务器的人检查密钥。",
   "The image server couldn't be reached.": "无法连接绘图服务器。",
   "The image didn't arrive in time.": "图画没有按时送到。",
-  "What arrived isn't a PNG, JPEG or WebP of at most 10 MB.": "收到的不是 10 MB 以内的 PNG、JPEG 或 WebP 图片。"
+  "What arrived isn't a PNG, JPEG or WebP of at most 10 MB.": "收到的不是 10 MB 以内的 PNG、JPEG 或 WebP 图片。",
+  "Comfy runs a workflow only with a subscription and credits left. With credits alone, choose Comfy Router. It draws with the same key.": "Comfy 的工作流需要订阅和剩余额度才能运行。如果只有额度，请选择 Comfy Router，它用同一个密钥绘图。"
 }

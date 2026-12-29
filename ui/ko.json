@@ -197,7 +197,8 @@
   "Credits": "크레딧",
   "Billed": "요금 있음",
   "Cost unknown": "요금 모름",
-  "About ${sum}, by the price in the settings.": "약 ${sum}. 설정에 적은 한 장 값으로 계산했습니다.",
+  "About ${sum} each": "한 장에 약 ${sum}",
+  "About ${sum} in all, at ${each} a picture.": "모두 약 ${sum}, 한 장에 ${each}입니다.",
   "Drawn on this computer. No charge.": "이 컴퓨터에서 그립니다. 요금이 들지 않습니다.",
   "This uses the limits of your ChatGPT subscription.": "ChatGPT 구독의 한도를 씁니다.",
   "This uses the credits of your plan there.": "그 서비스 요금제의 크레딧을 씁니다.",
@@ -246,5 +247,6 @@
   "The key wasn't accepted.": "열쇠를 받아들이지 않았습니다. 서버를 켠 사람이 열쇠를 확인해야 합니다.",
   "The image server couldn't be reached.": "그림 서버에 연결하지 못했습니다.",
   "The image didn't arrive in time.": "그림이 제때 오지 않았습니다.",
-  "What arrived isn't a PNG, JPEG or WebP of at most 10 MB.": "온 것이 10MB 이하의 PNG, JPEG, WebP 그림이 아닙니다."
+  "What arrived isn't a PNG, JPEG or WebP of at most 10 MB.": "온 것이 10MB 이하의 PNG, JPEG, WebP 그림이 아닙니다.",
+  "Comfy runs a workflow only with a subscription and credits left. With credits alone, choose Comfy Router. It draws with the same key.": "Comfy 워크플로는 구독과 남은 크레딧이 있어야 돌아갑니다. 크레딧만 있으면 Comfy Router를 고르세요. 같은 열쇠로 그립니다."
 }
