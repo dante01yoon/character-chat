@@ -435,7 +435,8 @@ def ship(s, t):
     issue = look(repo).get(s["number"])
     if not issue or approval(issue, repo.split("/")[0]) != s["approved"]: raise Stop("the issue was closed, or its text or approval changed, while the factory worked on it")
     title = clean(s["said"]["title"], 72).replace("\n", " ")
-    who = {k: run(["git", "config", "--global", f"user.{k}"], 10)[1].decode().strip() for k in ("name", "email")}
+    me = json.loads(gh("api", "user"))  # GitHub's own address for them, so that no private one ends up in a public commit
+    who = {"name": me["login"], "email": f"{me['id']}+{me['login']}@users.noreply.github.com"}
     env = {f"GIT_{role}_{k.upper()}": v for role in ("AUTHOR", "COMMITTER") for k, v in who.items()}
     s["commit"] = s.get("commit") or git("commit-tree", f"{s['fixed']}^{{tree}}", "-p", s["base"], input=f"{title}\n\nFixes #{s['number']}\n", env=env).decode().strip()
     save(s)
