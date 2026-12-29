@@ -515,6 +515,7 @@ fn a_name_learned_later_takes_over_the_entry_but_two_people_are_never_made_one()
     assert_eq!(now(vec![met(), seen(&[("Pell", "", "")]), seen(&[("Pell", "the fishmonger", "")])]), both); // two people by now
     assert_eq!(now(vec![met(), seen(&[("Pell", "the fishmonger", ""), ("the fishmonger", "", "")])]).len(), 3); // both were there
     assert_eq!(now(vec![met(), seen(&[("Pell", "the fishmonger", ""), ("Moss", "the fishmonger", "")])]).len(), 4); // which of them?
+    for (x, y) in [("the fishmonger", "the guard"), ("the guard", "the fishmonger")] { assert_eq!(now(vec![met(), seen(&[("Pell", x, ""), ("Pell", y, "")])]), both); } // one name, two people
     assert_eq!(now(vec![seen(&[("Moonsun", "", "a friend")]), seen(&[("the postmaster", "Moonsun", "")])]).len(), 2); // a character keeps the name the story gave them
 }
 fn plain_with(x: Tally) -> Turn { t("ok", j(), tally(x)) }

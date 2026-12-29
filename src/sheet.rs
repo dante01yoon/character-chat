@@ -73,9 +73,10 @@ fn passed(r: &Rules, s: &Sheet, t: &Tally) -> i64 {
 }
 
 /// The entry of someone whose real name has just come out. Two people made one can't be told apart again, so in any doubt there is none:
-/// the old name has to be on the sheet letter for letter and not be a character's own, the new one has to be new, and nobody may go by the old one in the same turn.
+/// the old name has to be on the sheet letter for letter and not be a character's own, the new one has to be new and stand for one old name only, and nobody may go by the old one in the same turn.
 fn renamed(s: &Sheet, t: &Tally, new: &Tie, cast: &[&str]) -> Option<Tie> {
     let (who, was) = (new.who.trim(), new.was.trim());
+    if t.ties.iter().any(|y| y.who.trim() == who && y.was.trim() != was) { return None; }
     if cast.contains(&was) || s.ties.iter().any(|y| y.who == who) || t.ties.iter().any(|y| y.who.trim() == was || y.was.trim() == was && y.who.trim() != who) { return None; }
     s.ties.iter().find(|y| y.who == was).cloned()
 }
