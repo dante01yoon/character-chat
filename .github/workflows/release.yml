@@ -1,0 +1,53 @@
+# Push a tag like v0.1.0 and this leaves a draft release for a person to read and publish.
+# Started by hand it only builds, so every system can be tried before there is a tag.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin, file: storyajar-macos-arm64.tar.gz }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, file: storyajar-macos-intel.tar.gz }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, file: storyajar-windows-x64.zip, exe: .exe }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, file: storyajar-linux-x64.tar.gz } # musl runs on old and new Linux alike
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag and Cargo.toml name the same version
+        if: github.ref_type == 'tag'
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - run: scripts/package.sh target/${{ matrix.target }}/release/storyajar${{ matrix.exe }} ${{ matrix.file }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+          if-no-files-found: error
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - run: cd files && sha256sum storyajar-* > SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" files/* --draft --verify-tag --title "StoryAjar $GITHUB_REF_NAME" --notes-file .github/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
