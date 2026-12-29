@@ -41,10 +41,12 @@ When the record no longer fits, code fills the budget in this order:
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/how/budget-dark.svg">
-  <img src="media/how/budget-light.svg" width="440" alt="The budget is filled in four steps. First the newest turns, up to 40 percent. Second the ledger of older turns, until 80 percent is used. Third old turns tied to this moment. Fourth more turns, newest first, until the next one doesn't fit.">
+  <img src="media/how/budget-light.svg" width="440" alt="The budget is filled in three steps. First the newest turns, whole. Second the ledger of older turns, at most 40 percent. When these two pass 85 percent, the oldest whole turns go until 65 percent is left. Third, in what is left, old turns tied to this moment.">
 </picture></p>
 
 The newest turn always goes in, however long it is.
+
+**Why the oldest turns go several at a time.** Claude, OpenAI and most local servers keep the front of a prompt they have just read, and read it again faster and for less. That only works while the front stays the same. So the record comes first and only grows at its end, and what changes every turn comes after it: the old turns tied to this moment, your situation and your words. Claude is also told where the record ends, so that it keeps it. When the oldest turns go, that one turn is read anew.
 
 **The ledger** is written by the clerk after each answer: usually nothing, two lines at most by its instructions. A line says what happened in one sentence and has a kind: promise, bond, secret, person, thing or event. Code adds the turn it came from. Lines are only added, never rewritten. When two disagree, the later one counts.
 

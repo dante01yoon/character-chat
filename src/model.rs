@@ -1,5 +1,5 @@
 //! Every model call goes through here. To add a model, implement Model or use the command adapter.
-use std::{collections::HashMap, io::Write, path::Path, process::Stdio, sync::{Arc, OnceLock}, time::Duration};
+use std::{collections::HashMap, io::Write, path::Path, process::Stdio, sync::{Arc, OnceLock, atomic::{AtomicUsize, Ordering::SeqCst}}, time::Duration};
 
 use anyhow::{Context, Result, bail};
 use futures::{StreamExt, future::BoxFuture};
@@ -19,6 +19,8 @@ pub struct Call<'a> {
     pub role: Role,
     pub system: String,
     pub prompt: String,
+    /// Places in `prompt`, in bytes and from front to back. What stands before the last of them comes back unchanged with the next turn, so a model with a cache can keep it.
+    pub seams: Vec<usize>,
     /// If true, think a little longer.
     pub careful: bool,
     /// How hard the player asked the model to think, one of its `efforts`. It replaces the usual level of a careful call.
@@ -30,7 +32,7 @@ pub struct Call<'a> {
 }
 impl Call<'_> {
     pub fn new(role: Role, system: impl Into<String>, prompt: impl Into<String>) -> Self {
-        Call { role, system: system.into(), prompt: prompt.into(), careful: false, effort: None, schema: None, timeout: Duration::from_secs(120), on_text: None }
+        Call { role, system: system.into(), prompt: prompt.into(), seams: vec![], careful: false, effort: None, schema: None, timeout: Duration::from_secs(120), on_text: None }
     }
     pub fn json(mut self, schema: Value) -> Self {
         self.schema = Some(schema);
@@ -159,6 +161,17 @@ fn head(x: &str, n: usize) -> String {
     x.chars().take(n).collect()
 }
 
+/// How long Claude keeps the record: as long as Claude Code keeps the rest, or it refuses the call. That is an hour with a subscription and five minutes with a key.
+/// Which one it takes shows only when it refuses. The last is no mark at all.
+fn marks() -> [Value; 3] { [json!({ "type": "ephemeral", "ttl": "1h" }), json!({ "type": "ephemeral" }), Value::Null] }
+static MARK: AtomicUsize = AtomicUsize::new(0);
+/// The prompt cut at its seams, marked at the last one. Claude Code itself marks only the very end, which is different every turn.
+pub fn marked(call: &Call, mark: &Value) -> Value {
+    let mut from = 0;
+    let mut content: Vec<Value> = call.seams.iter().copied().chain([call.prompt.len()]).map(|at| { let text = &call.prompt[from..at]; from = at; json!({ "type": "text", "text": text }) }).collect();
+    if let Some(last) = call.seams.len().checked_sub(1) && !mark.is_null() { content[last]["cache_control"] = mark.clone(); }
+    json!({ "type": "user", "message": { "role": "user", "content": content } })
+}
 /// Claude through the installed Claude Code, signed in however its owner signed in: an API key if ANTHROPIC_API_KEY is set, the login otherwise. No tools, in an empty folder.
 pub struct Claude(pub String);
 impl Model for Claude {
@@ -169,20 +182,26 @@ impl Model for Claude {
             // a file, because a world is longer than Windows lets a command be
             let mut system = tempfile::Builder::new().prefix("storyajar-").tempfile()?;
             system.write_all(call.system.as_bytes())?;
-            let mut cmd = Command::new(CLAUDE.command);
-            cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--system-prompt-file"]).arg(system.path())
-                .current_dir(empty()?);
-            if let Some(s) = &call.schema { cmd.args(["--json-schema", &s.to_string()]); }
-            let mut done = Value::Null;
-            let (_, why) = run(cmd, &call.prompt, call.timeout, |x| {
-                let Ok(m) = serde_json::from_str::<Value>(x) else { return };
-                if m["type"] == "result" { done = m; } else if m["type"] == "stream_event" && m["event"]["delta"]["type"] == "text_delta" && let Some(t) = m["event"]["delta"]["text"].as_str() { call.piece(t); }
-            }).await?;
-            if done.is_null() || done["is_error"] == true { bail!("Claude couldn't answer. {}", done["result"].as_str().or(done["subtype"].as_str()).map_or_else(|| head(&why, 300), str::to_string)); }
-            let count = |k: &str| done["usage"][k].as_u64().unwrap_or(0);
-            let (write, read) = (count("cache_creation_input_tokens"), count("cache_read_input_tokens"));
-            let tokens = Tokens { total: count("input_tokens") + write + read, write, read };
-            Ok(Reply { text: if call.schema.is_some() { done["structured_output"].to_string() } else { done["result"].as_str().unwrap_or("").into() }, tokens })
+            loop {
+                let mut cmd = Command::new(CLAUDE.command);
+                cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--system-prompt-file"]).arg(system.path())
+                    .current_dir(empty()?);
+                if let Some(s) = &call.schema { cmd.args(["--json-schema", &s.to_string()]); }
+                let (mut done, mark) = (Value::Null, MARK.load(SeqCst));
+                let (_, why) = run(cmd, &marked(&call, &marks()[mark]).to_string(), call.timeout, |x| {
+                    let Ok(m) = serde_json::from_str::<Value>(x) else { return };
+                    if m["type"] == "result" { done = m; } else if m["type"] == "stream_event" && m["event"]["delta"]["type"] == "text_delta" && let Some(t) = m["event"]["delta"]["text"].as_str() { call.piece(t); }
+                }).await?;
+                if done.is_null() || done["is_error"] == true {
+                    let why = done["result"].as_str().or(done["subtype"].as_str()).map_or_else(|| head(&why, 300), str::to_string);
+                    if why.contains("cache_control") && mark + 1 < marks().len() { MARK.store(mark + 1, SeqCst); continue; }
+                    bail!("Claude couldn't answer. {why}");
+                }
+                let count = |k: &str| done["usage"][k].as_u64().unwrap_or(0);
+                let (write, read) = (count("cache_creation_input_tokens"), count("cache_read_input_tokens"));
+                let tokens = Tokens { total: count("input_tokens") + write + read, write, read };
+                return Ok(Reply { text: if call.schema.is_some() { done["structured_output"].to_string() } else { done["result"].as_str().unwrap_or("").into() }, tokens });
+            }
         })
     }
 }
