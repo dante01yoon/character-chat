@@ -37,6 +37,7 @@ fn always(n: &Note) -> bool {
 fn cost(n: &Note) -> usize { len(&n.text) + 10 }
 /// Where the whole turns begin when the record is over the budget. Whole turns and ledger grow to 85% of it, then the oldest turns go until 65% is left.
 /// One turn at a time would keep more of them, but every move changes the front of the prompt and a model with a cache reads all of it again.
+/// The 15 to 35% left free is not filled with more old turns either: they would stand behind the cached front and be read afresh, and written to the cache, on every turn.
 fn start(seen: &[Seen], budget: usize) -> usize {
     let (mut at, mut whole, mut notes) = (0, 0, 0);
     for (i, t) in seen.iter().enumerate() {
