@@ -395,6 +395,21 @@ async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
 }
 
 #[tokio::test]
+async fn the_roll_is_sent_in_words_before_the_answer_and_again_with_the_turn() {
+    let a = app(None, vec![]).await;
+    let mut w = drawn();
+    w.rules = serde_json::from_value(json!({ "startsAt": "21:00", "stats": [{ "id": "might", "text": "Strength", "start": 30 }], "points": 0, "body": 0, "coins": [], "purse": 0, "items": [], "hero": "Who are you?" })).unwrap();
+    std::fs::write(a.dir.path().join("worlds/letters/world.json"), json!(w).to_string()).unwrap();
+    a.set(fake(Judgement { attempt: Some(Attempt { stat: "might".into(), difficulty: Difficulty::Normal, danger: false }), ..j() }));
+    let id = a.new_story().await;
+    let sent = a.say(&id, json!({ "text": "I force the door" })).await;
+    let nth = |kind: &str| sent.iter().position(|x| x["type"] == kind).unwrap();
+    assert!(nth("ruling") < nth("text"));
+    let (early, late) = (&sent[nth("ruling")]["notice"], &sent[nth("done")]["session"]["turns"][0]["notices"][0]);
+    assert!(early["text"].as_str().unwrap().contains("might"));
+    for k in ["kind", "label", "text"] { assert_eq!(early[k], late[k]); }
+}
+#[tokio::test]
 async fn a_screen_gets_the_act_the_crisis_and_the_pictures_that_exist() {
     let a = app(None, vec![]).await;
     let mut w = drawn();

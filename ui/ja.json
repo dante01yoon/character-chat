@@ -107,6 +107,7 @@
   "Hiding: {x}": "隠していること：{x}",
   "Nothing yet. What you find by looking around or asking gathers here.": "まだ何もありません。調べたり、人に尋ねたりして分かったことが、ここに記録されます。",
   "Turns rewound: {n}. Sending something new makes it final.": "{n}ターン巻き戻しました。新しいメッセージを送信すると、巻き戻しが確定します。",
+  "It broke off while you were away.": "離れている間に途切れました。",
   "The connection was lost.": "接続が切れました。",
   "This shows every hidden fact and lie. Look?": "隠された事実と嘘がすべて表示されます。見ますか？",
   "What they believed": "人物が信じていたこと",

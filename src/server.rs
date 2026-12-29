@@ -163,6 +163,7 @@ impl App {
                     let mut v = json!(e);
                     match &e {
                         Emit::Speaker { speaker, .. } => v["portrait"] = face(speaker.as_deref()),
+                        Emit::Ruling { stat, difficulty, tier } => { let c = notice::roll(g.lang(), stat, *difficulty, *tier); v["notice"] = json!({ "kind": c.kind, "label": c.label, "text": c.text }); }
                         Emit::Scene { place, event } => { let x = scene(&face, event.as_deref(), place.as_deref()); if x.is_null() { return; } v = json!({ "type": "scene", "scene": x }); }
                         _ => {}
                     }
