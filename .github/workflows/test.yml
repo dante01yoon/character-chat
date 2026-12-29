@@ -16,3 +16,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: rustup update stable && rustup default stable
       - run: cargo test --locked
+  factory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m unittest discover factory

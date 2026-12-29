@@ -1,0 +1,11 @@
+(version 1)
+; What code from an issue may touch on a Mac: its own folder, and the compiler to read. factory.py adds the ports.
+(deny default)
+(import "system.sb")
+(allow process-exec process-fork sysctl-read)
+(allow signal process-info* (target same-sandbox))
+(allow file-read-metadata (path-ancestors (param "WORK")) (path-ancestors (param "CARGO")) (path-ancestors (param "TOOLCHAIN")) (path-ancestors (param "XCODE")))
+(allow file-read* (literal "/") (subpath "/usr") (subpath "/bin") (subpath "/sbin") (subpath "/System/Library") (subpath "/System/Cryptexes") (subpath "/System/Volumes/Preboot/Cryptexes") (subpath "/private/etc")
+  (subpath "/Library/Developer") (subpath (param "XCODE"))
+  (subpath (param "TOOLCHAIN")) (subpath (param "CARGO")) (literal (param "PORTS")) (subpath (param "WORK")))
+(allow file-write* (subpath (param "WORK")))
