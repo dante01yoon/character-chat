@@ -3097,5 +3097,831 @@
         "name": "The Grey Strait, Halvar Side"
       }
     ]
+  },
+  "wrong-umbrella": {
+    "tagline": "You grabbed the wrong umbrella at a convenience store. Ever since that night, this city has been calling you the strongest there is.",
+    "genre": [
+      "Urban Fantasy",
+      "Anime"
+    ],
+    "tags": [
+      "Rumors Become Power",
+      "Mistaken Identity",
+      "Battles of Wits",
+      "Comedy With Heart",
+      "Running Away Allowed",
+      "Convenience Store Nights",
+      "Romance Optional"
+    ],
+    "rating": "15+",
+    "long": "It's 1:07 a.m., and your clear plastic umbrella is gone from the convenience store umbrella stand. There's one left, a red one. You take it, and it won't close. Then a very large man bows to you in the rain, bent at a perfect right angle. \"I have waited three years! Please fight me tonight!\" The clerk's first concern is the price of the window. The woman by the window is eating ramen with your plastic umbrella propped next to her.\n\nIn the rainy port city of Amegasaki, rumors come true at night. There's a man who beats you if your eyes meet. A butcher whose price is whatever they say it is. A city employee who vanishes the second the workday ends. But rumors also pick up parts nobody asked for, tacked on like a tail, and when the lights come on, they all go out. The winner isn't whoever hits hardest. It's whoever reads the wording best. And the umbrella you took by mistake comes with the biggest rumor in the city.\n\nYou don't have to fight. Buy your challenger some ramen and make a friend. Take a job in the basement of City Hall for 210,000 yen a month. Side with the people who go around getting rid of rumors. Ditch the umbrella and open a shop. Or catch the first train out to a city where nobody knows you. Your name, your gender and who you fall for are all up to you. Every character is an adult.",
+    "guide": [
+      "Every fight starts with reading your opponent's rumor. If he \"never strikes until he's taken three hits,\" you can always hit him twice and go home.",
+      "Put anything you want to say in quotation marks, and shout the names of your moves. They only make you stronger if bystanders remember them.",
+      "Whatever you do comes back the next day as a rumor that's slightly wrong. That one line becomes your power, and it brings along a tail you didn't want.",
+      "The Red Umbrella gets one big hit a night. Just one. The trick is where to spend it.",
+      "You can skip ahead with something like \"I patrol until the end of summer,\" or take it slow and talk while the rain comes down. Say \"That's enough\" whenever you're ready, and you'll get your final night."
+    ],
+    "characters": {
+      "chizuru": {
+        "tags": [
+          "Night Clerk",
+          "Deadpan Jokes",
+          "The Notebook",
+          "60,000-Yen Window"
+        ],
+        "text": "She runs the night shift at the convenience store at the three-way intersection. Whatever happens, she quotes the price first, and she was the first to recognize the umbrella you took by mistake.",
+        "quote": "Need a bag. Also, the customer behind you with the knife. Need a bag.",
+        "art": true,
+        "moods": [
+          "flustered",
+          "laugh",
+          "serious",
+          "surprise"
+        ]
+      },
+      "kumagai": {
+        "tags": [
+          "Challenger",
+          "Tofu Factory",
+          "Third Hit",
+          "Full-Volume Greetings"
+        ],
+        "text": "A giant of a man who has waited three years for the Red Umbrella. He never strikes until he's taken three hits. After that, they say, his one punch drops a telephone pole.",
+        "quote": "Three hits! Please do not hold back!",
+        "art": true,
+        "moods": [
+          "pain",
+          "serious",
+          "smile",
+          "tearful"
+        ]
+      },
+      "tokiwa": {
+        "tags": [
+          "Window Seat Regular",
+          "Cup Ramen",
+          "Lazy Drawl",
+          "Occupation Unknown"
+        ],
+        "text": "She eats ramen by the convenience store window every night. Ask what she does and you'll get a different answer every day. Right now, she's holding your clear plastic umbrella.",
+        "quote": "This? Found it. It's light, it closes. Best umbrella in the world.",
+        "art": true,
+        "moods": [
+          "lonely",
+          "serious",
+          "smile",
+          "surprise"
+        ]
+      },
+      "samejima": {
+        "tags": [
+          "Basement section chief",
+          "Receipt lover",
+          "Leaves on time",
+          "Apologizes first"
+        ],
+        "text": "He's the civil servant who takes whatever got broken at night and makes it never have happened by day. At quitting time he vanishes, even if he's in the middle of a sentence.",
+        "quote": "Date, shop name, amount. ...Beautiful.",
+        "art": true,
+        "moods": [
+          "afraid",
+          "smile",
+          "surprise",
+          "tired"
+        ]
+      },
+      "nanao": {
+        "tags": [
+          "Field officer",
+          "Rubber stamp",
+          "By the book",
+          "Sweet tooth"
+        ],
+        "text": "She's the City Hall officer who makes even strays sign on the dotted line. The angrier she gets, the more polite she becomes.",
+        "quote": "You are hereby found to be occupying a public road during nighttime hours. You have three minutes.",
+        "art": true,
+        "moods": [
+          "anger",
+          "flustered",
+          "smile",
+          "tearful"
+        ]
+      },
+      "inaba": {
+        "tags": [
+          "Ramen shop owner",
+          "Talks in orders",
+          "No fighting",
+          "Forty years open"
+        ],
+        "text": "She runs a ramen shop with eight seats. The strongest people in the city stand in line here, and they eat quietly.",
+        "quote": "Seen plenty of tough ones. Not one of them knows it's no good cold. Eat.",
+        "art": true
+      },
+      "otowa": {
+        "tags": [
+          "Late-night radio",
+          "Low voice",
+          "Tangerines",
+          "Reads your postcards"
+        ],
+        "text": "Any story she reads grows twice as big that night. When the show ends, her voice is gone.",
+        "quote": "This story. Are you sure it's all right if I read it? Once I do, it's real. At night, at least.",
+        "art": true
+      },
+      "tobita": {
+        "tags": [
+          "Bicycle courier",
+          "Green lights only",
+          "4.9 stars",
+          "Can't stop"
+        ],
+        "text": "He's a courier who has never once hit a red light. The trouble is, he can't stop, either.",
+        "quote": "Can't stop, so run and jump!",
+        "art": true
+      },
+      "gamata": {
+        "tags": [
+          "Dockside boss",
+          "Stabbing him backfires",
+          "Stomach pills",
+          "Average age: 46"
+        ],
+        "text": "The harbor boss in the loud shirt. He keeps trying to threaten people, and his hand keeps going to his stomach.",
+        "quote": "Go on, stab me. Right here. Everybody talks about it, nobody ever does it.",
+        "art": true
+      },
+      "kaibara": {
+        "tags": [
+          "Professional bystander",
+          "Live commentary",
+          "One-third wrong",
+          "Just passing by"
+        ],
+        "text": "He watches every fight in town and explains it to you. When something truly astonishes him, he drops his cigarette.",
+        "quote": "Watch the feet. The feet! The first two hits are just the windup.",
+        "art": true
+      },
+      "hamasaki": {
+        "tags": [
+          "Night cab",
+          "Doubles every number",
+          "The meter",
+          "Folksy"
+        ],
+        "text": "He passes on what one fare tells him to the next. It grows a little every time.",
+        "quote": "Now, this stays in the cab. I've only told six people today.",
+        "art": true
+      },
+      "negishi": {
+        "tags": [
+          "Landlady",
+          "Rent",
+          "Always smiling",
+          "Everywhere at once"
+        ],
+        "text": "She owns the building you live in. Climb out the window to dodge the rent, and she's waiting under the window.",
+        "quote": "The shared hallway stops here, dear. Anywhere the rain doesn't fall, I charge rent.",
+        "art": true
+      },
+      "tsuzuki": {
+        "tags": [
+          "Manga artist neighbor",
+          "Pencil",
+          "Composition first",
+          "Mumbler"
+        ],
+        "text": "Every night he draws the fights he sees from his window. However he draws them, the rumor changes a little to match.",
+        "quote": "Um, please don't look yet. It has six hands. For now.",
+        "art": true
+      },
+      "mizoguchi": {
+        "tags": [
+          "Night doctor",
+          "Facts only",
+          "Scary jokes",
+          "Canned coffee"
+        ],
+        "text": "Tell her you fell, and she'll write down that you fell. What she'll hardly ever tell you is that you're all right.",
+        "quote": "You won't die. That, you can believe.",
+        "art": true
+      },
+      "duck": {
+        "tags": [
+          "Umbrella handle",
+          "Sale announcements",
+          "Wooden duck",
+          "Pride"
+        ],
+        "text": "The handle of the umbrella in your hand. One night it started talking. In a supermarket announcement voice, of all things.",
+        "quote": "The left exit is now closed! The right exit will be closing after one more customer!",
+        "art": true
+      },
+      "shirase": {
+        "tags": [
+          "Karaoke bar singer",
+          "The last line",
+          "Grilled mackerel",
+          "Rough and easygoing"
+        ],
+        "text": "She sings a song with a rumor on it: hear it to the end and you die. So for two years, she hasn't once sung it to the end.",
+        "quote": "Hey, you, why aren't you leaving? I swear I'll smack you right in the... is that grilled mackerel place in the back alley still open?",
+        "art": true
+      },
+      "shibasaki": {
+        "tags": [
+          "Fake Red Umbrella",
+          "Paint job",
+          "Yours truly",
+          "Suspiciously exact numbers"
+        ],
+        "text": "He goes around telling everyone he's the strongest in the city. When it rains, his umbrella drips red.",
+        "quote": "Yours truly once dropped seventeen men in 0.8 seconds, and...",
+        "art": true
+      },
+      "mayuzumi": {
+        "tags": [
+          "Neon Hill's headliner",
+          "Lose on sight",
+          "Velvet suit",
+          "Mirror practice"
+        ],
+        "text": "Meet his eyes and you lose, or so they say. Before the fight starts, he fixes your collar.",
+        "quote": "There. Now, if you would just lift your chin... a little?",
+        "art": true
+      },
+      "hasekura": {
+        "tags": [
+          "Rumor manager",
+          "Six words",
+          "Business cards",
+          "Perfect smile"
+        ],
+        "text": "A company man who polishes his clients' rumors and finds somebody else to wear the tails they don't want. He gives you a business card every time you meet.",
+        "quote": "People only pass on six words, tops.",
+        "art": true
+      },
+      "busman": {
+        "tags": [
+          "12:48 a.m.",
+          "After-Hours Bus",
+          "Gloves",
+          "Asks Three Times"
+        ],
+        "text": "He drives the bus that comes after the last bus. He'll ask where you're getting off, and he'll ask exactly three times.",
+        "quote": "This is the 12:48 service. Umbrellas that will not close, on your lap, if you would.",
+        "art": true
+      },
+      "enami": {
+        "tags": [
+          "Insurance Investigator",
+          "Tape Measure",
+          "Nonbeliever",
+          "Article 14"
+        ],
+        "text": "She's here to find out why this city snaps forty utility poles a year. She does not believe in its nights.",
+        "quote": "Stated cause: 'Rain.' ...Does rain make a fist?",
+        "art": true
+      },
+      "kasama": {
+        "tags": [
+          "Umbrella Mender",
+          "Fifty Years",
+          "Dirt Cheap",
+          "All Ears"
+        ],
+        "text": "He sees broken umbrellas the way a doctor sees patients. He hears half of what people say, and everything an umbrella says.",
+        "quote": "Cheap thing. Didn't break, though. Ten years, a cheap thing like this.",
+        "art": true
+      },
+      "sugino": {
+        "tags": [
+          "Substitute Worker",
+          "Uneventful Nights",
+          "Bundle of Name Tags",
+          "Have We Met?"
+        ],
+        "text": "On the days she fills in, nothing happens. Really, nothing. And the day after, nobody remembers her.",
+        "quote": "Yes, I was here last week, too. And the week before that.",
+        "art": true
+      },
+      "hashizume": {
+        "tags": [
+          "Night Mover",
+          "No Questions Asked",
+          "Cats Ride Shotgun",
+          "4:41 a.m."
+        ],
+        "text": "A mover whose number is known only to people who have to run. Whatever he loads, nobody finds before sunrise.",
+        "quote": "Don't need the reason. Got a cat? Cat rides up front.",
+        "art": true
+      },
+      "uehara": {
+        "tags": [
+          "Market Headliner",
+          "Butcher Shop",
+          "Names Her Price",
+          "A Little Extra"
+        ],
+        "text": "Whatever price she calls, that's what it's worth. Really. And she'll put a price on your fists, too.",
+        "quote": "That fist of yours? Eighty yen per hundred grams. Well, Boss? Kinda takes the punch out of it, huh?",
+        "art": true
+      },
+      "wakui": {
+        "tags": [
+          "Bathhouse Headliner",
+          "42 Degrees",
+          "Folding Fan",
+          "Everybody's Naked"
+        ],
+        "text": "In front of her, weapons and titles have no power. She judges people by water temperature.",
+        "quote": "Forty-two degrees. Hot at first. So are people.",
+        "art": true
+      },
+      "hiwatari": {
+        "tags": [
+          "Factory headliner",
+          "Welder",
+          "Three words",
+          "Never lets go"
+        ],
+        "text": "Once he grabs you, he doesn't let go till the bell rings. Sometimes he can't.",
+        "quote": "Bell. Broken. Hand won't open.",
+        "art": true
+      },
+      "kunisaki": {
+        "tags": [
+          "Island headliner",
+          "The Night Ferry",
+          "Landsick",
+          "Big laugh"
+        ],
+        "text": "On the water, nobody gets ahead of this captain. On land, she goes white as a sheet.",
+        "quote": "Why's the ground so still. It's creepy.",
+        "art": true
+      },
+      "mukai": {
+        "tags": [
+          "Cemetery Hill headliner",
+          "The deceased",
+          "Mop",
+          "Soft-spoken"
+        ],
+        "text": "Everybody says this headliner died seven years ago. So does he.",
+        "quote": "Ah, I have startled you. I do beg your pardon. I am the deceased. Mind the wet floor.",
+        "art": true
+      },
+      "matoba": {
+        "tags": [
+          "Fireworks maker",
+          "Festival boss",
+          "Hoarse voice",
+          "Nine fingers"
+        ],
+        "text": "She has three thousand fireworks to launch. Whatever you say under them, you can't take back.",
+        "quote": "Tell 'em you love 'em? Do it when the fireworks go off! You can't take it back, so think!",
+        "art": true
+      },
+      "sakuma": {
+        "tags": [
+          "Travel writer",
+          "From Tokyo",
+          "Three questions",
+          "Backpack"
+        ],
+        "text": "A writer who came to cover strange customs. Everybody sees it but her.",
+        "quote": "I'm the only one who can't see it, aren't I? You're all looking at the same spot.",
+        "art": true
+      },
+      "akeboshi": {
+        "tags": [
+          "Leads Broad Daylight",
+          "White coat",
+          "Thirty-two floodlights",
+          "Let us confirm"
+        ],
+        "text": "She lights up the night like day and puts out rumors one by one. Everything she says is right, which only makes it harder.",
+        "quote": "It is a wonderful story. I loved it too. That is all the more reason to confirm it.",
+        "art": true,
+        "moods": [
+          "serious",
+          "smile",
+          "tearful",
+          "tired"
+        ]
+      },
+      "kitamura": {
+        "tags": [
+          "Lighting tech",
+          "Talks baseball",
+          "Nicknames bulbs",
+          "Gruff"
+        ],
+        "text": "He hauls the old ballpark's lights around in a truck. He knows every one of them by temperament.",
+        "quote": "Seven's got a short fuse. Twelve takes her time coming up, then she burns forever.",
+        "art": true
+      },
+      "hoshina": {
+        "tags": [
+          "Record keeper",
+          "White gloves",
+          "Silent laugh",
+          "Can't bear lies"
+        ],
+        "text": "She was freed from a false rumor. She's fine now. Her hands just haven't heard yet.",
+        "quote": "Nothing burns anymore. I know that. My hands haven't heard yet.",
+        "art": true
+      },
+      "niresaki": {
+        "tags": [
+          "Real estate chairman",
+          "Muddy dress shoes",
+          "Grandchild stories",
+          "Happy to wait"
+        ],
+        "text": "He sold the reclaimed land, and now he's buying up the old neighborhood. He has never once raised his voice.",
+        "quote": "Good for you, good for me. Isn't that so?",
+        "art": true
+      },
+      "saeki": {
+        "tags": [
+          "Mayor",
+          "Conclusion first",
+          "Rubber boots",
+          "List on the fridge"
+        ],
+        "text": "A mayor who believes that you can't stop the rain, but you can clear the drains.",
+        "quote": "People keep telling me to stop the rain. I'm the one who clears the drains.",
+        "art": true
+      },
+      "yuge": {
+        "tags": [
+          "Pump engineer",
+          "Eleven pumps",
+          "Flashlight",
+          "Seven reports"
+        ],
+        "text": "He looks after the water under the city, all by himself. He knows a pump's cough when he hears one.",
+        "quote": "Number Four's coughing. You hear it.",
+        "art": true
+      },
+      "hayami": {
+        "tags": [
+          "Residents' association head",
+          "Hairdresser",
+          "Sixty-eight homes",
+          "Scissors"
+        ],
+        "text": "The door of her new house won't close. She knows the phone numbers of all sixty-eight neighboring homes by heart.",
+        "quote": "Tell me this place is going under one more time and I'm cutting your bangs very, very short.",
+        "art": true
+      },
+      "ishizuka": {
+        "tags": [
+          "Retired floodgate keeper",
+          "Fishes without bait",
+          "Tides",
+          "Curt"
+        ],
+        "text": "He fishes every day and never catches a thing. He knows when the water will stand still, down to the minute.",
+        "quote": "Bait? Don't use it. Something might bite.",
+        "art": true
+      },
+      "watchman": {
+        "tags": [
+          "Stray",
+          "River-mouth levee",
+          "Wet cap",
+          "Asking the Time"
+        ],
+        "text": "A staggering shadow you meet at the mouth of the river on rainy nights. He always asks what time it is.",
+        "quote": "What time is it? ...Late, then.",
+        "art": true
+      },
+      "osanai": {
+        "tags": [
+          "City councilman",
+          "Triple questions",
+          "Cameras first",
+          "Tangerines"
+        ],
+        "text": "The councilman running the public hearings. He's on the side of truth, and he likes it even better when truth is on his.",
+        "quote": "I'm on the side of truth. Better still when truth is on mine.",
+        "art": true
+      },
+      "yokoo": {
+        "tags": [
+          "Newspaper reporter",
+          "Obituaries and weather",
+          "Notes on wrist",
+          "Wry"
+        ],
+        "text": "She writes the obituaries and the weather forecast. There's one article she never got to write.",
+        "quote": "A newspaper has power in the morning. Trouble is, nobody reads one in the morning.",
+        "art": true
+      },
+      "kurahashi": {
+        "tags": [
+          "Former mayor",
+          "Go",
+          "Nursing home",
+          "Slow and stately"
+        ],
+        "text": "He plays Go in a room with a view of the sea. The city remembers him kindly.",
+        "quote": "To save the greater, one gives up the lesser. That is how Go is played.",
+        "art": true
+      },
+      "minase": {
+        "tags": [
+          "Lawyer",
+          "Above comic cafe",
+          "All from memory",
+          "Laughs when losing"
+        ],
+        "text": "The lawyer for 412 households. He's always losing the paperwork, and he knows every word of it by heart.",
+        "quote": "Our odds of winning are forty percent. Last year they were zero, so that's an infinite improvement.",
+        "art": true
+      },
+      "bito": {
+        "tags": [
+          "Rumor dealer",
+          "Used bookstore basement",
+          "300 empty bottles",
+          "Whispers"
+        ],
+        "text": "He bottles other people's rumors, then buys and sells them. Nobody knows whether the bottles are really empty.",
+        "quote": "'Never loses a wallet.' Alley size, 120,000 yen.",
+        "art": true
+      },
+      "fukudome": {
+        "tags": [
+          "Closed-supermarket owner",
+          "Feather duster",
+          "Welcome, welcome!",
+          "Bygone bargains"
+        ],
+        "text": "He comes in to an empty store every day and turns on the lights. He wants to hold one last sale.",
+        "quote": "Welcome, welcome! ...Oh. Nothing to sell you. Habit.",
+        "art": true
+      },
+      "tonomura": {
+        "tags": [
+          "Drifter",
+          "Nation size",
+          "Stops the rain",
+          "Old-fashioned speech"
+        ],
+        "text": "Wherever she passes, the rain stops. She never talks of winning or losing.",
+        "quote": "For you, the rain steps aside. For me, it stops.",
+        "art": true
+      },
+      "okudera": {
+        "tags": [
+          "Snow village inn",
+          "Pay in stories",
+          "Warm coals",
+          "Eighty-one"
+        ],
+        "text": "She takes stories from her guests instead of money. She only opens her eyes at the lies.",
+        "quote": "Cold out there, little traveler. Put your money away. Just set a story down.",
+        "art": true
+      },
+      "mamiya": {
+        "tags": [
+          "Lamplighter",
+          "White breath",
+          "Shy",
+          "Constellations"
+        ],
+        "text": "Every night he goes around lighting the lamps of the snow village. They say a house whose lamp goes out gets a visitor.",
+        "quote": "...Don't turn around. Just say good evening.",
+        "art": true
+      },
+      "jeongsuk": {
+        "tags": [
+          "Busan local bus",
+          "Hairpin turns",
+          "Neighborhood news",
+          "Cries easily"
+        ],
+        "text": "One loop on her bus and the whole neighborhood knows you.",
+        "quote": "Hold on TIGHT! What are you doing with that umbrella open? On a BUS!",
+        "art": true
+      },
+      "dongmin": {
+        "tags": [
+          "Busan raw fish",
+          "Wrestler",
+          "Sleeps standing up",
+          "Apologetic strength"
+        ],
+        "text": "They say this strongman's back has never touched the ground. Which means it's been a long time since he slept lying down.",
+        "quote": "Oh, I'm so sorry about this. You're very light. Have you eaten?",
+        "art": true
+      },
+      "wandee": {
+        "tags": [
+          "Bangkok fried rice",
+          "Six chilies",
+          "Alley shrine",
+          "Immovable smile"
+        ],
+        "text": "She looks after the alley's rumors like neighbors. Outsiders who forget to say hello get the ladle pointed at them.",
+        "quote": "Two chilies, you're a guest. Six, you're a friend. Ten, you're family.",
+        "art": true
+      },
+      "somchai": {
+        "tags": [
+          "Motorcycle taxi",
+          "Five-minute rain warning",
+          "Outbargains himself",
+          "Helmet"
+        ],
+        "text": "They say you never get wet riding behind him. He says anything serious with his helmet on.",
+        "quote": "200 baht, boss! You're a friend, so 150! Hurry up, I'm losing money here!",
+        "art": true
+      },
+      "morag": {
+        "tags": [
+          "Glasgow pub",
+          "Stove",
+          "Fond insults",
+          "Stories for drinks"
+        ],
+        "text": "She takes the best story of the night as payment for the drinks. Lies get applause. Boasts get cold water.",
+        "quote": "In out of the rain, or out of money? Either way, sit down.",
+        "art": true
+      },
+      "duncan": {
+        "tags": [
+          "Dockworker",
+          "Three-year champion",
+          "Grandmother stories",
+          "Hot air"
+        ],
+        "text": "Nobody on the docks tells a more entertaining lie. He says he has never told a true story.",
+        "quote": "Now, my grandmother, she knitted the fog and laid it over the ships.",
+        "art": true
+      },
+      "leticia": {
+        "tags": [
+          "Mexico City wrestler",
+          "Blue mask",
+          "Under bright lights",
+          "Strawberries"
+        ],
+        "text": "Put the mask on her and she becomes La Tormenta. Every light in the place is on, and 600 people still believe.",
+        "quote": "Why do your people do this only in the dark?",
+        "art": true
+      },
+      "raul": {
+        "tags": [
+          "Promoter",
+          "Sold out!",
+          "Sparkly coat",
+          "Names everyone"
+        ],
+        "text": "Forty-two people in the seats, and he'll still shout \"Sold out!\" He already has your ring name picked out.",
+        "quote": "Forty-two people. Sold out. In my heart.",
+        "art": true
+      },
+      "takimoto": {
+        "tags": [
+          "Three days in town",
+          "Let me start again",
+          "Lost key",
+          "Brave when hungry"
+        ],
+        "text": "She's been in this city for three days. She's missed the last train, and she's standing in front of the umbrella stand.",
+        "quote": "Excuse me, I'm sorry, it's just, this, it won't close.",
+        "art": true
+      },
+      "yamane": {
+        "tags": [
+          "City Hall rookie",
+          "Rule book",
+          "Answers too fast",
+          "Your fan"
+        ],
+        "text": "The new hire who had every rumor about you memorized before his first day. Not one of the numbers is right.",
+        "quote": "I heard you ripped out thirty utility poles in one breath! ...Sorry? One?",
+        "art": true
+      }
+    },
+    "places": [
+      {
+        "id": "~store",
+        "name": "Tsukushi Mart"
+      },
+      {
+        "id": "~alley",
+        "name": "Wisteria Alley"
+      },
+      {
+        "id": "~room",
+        "name": "Your Room"
+      },
+      {
+        "id": "~ramen",
+        "name": "Inaba's Ramen"
+      },
+      {
+        "id": "~cityhall",
+        "name": "City Hall, Basement Level 2"
+      },
+      {
+        "id": "~radio",
+        "name": "Harbor Radio Station"
+      },
+      {
+        "id": "~bath",
+        "name": "Crane Bathhouse"
+      },
+      {
+        "id": "~market",
+        "name": "The Covered Market"
+      },
+      {
+        "id": "~shrine",
+        "name": "Mizudome Shrine"
+      },
+      {
+        "id": "~shotengai",
+        "name": "Neon Hill"
+      },
+      {
+        "id": "~yard",
+        "name": "The Loading Docks"
+      },
+      {
+        "id": "~lookout",
+        "name": "The Observation Rooftop"
+      },
+      {
+        "id": "~office",
+        "name": "Word of Mouth, Inc."
+      },
+      {
+        "id": "~tower",
+        "name": "The Floodlight Warehouse"
+      },
+      {
+        "id": "~landfill",
+        "name": "The New Reclaimed Land"
+      },
+      {
+        "id": "~gate",
+        "name": "The River Mouth Gates"
+      },
+      {
+        "id": "~school",
+        "name": "The Closed School"
+      },
+      {
+        "id": "~ferry",
+        "name": "The Night Ferry"
+      },
+      {
+        "id": "~festival",
+        "name": "The Riverside Fairground"
+      },
+      {
+        "id": "~hospital",
+        "name": "Hillside Hospital"
+      },
+      {
+        "id": "~library",
+        "name": "The Old Newspaper Archive"
+      },
+      {
+        "id": "~assembly",
+        "name": "The City Council Chamber"
+      },
+      {
+        "id": "~station",
+        "name": "Amegasaki Station"
+      },
+      {
+        "id": "~yukishiro",
+        "name": "Yukishiro, the Snow Village"
+      },
+      {
+        "id": "~busan",
+        "name": "The Hillside Road, Busan"
+      },
+      {
+        "id": "~bangkok",
+        "name": "A Back Lane in Bangkok"
+      },
+      {
+        "id": "~glasgow",
+        "name": "A Dockside Pub in Glasgow"
+      },
+      {
+        "id": "~mexico",
+        "name": "The Wrestling Arena, Mexico City"
+      }
+    ]
   }
 }

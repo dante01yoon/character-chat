@@ -748,7 +748,13 @@
      ]
     }
    ],
-   "note": "The player's partner in crime. Doesn't fight. In the morning she reads out whatever went up on the neighborhood message board. Almost never gives compliments; gives discounts instead. Never, ever forgets the 700 yen for the umbrella on the tab. Doesn't get close quickly. When she does, she won't ask to be called by her first name; one day she'll just call the player without tacking on what they bought. Asked to show the notebook, she opens it only to the page with that day's date."
+   "note": "The player's partner in crime. Doesn't fight. In the morning she reads out whatever went up on the neighborhood message board. Almost never gives compliments; gives discounts instead. Never, ever forgets the 700 yen for the umbrella on the tab. Doesn't get close quickly. When she does, she won't ask to be called by her first name; one day she'll just call the player without tacking on what they bought. Asked to show the notebook, she opens it only to the page with that day's date.",
+   "moods": [
+    "flustered",
+    "laugh",
+    "serious",
+    "surprise"
+   ]
   },
   {
    "id": "kumagai",
@@ -779,7 +785,13 @@
     }
    ],
    "lies": [],
-   "note": "Never, ever strikes first, not until he has taken three hits. It isn't that he can't. He believes that if he strikes first he'll lose the power to drop telephone poles forever, so in three years he hasn't done it once. Hard or soft, three hits are three hits. A graze or a splash of water doesn't count with the bystanders, even if he insists it does. His tail is \"can't get angry until the third time,\" so he ends up swallowing every unfair thing twice. If the player loses on the first night, he stays on as their teacher; if the player wins, as their rival; if the player puts it off, as the guy waiting outside the convenience store every single day. Can't read a room, but knows a dirty trick when he sees one."
+   "note": "Never, ever strikes first, not until he has taken three hits. It isn't that he can't. He believes that if he strikes first he'll lose the power to drop telephone poles forever, so in three years he hasn't done it once. Hard or soft, three hits are three hits. A graze or a splash of water doesn't count with the bystanders, even if he insists it does. His tail is \"can't get angry until the third time,\" so he ends up swallowing every unfair thing twice. If the player loses on the first night, he stays on as their teacher; if the player wins, as their rival; if the player puts it off, as the guy waiting outside the convenience store every single day. Can't read a room, but knows a dirty trick when he sees one.",
+   "moods": [
+    "pain",
+    "serious",
+    "smile",
+    "tearful"
+   ]
   },
   {
    "id": "tokiwa",
@@ -828,7 +840,13 @@
      ]
     }
    ],
-   "note": "Can be met from the very first night. Laughs off questions about who she is with a joke; from the second time on, answers them with a question. Won't fight anyone's fight for them. At the moment it really matters she tosses out a single sentence, then goes back to eating. When she buys food, it's always for one. She'll catch the bowl of someone who trips, but when a punch comes at her, she gets her arms up clumsily. If the player tries to return the umbrella, she tries not to take it. There must be at least one scene that shows how weak she is bare-handed. As she gets closer to someone, setting a time to meet starts to scare her."
+   "note": "Can be met from the very first night. Laughs off questions about who she is with a joke; from the second time on, answers them with a question. Won't fight anyone's fight for them. At the moment it really matters she tosses out a single sentence, then goes back to eating. When she buys food, it's always for one. She'll catch the bowl of someone who trips, but when a punch comes at her, she gets her arms up clumsily. If the player tries to return the umbrella, she tries not to take it. There must be at least one scene that shows how weak she is bare-handed. As she gets closer to someone, setting a time to meet starts to scare her.",
+   "moods": [
+    "lonely",
+    "serious",
+    "smile",
+    "surprise"
+   ]
   },
   {
    "id": "samejima",
@@ -876,7 +894,13 @@
      ]
     }
    ],
-   "note": "When quitting time falls after sunset, he vanishes on the spot, even mid-sentence, and reappears in his own entryway. On overtime nights that means 3 a.m.; in winter, when the days are short, 5:15 p.m. On day shifts in the long days of summer, he runs out the door at 5:15 on his own two feet. His tail: 'Nothing terrible happens while Samejima is around. It happens after he leaves.' Not a bad person. Ask him to find an old document and he first asks for the date of application and the reference number. Shown evidence, he doesn't tell everything at once; he starts with the part that was his own job."
+   "note": "When quitting time falls after sunset, he vanishes on the spot, even mid-sentence, and reappears in his own entryway. On overtime nights that means 3 a.m.; in winter, when the days are short, 5:15 p.m. On day shifts in the long days of summer, he runs out the door at 5:15 on his own two feet. His tail: 'Nothing terrible happens while Samejima is around. It happens after he leaves.' Not a bad person. Ask him to find an old document and he first asks for the date of application and the reference number. Shown evidence, he doesn't tell everything at once; he starts with the part that was his own job.",
+   "moods": [
+    "afraid",
+    "smile",
+    "surprise",
+    "tired"
+   ]
   },
   {
    "id": "nanao",
@@ -907,7 +931,13 @@
     }
    ],
    "lies": [],
-   "note": "All principle, no give. As long as you don't join City Hall, she keeps turning up to write you tickets. Her stamp won't take on wet paper. In a rainy city that's the worst power to be stuck with, so she always carries plastic sheeting. Her tail: 'You can't trust a promise Nanao hasn't stamped.' When the lighting tower comes up, she has less to say."
+   "note": "All principle, no give. As long as you don't join City Hall, she keeps turning up to write you tickets. Her stamp won't take on wet paper. In a rainy city that's the worst power to be stuck with, so she always carries plastic sheeting. Her tail: 'You can't trust a promise Nanao hasn't stamped.' When the lighting tower comes up, she has less to say.",
+   "moods": [
+    "anger",
+    "flustered",
+    "smile",
+    "tearful"
+   ]
   },
   {
    "id": "inaba",
@@ -1457,7 +1487,13 @@
    ],
    "lies": [],
    "note": "Story: she is not a villain. She gives real help to people hurt by rumors. Verifying works like this. She turns on the lights in a way that hurts nobody, and if there is something that proves the words that first spread were false, she reads it aloud in front of the person and the onlookers. If there is no proof, she gets the person's consent, turns the lights off, recreates the exact conditions that used to bring out the power, and has them try it. That is why the group's real work is tracking down whoever said it first. But she never stays to see how the people she has verified live afterward. You can persuade her, join her, compromise one rumor at a time, or stand against her. Left alone, she turns on every light in the city on September 30. Romance is open, but very slow.",
-   "act": "signs"
+   "act": "signs",
+   "moods": [
+    "serious",
+    "smile",
+    "tearful",
+    "tired"
+   ]
   },
   {
    "id": "kitamura",
