@@ -60,9 +60,11 @@ You can also zip the folder yourself. `make` writes the `text` and `tags` of `ab
 | `facts` | Things one can find. `places` is where, `knownBy` who already knows. `open` (optional) is the question without the answer, such as "whose seal is on the letter". The narrator never sees a hidden fact, so without `open` it may invent an answer that contradicts yours |
 | `characters[].beliefs` | Something the character firmly believes: a `reason`, `objections` they raise in order, facts that shake it (`contradictedBy`), and what they do when it falls (`whenBroken`) |
 | `characters[].lies` | What they say, the `truth`, the excuses in order (`covers`), and the facts that expose it (`exposedBy`) |
-| `characters[].lines` | Two to five things they would really say, each in a different mood, with the look or gesture in parentheses first. A `voice` alone only describes, and people come out stiff without examples |
+| `characters[].lines` | Two to five things they would really say, each in a different mood, with the look or gesture in parentheses first. They show how the `voice` sounds and don't override it, so when you change one, change the other |
 | `characters[].note` | Optional. Anything else whoever plays the character must keep to, in your own words. It goes to the model as it is, so no secrets: those belong in `facts` and `lies` |
 | `characters[].role` | Shown to the player. Use "he", "she" or "they" once so that everyone gets it right |
+| `characters[].voice` | Their personality, and the first thing to change if you want a different one: polite or not, short sentences or long, what they joke about, what they do when thanked, teased or angry. Write what one would hear and see ("answers in three words, and thanks people by complaining"), not only a label ("cold"). No secrets |
+| `characters[].wants` | What they are after, and what they would give for it. No secrets: a hidden motive belongs in `lies` |
 | `events` | What happens even if the player does nothing, in this order |
 | `unknowns` | What nobody knows and the story won't answer |
 | `rules` | Makes it an adventure |
