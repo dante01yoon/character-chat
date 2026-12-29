@@ -69,10 +69,10 @@ pub fn memory(g: &Game, seen: &[Seen], budget: usize, recall: &Recall) -> String
 }
 
 /// When the ledger exceeds its share, searches the old lines whose turns aren't sent, in blocks and in parallel. Runs alongside the judge.
-pub async fn seek(g: &Game, seen: &[Seen], input: &str, budget: usize, model: &dyn Model) -> (Vec<i64>, u64) {
+pub async fn seek(g: &Game, seen: &[Seen], input: &str, budget: usize, model: &dyn Model) -> (Vec<i64>, Tokens) {
     let p = pack(seen, budget, &Recall::default());
     let old: Vec<String> = seen.iter().filter(|t| !p.turns.iter().any(|x| x.n == t.n)).flat_map(|t| t.notes.iter().map(|n| format!("[{}] {}\n", t.n, n.text))).collect();
-    if p.ledger.len() == old.len() { return (vec![], 0); }
+    if p.ledger.len() == old.len() { return (vec![], Tokens::default()); }
     let mut blocks = vec![(String::new(), 0)];
     for row in old {
         if blocks.last().is_some_and(|b| b.1 > budget) { blocks.push((String::new(), 0)); }
@@ -83,7 +83,7 @@ pub async fn seek(g: &Game, seen: &[Seen], input: &str, budget: usize, model: &d
     let recent = transcript(g, &seen[seen.len().saturating_sub(2)..]);
     let found = futures::future::join_all(blocks.iter().map(|b| parsed::<Seek>(model, Call::new(Role::Judge,
         format!("{}\n\n{}\n{}", l.prompt("seek", &[]), l.word("ledger"), b.0), l.say("seek_now", &[("recent", &recent), ("input", &input)])).json(seek_schema())))).await;
-    found.into_iter().flatten().fold((vec![], 0), |(mut turns, n), (x, t)| { turns.extend(x.turns.into_iter().take(4)); (turns, n + t) })
+    found.into_iter().flatten().fold((vec![], Tokens::default()), |(mut turns, mut n), (x, t)| { turns.extend(x.turns.into_iter().take(4)); n += t; (turns, n) })
 }
 
 /// A memory can't reach the screen if nobody speaks. Lets a character who heard it do so.

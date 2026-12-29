@@ -12,7 +12,7 @@ impl Model for Counted {
         Box::pin(async move {
             let role = call.role;
             let reply = self.0.call(call).await?;
-            println!("{role:?}: {} tokens", reply.tokens);
+            println!("{role:?}: {} tokens, {} of them from a cache", reply.tokens.total, reply.tokens.read);
             Ok(reply)
         })
     }

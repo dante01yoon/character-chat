@@ -43,8 +43,23 @@ impl Call<'_> {
         if self.schema.is_none() && let Some(f) = self.on_text { f(text); }
     }
 }
+/// What a call read, in tokens. A model that keeps no cache, or doesn't say, has only the total. What is in neither part of the cache was read afresh.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Tokens {
+    #[serde(rename = "tokens")]
+    pub total: u64,
+    /// Read afresh and put in the cache, which costs more than a plain read.
+    #[serde(default, rename = "cacheWrite", skip_serializing_if = "none")]
+    pub write: u64,
+    /// Taken from the cache, which costs a small part of a plain read.
+    #[serde(default, rename = "cacheRead", skip_serializing_if = "none")]
+    pub read: u64,
+}
+fn none(n: &u64) -> bool { *n == 0 }
+impl From<u64> for Tokens { fn from(total: u64) -> Self { Tokens { total, ..Default::default() } } }
+impl std::ops::AddAssign for Tokens { fn add_assign(&mut self, x: Self) { self.total += x.total; self.write += x.write; self.read += x.read; } }
 #[derive(Clone, Debug, PartialEq)]
-pub struct Reply { pub text: String, pub tokens: u64 }
+pub struct Reply { pub text: String, pub tokens: Tokens }
 
 pub trait Model: Send + Sync {
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>>;
@@ -83,8 +98,8 @@ impl Model for Tuned<'_> {
 }
 
 /// Reads a JSON answer. Asks once more if the shape is wrong.
-pub async fn parsed<T: DeserializeOwned>(model: &dyn Model, call: Call<'_>) -> Result<(T, u64)> {
-    let once = async || -> Result<(T, u64)> { let r = model.call(call.clone()).await?; Ok((serde_json::from_str(&r.text).context("the model sent an answer of the wrong shape")?, r.tokens)) };
+pub async fn parsed<T: DeserializeOwned>(model: &dyn Model, call: Call<'_>) -> Result<(T, Tokens)> {
+    let once = async || -> Result<(T, Tokens)> { let r = model.call(call.clone()).await?; Ok((serde_json::from_str(&r.text).context("the model sent an answer of the wrong shape")?, r.tokens)) };
     match once().await { Ok(x) => Ok(x), Err(_) => once().await }
 }
 
@@ -164,8 +179,9 @@ impl Model for Claude {
                 if m["type"] == "result" { done = m; } else if m["type"] == "stream_event" && m["event"]["delta"]["type"] == "text_delta" && let Some(t) = m["event"]["delta"]["text"].as_str() { call.piece(t); }
             }).await?;
             if done.is_null() || done["is_error"] == true { bail!("Claude couldn't answer. {}", done["result"].as_str().or(done["subtype"].as_str()).map_or_else(|| head(&why, 300), str::to_string)); }
-            let u = &done["usage"];
-            let tokens = ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"].iter().filter_map(|k| u[k].as_u64()).sum();
+            let count = |k: &str| done["usage"][k].as_u64().unwrap_or(0);
+            let (write, read) = (count("cache_creation_input_tokens"), count("cache_read_input_tokens"));
+            let tokens = Tokens { total: count("input_tokens") + write + read, write, read };
             Ok(Reply { text: if call.schema.is_some() { done["structured_output"].to_string() } else { done["result"].as_str().unwrap_or("").into() }, tokens })
         })
     }
@@ -196,12 +212,12 @@ impl Model for Codex {
             if let Some(m) = &self.0 { cmd.args(["-m", m]); }
             if let Some(s) = &call.schema { tokio::fs::write(&schema, s.to_string()).await?; cmd.arg("--output-schema").arg(&schema); }
             cmd.arg("-");
-            let (mut text, mut tokens, mut why) = (String::new(), 0, String::new());
+            let (mut text, mut tokens, mut why) = (String::new(), Tokens::default(), String::new());
             let (_, errors) = run(cmd, &call.prompt, call.timeout, |x| {
                 let Ok(m) = serde_json::from_str::<Value>(x) else { return };
                 match m["type"].as_str() {
                     Some("item.completed") if m["item"]["type"] == "agent_message" => text = m["item"]["text"].as_str().unwrap_or("").into(),
-                    Some("turn.completed") => tokens = m["usage"]["input_tokens"].as_u64().unwrap_or(0),
+                    Some("turn.completed") => tokens = Tokens { total: m["usage"]["input_tokens"].as_u64().unwrap_or(0), read: m["usage"]["cached_input_tokens"].as_u64().unwrap_or(0), write: 0 },
                     Some("error" | "turn.failed") => why = m["message"].as_str().or(m["error"]["message"].as_str()).unwrap_or("").into(),
                     _ => {}
                 }
@@ -241,11 +257,11 @@ impl Model for OpenAi {
             if let Some(k) = &self.key { req = req.bearer_auth(k); }
             let res = req.send().await.context("could not reach the model server")?;
             if !res.status().is_success() { let s = res.status().as_u16(); bail!("The model server answered with {s}. {}", head(&res.text().await.unwrap_or_default(), 300)); }
-            let (mut text, mut tokens, mut rest, mut body) = (String::new(), 0, Vec::new(), res.bytes_stream());
+            let (mut text, mut tokens, mut rest, mut body) = (String::new(), Tokens::default(), Vec::new(), res.bytes_stream());
             let mut read = |row: &[u8]| {
                 let Some(m) = std::str::from_utf8(row).ok().and_then(|x| x.trim().strip_prefix("data:")).and_then(|x| serde_json::from_str::<Value>(x.trim()).ok()) else { return };
                 if let Some(t) = m["choices"][0]["delta"]["content"].as_str().filter(|t| !t.is_empty()) { text.push_str(t); call.piece(t); }
-                if let Some(n) = m["usage"]["prompt_tokens"].as_u64() { tokens = n; }
+                if let Some(total) = m["usage"]["prompt_tokens"].as_u64() { tokens = Tokens { total, read: m["usage"]["prompt_tokens_details"]["cached_tokens"].as_u64().unwrap_or(0), write: 0 }; }
             };
             while let Some(chunk) = body.next().await {
                 rest.extend_from_slice(&chunk?);
@@ -269,7 +285,7 @@ impl Model for Script {
             let mut rows: Vec<String> = Vec::new();
             let (ok, why) = run(shell(&self.line), &input, call.timeout, |x| { call.piece(&if rows.is_empty() { x.to_string() } else { format!("\n{x}") }); rows.push(x.into()); }).await?;
             if !ok { bail!("The text command failed. {}", head(&why, 300)); }
-            Ok(Reply { text: rows.join("\n"), tokens: 0 })
+            Ok(Reply { text: rows.join("\n"), tokens: 0.into() })
         })
     }
 }

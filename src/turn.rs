@@ -180,7 +180,8 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
     let ask = Call::new(Role::Judge, judge, judge_prompt(g, &before, input, budget)).json(judgement_schema(&g.world, &people, &ids));
     let (judged, found) = tokio::join!(parsed::<Judgement>(model, ask), seek(g, &all, input, budget, model));
     let (raw, tokens) = judged?;
-    let mut tokens = tokens + found.1;
+    let mut tokens = tokens;
+    tokens += found.1;
     let mut said = raw.clone();
     said.recall.turns = uniq(raw.recall.turns.iter().copied().chain(found.0));
     said.speakers = rouse(g, &said, input); // before check() fills an empty speaker with the last one, put forward a character who heard the matter

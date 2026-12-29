@@ -107,6 +107,16 @@ fn a_rewound_state_equals_the_state_back_then_and_survives_saving() {
     assert!(store::read("broken\n").is_err());
 }
 #[test]
+fn a_turn_keeps_what_was_read_afresh_apart_from_the_cache_and_older_files_still_open() {
+    let mut turn = plain("1");
+    turn.tokens = Tokens { total: 100, write: 30, read: 60 };
+    let new = store::write(&game(vec![turn.clone()])).unwrap();
+    assert_eq!(store::read(&new).unwrap().turns[0].tokens, turn.tokens);
+    let old = new.replace("\"tokens\":100,\"cacheWrite\":30,\"cacheRead\":60", "\"tokens\":100");
+    assert_ne!(old, new);
+    assert_eq!(store::read(&old).unwrap().turns[0].tokens, 100.into());
+}
+#[test]
 fn over_budget_the_recent_text_the_ledger_and_the_related_old_turns_stay() {
     let seen: Vec<Seen> = (0..100).map(|i| Seen { n: i + 1, player: if i == 9 { format!("My umbrella handle is a duck {}", "b".repeat(70)) } else { "a".repeat(80) }, place: "post-office".into(), lines: vec![], notes: if i == 3 { vec![note(NoteKind::Promise, "They come when the first snow falls", -1)] } else { vec![] } }).collect();
     let kept = pack(&seen, 2000, &Recall { turns: vec![20], words: xs(&["duck umbrella"]) });

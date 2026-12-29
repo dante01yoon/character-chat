@@ -5,7 +5,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::lang::Lang;
+use crate::{lang::Lang, model::Tokens};
 
 fn is_id(x: &str) -> bool {
     let mut cs = x.chars();
@@ -768,7 +768,8 @@ pub struct Turn {
     pub witnesses: Vec<String>,
     pub judgement: Judgement,
     pub lines: Vec<Line>,
-    pub tokens: u64,
+    #[serde(flatten)]
+    pub tokens: Tokens,
     /// A separate row in the session file, because it only exists after the answer.
     #[serde(skip)]
     pub review: Option<Review>,

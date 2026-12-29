@@ -389,7 +389,7 @@ async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
     let grow = |x: &str| *got.lock().unwrap() += x;
     let mut c = Call::new(Role::Act, "", "");
     c.on_text = Some(&grow);
-    assert_eq!(m.call(c).await.unwrap(), Reply { text: "안녕".into(), tokens: 7 });
+    assert_eq!(m.call(c).await.unwrap(), Reply { text: "안녕".into(), tokens: 7.into() });
     assert_eq!(*got.lock().unwrap(), "안녕");
     assert_eq!(m.call(Call::new(Role::Judge, "", "").json(json!({}))).await.unwrap().text, "{\"a\":1}");
 }
