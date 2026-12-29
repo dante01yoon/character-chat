@@ -22,7 +22,7 @@ Pictures are optional, and text never waits for one. The engine finds files, or 
 | A server with OpenAI's image API | `IMAGE_URL=https://api.openai.com/v1 IMAGE_MODEL=<model> IMAGE_KEY=...` | the owner of the key, per picture | at `api.openai.com`, elsewhere with `references = true` |
 | Your own command | `IMAGE_COMMAND="python3 my-image.py"` | unknown to the engine | with `references = true` |
 
-With one of these keys in the environment, its service is also on the list on screen. Nothing is drawn and nothing is spent until the player picks it and asks for a picture.
+With one of these keys in the environment, or kept by `storyajar connect`, its service is also on the list on screen. Nothing is drawn and nothing is spent until the player picks it and asks for a picture.
 
 Claude can't draw, so let Claude write and another model draw. `IMAGE_COMMAND` wins over `IMAGE`, then `IMAGE_URL`, then `chat.toml`. All of it can be written in `chat.toml`, with several to choose from on screen:
 
