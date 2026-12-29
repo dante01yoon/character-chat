@@ -10,6 +10,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: macos-latest, target: aarch64-apple-darwin, file: storyajar-macos-arm64.tar.gz }
