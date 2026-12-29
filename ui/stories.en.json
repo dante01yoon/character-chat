@@ -2027,7 +2027,7 @@
     ]
   },
   "paper-director": {
-    "tagline": "You're a night temp making $19 an hour. You're also a director of a $600 million building. You have 48 minutes to sign.",
+    "tagline": "\"You're the director, right? Just sign here!\" You're the night temp, eating instant ramen. A $600 million building is riding on your signature.",
     "genre": [
       "Modern Financial Drama"
     ],
@@ -2041,7 +2041,7 @@
       "Romance"
     ],
     "rating": "15+",
-    "long": "A run-down office at the southern tip of Manhattan, Friday night, 11:12 p.m. You're a night temp making $19 an hour. You were short on rent, so you signed your name to forty sheets of paper at $25 a sheet. Each one made you a director of a company. Forty sheets, forty companies. Now a woman runs in out of the rain and says you have to sign right now or she loses her building. A lawyer whose shoes aren't even wet suggests you take your time and read it. Your term as director of No. 7 ends at midnight.\n\nYou can sign. You can refuse. You can demand your own lawyer, on the company's dime. You can put down the pen and eat your cup noodles. Whatever you pick, the story gets bigger from there. Trader, banker, short-seller's investigator, reporter, analyst for the prosecutors, founder, laundromat owner. You can leave Wall Street altogether. The other thirty-nine sheets have a cargo ship on them, a whisky warehouse, an old building in Seoul, coffee in Brazil.\n\nThis town won't wait for you. Your roommate might get rich before you do. The rival you met at a coffee cart before dawn might land in the chair you had your eye on. Nobody gets rich here on one good line. But there will come a night when you beat somebody who makes six figures, with one number nobody else caught, or one silence you managed to hold.",
+    "long": "\"You're the director, right? Sign here! Just sign!\"\n\nYou've barely peeled the lid off your ramen when a woman runs in out of the rain and shoves a pen in your hand. Director? You're a night temp making $19 an hour. But last week you were short on rent, so you signed your name to forty sheets of paper at $25 a sheet. One of those sheets, it turns out, decides what happens to the $600 million tower she built. She says sign now or she loses it. The lawyer whose shoes aren't even wet smiles and says eat first. After midnight your signature is worth nothing. You have forty-eight minutes.\n\nSign it. Refuse. Name your price. Put the pen down and eat your ramen. Whatever you do, the people in the room push right back, and the story grows from there. Where you go after tonight is up to you, too. Make a name for yourself on Wall Street. Become a reporter and dig up what they buried. Run the laundromat around the corner. Get on a plane to Seoul or São Paulo.\n\nThere are still thirty-nine other companies with your name on them. They were supposed to exist only on paper. Then one day people start showing up at the door. Your roommate might get rich before you do. The rival you met at a coffee cart before dawn might already be sitting in the chair you wanted. But there will be a night when one number nobody else noticed, or one moment when you kept your mouth shut, beats the best-paid person in the room.",
     "guide": [
       "The first scene is \"Forty-Eight Minutes to Midnight.\" Try asking or demanding one thing at a time. The big showdowns stop at every turning point and wait for your next line.",
       "You don't need to know finance. If you hit a word you don't know, ask, \"What does that mean?\" Somebody will get annoyed and tell you in one sentence.",
@@ -2851,7 +2851,7 @@
         ],
         "text": "He walks into a company that's supposed to be empty and says he's its weather department. He's owed for three pages.",
         "quote": "Forty percent chance of rain. Cowardly. I'd give it sixty.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "maeve": {
@@ -2863,7 +2863,7 @@
         ],
         "text": "On her breaks she counts the world's oil tankers. There's a trader who buys that number every morning.",
         "quote": "Count the ones that went in, it's twenty-five. Count the ones that got through, it's twenty-two. Guess which one the news uses. The first one.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "gloria": {
@@ -2875,7 +2875,7 @@
         ],
         "text": "She comes in from a harbor town with a bundle of letters. Whatever you tell her, the first thing she asks is where you heard it.",
         "quote": "B! Seven! And Albert missed it again.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "barry": {
@@ -2887,7 +2887,7 @@
         ],
         "text": "He writes the rumors that go around the internet. Lately he can't tell the ones he made up from the real ones.",
         "quote": "\"It was all planned.\" Now that sells. Trust me, I've done it.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "dexter": {
@@ -2899,7 +2899,7 @@
         ],
         "text": "He calls you family and heaps meat on your plate. You have never met him.",
         "quote": "Eat, friend. I don't do business with skinny people.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "owen": {
@@ -2911,7 +2911,7 @@
         ],
         "text": "He runs a small firm that warns you about the world's dangers ahead of time. He corrects your question, then answers that one.",
         "quote": "May I ask what you're being paid at present? …No, not by the hour.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "clyde": {
@@ -2923,7 +2923,7 @@
         ],
         "text": "He carts around boxes nobody has ever read to the end. He's waiting for someone who will.",
         "quote": "We received three request forms. Two were from my nephew.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "gunilla": {
@@ -2935,7 +2935,7 @@
         ],
         "text": "She boils down how dangerous the world is to a single number from 0 to 100. She hasn't been sleeping lately.",
         "quote": "Beyond that, I don't know. Last time, three of them started buying.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "hugo": {
@@ -2947,7 +2947,7 @@
         ],
         "text": "He sells insurance on a sea where a war might break out. He says he really is terribly busy this month.",
         "quote": "Before December, forty-five thousand dollars a transit. Today, five hundred and forty thousand.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "bronwyn": {
@@ -2959,7 +2959,7 @@
         ],
         "text": "She sells to the people fighting and the people helping, same price for both. She knows her stock by heart.",
         "quote": "You reckon I clean up when a war starts? War starts, it's all on credit, mate. It's right before that everyone turns up with cash.",
-        "art": false,
+        "art": true,
         "moods": []
       },
       "solveig": {
@@ -2971,7 +2971,7 @@
         ],
         "text": "She guides big ships between black cliffs. Her mother lives in the country on the other side.",
         "quote": "Pull that strap tighter. You must be able to grab it with gloves on. …Yes. Now you can come aboard.",
-        "art": false,
+        "art": true,
         "moods": []
       }
     },
