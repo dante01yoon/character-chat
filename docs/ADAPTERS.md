@@ -119,7 +119,7 @@ pub trait Storage: Send + Sync {
     fn remove<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<()>>;
 
     // pictures of scenes. Leave them out and everything else works
-    fn pictures<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Vec<String>>>;
+    fn pictures<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<Vec<String>>>>;
     fn picture<'a>(&'a self, id: &'a str, name: &'a str) -> BoxFuture<'a, Result<Option<Vec<u8>>>>;
     fn keep_picture<'a>(&'a self, id: &'a str, name: &'a str, data: Option<&'a [u8]>) -> BoxFuture<'a, Result<()>>;
 }
@@ -128,6 +128,7 @@ pub trait Storage: Send + Sync {
 - `read` returns `None` for a name that doesn't exist.
 - `write` replaces everything. If it is cut off, either the old or the new text must survive whole.
 - `remove` takes a session off the list, with its pictures. Keep it somewhere a person can get it back.
+- `pictures` returns `None` if the storage keeps none. Then no scene is drawn, so nothing is paid for that couldn't be kept.
 - `keep_picture` without `data` deletes that picture. The engine chooses the names.
 - The server keeps opened sessions in memory. Several servers sharing one storage is not supported.
 

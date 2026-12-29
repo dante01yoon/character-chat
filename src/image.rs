@@ -33,9 +33,10 @@ async fn ask(req: RequestBuilder, key: Option<&str>, most: usize) -> Result<Vec<
     }
     if status.is_success() { return Ok(out); }
     let said = reason(&out);
-    let said = match key { Some(k) => said.replace(k, "***"), None => said };
-    Err(Failed { status: Some(status), why: if status == StatusCode::UNAUTHORIZED { "The key wasn't accepted.".into() } else { format!("The image server answered with {}. {}", status.as_u16(), said.chars().take(300).collect::<String>()) } })
+    Err(Failed { status: Some(status), why: if status == StatusCode::UNAUTHORIZED { "The key wasn't accepted.".into() } else { format!("The image server answered with {}. {}", status.as_u16(), told(&said, key)) } })
 }
+/// What a server said, fit to be shown.
+fn told(said: &str, key: Option<&str>) -> String { key.map_or(said.to_string(), |k| said.replace(k, "***")).trim().chars().take(300).collect() }
 #[derive(Debug)]
 struct Failed { status: Option<StatusCode>, why: String }
 impl std::fmt::Display for Failed { fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { f.write_str(&self.why) } }
@@ -173,7 +174,7 @@ impl Comfy {
             let mut left = Job(vec![signed(client().post(stop), self.key())]);
             while matches!(job["status"].as_str(), Some("queued" | "running" | "canceling")) { job = self.look(me.clone()).await?; }
             left.0.clear();
-            if job["status"] != "succeeded" { bail!("Comfy couldn't make the image. {}", reason(job.to_string().as_bytes()).chars().take(300).collect::<String>()); }
+            if job["status"] != "succeeded" { bail!("Comfy couldn't make the image. {}", told(&reason(job.to_string().as_bytes()), self.key())); }
             let url = job["outputs"].as_array().into_iter().flatten().filter(|o| o["type"] == "image").find_map(|o| o["url"].as_str()).context("The workflow saved no image. It needs a Save Image node.")?;
             return fetch(url, Some(&base), self.key()).await;
         }
@@ -185,7 +186,7 @@ impl Comfy {
         left.0.clear();
         if done["status"]["status_str"] == "error" {
             let why = done["status"]["messages"].as_array().into_iter().flatten().find(|m| m[0] == "execution_error").and_then(|m| m[1]["exception_message"].as_str()).unwrap_or("");
-            bail!("ComfyUI couldn't make the image. {}", why.trim().chars().take(300).collect::<String>());
+            bail!("ComfyUI couldn't make the image. {}", told(why, self.key()));
         }
         let images: Vec<&Value> = done["outputs"].as_object().into_iter().flat_map(|m| m.values()).flat_map(|o| o["images"].as_array().into_iter().flatten()).collect();
         let one = images.iter().find(|x| x["type"] == "output").or(images.first()).context("The workflow saved no image. It needs a Save Image node.")?;

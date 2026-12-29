@@ -541,7 +541,7 @@ async fn a_scene_is_drawn_while_the_story_goes_on_and_stays_with_its_turn() {
     // another server finds it in the folder, and the story file knows nothing of it
     let files = Files(a.dir.path().join("sessions"));
     let text = files.read(&id).await.unwrap().unwrap();
-    assert!(!text.contains("png") && files.pictures(&id).await.unwrap().len() == 1 && files.list().await.unwrap() == [id.clone()]);
+    assert!(!text.contains("png") && files.pictures(&id).await.unwrap().unwrap().len() == 1 && files.list().await.unwrap() == [id.clone()]);
     let store = Store::new(Arc::new(files), a.dir.path().join("worlds"));
     assert!(second.ends_with(&store.get(&id).await.unwrap().unwrap().easel().pictures[0]));
 
@@ -605,10 +605,62 @@ async fn a_scene_is_made_only_from_what_is_on_the_screen() {
     assert!(!said.contains("SECRET"), "{said}");
     assert!(["I knock", "Hm.", "grey hair", "the sight of post-office", "ink", "never recognisable", "nothing sexual"].iter().all(|x| said.contains(x)), "{said}");
     assert!(!said.contains("Jay") && !said.contains("navy raincoat"), "{said}"); // the judge knows Jay is here, but the screen hasn't named him
+    g.turns[0].lines[0].text = "Jayne is behind you.".into();
+    assert!(!scene_call(&g, 0, None).unwrap().prompt.contains("navy raincoat")); // someone else
     g.turns[0].lines[0].text = "Jay is behind you.".into();
     assert!(scene_call(&g, 0, None).unwrap().prompt.contains("navy raincoat"));
     g.as_ = Some("jay".into()); // now Jay is the player
     assert!(!scene_call(&g, 0, None).unwrap().prompt.contains("navy raincoat"));
+}
+#[tokio::test]
+async fn a_scene_that_waited_is_not_paid_for_once_its_turn_or_its_story_is_gone() {
+    let go = Arc::new(Notify::new());
+    let pen = brush(Some(go.clone()), false);
+    let a = app(Some(pen.clone()), vec![]).await;
+    let (one, two) = (a.new_story().await, a.new_story().await);
+    for id in [&one, &two] { a.say(id, json!({ "text": "One" })).await; }
+    let batch = tokio::spawn(a.http.post(format!("{}/api/worlds/letters/art", a.at)).json(&json!({ "max": 1 })).send());
+    while pen.asked().is_empty() { tokio::time::sleep(std::time::Duration::from_millis(5)).await; } // it holds the only pen
+    for id in [&one, &two] { assert_eq!(a.post(&format!("/api/sessions/{id}/art"), json!({ "turn": 0 })).await.status(), 202); }
+    a.say(&one, json!({ "text": "Another one", "after": 0 })).await;
+    assert_eq!(a.delete(&format!("/api/sessions/{two}")).await, 200);
+    go.notify_one();
+    batch.await.unwrap().unwrap().text().await.unwrap();
+    let at = format!("/api/sessions/{one}/art");
+    a.post(&at, json!({ "turn": 0 })).await; // the next in line, so the others had their turn
+    go.notify_one();
+    a.until(&one, |x| x["pictures"][0].is_string()).await;
+    assert_eq!(pen.asked().iter().map(|c| c.kind).collect::<Vec<_>>(), ["portrait", "scene"]);
+}
+/// A storage from before there were pictures.
+struct Old(Files);
+impl Storage for Old {
+    fn list(&self) -> BoxFuture<'_, Result<Vec<String>>> { self.0.list() }
+    fn read<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<String>>> { self.0.read(id) }
+    fn write<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>> { self.0.write(id, text) }
+    fn append<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>> { self.0.append(id, text) }
+    fn remove<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<()>> { self.0.remove(id) }
+}
+#[tokio::test]
+async fn a_storage_without_pictures_still_keeps_stories_and_says_so_before_anything_is_drawn() {
+    let a = app(None, vec![]).await;
+    let id = a.new_story().await;
+    let at = a.dir.path().join("sessions");
+    for (storage, keeps) in [(Arc::new(Old(Files(at.clone()))) as Arc<dyn Storage>, false), (Arc::new(Files(at)), true)] {
+        let store = Store::new(storage, a.dir.path().join("worlds"));
+        assert_eq!(store.keeps_pictures(&*store.get(&id).await.unwrap().unwrap()).await.unwrap(), keeps);
+    }
+}
+#[test]
+fn a_place_never_takes_the_name_of_the_cover_or_of_an_event() {
+    let d = tempfile::tempdir().unwrap();
+    let mut w: World = serde_json::from_str(&std::fs::read_to_string("worlds/wrong-umbrella/world.json").unwrap()).unwrap();
+    for p in &mut w.places { p.sight = Some("a hall".into()); }
+    let (one, two) = (w.places[0].id.clone(), w.places[1].id.clone());
+    assert!(needs(d.path(), &w, &format!("~{one}"), false));
+    w.places[0].id = "cover".into();
+    w.events[0].id = two.clone();
+    assert!(!needs(d.path(), &w, "~cover", false) && !needs(d.path(), &w, &format!("~{two}"), false));
 }
 #[tokio::test]
 async fn portraits_go_along_only_to_a_model_that_can_use_them() {

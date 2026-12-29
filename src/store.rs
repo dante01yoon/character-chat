@@ -30,8 +30,8 @@ pub trait Storage: Send + Sync {
     fn remove<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<()>>;
 
     // Pictures the player had drawn for a session. Leave these three out and stories work as before, without such pictures.
-    /// The names of the pictures of a session, in any order.
-    fn pictures<'a>(&'a self, _id: &'a str) -> BoxFuture<'a, Result<Vec<String>>> { Box::pin(async { Ok(vec![]) }) }
+    /// The names of the pictures of a session, in any order. None if this storage keeps none, and then none is drawn.
+    fn pictures<'a>(&'a self, _id: &'a str) -> BoxFuture<'a, Result<Option<Vec<String>>>> { Box::pin(async { Ok(None) }) }
     fn picture<'a>(&'a self, _id: &'a str, _name: &'a str) -> BoxFuture<'a, Result<Option<Vec<u8>>>> { Box::pin(async { Ok(None) }) }
     /// Keeps a picture under a new name, or takes it away if there is no data. Names hold only letters, digits, `-` and one `.`.
     fn keep_picture<'a>(&'a self, _id: &'a str, _name: &'a str, _data: Option<&'a [u8]>) -> BoxFuture<'a, Result<()>> { Box::pin(async { bail!("This storage keeps no pictures.") }) }
@@ -69,7 +69,7 @@ impl Storage for Files {
         Box::pin(async move {
             let to = self.0.join("removed");
             tokio::fs::create_dir_all(&to).await?;
-            for name in self.pictures(id).await? { // one by one, because the folder may be there from an earlier time
+            for name in self.pictures(id).await?.unwrap_or_default() { // one by one, because the folder may be there from an earlier time
                 let to = to.join(format!("{id}.art"));
                 tokio::fs::create_dir_all(&to).await?;
                 tokio::fs::rename(self.art(id).join(&name), to.join(&name)).await?;
@@ -78,10 +78,10 @@ impl Storage for Files {
             Ok(tokio::fs::rename(self.at(id), to.join(format!("{id}.jsonl"))).await?)
         })
     }
-    fn pictures<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Vec<String>>> {
+    fn pictures<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<Vec<String>>>> {
         Box::pin(async move { match std::fs::read_dir(self.art(id)) {
-            Ok(d) => Ok(d.flatten().map(|f| f.file_name().to_string_lossy().into_owned()).filter(|x| !x.starts_with('.') && !x.ends_with(".tmp")).collect()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(vec![]),
+            Ok(d) => Ok(Some(d.flatten().map(|f| f.file_name().to_string_lossy().into_owned()).filter(|x| !x.starts_with('.') && !x.ends_with(".tmp")).collect())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Some(vec![])),
             Err(e) => Err(e.into()),
         } })
     }
@@ -153,6 +153,7 @@ impl Session {
     pub fn live(&self) -> MutexGuard<'_, Option<Live>> { self.live.lock().unwrap_or_else(|e| e.into_inner()) }
     pub fn easel(&self) -> MutexGuard<'_, Easel> { self.easel.lock().unwrap_or_else(|e| e.into_inner()) }
     pub fn game(&self) -> Game { self.game.lock().unwrap_or_else(|e| e.into_inner()).clone() }
+    pub async fn gone(&self) -> bool { *self.wall.lock().await }
     fn set(&self, turns: Vec<Turn>) { self.game.lock().unwrap_or_else(|e| e.into_inner()).turns = turns; }
 }
 
@@ -185,7 +186,7 @@ impl Store {
         let Some(text) = self.storage.read(id).await? else { return Ok(None) };
         let g = read(&text)?;
         if !text.ends_with('\n') { self.storage.write(id, &write(&g)?).await?; } // a broken last row would also break the next one appended to it
-        let pictures = self.storage.pictures(id).await.unwrap_or_else(|e| { eprintln!("could not list the pictures of {id}: {e:#}"); vec![] }); // the story itself is fine
+        let pictures = self.storage.pictures(id).await.unwrap_or_else(|e| { eprintln!("could not list the pictures of {id}: {e:#}"); None }).unwrap_or_default(); // the story itself is fine
         Ok(Some(self.keep(id, g, pictures)))
     }
     /// Call it while holding s.turn, with s.busy set, so that nothing is written to it afterwards.
@@ -218,6 +219,7 @@ impl Store {
         self.drop_one(s, name).await?;
         Ok(true)
     }
+    pub async fn keeps_pictures(&self, s: &Session) -> Result<bool> { Ok(self.storage.pictures(&s.id).await?.is_some()) }
     pub async fn picture(&self, s: &Session, name: &str) -> Result<Option<Vec<u8>>> {
         if !s.easel().pictures.iter().any(|x| x == name) { return Ok(None); } // only names from the listing are opened
         self.storage.picture(&s.id, name).await

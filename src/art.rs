@@ -122,7 +122,7 @@ pub fn scene_call(g: &Game, n: usize, dir: Option<&Path>) -> Option<ImageCall> {
     let long = text.chars().count().saturating_sub(l.room(700)); // the end of an answer is the moment the player is in
     if long > 0 { text = text.chars().skip(long).collect(); }
     let spoke = voices(g, &t.lines);
-    let seen: Vec<_> = g.cast().filter(|c| spoke.contains(&c.id) || t.judgement.present.contains(&c.id) && text.contains(&c.name)).collect();
+    let seen: Vec<_> = g.cast().filter(|c| spoke.contains(&c.id) || t.judgement.present.contains(&c.id) && named(&text, &c.name)).collect();
     let faces = dir.map(portraits).unwrap_or_default();
     let drawn: Vec<_> = seen.iter().filter_map(|c| Some((c.name.as_str(), faces.get(&nfc(&c.id))?.0.clone()))).take(4).collect();
     let mut say = vec![l.word("scene_picture").to_string()];
@@ -132,6 +132,11 @@ pub fn scene_call(g: &Game, n: usize, dir: Option<&Path>) -> Option<ImageCall> {
     if !drawn.is_empty() { say.push(l.say("scene_faces", &[("names", &drawn.iter().map(|x| x.0).collect::<Vec<_>>().join(", "))])); }
     say.push(l.say("scene_text", &[("player", &t.player), ("text", &text)]));
     Some(ImageCall { references: drawn.into_iter().map(|x| x.1).collect(), ..ImageCall::new("scene", &say.join("\n")) })
+}
+/// Ann isn't named in "Anna". Where words aren't parted by spaces, a name counts wherever it stands.
+fn named(text: &str, name: &str) -> bool {
+    let joined = |a: Option<char>, b: Option<char>| a.zip(b).is_some_and(|(a, b)| a.is_ascii_alphanumeric() && b.is_ascii_alphanumeric());
+    text.match_indices(name).any(|(i, _)| !joined(text[..i].chars().last(), name.chars().next()) && !joined(name.chars().last(), text[i + name.len()..].chars().next()))
 }
 /// Names a turn by what is in it, so that a picture never shows up beside other words.
 pub fn turn_key(g: &Game, n: usize) -> String {
@@ -160,7 +165,7 @@ fn plan(dir: &Path, w: &World) -> Vec<Plan> {
         Plan { id, kind, prompt, ready, stale }
     };
     w.characters.iter().map(|c| one(c.id.clone(), Kind::Portrait, c.look.as_ref().map(|l| portrait_prompt(l, style))))
-        .chain(w.places.iter().map(|p| one(format!("~{}", p.id), Kind::Place, p.sight.as_ref().map(|s| place_prompt(s, style))))).collect()
+        .chain(w.places.iter().filter(|p| p.id != "cover" && w.events.iter().all(|e| e.id != p.id)).map(|p| one(format!("~{}", p.id), Kind::Place, p.sight.as_ref().map(|s| place_prompt(s, style))))).collect()
 }
 /// `bare` are those the engine can't draw, because the world doesn't say what they look like.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]

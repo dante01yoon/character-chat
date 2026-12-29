@@ -263,6 +263,7 @@ impl App {
     async fn sketch(self: &Arc<Self>, s: Arc<Session>, body: &Value) -> Result<Response, Bad> {
         let g = s.game();
         let Some(n) = body["turn"].as_u64().map(|n| n as usize).filter(|n| *n < g.turns.len()) else { return bad("turn is the place of a turn in turns, from 0.") };
+        if !self.store.keeps_pictures(&s).await? { return bad("This server doesn't keep pictures of scenes."); }
         let pen = self.pen(&body["with"]).await?;
         let dir = g.from.as_ref().map(|f| self.o.worlds.join(f)).filter(|_| pen.image.references());
         let Some(call) = scene_call(&g, n, dir.as_deref()) else { return bad("There is nothing to draw.") };
@@ -277,9 +278,14 @@ impl App {
         }
         let (app, now) = (self.clone(), s.clone());
         tokio::spawn(async move {
-            let work = async { let _one = app.pen.lock().await; picture(&*pen.image, &call).await };
+            let work = async {
+                let _one = app.pen.lock().await;
+                let g = now.game(); // the wait can be long, and nobody wants to pay for a turn that was rewound away meanwhile
+                if now.gone().await || !(0..g.turns.len()).any(|n| turn_key(&g, n) == key) { return Ok(None); }
+                picture(&*pen.image, &call).await.map(Some)
+            };
             let r = tokio::select! { r = work => Some(r), _ = stop.notified() => None };
-            let r = match r { Some(Ok((data, kind))) => app.store.hang(&now, &key, (&data, kind)).await, Some(Err(e)) => Err(e), None => Ok(()) };
+            let r = match r { Some(Ok(Some((data, kind)))) => app.store.hang(&now, &key, (&data, kind)).await, Some(Err(e)) => Err(e), _ => Ok(()) };
             let mut e = now.easel();
             if e.scene.as_ref().is_some_and(|x| Arc::ptr_eq(&x.stop, &stop)) { e.scene = r.err().map(|x| Sketch { key, why: Some(x.to_string()), stop }); }
         });
@@ -298,10 +304,10 @@ impl App {
             for id in todo {
                 let _one = app.pen.lock().await;
                 let mut pen = None;
-                if needs(&dir, &w, &id, false) && let Some(f) = s.easel().fill.as_mut().filter(|f| f.why.is_none() && f.left > 0) { f.left -= 1; pen = Some(f.pen.clone()); } // counted when it is sent, because a failure can cost as much
+                if !s.gone().await && needs(&dir, &w, &id, false) && let Some(f) = s.easel().fill.as_mut().filter(|f| f.why.is_none() && f.left > 0 && f.now.contains(&id)) { f.left -= 1; pen = Some(f.pen.clone()); } // counted when it is sent, because a failure can cost as much
                 let r = match pen { Some(p) => draw_one(&dir, &w, &id, false, &*p.image).await, None => Ok(()) };
                 let mut e = s.easel();
-                let Some(f) = &mut e.fill else { return };
+                let Some(f) = e.fill.as_mut().filter(|f| f.now.contains(&id)) else { continue }; // turned off meanwhile
                 f.now.retain(|x| *x != id);
                 let why = r.err().map(|e| e.to_string());
                 if let (Some(a), Some(b)) = (&f.last, &why) && alike(a, b) { f.why = why.clone(); }

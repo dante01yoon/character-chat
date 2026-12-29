@@ -100,7 +100,7 @@ async fn comfyui_says_why_it_refused_or_failed() {
         "POST /prompt" => no(400, json!({ "error": { "message": "Prompt outputs failed validation" }, "node_errors": { "1": { "errors": [{ "message": "Value not in list", "details": "unet_name: 'x.safetensors'" }] } } })), _ => ok(json!({})) }).await;
     let why = comfy(&at, false, false).draw(&call("x", vec![])).await.unwrap_err().to_string();
     assert!(why.contains("Value not in list") && why.contains("x.safetensors"), "{why}");
-    let (at, _) = server(|line, _| match line { "POST /prompt" => ok(json!({ "prompt_id": "p" })), _ => ok(json!({ "p": { "status": { "status_str": "error", "messages": [["execution_error", { "exception_message": "out of memory" }]] }, "outputs": {} } })) }).await;
+    let (at, _) = server(|line, _| match line { "POST /prompt" => ok(json!({ "prompt_id": "p" })), _ => ok(json!({ "p": { "status": { "status_str": "error", "messages": [["execution_error", { "exception_message": "out of memory " }]] }, "outputs": {} } })) }).await;
     assert!(comfy(&at, false, false).draw(&call("x", vec![])).await.unwrap_err().to_string().contains("out of memory"));
 }
 #[tokio::test]
@@ -132,6 +132,9 @@ async fn comfy_cloud_draws_and_says_when_the_credit_is_gone() {
     let (at, log) = server(|_, _| no(402, json!({ "error": { "code": "insufficient_credits", "message": "No credits for sk-hidden" } }))).await;
     let why = comfy(&at, true, false).draw(&call("x", vec![])).await.unwrap_err().to_string();
     assert!(why.contains("402") && why.contains("No credits") && !why.contains("sk-hidden") && log.lock().unwrap().len() == 1, "{why}");
+    let (at, _) = server(move |line, _| match line { "POST /api/v2/jobs" => no(201, job("queued")), _ => { let mut j = job("failed"); j["error"] = json!({ "message": "bad token sk-hidden" }); ok(j) } }).await;
+    let why = comfy(&at, true, false).draw(&call("x", vec![])).await.unwrap_err().to_string();
+    assert!(why.contains("bad token ***"), "{why}");
     let (at, _) = server(|_, _| no(201, json!({ "status": "queued", "urls": { "self": "http://127.0.0.1:1/x", "cancel": "http://127.0.0.1:1/c" } }))).await;
     assert!(comfy(&at, true, false).draw(&call("x", vec![])).await.unwrap_err().to_string().contains("another server"));
 }

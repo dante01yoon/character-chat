@@ -407,7 +407,7 @@ function painted() {
   $("paintNow").textContent = run.on ? t("Drawing picture {n} of {total}", { n: Math.min(run.done + 1, run.total), total: run.total }) : t("Drawn: {n} of {total}", { n: run.drawn, total: run.total });
   $("paintMore").textContent = run.on ? t("You can begin the story without waiting.") : run.left ? t("Not sent: {n}.", { n: run.left }) : "";
   $("paintBad").hidden = !run.why; $("paintWhy").textContent = run.why ? run.gave ? t("Stopped, because it failed twice for the same reason. {why}", { why: t(run.why) }) : t("Could not draw. {why}", { why: t(run.why) }) : "";
-  $("paintStop").hidden = !run.on; $("paintStop").disabled = run.stopping; $("paintAgain").hidden = run.on;
+  $("paintStop").hidden = !run.on; $("paintStop").disabled = run.stopping || !run.begun; $("paintAgain").hidden = run.on;
 }
 $("paintForm").onsubmit = async e => {
   e.preventDefault(); const { w, kinds, stale, max } = agreed(), p = picked($("paintForm")); if (!max || !p || run?.on) return;
@@ -415,6 +415,7 @@ $("paintForm").onsubmit = async e => {
   try {
     const res = await fetch(`/api/worlds/${encodeURIComponent(w.id)}/art`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ with: p.id, kinds, stale, max }) });
     if (!res.ok) throw new Error((await res.json()).error);
+    me.begun = true; painted(); // from here on it can be stopped
     let rest = "", failed = 0; const read = res.body.pipeThrough(new TextDecoderStream()).getReader();
     for (;;) {
       const { value, done } = await read.read(); if (done) break;
@@ -474,7 +475,10 @@ async function watch() {
 async function sketch(i) {
   if (!chosen()) return askPen(() => sketch(i));
   const id = session.id, say = why => { if (session.id === id) { art = { ...art, scene: { turn: i, drawing: false, why } }; steady(); } };
-  try { const x = await api(`sessions/${id}/art`, { turn: i, with: pen }); if (session.id !== id) return; await arts(x);
+  try {
+    const now = session.turns[i].picture ? null : await api(`sessions/${id}/art`); if (session.id !== id) return;
+    if (now?.pictures[i] || now?.scene?.drawing) return arts(now); // drawn in another tab
+    const x = await api(`sessions/${id}/art`, { turn: i, with: pen }); if (session.id !== id) return; await arts(x);
     const box = document.querySelector(`[data-keep="art${i}"]`)?.closest(".scene-box").getBoundingClientRect(), foot = Math.min(...[document.querySelector(".foot"), $("form")].map(e => e.getBoundingClientRect().top));
     if (box?.bottom > foot) scrollBy(0, box.bottom - foot); // only right after the press, never when the picture comes
   } catch (e) { say(e.message); }

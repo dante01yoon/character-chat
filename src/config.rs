@@ -135,7 +135,7 @@ pub fn load(root: &Path) -> Result<Plugged> {
     let custom = f.text.is_some() || !own.is_empty();
     let dir = path.parent().unwrap_or(root);
     let image = match (env("IMAGE_COMMAND"), env("IMAGE"), env("IMAGE_URL"), f.image) {
-        (Some(x), ..) => Some((ImageSpec { command: Some(x), ..Default::default() }, dir)),
+        (Some(x), ..) => Some((if x == "codex" { named(&x) } else { ImageSpec { command: Some(x), ..Default::default() } }, dir)),
         (_, Some(x), ..) => Some((named(&x), Path::new(""))),
         (_, _, Some(url), _) => Some((ImageSpec { url: Some(url), model: env("IMAGE_MODEL"), key_env: env("IMAGE_KEY").map(|_| "IMAGE_KEY".into()), ..Default::default() }, dir)),
         (.., Some(toml::Value::String(x))) => Some((named(&x), dir)),
