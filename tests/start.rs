@@ -3,6 +3,8 @@ use std::{io::{BufRead, BufReader, Read}, path::{Path, PathBuf}, process::{Child
 
 use serde_json::{Value, json};
 
+/// On Linux a file still open for writing can't be started, and a program started at that moment by another test holds it open.
+static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 struct Started { at: String, child: Child, _dir: tempfile::TempDir }
 impl Drop for Started { fn drop(&mut self) { let _ = self.child.kill(); let _ = self.child.wait(); } }
 /// `path` is all the program finds when it looks for claude.
@@ -14,6 +16,7 @@ fn start(path: &Path, more: &[(&str, &str)]) -> Started {
     for f in ["worlds/letters/world.json", "ui/index.html"] { std::fs::copy(f, home.join(f)).unwrap(); }
     let built = PathBuf::from(env!("CARGO_BIN_EXE_storyajar"));
     let program = home.join(built.file_name().unwrap());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     std::fs::copy(&built, &program).unwrap();
     let mut cmd = Command::new(program);
     for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "LC_ALL", "LC_MESSAGES"] { cmd.env_remove(k); }
@@ -69,6 +72,7 @@ async fn claude_is_asked_only_whether_it_is_signed_in_and_a_long_world_does_not_
     let bin = tempfile::tempdir().unwrap();
     let (file, log) = (bin.path().join("claude"), bin.path().join("log"));
     let claude = |status: &str| {
+        let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
         std::fs::write(&file, format!("#!/bin/sh\necho \"$*\" >> '{}'\nif [ \"$1 $2\" = 'auth status' ]; then {status}; fi\nexit 1\n", log.display())).unwrap();
         std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
     };
