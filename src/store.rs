@@ -148,7 +148,7 @@ pub struct Sketch { pub key: String, pub why: Option<String>, pub stop: Arc<toki
 #[derive(Clone)]
 pub struct Fill { pub pen: Pen, pub left: usize, pub max: usize, pub now: Vec<String>, pub last: Option<String>, pub why: Option<String> }
 #[derive(Clone)]
-pub struct Live { pub text: String, pub after: usize, pub rows: tokio::sync::watch::Receiver<Vec<serde_json::Value>> }
+pub struct Live { pub text: String, pub after: usize, pub key: String, pub rows: tokio::sync::watch::Receiver<Vec<serde_json::Value>> }
 impl Session {
     pub fn live(&self) -> MutexGuard<'_, Option<Live>> { self.live.lock().unwrap_or_else(|e| e.into_inner()) }
     pub fn easel(&self) -> MutexGuard<'_, Easel> { self.easel.lock().unwrap_or_else(|e| e.into_inner()) }

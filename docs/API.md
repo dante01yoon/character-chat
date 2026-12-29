@@ -72,7 +72,7 @@ Put text from models and worlds on the page with `textContent`, never as HTML. T
 | `POST` and `DELETE /api/worlds/:id/art` | Draws missing portraits and places, streaming one JSON per line, and stops |
 | `GET`, `POST` and `DELETE /api/sessions/:id/art` | The pictures of scenes: which there are, draw one, stop |
 | `POST /api/sessions/:id/fill` | Draws what is missing on the way |
-| `GET /api/sessions/:id/live` | The answer being made, from its beginning and then as it comes, in the same rows as `say`. 404 if there is none. Use it after a reload: `GET /api/sessions/:id` has `answering` (`{ text, after }`) while one is being made |
+| `GET /api/sessions/:id/live` | The answer being made, from its beginning and then as it comes, in the same rows as `say`. 404 if there is none. Use it after a reload: `GET /api/sessions/:id` has `answering` (`{ text, after, key }`) while one is being made |
 | `GET /api/ready` | Whether a model could answer: `{ problem, models }`. `problem` is a sentence that says what is missing and how to fix it, in the language of `?lang=ko`, or `null` if nothing is known to be wrong. `models` is the page about other models. `?model=` takes an id from `GET /api/models`. It calls no model |
 | `GET /api/models` | Text models to choose from now, `{ id, name, group, efforts }`. The first is the default |
 | `GET /api/sessions` | Saved stories. `world` is the id of the world each one began in |
@@ -137,6 +137,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `turns[].ruling` | What the dice decided: `stat`, `difficulty` (`easy` `normal` `hard` `reckless`), `tier` (`great` `success` `cost` `fail`) |
 | `turns[].growth` | Abilities, limits, ranks, skills and values that rise and fall, whenever they changed, each with what made it happen, ready to show |
 | `turns[].changes` | Everything else that changed that turn, ready to show |
+| `turns[].key` | The `key` the message was sent with, or an empty string |
 | `turns[].ties` | Adventure only, otherwise empty: entries that are new or changed after that turn, in `bond`, in `text` or in both, `{ who, text, bond }` as in `sheet.ties`. Both values are the ones that hold after the turn, so the one before is in an earlier turn. Empty in `done` for the newest turn, because the answer hasn't been reread yet |
 | `turns[].present` | The characters who were there during that turn, also those who left in it, `{ id, name, portrait }`. `who` in `ties` is the name as the story wrote it. It may be someone who isn't in the world file, or a longer form of a name here, such as "Jacques Ferrand" for "Jacques" |
 | `turns[].notices` | Adventure only, otherwise empty. What the code counted that turn, each to show where it happened: `{ kind, label, text, why?, line, after }`. `kind` is `act`, `ruling`, `crisis`, `growth`, `gauge`, `skill`, `body`, `money`, `item`, `loss`, `mark`, `goal`, `done`, `ended` (a goal dropped or replaced) or `tie`. `line` is the index in `lines` and `after` the paragraph in it, both from 0 and counting only paragraphs that aren't blank. Both are `null` when nobody could tell where. They arrive with the last `session` of the turn. Says the same things as `ruling`, `growth`, `changes` and `crisis`, so show one or the other |
@@ -148,7 +149,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 
 ### Saying something
 
-Send `{ "text": "...", "after": 3, "model": "..." }`. `model` is an `id` from `GET /api/models` and may change every turn; leave it out for the default. `effort` is one of the `efforts` of that model; leave it out for the usual one. `length` is `short`, `normal` or `long` and may change every turn; leave it out to keep the length the story sets (`rules.play.tell`, or the default). `after` is the number of turns to keep; leave it out to add at the end. To rewind and say something else, send a smaller number. The later turns disappear only once the new answer has succeeded.
+Send `{ "text": "...", "after": 3, "model": "..." }`. `model` is an `id` from `GET /api/models` and may change every turn; leave it out for the default. `effort` is one of the `efforts` of that model; leave it out for the usual one. `length` is `short`, `normal` or `long` and may change every turn; leave it out to keep the length the story sets (`rules.play.tell`, or the default). `after` is the number of turns to keep; leave it out to add at the end. To rewind and say something else, send a smaller number. The later turns disappear only once the new answer has succeeded. `of` is the number of turns you see; if the story has more or fewer by now, because it went on in another window, the answer is 409 and nothing is lost. `key` is any string of up to 64 letters that you make up for this message; the turn it becomes has it as `turns[].key`. Keep the message until you see its key there: `answering` gone and no such turn means it got no answer, and a turn whose `player` is shorter than what you sent took only the front of it, so give the player the rest back.
 
 | `type` | Meaning |
 |---|---|

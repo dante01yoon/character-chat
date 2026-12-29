@@ -128,7 +128,7 @@ impl App {
             "crisis": s.crisis.as_ref().and_then(|d| Some((d, w.event(&d.event)?.crisis.as_ref()?))).map(|(d, c)| json!({ "title": c.title, "left": d.left, "of": c.turns })),
             "sheet": w.rules.as_ref().zip(s.sheet.as_ref()).map(|(r, x)| json!({ "clock": sheet::clock(l, r, x), "spot": x.spot, "body": x.body, "bodyMax": x.body_max, "money": (!r.coins.is_empty()).then(|| sheet::money(l, r, x.purse)), "stats": x.stats.iter().map(|(k, n)| json!({ "id": k, "value": n })).collect::<Vec<_>>(), "items": x.items, "gauges": x.gauges, "traits": x.traits, "skills": x.skills, "marks": x.marks, "goals": x.goals, "ties": x.ties })),
             "turns": g.turns.iter().enumerate().map(|(i, t)| json!({
-                "player": t.player, "picture": art["pictures"][i], "clock": clock(&states[i]), "act": g.opens(&states[i], &states[i + 1]).map(|a| json!({ "n": states[i + 1].act + 1, "title": a.title })), "over": g.over(&states[i + 1]) && !g.over(&states[i]),
+                "player": t.player, "key": t.key, "picture": art["pictures"][i], "clock": clock(&states[i]), "act": g.opens(&states[i], &states[i + 1]).map(|a| json!({ "n": states[i + 1].act + 1, "title": a.title })), "over": g.over(&states[i + 1]) && !g.over(&states[i]),
                 "crisis": crisis(&states[i], &states[i + 1], t),
                 "scene": scene(&face, t.judgement.event.as_deref(), (states[i].place != states[i + 1].place).then_some(t.place.as_str())), "ruling": t.judgement.ruling.as_ref().map(|r| json!({ "stat": r.stat, "difficulty": r.difficulty, "tier": r.tier })), "growth": growth(i), "changes": changes(i), "ties": ties(i), "present": there(i, &t.judgement), "notices": notices(i),
                 "lines": t.lines.iter().map(|l| { let mut v = json!({ "speaker": l.speaker, "text": l.text, "name": g.name_of(l.speaker.as_deref()), "portrait": face(l.speaker.as_deref()) }); if let Some(f) = &l.fact { v["fact"] = json!(f); } v }).collect::<Vec<_>>(),
@@ -167,10 +167,12 @@ impl App {
         let effort = match &body["effort"] { Value::Null => None, x => Some(x.as_str().unwrap_or("").to_string()) };
         if effort.as_ref().is_some_and(|e| !choice.model.efforts().contains(e)) { return bad("This model doesn't have that effort. Choose another one."); }
         let Ok(length) = serde_json::from_value::<Option<Length>>(body["length"].clone()) else { return bad("length is short, normal or long."); };
+        let key: String = body["key"].as_str().unwrap_or("").chars().take(64).collect();
         if s.busy.swap(true, SeqCst) { return Err(Bad(StatusCode::CONFLICT, "Still answering the last message.".into())); }
+        if body["of"].as_u64().is_some_and(|n| n as usize != s.game().turns.len()) { s.busy.store(false, SeqCst); return Err(Bad(StatusCode::CONFLICT, "This story went on in another window. See what is new, then send yours again.".into())); }
         let (tx, rows) = watch::channel(Vec::new());
         let tx = Arc::new(tx);
-        *s.live() = Some(Live { text: text.clone(), after, rows: rows.clone() });
+        *s.live() = Some(Live { text: text.clone(), after, key: key.clone(), rows: rows.clone() });
         let res = follow(rows.clone());
         let app = self.clone();
         tokio::spawn(async move {
@@ -194,7 +196,7 @@ impl App {
                     send(v);
                 };
                 let p = play(&g, &text, &Tuned { model, effort }, &emit, choice.budget, dice(), length).await?;
-                app.store.add_turn(&s, after, p.turn).await?;
+                app.store.add_turn(&s, after, Turn { key, ..p.turn }).await?;
                 app.fill(&s);
                 anyhow::Ok(p.rest)
             }.await;
@@ -441,7 +443,7 @@ impl App {
                 let Some(s) = self.store.get(id).await? else { return none("Not found.") };
                 match (post, rest) {
                     (false, []) => {
-                        let answering = s.live().as_ref().map(|x| json!({ "text": x.text, "after": x.after })); // read first, so an answer that ends right now is already in the story
+                        let answering = s.live().as_ref().map(|x| json!({ "text": x.text, "after": x.after, "key": x.key })); // read first, so an answer that ends right now is already in the story
                         let mut v = self.view(&s);
                         v["answering"] = json!(answering);
                         ok(v)

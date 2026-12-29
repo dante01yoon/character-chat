@@ -126,6 +126,7 @@
   "Settings": "설정",
   "Continue your story": "이어 하기",
   "Remove": "지우기",
+  "This story went on in another window. See what is new, then send yours again.": "다른 창에서 이야기가 더 나아갔습니다. 새로 나온 것을 보고 다시 보내 주세요.",
   "Still answering the last message.": "아직 답을 쓰는 중입니다. 다 쓴 뒤에 지워 주세요.",
   "Remove {title}, {n} turns": "{title}, {n}턴 지우기",
   "Remove {title}, {n} turns, from your stories? The file is moved to sessions/removed, so it can still be brought back by hand.": "「{title}」 {n}턴짜리 이야기를 목록에서 지울까요?\n\n파일은 sessions/removed 폴더로 옮겨 두니, 나중에 손으로 되돌릴 수 있습니다.",

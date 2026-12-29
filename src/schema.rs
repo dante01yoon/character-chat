@@ -772,6 +772,9 @@ pub struct Turn {
     pub witnesses: Vec<String>,
     pub judgement: Judgement,
     pub lines: Vec<Line>,
+    /// What the screen named this message, so that it knows its own among turns with the same words. Empty if it gave none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub key: String,
     #[serde(flatten)]
     pub tokens: Tokens,
     /// A separate row in the session file, because it only exists after the answer.

@@ -274,7 +274,7 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
         }
     }
     let witnesses = j.hearers.iter().chain(&j.late).cloned().collect();
-    Ok(Played { rest: rest.into(), turn: Turn { player: now.into(), place: j.place.clone(), witnesses, judgement: j, lines, tokens, review: None } })
+    Ok(Played { rest: rest.into(), turn: Turn { player: now.into(), place: j.place.clone(), witnesses, judgement: j, lines, key: String::new(), tokens, review: None } })
 }
 
 /// g must hold only the turns before this one.

@@ -24,7 +24,7 @@ pub fn j() -> Judgement {
 }
 pub fn line(who: &str, text: &str) -> Line { Line { speaker: Some(who.into()), text: text.into(), fact: None } }
 pub fn t(player: &str, j: Judgement, r: Review) -> Turn {
-    Turn { player: player.into(), place: j.place.clone(), witnesses: j.hearers.clone(), judgement: j, lines: vec![line("moonsun", "Hm.")], tokens: 0.into(), review: Some(r) }
+    Turn { player: player.into(), place: j.place.clone(), witnesses: j.hearers.clone(), judgement: j, lines: vec![line("moonsun", "Hm.")], key: String::new(), tokens: 0.into(), review: Some(r) }
 }
 pub fn plain(player: &str) -> Turn { t(player, j(), Review::default()) }
 pub fn judged(player: &str, j: Judgement) -> Turn { t(player, j, Review::default()) }

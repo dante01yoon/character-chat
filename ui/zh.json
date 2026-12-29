@@ -126,6 +126,7 @@
   "Settings": "设置",
   "Continue your story": "继续你的故事",
   "Remove": "删除",
+  "This story went on in another window. See what is new, then send yours again.": "故事已在另一个窗口里继续了。看过新的内容后再发送一次。",
   "Still answering the last message.": "还在回答上一条。",
   "Remove {title}, {n} turns": "删除《{title}》，{n} 回合",
   "Remove {title}, {n} turns, from your stories? The file is moved to sessions/removed, so it can still be brought back by hand.": "要把《{title}》（{n} 回合）从列表里删掉吗？文件会移到 sessions/removed 文件夹，以后仍然可以手动找回来。",

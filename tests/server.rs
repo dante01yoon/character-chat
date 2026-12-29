@@ -187,14 +187,15 @@ async fn a_reloaded_screen_picks_up_the_answer_being_made() {
     let id = a.new_story().await;
     let look = async || a.get(&format!("/api/sessions/{id}")).await.json::<Value>().await.unwrap();
     assert_eq!((look().await["answering"].clone(), a.get(&format!("/api/sessions/{id}/live")).await.status().as_u16()), (Value::Null, 404));
-    drop(a.post(&format!("/api/sessions/{id}/say"), json!({ "text": "Hello", "model": "b" })).await); // the page is reloaded
-    assert_eq!(look().await["answering"], json!({ "text": "Hello", "after": 0 }));
+    drop(a.post(&format!("/api/sessions/{id}/say"), json!({ "text": "Hello", "model": "b", "key": "k1" })).await); // the page is reloaded
+    assert_eq!(look().await["answering"], json!({ "text": "Hello", "after": 0, "key": "k1" }));
     let again = a.get(&format!("/api/sessions/{id}/live")).await;
     go.notify_one();
     let seen = rows(again).await;
     assert!(seen[0]["type"] == "thinking" && seen.iter().any(|x| x["type"] == "text") && seen.last().unwrap()["type"] == "session", "{seen:?}");
     let now = look().await;
-    assert_eq!((now["turns"].as_array().unwrap().len(), now["answering"].clone()), (1, Value::Null));
+    assert_eq!(a.post(&format!("/api/sessions/{id}/say"), json!({ "text": "Bye", "after": 0, "of": 0, "model": "b" })).await.status(), 409); // from a window that hasn't seen the turn
+    assert_eq!((now["turns"].as_array().unwrap().len(), now["turns"][0]["key"].as_str(), now["answering"].clone()), (1, Some("k1"), Value::Null));
 }
 #[tokio::test]
 async fn a_story_opens_in_the_language_of_the_screen_when_there_is_one() {

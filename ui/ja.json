@@ -126,6 +126,7 @@
   "Settings": "設定",
   "Continue your story": "続きから",
   "Remove": "削除",
+  "This story went on in another window. See what is new, then send yours again.": "別の画面で話が先に進みました。新しいところを読んでから、もう一度送ってください。",
   "Still answering the last message.": "まだ返事を書いている途中です。",
   "Remove {title}, {n} turns": "「{title}」（{n}ターン）を削除",
   "Remove {title}, {n} turns, from your stories? The file is moved to sessions/removed, so it can still be brought back by hand.": "「{title}」（{n}ターン）を一覧から削除しますか？\n\nファイルは sessions/removed フォルダに移すので、あとから手作業で戻せます。",
