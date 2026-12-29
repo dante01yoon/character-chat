@@ -2841,6 +2841,138 @@
         "quote": "I'm not able to tell you who borrowed it. I am able to tell you there's a long line.",
         "art": true,
         "moods": []
+      },
+      "wendell": {
+        "tags": [
+          "Retired TV weatherman",
+          "Two umbrellas",
+          "red pen",
+          "Unpaid writer"
+        ],
+        "text": "He walks into a company that's supposed to be empty and says he's its weather department. He's owed for three pages.",
+        "quote": "Forty percent chance of rain. Cowardly. I'd give it sixty.",
+        "art": false,
+        "moods": []
+      },
+      "maeve": {
+        "tags": [
+          "Ferry deckhand",
+          "Binoculars",
+          "Counts ships",
+          "Big voice"
+        ],
+        "text": "On her breaks she counts the world's oil tankers. There's a trader who buys that number every morning.",
+        "quote": "Count the ones that went in, it's twenty-five. Count the ones that got through, it's twenty-two. Guess which one the news uses. The first one.",
+        "art": false,
+        "moods": []
+      },
+      "gloria": {
+        "tags": [
+          "Tugboat engineer",
+          "340 letters",
+          "Deadpan jokes",
+          "Club treasurer"
+        ],
+        "text": "She comes in from a harbor town with a bundle of letters. Whatever you tell her, the first thing she asks is where you heard it.",
+        "quote": "B! Seven! And Albert missed it again.",
+        "art": false,
+        "moods": []
+      },
+      "barry": {
+        "tags": [
+          "Ex-TV writer",
+          "$900 an episode",
+          "Napkins",
+          "Big talker"
+        ],
+        "text": "He writes the rumors that go around the internet. Lately he can't tell the ones he made up from the real ones.",
+        "quote": "\"It was all planned.\" Now that sells. Trust me, I've done it.",
+        "art": false,
+        "moods": []
+      },
+      "dexter": {
+        "tags": [
+          "Oil trader",
+          "Cowboy hat",
+          "Drinks on me",
+          "Long laugh"
+        ],
+        "text": "He calls you family and heaps meat on your plate. You have never met him.",
+        "quote": "Eat, friend. I don't do business with skinny people.",
+        "art": false,
+        "moods": []
+      },
+      "owen": {
+        "tags": [
+          "Ex-embassy analyst",
+          "Above the dentist",
+          "Half-shown files",
+          "Quiet certainty"
+        ],
+        "text": "He runs a small firm that warns you about the world's dangers ahead of time. He corrects your question, then answers that one.",
+        "quote": "May I ask what you're being paid at present? …No, not by the hour.",
+        "art": false,
+        "moods": []
+      },
+      "clyde": {
+        "tags": [
+          "Nearly retired investigator",
+          "2,000 pages",
+          "Section numbers",
+          "Pocket candy"
+        ],
+        "text": "He carts around boxes nobody has ever read to the end. He's waiting for someone who will.",
+        "quote": "We received three request forms. Two were from my nephew.",
+        "art": false,
+        "moods": []
+      },
+      "gunilla": {
+        "tags": [
+          "Former glaciologist",
+          "One number",
+          "Pencil",
+          "Voice that drops"
+        ],
+        "text": "She boils down how dangerous the world is to a single number from 0 to 100. She hasn't been sleeping lately.",
+        "quote": "Beyond that, I don't know. Last time, three of them started buying.",
+        "art": false,
+        "moods": []
+      },
+      "hugo": {
+        "tags": [
+          "London underwriter",
+          "Black tie",
+          "Compliment, then number",
+          "Never misses a funeral"
+        ],
+        "text": "He sells insurance on a sea where a war might break out. He says he really is terribly busy this month.",
+        "quote": "Before December, forty-five thousand dollars a transit. Today, five hundred and forty thousand.",
+        "art": false,
+        "moods": []
+      },
+      "bronwyn": {
+        "tags": [
+          "Warehouse owner",
+          "20,000 blankets",
+          "Guesses your size",
+          "Cheerfully cash"
+        ],
+        "text": "She sells to the people fighting and the people helping, same price for both. She knows her stock by heart.",
+        "quote": "You reckon I clean up when a war starts? War starts, it's all on credit, mate. It's right before that everyone turns up with cash.",
+        "art": false,
+        "moods": []
+      },
+      "solveig": {
+        "tags": [
+          "Harbor pilot",
+          "Log of the currents",
+          "Few words",
+          "Slow smile"
+        ],
+        "text": "She guides big ships between black cliffs. Her mother lives in the country on the other side.",
+        "quote": "Pull that strap tighter. You must be able to grab it with gloves on. …Yes. Now you can come aboard.",
+        "art": false,
+        "moods": []
       }
     },
     "places": [
@@ -2951,6 +3083,18 @@
       {
         "id": "~dubai",
         "name": "Dubai Financial District"
+      },
+      {
+        "id": "~captain",
+        "name": "The Captain's Table, Back Room"
+      },
+      {
+        "id": "~calloway",
+        "name": "Port Calloway"
+      },
+      {
+        "id": "~strait",
+        "name": "The Grey Strait, Halvar Side"
       }
     ]
   }
