@@ -378,7 +378,7 @@ pub fn settle(g: &Game, mut s: State, t: &Turn) -> State {
     if let (Some(sheet), Some(rules)) = (&mut s.sheet, &g.world.rules) {
         if let Some(x) = t.judgement.ruling.as_ref().filter(|_| r.tally.as_ref().is_some_and(|t| t.minutes >= 120)) { sheet::learn(sheet, &x.stat, 2); } // hours were spent practising
         let day = sheet::day(rules, sheet);
-        sheet::apply(g.lang(), rules, sheet, r.tally.as_ref());
+        sheet::apply(g.lang(), rules, sheet, r.tally.as_ref(), &g.world.characters.iter().map(|c| c.name.as_str()).collect::<Vec<_>>());
         if sheet::day(rules, sheet) > day + 1 { s.crisis = None; } // no emergency waits for days
     }
     s

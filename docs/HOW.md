@@ -109,7 +109,7 @@ It also has a price. If a later version of the engine counts differently, an old
 
 In an adventure, the engine keeps one entry for each person the clerk has written about: a **bond**, what the two of you are to each other, and a **view**, how they see you right now. Both are a few words, not a number. The example is from a real game, with some words left out.
 
-The clerk is told to write about people who changed, who met you for the first time, or whose bond was missing or out of date. Code puts that over the old entry, keeps the old words where the clerk left a blank, and leaves everyone else alone. Because this is part of the state, it follows a rewind too.
+The clerk is told to write about people who changed, who met you for the first time, or whose bond was missing or out of date. Code puts that over the old entry, keeps the old words where the clerk left a blank, and leaves everyone else alone. When a fishmonger turns out to be called Pell, the clerk names the old entry too, and Pell takes it over. Code allows that only if the old name is there letter for letter and the new one isn't. Because this is part of the state, it follows a rewind too.
 
 The narrator, the judge, the clerk and the ideas read these entries, the hundred that were written last. A character who speaks in a call of their own doesn't. That character has what they heard, and the lines of the ledger about it.
 

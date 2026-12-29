@@ -124,15 +124,15 @@ async fn growth_comes_with_its_reason_and_the_narrator_shows_it_happening() {
 }
 #[test]
 fn one_opinion_is_kept_for_each_name() {
-    let see = |text: &str| t("ok", j(), tally(Tally { ties: vec![Tie { who: "Moonsun".into(), text: text.into(), bond: String::new() }], ..Default::default() }));
+    let see = |text: &str| t("ok", j(), tally(Tally { ties: vec![Tie { who: "Moonsun".into(), text: text.into(), bond: String::new(), ..Default::default() }], ..Default::default() }));
     let s = now(&free(hero(), vec![see("thinks they are mad"), see("trembles before them")]));
-    assert_eq!(s.ties, [Tie { who: "Moonsun".into(), text: "trembles before them".into(), bond: String::new() }]);
+    assert_eq!(s.ties, [Tie { who: "Moonsun".into(), text: "trembles before them".into(), bond: String::new(), ..Default::default() }]);
     let d = sheet::describe(letters().lang(), &hero(), &s);
     assert!(d.contains("Moonsun(trembles before them)") && !d.contains("Body:") && !d.contains("Money:") && !d.contains("Abilities"));
 }
 #[test]
 fn nobody_met_is_forgotten_and_a_new_goal_is_never_lost() {
-    let meet = |i: usize| t("ok", j(), tally(Tally { ties: vec![Tie { who: format!("P{i}"), text: "met".into(), bond: String::new() }], goals: vec![format!("G{i}")], ..Default::default() }));
+    let meet = |i: usize| t("ok", j(), tally(Tally { ties: vec![Tie { who: format!("P{i}"), text: "met".into(), bond: String::new(), ..Default::default() }], goals: vec![format!("G{i}")], ..Default::default() }));
     let s = now(&free(rules(), (0..20).map(meet).collect()));
     assert_eq!((s.ties.len(), s.ties[0].who.as_str()), (20, "P0"));
     assert_eq!((s.goals.len(), s.goals[11].as_str()), (12, "G19"));
@@ -496,17 +496,31 @@ fn an_act_that_drags_on_brings_a_chance_to_settle_it() {
 }
 #[test]
 fn a_bond_stays_when_only_the_mood_changes() {
-    let tie = |text: &str, bond: &str| plain_with(Tally { ties: vec![Tie { who: "Mara".into(), text: text.into(), bond: bond.into() }], ..Default::default() });
+    let tie = |text: &str, bond: &str| plain_with(Tally { ties: vec![Tie { who: "Mara".into(), text: text.into(), bond: bond.into(), ..Default::default() }], ..Default::default() });
     let now = |turns| replay(&free(rich(), turns)).sheet.unwrap().ties.pop().unwrap().full();
     assert_eq!(now(vec![tie("nervous", "lovers"), tie("angry", "")]), "lovers; angry");
     assert_eq!(now(vec![tie("nervous", "lovers"), tie("cold", "strangers")]), "strangers; cold");
     let old: Tie = serde_json::from_value(json!({ "who": "Mara", "text": "wary" })).unwrap();
     assert_eq!(old.full(), "wary");
 }
+#[test]
+fn a_name_learned_later_takes_over_the_entry_but_two_people_are_never_made_one() {
+    let seen = |xs: &[(&str, &str, &str)]| plain_with(Tally { ties: xs.iter().map(|(who, was, bond)| Tie { who: (*who).into(), was: (*was).into(), text: "curious".into(), bond: (*bond).into() }).collect(), ..Default::default() });
+    let now = |turns| replay(&free(rich(), turns)).sheet.unwrap().ties.into_iter().map(|t| (t.who, t.bond)).collect::<Vec<_>>();
+    let met = || seen(&[("the fishmonger", "", "a regular"), ("the guard", "", "")]);
+    let is = |xs: &[(&str, &str)]| xs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Vec<_>>();
+    assert_eq!(now(vec![met(), seen(&[("Pell", "the fishmonger", "")])]), is(&[("the guard", ""), ("Pell", "a regular")]));
+    let both = is(&[("the fishmonger", "a regular"), ("the guard", ""), ("Pell", "")]);
+    assert_eq!(now(vec![met(), seen(&[("Pell", "fishmonger", "")])]), both); // not the name on the sheet
+    assert_eq!(now(vec![met(), seen(&[("Pell", "", "")]), seen(&[("Pell", "the fishmonger", "")])]), both); // two people by now
+    assert_eq!(now(vec![met(), seen(&[("Pell", "the fishmonger", ""), ("the fishmonger", "", "")])]).len(), 3); // both were there
+    assert_eq!(now(vec![met(), seen(&[("Pell", "the fishmonger", ""), ("Moss", "the fishmonger", "")])]).len(), 4); // which of them?
+    assert_eq!(now(vec![seen(&[("Moonsun", "", "a friend")]), seen(&[("the postmaster", "Moonsun", "")])]).len(), 2); // a character keeps the name the story gave them
+}
 fn plain_with(x: Tally) -> Turn { t("ok", j(), tally(x)) }
 #[tokio::test]
 async fn someone_without_a_bond_is_asked_about_once_they_show_up() {
-    let see = |who: &str, bond: &str| t("ok", j(), tally(Tally { ties: vec![Tie { who: who.into(), text: "wary".into(), bond: bond.into() }], ..Default::default() }));
+    let see = |who: &str, bond: &str| t("ok", j(), tally(Tally { ties: vec![Tie { who: who.into(), text: "wary".into(), bond: bond.into(), ..Default::default() }], ..Default::default() }));
     let g = free(rich(), vec![see("Mara", ""), see("Rosa", "sister"), see("Otto", "")]);
     let seen = std::sync::Mutex::new(String::new());
     let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });
@@ -515,7 +529,7 @@ async fn someone_without_a_bond_is_asked_about_once_they_show_up() {
 }
 #[tokio::test]
 async fn an_old_bond_in_the_ledger_is_there_when_bonds_are_written() {
-    let old = t("ok", j(), Review { notes: vec![note(NoteKind::Bond, "Mara and the player became lovers", 0), note(NoteKind::Bond, "Otto swore loyalty", 0)], ..tally(Tally { ties: vec![Tie { who: "Mara".into(), text: "wary".into(), bond: "colleague".into() }], ..Default::default() }) });
+    let old = t("ok", j(), Review { notes: vec![note(NoteKind::Bond, "Mara and the player became lovers", 0), note(NoteKind::Bond, "Otto swore loyalty", 0)], ..tally(Tally { ties: vec![Tie { who: "Mara".into(), text: "wary".into(), bond: "colleague".into(), ..Default::default() }], ..Default::default() }) });
     let g = free(rich(), [vec![old], vec![plain("ok"); 6]].concat());
     let seen = std::sync::Mutex::new(String::new());
     let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "notes": [], "tally": null }).to_string()) });

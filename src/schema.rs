@@ -694,7 +694,7 @@ pub struct Tally {
     pub skills: Vec<Label>,
 }
 /// How one person sees the player now.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Tie {
     pub who: String,
     /// What they feel or think right now. Changes often.
@@ -702,6 +702,9 @@ pub struct Tie {
     /// What the two are to each other, like lovers or partners. In a tally, empty if it stayed the same.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub bond: String,
+    /// Only in a tally: the name this person was written down under before the player learned the real one.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub was: String,
 }
 impl Tie {
     pub fn full(&self) -> String { if self.bond.is_empty() { self.text.clone() } else { format!("{}; {}", self.bond, self.text) } }
@@ -932,7 +935,7 @@ pub fn notes_schema(l: &Lang, rules: Option<&Rules>) -> Value {
             "minutes": { "type": "integer" }, "spot": s,
             "coins": { "type": "array", "items": obj(json!({ "name": one(&coins), "by": { "type": "integer" } })) },
             "items": { "type": "array", "items": obj(json!({ "name": s, "by": { "type": "integer" } })) },
-            "marks": list, "goals": list, "done": list, "won": list, "ties": { "type": "array", "items": obj(json!({ "who": s, "text": s, "bond": s })) }, "whys": { "type": "array", "items": obj(json!({ "name": s, "text": s })) }, "rest": { "type": "string", "enum": l.list("rest") },
+            "marks": list, "goals": list, "done": list, "won": list, "ties": { "type": "array", "items": obj(json!({ "who": s, "was": s, "text": s, "bond": s })) }, "whys": { "type": "array", "items": obj(json!({ "name": s, "text": s })) }, "rest": { "type": "string", "enum": l.list("rest") },
         }));
         let mut more = json!({});
         if r.starts_on.is_some() { more["date"] = s.clone(); }
