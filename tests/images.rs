@@ -218,7 +218,7 @@ async fn five_services_of_different_shapes_need_no_code_of_their_own() {
     let data = inline_url();
     let inline = json!({ "candidates": [{ "content": { "parts": [{ "text": "Here it is" }, { "inlineData": { "data": b64 } }] } }] });
     let (at, log) = server(move |line, n| match line {
-        "POST /v2/models/byteplus/seedream-5-0-flash-260915" => ok(json!({ "data": [{ "url": inline_url() }] })),
+        "POST /v2/models/byteplus/seedream-5-5-261028" => ok(json!({ "data": [{ "url": inline_url() }] })),
         "POST /v1beta/models/gemini-nano-banana-3:generateContent" => ok(inline.clone()),
         "POST /fal-ai/flux-2" | "POST /fal-ai/flux-2/edit" => ok(json!({ "images": [{ "url": inline_url() }] })),
         "POST /v1/models/bytedance/seedream-5-lite/predictions" => ok(json!({ "status": "starting", "output": null, "urls": { "get": "/v1/predictions/p" } })),
@@ -237,7 +237,7 @@ async fn five_services_of_different_shapes_need_no_code_of_their_own() {
     };
     let x = draw("comfy-router", &[]).await;
     assert_eq!((x.head("x-api-key"), x.head("authorization"), x.head("idempotency-key").len()), (KEY.1, "", 32));
-    assert_eq!(x.json(), json!({ "prompt": HARD, "size": "1536x1024", "watermark": false }));
+    assert_eq!(x.json(), json!({ "prompt": HARD, "size": "1536x1024", "watermark": false, "output_format": "jpeg" }));
     assert_eq!(draw("comfy-router", &two).await.json()["image"], json!([data, data]));
 
     let x = draw("gemini", &two).await;

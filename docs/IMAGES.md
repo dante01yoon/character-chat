@@ -48,7 +48,7 @@ command = "python3 my-image.py"
 references = true
 ```
 
-`image = "gemini"` and the other names above work in this file too. For another model, add it: `gemini:gemini-3.1-flash-lite-image`, `comfy-router:byteplus/seedream-5-5-261028`. It has to take the same request as the one it replaces, so look at [`src/recipes.toml`](../src/recipes.toml) first. A command of your own that has one of these names goes in `IMAGE_COMMAND`.
+`image = "gemini"` and the other names above work in this file too. For another model, add it: `gemini:gemini-3.1-flash-lite-image`, `comfy-router:byteplus/seedream-5-0-flash-260915`. It has to take the same request as the one it replaces, so look at [`src/recipes.toml`](../src/recipes.toml) first. A command of your own that has one of these names goes in `IMAGE_COMMAND`.
 
 Exactly one of `codex = true`, `comfy`, `higgsfield`, `url` and `command` per entry. A mistake here stops the server when it starts, not in the middle of a story. The old `image = "codex"` and `image = "python3 my-image.py"` still work. `storyajar doctor --image` draws one picture with the first of them.
 
@@ -59,14 +59,23 @@ Nothing is ever sent twice by itself, because a request that failed may have bee
 | Connection | Tried with |
 |---|---|
 | Codex | the real thing |
-| Comfy Router | The engine only against a stand-in, not with a real key. ROUTER_TRIED |
+| Comfy Router | The engine itself only against a stand-in, never with a real key. The requests it made were sent to the real Router by hand, with the portrait as a web address instead of a `data:` address, and all six came back as pictures |
 | Gemini, fal, Replicate, Stability AI | stand-ins only, written from their documentation in December 2026 |
 
 If one of them refuses, the screen shows its reason. Please open an issue with it.
 
 ### Comfy Router
 
-ROUTER_MODEL
+It draws with Seedream 5.5 (`byteplus/seedream-5-5-261028`) unless you name another model. Two models were compared on 2026-12-29 with the same three requests: a portrait, a place, and a scene with that portrait.
+
+| | Seedream 5.5 | Seedream 5.0 Flash |
+|---|---|---|
+| Seconds for the portrait, the place, the scene | 20, 16, 19 | 8, 23, 11 |
+| Charged | $0.020, and $0.028 with a portrait | $0.018 |
+| The face, hairpin and clothes of the portrait in the scene | kept | kept |
+| What the text says | closer: the four stools, the stripes | three stools, marks like writing on a notebook |
+
+Each was drawn once, so the seconds are only a rough idea. Seedream 5.5 is the default because it followed the text better for almost the same price. For the faster portraits and scenes, use `IMAGE=comfy-router:byteplus/seedream-5-0-flash-260915`. Neither gets everything right: both put stools outside that belong inside.
 
 The screen shows the price of a picture before anything is drawn. It comes from Router, which is asked what a scene with one portrait would cost, with no text of the story in the question. The final charge is Comfy's to make.
 
@@ -179,7 +188,7 @@ IMAGE_COMMAND="python3 my-image.py" storyajar
 
 Never sent: what the judge decided, hidden facts, lies, events to come, or the name of someone who isn't named on the screen of that turn. No text model is called for a scene; the text goes as it is.
 
-A fixed sentence is added to every prompt: nothing sexual, least of all with anyone who looks younger than 18, and nobody who looks like a real person. The player isn't drawn so that they could be recognised, only a hand or a back. This is a request to the image model, not a filter.
+A fixed sentence is added to every prompt: nothing sexual, least of all with anyone who looks younger than 18, nobody who looks like a real person, and no real brand names, logos or shop signs. The player isn't drawn so that they could be recognised, only a hand or a back. This is a request to the image model, not a filter.
 
 ## While playing
 
