@@ -110,7 +110,7 @@ One message from you is not one call to the model. A judge reads it, one or more
 
 <img src="docs/media/play-phones.webp" width="100%" alt="Three phone screens of the same moment in English, Chinese and Korean. A soldier who was playing dead opens his eyes in fright and complains, each time in different words">
 
-The screen, the storyteller and the four stories in the box also come in Japanese. These are real games, one played in each language with Claude Opus 5.6. The soldier who was playing dead has just been noticed. His face changes with his mood, and he answers what each player really wrote.
+The screen, the storyteller and the first five stories in the box also come in Japanese. These are real games, one played in each language with Claude Opus 5.6. The soldier who was playing dead has just been noticed. His face changes with his mood, and he answers what each player really wrote.
 
 <img src="docs/media/play-en.webp" width="100%" alt="The game in English on a computer. A frightened Bastien speaks, three possible actions wait below, and a panel lists health, money, wounds, goals and what each person thinks of you">
 
@@ -218,10 +218,11 @@ Each screen is one HTML file with no libraries: [the manga](examples/manga/index
 <td width="50%" valign="top"><img src="worlds/paper-director/art/~cover.webp" width="100%" alt="Seen from above on a rainy night, one lit window shows a temp with noodles and a stack of papers, while people wait on the street by a red taxi"><br><b>The $19-an-Hour Director</b><br>English, 中文, 한국어, 日本語<br>You sold your signature forty times to make rent, and now you sit on the boards of forty companies. It's 11:12 on Friday night, and a $600 million building needs your name before midnight.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="worlds/wrong-umbrella/art/~cover.webp" width="100%" alt="In the rain, a grinning giant throws a bandaged fist at you while you hold a red umbrella with a duck-head handle, and a store clerk works out the damage on a calculator"><br><b>I Grabbed the Wrong Umbrella and Now Everyone Wants to Fight Me</b><br>English, 中文, 한국어, 日本語<br>In this rainy port city, rumors come true at night, and the biggest one is stuck to the umbrella you took by mistake. Read the wording to win, make a friend instead, or catch the first train out. Drawn like a Japanese TV anime.</td>
 <td width="50%" valign="top"><img src="worlds/letters/art/~cover.webp" width="100%" alt="Two women read letters by lamplight in a small post office while it rains"><br><b>Letters from No One</b><br>English<br>A small island where letters arrive with no sender. People hold beliefs, lie, and change their minds only for a reason.</td>
-<td width="50%" valign="top"><img src="worlds/harbor/art/~cover.webp" width="100%" alt="Two people with a lantern on stone steps under falling ash"><br><b>Ashmouth</b><br>English<br>Survive in a port under falling ash. What is close to impossible stays hard, however strong you get.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="worlds/harbor/art/~cover.webp" width="100%" alt="Two people with a lantern on stone steps under falling ash"><br><b>Ashmouth</b><br>English<br>Survive in a port under falling ash. What is close to impossible stays hard, however strong you get.</td>
 <td width="50%" valign="top"><img src="worlds/coliseum/art/~cover.webp" width="100%" alt="An old master leans into the registration booth of a tournament"><br><b>The Cloud Gate Tournament</b><br>English<br>A martial arts tournament where you write your own power, however silly, and it is true.</td>
 </tr>
 </table>
