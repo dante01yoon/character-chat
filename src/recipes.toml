@@ -1,0 +1,64 @@
+# Services known by name: IMAGE=<name>, or IMAGE=<name>:<model> for another model that takes the same body.
+# One of these copied into chat.toml works the same there. docs/IMAGES.md explains the marks.
+
+[comfy-router]
+name = "Comfy Router"
+url = "https://api.comfy.org/v2/models/%model%"
+model = "byteplus/seedream-5-5-261028"
+key_env = "COMFY_API_KEY"
+headers = { X-API-Key = "%key%", Idempotency-Key = "%once%" }
+image = "data.0.url"
+[comfy-router.body]
+prompt = "%prompt%"
+size = "%width%x%height%"
+image = ["%reference%"]
+watermark = false
+output_format = "jpeg"
+
+[gemini]
+name = "Google Gemini"
+url = "https://generativelanguage.googleapis.com/v1beta/models/%model%:generateContent"
+model = "gemini-nano-banana-3"
+key_env = "GEMINI_API_KEY"
+headers = { x-goog-api-key = "%key%" }
+image = "candidates.0.content.parts.*.inlineData.data"
+[gemini.body]
+contents = [{ role = "user", parts = [{ text = "%prompt%" }, { inlineData = { mimeType = "%reference_type%", data = "%reference_base64%" } }] }]
+generationConfig = { responseModalities = ["IMAGE"], imageConfig = { aspectRatio = "%aspect%" } }
+
+[fal]
+name = "fal"
+url = "https://fal.run/%model%"
+edit = "https://fal.run/%model%/edit"
+model = "fal-ai/flux-2"
+key_env = "FAL_KEY"
+headers = { Authorization = "Key %key%" }
+image = "images.0.url"
+[fal.body]
+prompt = "%prompt%"
+image_size = { width = "%width%", height = "%height%" }
+image_urls = ["%reference%"]
+
+[replicate]
+name = "Replicate"
+url = "https://api.replicate.com/v1/models/%model%/predictions"
+model = "bytedance/seedream-5-lite"
+key_env = "REPLICATE_API_TOKEN"
+headers = { Authorization = "Bearer %key%", Prefer = "wait" }
+image = "output"
+poll = "urls.get"
+[replicate.body.input]
+prompt = "%prompt%"
+aspect_ratio = "%aspect%"
+image_input = ["%reference%"]
+
+[stability]
+name = "Stability AI"
+url = "https://api.stability.ai/v2beta/stable-image/generate/%model%"
+model = "core"
+key_env = "STABILITY_API_KEY"
+headers = { Authorization = "Bearer %key%", Accept = "image/*" }
+form = true
+[stability.body]
+prompt = "%prompt%"
+aspect_ratio = "%aspect%"

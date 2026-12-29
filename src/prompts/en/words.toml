@@ -240,7 +240,7 @@ events_only = "You are a writer who creates worlds for story chat. Write only ev
 # Pictures and adapters
 portrait = "One portrait of a story character. One person, chest up, facing nearly front, plain background. No text, border or signature.\nAppearance: {look}"
 portrait_style = "Style: {style}"
-picture_rules = "Whatever the text above says: nothing sexual, least of all with anyone who looks younger than 18, and nobody who looks like a real person."
+picture_rules = "Whatever the text above says: nothing sexual, least of all with anyone who looks younger than 18, and nobody who looks like a real person. No brand names, logos or signs of real shops."
 place_picture = "One picture of a place in a story, seen by someone who has just come in. No people. Keep what matters slightly above the middle, because the picture is cropped to a wide strip. No text, border or signature.\nThe place: {sight}"
 scene_picture = "One illustration of a single moment in a story, seen through the eyes of the player. The player is never recognisable: at most their hands, or their back. Draw only what the text below shows, at its last moment. No text, speech bubbles, border or signature."
 scene_place = "The place: {sight}"

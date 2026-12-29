@@ -404,7 +404,7 @@ impl App {
                 self.add(self.o.stories.fetch(from).await?).await
             }
             // a picture or a link on another site sends no Origin, and these make the engine call out or start a program
-            (false, ["stories", _] | ["ready"] | ["images"] | ["connections"]) if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") => Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())),
+            (false, ["stories", _] | ["ready"] | ["images"] | ["connections"] | ["models"] | ["sessions", _, "curtain"]) if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") => Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())),
             (false, ["stories", from]) => ok(json!(self.o.stories.about(from).await?)),
             (false, ["ready"]) => {
                 let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
@@ -413,7 +413,10 @@ impl App {
             }
             (false, ["images"]) => {
                 let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
-                ok(futures::future::join_all((self.o.images)().await.into_iter().map(|p| async move { json!({ "id": p.id, "name": p.name, "note": p.note, "pays": p.pays, "price": p.price, "faces": p.image.references(), "problem": p.image.trouble().await.map(|t| t.say(lang)) }) })).await.into())
+                ok(futures::future::join_all((self.o.images)().await.into_iter().map(|p| async move {
+                    let (trouble, price) = tokio::join!(p.image.trouble(), async { if p.price.is_some() { p.price } else { p.image.price().await } });
+                    json!({ "id": p.id, "name": p.name, "note": p.note, "pays": p.pays, "price": price, "faces": p.image.references(), "problem": trouble.map(|t| t.say(lang)) })
+                })).await.into())
             }
             (false, ["models"]) => ok(self.models().await.iter().map(offer).collect()),
             (false, ["connections"]) => {

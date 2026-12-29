@@ -198,7 +198,8 @@
   "Credits": "クレジット",
   "Billed": "有料",
   "Cost unknown": "料金は不明",
-  "About ${sum}, by the price in the settings.": "約${sum}。設定に書かれた一枚の値段で計算しました。",
+  "About ${sum} each": "1枚あたり約 ${sum}",
+  "About ${sum} in all, at ${each} a picture.": "合計で約 ${sum}、1枚 ${each} です。",
   "Drawn on this computer. No charge.": "このパソコンで描きます。料金はかかりません。",
   "This uses the limits of your ChatGPT subscription.": "ChatGPTのサブスクリプションの利用枠を使います。",
   "This uses the credits of your plan there.": "そのサービスのプランのクレジットを使います。",
@@ -262,5 +263,6 @@
   "{n} models": "モデル{n}個",
   "1 model": "モデル1個",
   "none": "なし",
-  "minimal": "ごく低い"
+  "minimal": "ごく低い",
+  "Comfy runs a workflow only with a subscription and credits left. With credits alone, choose Comfy Router. It draws with the same key.": "Comfyのワークフローを動かすには、サブスクリプションと残りのクレジットが必要です。クレジットだけなら Comfy Router を選んでください。同じキーで描けます。"
 }

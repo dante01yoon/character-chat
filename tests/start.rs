@@ -19,7 +19,7 @@ fn start(path: &Path, more: &[(&str, &str)]) -> Started {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     std::fs::copy(&built, &program).unwrap();
     let mut cmd = Command::new(program);
-    for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "IMAGE", "IMAGE_COMMAND", "IMAGE_URL", "IMAGE_KEY", "COMFY_URL", "COMFY_API_KEY", "LC_ALL", "LC_MESSAGES", "BUDGET", "ANTHROPIC_API_KEY"] { cmd.env_remove(k); }
+    for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "IMAGE", "IMAGE_COMMAND", "IMAGE_URL", "IMAGE_KEY", "COMFY_URL", "COMFY_API_KEY", "FAL_KEY", "REPLICATE_API_TOKEN", "STABILITY_API_KEY", "LC_ALL", "LC_MESSAGES", "BUDGET", "ANTHROPIC_API_KEY"] { cmd.env_remove(k); }
     for s in storyajar::connect::SERVICES { cmd.env_remove(s.key); }
     let mut child = cmd.current_dir(&away).env("HOME", &away).env("USERPROFILE", &away).env("PATH", path).env("PORT", "0").env("LANG", "en_US.UTF-8").env("COMFY_URL", "http://127.0.0.1:1").envs(more.iter().copied()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     let mut at = String::new();
@@ -125,6 +125,18 @@ async fn an_installed_program_draws_with_the_portrait_and_gets_the_words_on_stan
     let calls = std::fs::read_to_string(&log).unwrap();
     assert!(calls.contains("generate create z_image --aspect_ratio 1:1 --wait") && calls.contains("in: One portrait"), "{calls}");
     assert!(calls.lines().filter(|x| !x.starts_with("in: ")).all(|x| !x.contains("portrait")), "{calls}");
+}
+
+/// Nothing is sent to these services: a list of them asks nobody, and the keys are made up.
+#[tokio::test]
+async fn a_key_in_the_environment_puts_its_service_on_the_list_and_a_name_connects_it() {
+    let nothing = tempfile::tempdir().unwrap();
+    let list = async |more: &[(&str, &str)]| { let s = start(nothing.path(), more); (get(&s, "/api/images").await, said(s)) };
+    let (all, out) = list(&[("GEMINI_API_KEY", "sk-hidden"), ("FAL_KEY", "sk-hidden")]).await;
+    assert_eq!(all.as_array().unwrap().iter().map(|x| (x["id"].as_str().unwrap(), x["name"].as_str().unwrap(), x["pays"].as_str().unwrap())).collect::<Vec<_>>(), [("fal", "fal", "money"), ("gemini", "Google Gemini", "money")]);
+    assert!(!all.to_string().contains("hidden") && !out.contains("hidden"));
+    let (all, _) = list(&[("GEMINI_API_KEY", "sk-hidden"), ("IMAGE", "gemini:another-model")]).await;
+    assert_eq!((&all[0]["id"], &all[0]["note"], &all[1]["id"]), (&json!("default"), &json!("generativelanguage.googleapis.com, another-model"), &json!("gemini")));
 }
 
 #[test]

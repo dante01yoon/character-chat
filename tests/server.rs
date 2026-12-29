@@ -294,7 +294,7 @@ async fn a_story_is_added_by_its_address_only_as_it_was_published() {
     let body = json!({ "from": format!("{at}/stories/good-one") });
     assert_eq!(from(a.http.post(format!("{}/api/worlds", a.at)).json(&body), "origin", "https://evil.test").await.unwrap().status(), 403);
     assert_eq!(from(a.http.post(format!("{}/api/worlds", a.at)).body(body.to_string()), "content-type", "text/plain").await.unwrap().status(), 415); // what a plain form can send
-    assert_eq!(from(a.http.get(format!("{}/api/stories/good-one", a.at)), "sec-fetch-site", "cross-site").await.unwrap().status(), 403);
+    for x in ["stories/good-one", "models", "sessions/any/curtain"] { assert_eq!(from(a.http.get(format!("{}/api/{x}", a.at)), "sec-fetch-site", "cross-site").await.unwrap().status(), 403, "{x}"); }
     assert!(asked.lock().unwrap().is_empty()); // none of these left the engine
     assert_eq!(worlds(), 2);
     assert!(a.get("/").await.headers()["content-security-policy"].to_str().unwrap().contains("frame-ancestors 'self' http://my-ui.test")); // nor can a click be stolen

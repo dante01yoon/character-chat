@@ -4,14 +4,14 @@ use std::sync::{Arc, Mutex};
 use axum::{Router, body::Bytes, extract::Request, http::StatusCode, response::{IntoResponse, Response}};
 use base64::{Engine, prelude::BASE64_STANDARD};
 use serde_json::{Value, json};
-use storyajar::{art::*, config, image::*, model::Trouble};
+use storyajar::{art::*, config, image::*, model::Trouble, recipe::{Recipe, fill}};
 
 const PNG: [u8; 7] = [0x89, 0x50, 0x4e, 0x47, 1, 2, 3];
 const HARD: &str = "Gatekeeper \"Bear\"\nLook: a scar \\ %width% {a|b} 곰";
 
 #[derive(Clone)]
-struct Asked { line: String, key: Option<String>, kind: String, body: Bytes }
-impl Asked { fn json(&self) -> Value { serde_json::from_slice(&self.body).unwrap() } fn text(&self) -> String { String::from_utf8_lossy(&self.body).into_owned() } }
+struct Asked { line: String, key: Option<String>, kind: String, body: Bytes, heads: axum::http::HeaderMap }
+impl Asked { fn head(&self, k: &str) -> &str { self.heads.get(k).map_or("", |x| x.to_str().unwrap()) } fn json(&self) -> Value { serde_json::from_slice(&self.body).unwrap() } fn text(&self) -> String { String::from_utf8_lossy(&self.body).into_owned() } }
 type Log = Arc<Mutex<Vec<Asked>>>;
 /// A server that remembers what it was asked, and answers with what `f` says.
 async fn server(f: impl Fn(&str, usize) -> Response + Clone + Send + Sync + 'static) -> (String, Log) {
@@ -21,8 +21,9 @@ async fn server(f: impl Fn(&str, usize) -> Response + Clone + Send + Sync + 'sta
     let at = format!("http://{}", l.local_addr().unwrap());
     let app = Router::new().fallback(move |req: Request| { let (f, log) = (f.clone(), mine.clone()); async move {
         let (line, key, kind) = { let head = |k: &str| req.headers().get(k).and_then(|x| x.to_str().ok()).map(str::to_string); (format!("{} {}", req.method(), req.uri()), head("authorization"), head("content-type").unwrap_or_default()) };
+        let heads = req.headers().clone();
         let body = axum::body::to_bytes(req.into_body(), usize::MAX).await.unwrap();
-        let n = { let mut log = log.lock().unwrap(); log.push(Asked { line: line.clone(), key, kind, body }); log.iter().filter(|x| x.line == line).count() };
+        let n = { let mut log = log.lock().unwrap(); log.push(Asked { line: line.clone(), key, kind, body, heads }); log.iter().filter(|x| x.line == line).count() };
         f(&line, n)
     } });
     tokio::spawn(async move { axum::serve(l, app).await });
@@ -131,7 +132,9 @@ async fn comfy_cloud_draws_and_says_when_the_credit_is_gone() {
     assert_eq!(comfy(&at, true, false).draw(&call("x", vec![])).await.unwrap(), PNG);
     let (at, log) = server(|_, _| no(402, json!({ "error": { "code": "insufficient_credits", "message": "No credits for sk-hidden" } }))).await;
     let why = comfy(&at, true, false).draw(&call("x", vec![])).await.unwrap_err().to_string();
-    assert!(why.contains("402") && why.contains("No credits") && !why.contains("sk-hidden") && log.lock().unwrap().len() == 1, "{why}");
+    assert!(why.contains("subscription") && why.contains("choose Comfy Router") && log.lock().unwrap().len() == 1, "{why}");
+    let (at, _) = server(|_, _| no(429, json!({ "error": { "message": "Subscription inactive" } }))).await;
+    assert!(comfy(&at, true, false).draw(&call("x", vec![])).await.unwrap_err().to_string().contains("choose Comfy Router"));
     let (at, _) = server(move |line, _| match line { "POST /api/v2/jobs" => no(201, job("queued")), _ => { let mut j = job("failed"); j["error"] = json!({ "message": "bad token sk-hidden" }); ok(j) } }).await;
     let why = comfy(&at, true, false).draw(&call("x", vec![])).await.unwrap_err().to_string();
     assert!(why.contains("bad token ***"), "{why}");
@@ -192,4 +195,142 @@ fn only_comfys_own_addresses_count_as_the_cloud() {
     for x in ["https://cloud.comfy.org", "https://my-app.run.comfy.app/"] { assert!(is_cloud(x), "{x}"); }
     for x in ["http://127.0.0.1:8188", "https://cloud.comfy.org.evil.test", "https://evilrun.comfy.app", "x"] { assert!(!is_cloud(x), "{x}"); }
     assert!(is_here("http://localhost:1/v1") && is_here("http://[::1]:1") && !is_here("http://127.0.0.1.evil.test") && !is_here("http://192.168.0.5"));
+}
+
+/// Cargo sets this one, so a test needs no variable of its own.
+const KEY: (&str, &str) = ("CARGO_PKG_REPOSITORY", env!("CARGO_PKG_REPOSITORY"));
+/// The services in the box, with their addresses moved to a stand-in.
+fn known(at: &str) -> Vec<config::Pen> {
+    let d = tempfile::tempdir().unwrap();
+    let mut all: toml::Table = toml::from_str(include_str!("../src/recipes.toml")).unwrap();
+    for (_, x) in all.iter_mut() {
+        let x = x.as_table_mut().unwrap();
+        for k in ["url", "edit"] { if let Some(u) = x.get(k).and_then(|u| u.as_str()).map(|u| u.splitn(4, '/').nth(3).unwrap().to_string()) { x.insert(k.into(), format!("{at}/{u}").into()); } }
+        x.insert("key_env".into(), KEY.0.into());
+    }
+    std::fs::write(d.path().join("chat.toml"), toml::to_string(&toml::Table::from_iter([("images".to_string(), all.into())])).unwrap()).unwrap();
+    config::load(d.path()).unwrap().pens
+}
+fn inline_url() -> String { format!("data:image/png;base64,{}", BASE64_STANDARD.encode(PNG)) }
+#[tokio::test]
+async fn five_services_of_different_shapes_need_no_code_of_their_own() {
+    let b64 = BASE64_STANDARD.encode(PNG);
+    let data = inline_url();
+    let inline = json!({ "candidates": [{ "content": { "parts": [{ "text": "Here it is" }, { "inlineData": { "data": b64 } }] } }] });
+    let (at, log) = server(move |line, n| match line {
+        "POST /v2/models/byteplus/seedream-5-5-261028" => ok(json!({ "data": [{ "url": inline_url() }] })),
+        "POST /v1beta/models/gemini-nano-banana-3:generateContent" => ok(inline.clone()),
+        "POST /fal-ai/flux-2" | "POST /fal-ai/flux-2/edit" => ok(json!({ "images": [{ "url": inline_url() }] })),
+        "POST /v1/models/bytedance/seedream-5-lite/predictions" => ok(json!({ "status": "starting", "output": null, "urls": { "get": "/v1/predictions/p" } })),
+        "GET /v1/predictions/p" if n % 2 == 1 => no(503, json!({})),
+        "GET /v1/predictions/p" => ok(json!({ "status": "succeeded", "output": [inline_url()], "urls": { "get": "/v1/predictions/p" } })),
+        "POST /v2beta/stable-image/generate/core" => PNG.to_vec().into_response(),
+        _ => no(404, json!({})),
+    }).await;
+    let (_d, two) = faces(2);
+    let pens = known(&at).into_iter().map(|p| (p.name.clone(), p)).collect::<std::collections::BTreeMap<_, _>>();
+    assert_eq!(pens.keys().map(String::as_str).collect::<Vec<_>>(), ["comfy-router", "fal", "gemini", "replicate", "stability"]);
+    let draw = async |name: &str, faces: &[std::path::PathBuf]| {
+        log.lock().unwrap().clear();
+        assert_eq!(pens[name].image.draw(&call(HARD, faces.to_vec())).await.unwrap(), PNG, "{name}");
+        log.lock().unwrap()[0].clone()
+    };
+    let x = draw("comfy-router", &[]).await;
+    assert_eq!((x.head("x-api-key"), x.head("authorization"), x.head("idempotency-key").len()), (KEY.1, "", 32));
+    assert_eq!(x.json(), json!({ "prompt": HARD, "size": "1536x1024", "watermark": false, "output_format": "jpeg" }));
+    assert_eq!(draw("comfy-router", &two).await.json()["image"], json!([data, data]));
+
+    let x = draw("gemini", &two).await;
+    let part = json!({ "inlineData": { "mimeType": "image/png", "data": BASE64_STANDARD.encode(PNG) } });
+    assert_eq!((x.head("x-goog-api-key"), &x.json()["contents"][0]["parts"], &x.json()["generationConfig"]["imageConfig"]["aspectRatio"]), (KEY.1, &json!([{ "text": HARD }, part, part]), &json!("3:2")));
+    assert_eq!(draw("gemini", &[]).await.json()["contents"][0]["parts"], json!([{ "text": HARD }]));
+
+    let x = draw("fal", &[]).await;
+    assert_eq!((x.line.as_str(), x.head("authorization"), x.json()), ("POST /fal-ai/flux-2", format!("Key {}", KEY.1).as_str(), json!({ "prompt": HARD, "image_size": { "width": 1536, "height": 1024 } })));
+    let x = draw("fal", &two).await;
+    assert_eq!((x.line.as_str(), &x.json()["image_urls"]), ("POST /fal-ai/flux-2/edit", &json!([data, data])));
+
+    let x = draw("replicate", &two).await;
+    assert_eq!((x.head("prefer"), x.json()), ("wait", json!({ "input": { "prompt": HARD, "aspect_ratio": "3:2", "image_input": [data, data] } })));
+
+    let x = draw("stability", &[]).await;
+    assert!(x.kind.starts_with("multipart/form-data") && x.head("accept") == "image/*" && x.text().contains(&format!("name=\"prompt\"\r\n\r\n{HARD}\r\n")), "{}", x.text());
+    assert_eq!(pens.iter().filter(|(_, p)| !p.image.references()).map(|(k, _)| k.as_str()).collect::<Vec<_>>(), ["stability"]);
+}
+fn recipe(at: &str) -> Recipe {
+    let headers = [("X-API-Key", "%key%"), ("Idempotency-Key", "%once%")].map(|(k, v)| (k.to_string(), v.to_string())).into();
+    Recipe { url: format!("{at}/draw"), edit: None, key: Some("sk-hidden".into()), headers, body: json!({ "prompt": "%prompt%" }), form: false, image: Some("data.0.url".into()), poll: None, router: false }
+}
+#[tokio::test]
+async fn a_picture_lost_on_the_way_is_fetched_with_the_same_mark_and_never_drawn_twice_without_one() {
+    let answer = |line: &str, n: usize| match line { "POST /draw" if n == 1 => ([("retry-after", "0")], no(504, json!({ "detail": "still drawing" }))).into_response(), "POST /draw" => ok(json!({ "data": [{ "url": "/x" }] })), _ => PNG.to_vec().into_response() };
+    let (at, log) = server(answer).await;
+    assert_eq!(recipe(&at).draw(&call("x", vec![])).await.unwrap(), PNG);
+    let marks: Vec<String> = log.lock().unwrap().iter().filter(|x| x.line == "POST /draw").map(|x| x.head("idempotency-key").to_string()).collect();
+    assert!(marks.len() == 2 && marks[0].len() == 32 && marks[0] == marks[1], "{marks:?}");
+    recipe(&at).draw(&call("x", vec![])).await.unwrap();
+    assert_ne!(log.lock().unwrap()[3].head("idempotency-key"), marks[0]); // drawing again is a new picture
+    let (at, log) = server(answer).await;
+    let mut plain = recipe(&at);
+    plain.headers.remove("Idempotency-Key");
+    assert!(plain.draw(&call("x", vec![])).await.unwrap_err().to_string().contains("still drawing") && log.lock().unwrap().len() == 1);
+    // a refusal is final either way
+    let (at, log) = server(|_, _| ([("retry-after", "0")], no(402, json!({ "detail": "Add credits, sk-hidden", "error_type": "insufficient_credits" }))).into_response()).await;
+    let why = recipe(&at).draw(&call("x", vec![])).await.unwrap_err().to_string();
+    assert!(why.contains("402") && why.contains("Add credits, ***") && log.lock().unwrap().len() == 1, "{why}");
+}
+#[tokio::test]
+async fn the_key_goes_to_the_service_and_nowhere_else() {
+    let (away, seen) = server(|_, _| PNG.to_vec().into_response()).await;
+    let me = Arc::new(std::sync::OnceLock::<String>::new());
+    let mine = me.clone();
+    let (at, log) = server(move |line, n| match line {
+        "POST /draw" => ok(json!({ "data": [{ "url": format!("{}/a.png", mine.get().unwrap()) }], "status": "processing", "next": format!("{away}/next") })),
+        "POST /moved" => (StatusCode::TEMPORARY_REDIRECT, [("location", format!("{away}/draw"))]).into_response(),
+        "GET /a.png" if n == 1 => no(503, json!({})), // it is paid for, so it is asked for again
+        _ => PNG.to_vec().into_response(),
+    }).await;
+    me.set(at.clone()).unwrap();
+    assert_eq!(recipe(&at).draw(&call("x", vec![])).await.unwrap(), PNG);
+    assert_eq!(log.lock().unwrap().iter().map(|x| (x.line.as_str(), x.head("x-api-key"), x.head("authorization"))).collect::<Vec<_>>(), [("POST /draw", "sk-hidden", ""), ("GET /a.png", "", ""), ("GET /a.png", "", "")]);
+    let mut moved = recipe(&at);
+    moved.url = format!("{at}/moved");
+    assert!(moved.draw(&call("x", vec![])).await.unwrap_err().to_string().contains("307"));
+    let mut slow = recipe(&at);
+    (slow.image, slow.poll) = (Some("nothing.here".into()), Some("next".into()));
+    assert!(slow.draw(&call("x", vec![])).await.unwrap_err().to_string().contains("another server"));
+    assert!(seen.lock().unwrap().is_empty());
+}
+#[tokio::test]
+async fn router_tells_the_price_and_refuses_a_bad_key_without_drawing() {
+    let quote = |v: Value| async move {
+        let (at, log) = server(move |line, _| if line == "POST /draw/estimate" { ok(v.clone()) } else { no(401, json!({})) }).await;
+        let r = Recipe { router: true, body: json!({ "prompt": "%prompt%", "image": ["%reference%"] }), ..recipe(&at) };
+        let got = (r.price().await, matches!(r.trouble().await, Some(Trouble::Refused(_))));
+        assert_eq!(lines(&log), ["POST /draw/estimate", "GET /v2/models?limit=1"]);
+        assert!(log.lock().unwrap()[0].json()["image"][0].as_str().unwrap().starts_with("data:image/png")); // the price with a face to keep
+        got
+    };
+    assert_eq!(quote(json!({ "source": "exact", "amount": "0.02" })).await, (Some(0.02), true));
+    assert_eq!(quote(json!({ "source": "estimated", "min_amount": "0.018", "max_amount": "0.02" })).await.0, Some(0.02));
+    for v in [json!({ "source": "estimated", "min_amount": "0", "max_amount": "1.03" }), json!({ "source": "unknown", "reason": "not_quotable" })] { assert_eq!(quote(v).await.0, None); }
+    let (at, log) = server(|_, _| ok(json!({}))).await;
+    assert!(recipe(&at).price().await.is_none() && recipe(&at).trouble().await.is_none() && log.lock().unwrap().is_empty());
+}
+#[test]
+fn what_has_no_portrait_to_show_is_left_out_of_the_body() {
+    let body = json!({ "a": "%prompt%", "one": "%reference%", "list": ["%reference%"], "mixed": ["keep", { "b": "%reference_base64%" }], "own": [], "n": 3, "w": "%width%" });
+    assert_eq!(fill(&body, &call("%reference% %width%", vec![]), &[]).unwrap(), json!({ "a": "%reference% %width%", "mixed": ["keep"], "own": [], "n": 3, "w": 1536 }));
+    let (x, y) = (PNG.to_vec(), b"RIFF0000WEBPx".to_vec());
+    let full = fill(&body, &call("x", vec![]), &[x, y]).unwrap();
+    assert!(full["one"].as_str().unwrap().starts_with("data:image/png") && full["list"][1].as_str().unwrap().starts_with("data:image/webp") && full["mixed"].as_array().unwrap().len() == 3);
+}
+#[test]
+fn a_service_written_down_wrong_stops_the_server_when_it_starts() {
+    let d = tempfile::tempdir().unwrap();
+    let load = |text: &str| { std::fs::write(d.path().join("chat.toml"), format!("[images.Mine]\n{text}\nbody = {{ prompt = \"%prompt%\" }}\n")).unwrap(); config::load(d.path()) };
+    let p = load("url = \"https://a.test/%model%\"\nmodel = \"m\"\nprice = 0.1").unwrap();
+    assert_eq!((p.pens[0].note.as_str(), json!(p.pens[0].pays), p.pens[0].image.references()), ("a.test, m", json!("money"), false));
+    for (bad, why) in [("url = \"http://a.test\"", "https"), ("url = \"https://a.test/%model%\"", "needs a model"), ("url = \"https://a.test\"\nheaders = { K = \"%key%\" }", "key_env"), ("url = \"https://a.test\"\nedit = \"https://b.test\"", "same server"),
+        ("url = \"https://a.test\"\nheaders = { \"a b\" = \"x\" }", "name of a header"), ("command = \"x\"", "go together")] { let e = format!("{:#}", load(bad).err().unwrap()); assert!(e.contains(why), "{e}"); }
 }

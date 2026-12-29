@@ -11,10 +11,18 @@ Pictures are optional, and text never waits for one. The engine finds files, or 
 |---|---|---|---|
 | Codex, with a ChatGPT subscription | `IMAGE=codex` | the limits of your plan | yes |
 | ComfyUI on your computer | `IMAGE=comfy`, and `COMFY_URL` if it isn't at `http://127.0.0.1:8188` | nobody | with an `edit` workflow |
-| Comfy Cloud | `IMAGE=comfy COMFY_URL=https://cloud.comfy.org COMFY_API_KEY=...` | credits there | with an `edit` workflow |
+| Comfy Router, with a Comfy key. Credits are enough, no subscription | `IMAGE=comfy-router COMFY_API_KEY=...` | credits there, per picture | yes |
+| Comfy Cloud, which runs workflows and needs a subscription | `IMAGE=comfy COMFY_URL=https://cloud.comfy.org COMFY_API_KEY=...` | credits there | with an `edit` workflow |
+| Google Gemini | `IMAGE=gemini GEMINI_API_KEY=...` | the owner of the key, per picture | yes |
+| fal | `IMAGE=fal FAL_KEY=...` | the owner of the key, per picture | yes |
+| Replicate | `IMAGE=replicate REPLICATE_API_TOKEN=...` | the owner of the key, per picture | yes |
+| Stability AI | `IMAGE=stability STABILITY_API_KEY=...` | the owner of the key, per picture | no |
+| Any other service with an API | [a few lines of `chat.toml`](#a-service-of-your-own) | the owner of the key | if the lines say where the portraits go |
 | The Higgsfield CLI, signed in | `IMAGE=higgsfield:<model>` | credits there | with `references = true`, if the model takes pictures |
 | A server with OpenAI's image API | `IMAGE_URL=https://api.openai.com/v1 IMAGE_MODEL=<model> IMAGE_KEY=...` | the owner of the key, per picture | at `api.openai.com`, elsewhere with `references = true` |
 | Your own command | `IMAGE_COMMAND="python3 my-image.py"` | unknown to the engine | with `references = true` |
+
+With one of these keys in the environment, its service is also on the list on screen. Nothing is drawn and nothing is spent until the player picks it and asks for a picture.
 
 Claude can't draw, so let Claude write and another model draw. `IMAGE_COMMAND` wins over `IMAGE`, then `IMAGE_URL`, then `chat.toml`. All of it can be written in `chat.toml`, with several to choose from on screen:
 
@@ -40,9 +48,81 @@ command = "python3 my-image.py"
 references = true
 ```
 
+`image = "gemini"` and the other names above work in this file too. For another model, add it: `gemini:gemini-3.1-flash-lite-image`, `comfy-router:byteplus/seedream-5-0-flash-260915`. It has to take the same request as the one it replaces, so look at [`src/recipes.toml`](../src/recipes.toml) first. A command of your own that has one of these names goes in `IMAGE_COMMAND`.
+
 Exactly one of `codex = true`, `comfy`, `higgsfield`, `url` and `command` per entry. A mistake here stops the server when it starts, not in the middle of a story. The old `image = "codex"` and `image = "python3 my-image.py"` still work. `storyajar doctor --image` draws one picture with the first of them.
 
-Nothing is ever sent twice by itself, because a request that failed may have been paid for. When a drawing is stopped, the engine cancels the job at ComfyUI. Elsewhere a picture already sent may still cost.
+Nothing is ever sent twice by itself, because a request that failed may have been paid for. The one exception is a service that knows a request by its mark, `%once%` below: Comfy Router draws and charges once for each mark, so a picture lost on the way is asked for again with the same one. When a drawing is stopped, the engine cancels the job at ComfyUI. Elsewhere a picture already sent may still cost.
+
+### What has been tried
+
+| Connection | Tried with |
+|---|---|
+| Codex | the real thing |
+| Comfy Router | The engine itself only against a stand-in, never with a real key. The requests it made were sent to the real Router by hand, with the portrait as a web address instead of a `data:` address, and all seven came back as pictures. So did an eighth, a scene whose text was shortened by hand |
+| Gemini, fal, Replicate, Stability AI | stand-ins only, written from their documentation in December 2026 |
+
+If one of them refuses, the screen shows its reason. Please open an issue with it.
+
+### Comfy Router
+
+It draws with Seedream 5.5 (`byteplus/seedream-5-5-261028`) unless you name another model. Two models were compared on 2026-12-29 with the same three requests: a portrait, a place, and a scene with that portrait.
+
+| | Seedream 5.5 | Seedream 5.0 Flash |
+|---|---|---|
+| Seconds for the portrait, the place, the scene | 20, 16, 19 | 8, 23, 11 |
+| Charged | $0.020, and $0.028 with a portrait | $0.018 |
+| The face, hairpin and clothes of the portrait in the scene | kept | kept |
+| What the text says | closer: the four stools, the stripes | three stools, marks like writing on a notebook |
+
+Each was drawn once, so the seconds are only a rough idea. Seedream 5.5 is the default because it followed the text better for almost the same price. For the faster portraits and scenes, use `IMAGE=comfy-router:byteplus/seedream-5-0-flash-260915`. The engine asks for JPEG: the place took 0.4 MB that way and 2.6 MB as PNG. Neither gets everything right: both put stools outside that belong inside, and Seedream 5.5 drew one of its two scenes from the side instead of through the eyes of the player.
+
+The screen shows the price of a picture before anything is drawn. It comes from Router, which is asked what a scene with one portrait would cost, with no text of the story in the question. The final charge is Comfy's to make.
+
+If you have credits but no subscription, a workflow on Comfy Cloud is refused and the screen says to choose Comfy Router.
+
+### A service of your own
+
+Most services take one request and answer with a picture, and differ only in names. So a service is written down, not programmed. This is one of those in the box, as you would write it in `chat.toml`:
+
+```toml
+[images."My service"]
+url = "https://fal.run/%model%"
+edit = "https://fal.run/%model%/edit"    # used instead when there are portraits to keep
+model = "fal-ai/flux-2"
+key_env = "FAL_KEY"
+headers = { Authorization = "Key %key%" }
+image = "images.0.url"
+price = 0.02
+
+[images."My service".body]
+prompt = "%prompt%"
+image_size = { width = "%width%", height = "%height%" }
+image_urls = ["%reference%"]
+```
+
+| Field | Meaning |
+|---|---|
+| `url` | Where to send it. `https` only, except on this computer |
+| `edit` | Another address on the same server, for pictures with portraits |
+| `headers` | With `%key%` where the key goes. If none has it, the key goes as `Authorization: Bearer` |
+| `body` | What to send. Its presence is what makes this a service of your own instead of OpenAI's shape |
+| `form` | `true` sends the body as a form (`multipart/form-data`) instead of JSON |
+| `image` | Where the picture is in the answer: names and numbers with dots between, `*` for any item of a list. An address, a `data:` address or base64 may stand there. Without `image`, the answer itself is the picture |
+| `poll` | Where the answer has the address to ask again at, if the picture isn't ready yet. It must be on the same server |
+| `price` | Dollars per picture, to show before drawing |
+
+| Mark | Becomes |
+|---|---|
+| `%prompt%` | The description of the picture |
+| `%width%`, `%height%` | A number if it stands alone, otherwise part of the text: `"%width%x%height%"` |
+| `%aspect%` | `3:2`, or `1:1` for a portrait |
+| `%reference%` | A portrait as a `data:` address. In a list, the item is repeated for each one. Without portraits it is left out |
+| `%reference_base64%`, `%reference_type%` | The same portrait as bare base64, and its type, such as `image/png` |
+| `%model%` | `model`, in the addresses only |
+| `%key%`, `%once%` | In headers only: the key, and a new mark for each picture. Use `%once%` only if the service promises not to draw twice for the same one |
+
+The key goes to the server in `url` and nowhere else: redirects aren't followed, and the key doesn't go to the address of the finished picture. It won't do for a service where a portrait has to be uploaded first, the picture is asked for on another host, or the request has to be signed. Use a [command](#a-drawing-command) for those.
 
 ### A workflow of your own
 
@@ -108,7 +188,7 @@ IMAGE_COMMAND="python3 my-image.py" storyajar
 
 Never sent: what the judge decided, hidden facts, lies, events to come, or the name of someone who isn't named on the screen of that turn. No text model is called for a scene; the text goes as it is.
 
-A fixed sentence is added to every prompt: nothing sexual, least of all with anyone who looks younger than 18, and nobody who looks like a real person. The player isn't drawn so that they could be recognised, only a hand or a back. This is a request to the image model, not a filter.
+A fixed sentence is added to every prompt: nothing sexual, least of all with anyone who looks younger than 18, nobody who looks like a real person, and no real brand names, logos or shop signs. The player isn't drawn so that they could be recognised, only a hand or a back. This is a request to the image model, not a filter.
 
 ## While playing
 
@@ -134,7 +214,7 @@ Scenes are kept in `sessions/<id>.art/`, apart from the story itself, so stories
 |---|---|
 | `id`, `name`, `note` | `id` is what the addresses below take as `with`. Without `with`, the connected one draws |
 | `pays` | `free`, `plan`, `credit`, `money` or `unknown` |
-| `price` | Dollars per picture, if the owner wrote it down, or `null` |
+| `price` | About how many dollars a picture costs, if the owner wrote it down or the service says so without drawing, or `null` |
 | `faces` | Whether it can be shown a portrait. If not, faces may differ |
 | `problem` | Why it can't draw now, or `null` |
 

@@ -383,12 +383,14 @@ let pens = [], pen = localStorage.getItem("pen"), art = null;
 const COST = { free: "No charge", plan: "Plan limits", credit: "Credits", money: "Billed", unknown: "Cost unknown" };
 const chosen = () => pens.find(p => p.id === pen && !p.problem);
 const penning = (async () => { pens = await api("images?lang=" + encodeURIComponent(lang)).catch(() => []); $("drawing").hidden = !pens.length; if (session && !$("talk").hidden) steady(); })();
-/** Who pays, said before anything is sent. The price of one picture is only known if its owner wrote it down. */
-const cost = (p, n) => p.price ? t("About ${sum}, by the price in the settings.", { sum: (p.price * n).toFixed(2) }) : t({ free: "Drawn on this computer. No charge.", plan: "This uses the limits of your ChatGPT subscription.", credit: "This uses the credits of your plan there.", money: "Each picture is billed by the server that draws it.", unknown: "Whether this costs money can't be told from here." }[p.pays]);
+/** What one picture costs, if the service or its owner says so. Otherwise only who pays. */
+const dollars = x => x < 1 ? String(+x.toFixed(3)) : x.toFixed(2), each = p => p.price ? t("About ${sum} each", { sum: dollars(p.price) }) : t(COST[p.pays]);
+/** Who pays, said before anything is sent. */
+const cost = (p, n) => p.price ? t("About ${sum} in all, at ${each} a picture.", { sum: dollars(p.price * n), each: dollars(p.price) }) : t({ free: "Drawn on this computer. No charge.", plan: "This uses the limits of your ChatGPT subscription.", credit: "This uses the credits of your plan there.", money: "Each picture is billed by the server that draws it.", unknown: "Whether this costs money can't be told from here." }[p.pays]);
 function penList(name, then) {
   document.querySelector(`[data-pens="${name}"]`).replaceChildren(...pens.map(p => {
     const l = option("radio", name, p.id, t(p.name), [p.note, p.problem ?? (p.faces ? "" : t("Can't be shown a portrait, so faces may differ."))].filter(Boolean).join(". "), p === (chosen() ?? pens.find(x => !x.problem)));
-    l.querySelector("input").disabled = !!p.problem; l.querySelector("span").after(el("b", p.pays, t(COST[p.pays]))); return l;
+    l.querySelector("input").disabled = !!p.problem; l.querySelector("span").after(el("b", p.pays, each(p))); return l;
   }));
   then();
 }
@@ -545,7 +547,7 @@ function sceneBox(i, turn) {
   if (now?.why) { const why = el("p", "broken", t("Could not draw. {why}", { why: t(now.why) })); why.setAttribute("role", "alert"); box.append(why); }
   if (on) press("Stop", () => rid(`sessions/${session.id}/art`), "art");
   else { if (pens.length) press(turn.picture ? "Draw it again" : now ? "Try again" : "Draw this scene", () => sketch(i), "art"); if (turn.picture) press("Remove the picture", () => confirm(t("Remove this picture for good?")) && rid(turn.picture), "rid"); else if (now) press("Close", () => rid(`sessions/${session.id}/art`), "rid"); }
-  if (p && !on && !art?.scene?.drawing) links.append(el("small", "", [t(COST[p.pays]), !p.faces && session.cast.some(c => c.portrait) && t("Faces may differ from the portraits.")].filter(Boolean).join(" · ")));
+  if (p && !on && !art?.scene?.drawing) links.append(el("small", "", [each(p), !p.faces && session.cast.some(c => c.portrait) && t("Faces may differ from the portraits.")].filter(Boolean).join(" · ")));
   if (art?.scene?.drawing && !on) links.querySelector("[data-keep^=art]").disabled = true;
   box.append(links); return [row("drawn", "", box)];
 }
