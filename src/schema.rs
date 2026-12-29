@@ -899,7 +899,8 @@ fn fact_ids(w: &World) -> Vec<String> {
     w.facts.iter().map(|f| f.id.clone()).collect()
 }
 
-pub fn judgement_schema(w: &World, cast: &[String], beats: &[String]) -> Value {
+/// The ids of events stay out of it, and check() drops those that aren't waiting: they change from turn to turn, and a changed shape makes a model with a cache read everything after it again.
+pub fn judgement_schema(w: &World, cast: &[String]) -> Value {
     let (s, facts, people) = (json!({ "type": "string" }), pick(&fact_ids(w)), pick(cast));
     let unsure: Vec<String> = cast.iter().cloned().chain([w.lang().word("narrator").to_string()]).collect();
     let mut p = json!({
@@ -908,7 +909,7 @@ pub fn judgement_schema(w: &World, cast: &[String], beats: &[String]) -> Value {
         "answered": pick(&minds(w, cast, false)), "pressed": pick(&minds(w, cast, true)),
         "observed": facts, "allowed": facts, "tension": or_null(obj(json!({ "earlier": s, "now": s }))), "speakers": people, "unsure": pick(&unsure),
         "cut": or_null(json!({ "type": "string", "enum": w.lang().list("cuts") })), "settled": or_null(s.clone()), "exit": { "type": "boolean" }, "action": { "type": "boolean" },
-        "gone": people, "stale": pick(beats), "event": if beats.is_empty() { json!({ "type": "null" }) } else { or_null(one(beats)) },
+        "gone": people, "stale": { "type": "array", "items": s }, "event": or_null(s.clone()),
         "recall": obj(json!({ "turns": { "type": "array", "items": { "type": "integer" } }, "words": { "type": "array", "items": s } })),
     });
     if let Some(r) = w.rules.as_ref().filter(|r| !r.stats.is_empty()) {

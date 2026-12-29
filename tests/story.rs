@@ -130,6 +130,17 @@ fn over_budget_the_recent_text_the_ledger_and_the_related_old_turns_stay() {
     assert_eq!(pack(&of(NoteKind::Promise, NoteKind::Event), 2000, &Recall::default()).ledger[0].0, 1);
 }
 #[test]
+fn what_could_happen_is_not_part_of_the_shape_and_an_event_that_is_not_waiting_is_dropped() {
+    let w = with_events(vec![event("fire", None), event("parade", None)]);
+    let shape = judgement_schema(&w, &xs(&["moonsun"])).to_string();
+    assert!(!shape.contains("fire") && !shape.contains("parade"));
+    let g = on(w, vec![plain("1"), plain("2"), plain("3")]);
+    let got = |x: &str| checked(&g, Judgement { event: Some(x.into()), stale: xs(&["nonsense"]), ..j() });
+    assert_eq!(got("parade").event.as_deref(), Some("parade"));
+    assert_ne!(got("made-up").event.as_deref(), Some("made-up"));
+    assert!(got("parade").stale.is_empty());
+}
+#[test]
 fn a_ledger_line_goes_only_to_those_who_heard_it() {
     let g = game(vec![
         t("whisper", Judgement { hearers: xs(&["jay"]), ..j() }, Review { notes: vec![note(NoteKind::Secret, "Can't swim", -1)], ..Default::default() }),

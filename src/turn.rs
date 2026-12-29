@@ -176,8 +176,7 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
     let l = g.lang();
     let free = g.world.rules.is_some();
     let judge = format!("{}{}\n\n{}\n{}", l.prompt("judge", &[]), match &g.world.rules { None => String::new(), Some(r) => format!("\n{}{}", l.prompt("free", &[]), if r.stats.is_empty() { String::new() } else { format!("\n{}{}", l.prompt("attempt", &[]), own(l, "play_rolls", r, |p| &p.rolls)) } + &if r.waits() { format!("\n{}", l.word("judge_waits")) } else { String::new() }) + &if g.world.plotted() { format!("\n{}", l.prompt("plot", &[])) } else { String::new() } }, l.word("world"), world_text(g, &before));
-    let ids: Vec<String> = beats(g, &before).into_iter().map(|b| b.id).collect();
-    let ask = Call::new(Role::Judge, judge, judge_prompt(g, &before, input, budget)).json(judgement_schema(&g.world, &people, &ids));
+    let ask = Call::new(Role::Judge, judge, judge_prompt(g, &before, input, budget)).json(judgement_schema(&g.world, &people));
     let (judged, found) = tokio::join!(parsed::<Judgement>(model, ask), seek(g, &all, input, budget, model));
     let (raw, tokens) = judged?;
     let mut tokens = tokens;
