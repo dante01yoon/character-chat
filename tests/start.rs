@@ -1,0 +1,96 @@
+//! The program as a new player meets it: unpacked in a folder, started from another one, perhaps without a model.
+use std::{io::{BufRead, BufReader, Read}, path::{Path, PathBuf}, process::{Child, Command, Stdio}};
+
+use serde_json::{Value, json};
+
+/// On Linux a file still open for writing can't be started, and a program started at that moment by another test holds it open.
+static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+struct Started { at: String, child: Child, _dir: tempfile::TempDir }
+impl Drop for Started { fn drop(&mut self) { let _ = self.child.kill(); let _ = self.child.wait(); } }
+/// `path` is all the program finds when it looks for claude.
+fn start(path: &Path, more: &[(&str, &str)]) -> Started {
+    let dir = tempfile::tempdir().unwrap();
+    let (home, away) = (dir.path().join("storyajar"), dir.path().join("away"));
+    for d in ["worlds/letters", "ui"] { std::fs::create_dir_all(home.join(d)).unwrap(); }
+    std::fs::create_dir(&away).unwrap();
+    for f in ["worlds/letters/world.json", "ui/index.html"] { std::fs::copy(f, home.join(f)).unwrap(); }
+    let built = PathBuf::from(env!("CARGO_BIN_EXE_storyajar"));
+    let program = home.join(built.file_name().unwrap());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    std::fs::copy(&built, &program).unwrap();
+    let mut cmd = Command::new(program);
+    for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "LC_ALL", "LC_MESSAGES"] { cmd.env_remove(k); }
+    let mut child = cmd.current_dir(away).env("PATH", path).env("PORT", "0").env("LANG", "en_US.UTF-8").envs(more.iter().copied()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut at = String::new();
+    BufReader::new(child.stdout.take().unwrap()).read_line(&mut at).unwrap();
+    Started { at: at.trim().into(), child, _dir: dir }
+}
+async fn get(s: &Started, path: &str) -> Value { reqwest::get(format!("{}{path}", s.at)).await.unwrap().json().await.unwrap() }
+/// What the terminal has said by the time the program is stopped.
+fn said(mut s: Started) -> String {
+    let mut out = String::new();
+    s.child.kill().unwrap();
+    s.child.stderr.take().unwrap().read_to_string(&mut out).unwrap();
+    out
+}
+
+#[tokio::test]
+async fn without_a_model_it_says_so_at_once_in_the_players_language_and_still_shows_the_stories() {
+    let nothing = tempfile::tempdir().unwrap();
+    let s = start(nothing.path(), &[("LANG", "ko_KR.UTF-8")]);
+    for (lang, part) in [("en", "isn't on this computer"), ("ko", "새 터미널을 열어"), ("zh", "打开新的终端"), ("ja", "新しいターミナル")] {
+        let x = get(&s, &format!("/api/ready?lang={lang}")).await;
+        let problem = x["problem"].as_str().unwrap();
+        assert!(problem.contains(part) && problem.contains("Claude Code") && problem.contains("claude auth login"), "{problem}");
+    }
+    assert_eq!(get(&s, "/api/worlds").await[0]["id"], "letters");
+    let other = reqwest::Client::new().get(format!("{}/api/ready", s.at)).header("sec-fetch-site", "cross-site").send().await.unwrap();
+    assert_eq!(other.status(), 403); // each question starts a program
+    let out = said(s);
+    assert!(out.contains("새 터미널을 열어") && out.contains("https://storyajar.com/ko/docs/models/"), "{out}");
+}
+#[tokio::test]
+async fn a_model_server_is_asked_whether_it_is_there_and_takes_the_key() {
+    let nothing = tempfile::tempdir().unwrap();
+    let closed = { let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap(); format!("http://{}/v1", l.local_addr().unwrap()) };
+    let s = start(nothing.path(), &[("MODEL_URL", &closed), ("MODEL", "x")]);
+    assert!(get(&s, "/api/ready").await["problem"].as_str().unwrap().contains(&format!("Nothing answers at {closed}")));
+    let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/v1", l.local_addr().unwrap());
+    let app = axum::Router::new().route("/v1/models", axum::routing::get(|h: axum::http::HeaderMap| async move { if h.get("authorization").is_some_and(|x| x == "Bearer right") { axum::http::StatusCode::OK } else { axum::http::StatusCode::UNAUTHORIZED } }));
+    tokio::spawn(async move { axum::serve(l, app).await });
+    for (key, bad) in [("right", false), ("wrong", true)] {
+        let s = start(nothing.path(), &[("MODEL_URL", &url), ("MODEL", "x"), ("MODEL_KEY", key)]);
+        assert_eq!(get(&s, "/api/ready").await["problem"].as_str().is_some_and(|x| x.contains("refuses the key")), bad, "{key}");
+    }
+}
+/// The stand-in for claude is a shell script.
+#[cfg(unix)]
+#[tokio::test]
+async fn claude_is_asked_only_whether_it_is_signed_in_and_a_long_world_does_not_go_on_the_command_line() {
+    use std::os::unix::fs::PermissionsExt;
+    let bin = tempfile::tempdir().unwrap();
+    let (file, log) = (bin.path().join("claude"), bin.path().join("log"));
+    let claude = |status: &str| {
+        let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+        std::fs::write(&file, format!("#!/bin/sh\necho \"$*\" >> '{}'\nif [ \"$1 $2\" = 'auth status' ]; then {status}; fi\nexit 1\n", log.display())).unwrap();
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    claude("echo '{'; echo '  \"loggedIn\": false'; echo '}'; exit 1");
+    let s = start(bin.path(), &[]);
+    let x = get(&s, "/api/ready").await;
+    assert!(x["problem"].as_str().unwrap().contains("you aren't signed in"), "{x}");
+    claude("echo '{ \"loggedIn\": true }'; exit 0");
+    assert_eq!(get(&s, "/api/ready").await["problem"], Value::Null);
+    claude("echo 'a version that says something else'; exit 1"); // no alarm about what can't be told
+    assert_eq!(get(&s, "/api/ready").await["problem"], Value::Null);
+    let calls = std::fs::read_to_string(&log).unwrap();
+    assert!(calls.lines().all(|x| x == "auth status"), "{calls}");
+
+    let http = reqwest::Client::new();
+    let made: Value = http.post(format!("{}/api/sessions", s.at)).json(&json!({ "world": "letters" })).send().await.unwrap().json().await.unwrap();
+    http.post(format!("{}/api/sessions/{}/say", s.at, made["id"].as_str().unwrap())).json(&json!({ "text": "Hello" })).send().await.unwrap().text().await.unwrap();
+    let calls = std::fs::read_to_string(&log).unwrap();
+    let asked = calls.lines().find(|x| x.starts_with("-p")).unwrap();
+    assert!(asked.contains("--system-prompt-file") && !asked.contains("Moonsun"), "{asked}");
+}

@@ -23,6 +23,7 @@
       <details class="menu" id="settings"><summary>Settings</summary><div><label class="model">Model <select data-model></select></label><label class="model">Effort <select data-effort></select></label><label class="model">Answer length <select data-length><option value="">As the story sets</option><option value="short">Short</option><option value="normal">Medium</option><option value="long">Long</option></select></label><label class="model">Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="link" type="button" id="bring">Add a template</button><form id="byAddress"><label for="address">Or paste the address of a story</label><div class="row"><input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" required placeholder="https://storyajar.com/stories/…"><button class="btn">Look</button></div></form></div></details>
       <input type="file" id="template" accept=".zip,application/zip" hidden></header>
     <p class="broken" id="bringError" role="alert"></p>
+    <div class="bar bad" id="unready" role="status" hidden><p><strong>The model isn't ready.</strong> <span id="unreadyWhy"></span> You can already look at the stories.</p><a class="link" id="otherModels" target="_blank" rel="noopener">Other models you can use</a><button class="btn" type="button" id="recheck">Check again</button></div>
     <div id="hero"></div>
     <section id="resume" hidden><h2>Continue your story</h2><ul class="strip" id="saved"></ul></section>
     <section><div class="titled"><h2>Choose a story</h2><a class="link" href="https://storyajar.com/stories" target="_blank" rel="noopener">Find more stories on storyajar.com</a></div><div class="chips" id="genres" role="group" aria-label="Genre"></div><ul class="shelf" id="worlds"></ul></section>
@@ -135,9 +136,17 @@ async function loadModels() {
   efforts();
   document.querySelectorAll("[data-model]").forEach(s => {
     s.replaceChildren(...groups.map(g => { const o = el("optgroup"); o.label = g; o.append(...all.filter(m => m.group === g).map(m => { const x = el("option", "", m.name); x.value = m.id; return x; })); return o; }));
-    s.value = model; s.onchange = () => { model = s.value; localStorage.setItem("model", model); document.querySelectorAll("[data-model]").forEach(x => (x.value = model)); efforts(); };
+    s.value = model; s.onchange = () => { model = s.value; localStorage.setItem("model", model); document.querySelectorAll("[data-model]").forEach(x => (x.value = model)); efforts(); ready(); };
   });
+  ready();
 }
+/** Whether the chosen model could answer, asked before the first message is written. An older engine doesn't know, and then nothing is said. */
+async function ready() {
+  const now = model, x = await api(`ready?lang=${encodeURIComponent(lang)}&model=${encodeURIComponent(now)}`).catch(() => ({}));
+  if (now !== model) return;
+  $("unready").hidden = !x.problem; $("unreadyWhy").textContent = x.problem ?? ""; if (x.models) $("otherModels").href = x.models;
+}
+$("recheck").onclick = async () => { $("recheck").disabled = true; await ready(); $("recheck").disabled = false; };
 let length = localStorage.getItem("length") ?? "";
 document.querySelectorAll("[data-length]").forEach(s => {
   s.value = length;

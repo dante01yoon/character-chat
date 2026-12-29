@@ -1,5 +1,5 @@
 //! Every model call goes through here. To add a model, implement Model or use the command adapter.
-use std::{collections::HashMap, process::Stdio, sync::{Arc, OnceLock}, time::Duration};
+use std::{collections::HashMap, io::Write, path::Path, process::Stdio, sync::{Arc, OnceLock}, time::Duration};
 
 use anyhow::{Context, Result, bail};
 use futures::{StreamExt, future::BoxFuture};
@@ -50,6 +50,26 @@ pub trait Model: Send + Sync {
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>>;
     /// The levels of thinking the player can choose from. Empty if there is nothing to choose.
     fn efforts(&self) -> Vec<String> { vec![] }
+    /// Why it can't answer, found out without asking a model anything. What can't be told that way shows with the first answer.
+    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> { Box::pin(async { None }) }
+}
+/// A program that brings a subscription.
+#[derive(Debug, PartialEq)]
+pub struct Program { command: &'static str, name: &'static str, page: &'static str, login: &'static str }
+const CLAUDE: Program = Program { command: "claude", name: "Claude Code", page: "https://code.claude.com/docs/en/setup", login: "claude auth login" };
+const CODEX: Program = Program { command: "codex", name: "Codex", page: "https://learn.chatgpt.com/docs/codex/cli", login: "codex login" };
+#[derive(Debug, PartialEq)]
+pub enum Trouble { Missing(&'static Program), SignedOut(&'static Program), Unreachable(String), Refused(String) }
+impl Trouble {
+    /// What is wrong and how to put it right.
+    pub fn say(&self, l: &Lang) -> String {
+        match self {
+            Trouble::Missing(p) => l.say("model_missing", &[("name", &p.name), ("page", &p.page), ("login", &p.login)]),
+            Trouble::SignedOut(p) => l.say("model_signed_out", &[("name", &p.name), ("login", &p.login)]),
+            Trouble::Unreachable(url) => l.say("model_unreachable", &[("url", url)]),
+            Trouble::Refused(url) => l.say("model_refused", &[("url", url)]),
+        }
+    }
 }
 fn levels() -> Vec<String> { ["low", "medium", "high", "xhigh", "max"].map(str::to_string).into() }
 
@@ -75,6 +95,10 @@ impl Model for ByRole {
         self.own.get(&call.role).unwrap_or(&self.rest).call(call)
     }
     fn efforts(&self) -> Vec<String> { self.own.get(&Role::Act).unwrap_or(&self.rest).efforts() }
+    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> {
+        let rest = [Role::Judge, Role::Act, Role::Review, Role::Note].iter().any(|r| !self.own.contains_key(r)).then_some(&self.rest);
+        Box::pin(async move { futures::future::join_all(self.own.values().chain(rest).map(|m| m.trouble())).await.into_iter().flatten().next() })
+    }
 }
 
 /// Runs a command and hands over its output line by line. Dropping it ends the command.
@@ -91,6 +115,22 @@ async fn run(mut cmd: Command, input: &str, timeout: Duration, mut line: impl Fn
     };
     tokio::time::timeout(timeout, work).await.context("the model didn't answer in time")?
 }
+/// Asks an installed program whether it is signed in. `no` is what it says, without spaces, when it isn't.
+async fn signed_in(p: &'static Program, args: [&str; 2], no: &str) -> Option<Trouble> {
+    let mut cmd = Command::new(p.command);
+    cmd.args(args).current_dir(empty().ok()?);
+    let mut said = String::new();
+    match run(cmd, "", Duration::from_secs(10), |x| said += x).await {
+        Err(e) if e.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound) => Some(Trouble::Missing(p)),
+        Ok((false, why)) if (said + &why).replace(' ', "").contains(no) => Some(Trouble::SignedOut(p)),
+        _ => None,
+    }
+}
+/// A folder with nothing in it, so that a program started there finds no settings of a project.
+fn empty() -> Result<&'static Path> {
+    static EMPTY: OnceLock<tempfile::TempDir> = OnceLock::new();
+    Ok(match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("storyajar-").tempdir()?; EMPTY.get_or_init(|| d) } }.path())
+}
 fn head(x: &str, n: usize) -> String {
     x.chars().take(n).collect()
 }
@@ -99,13 +139,15 @@ fn head(x: &str, n: usize) -> String {
 pub struct Claude(pub String);
 impl Model for Claude {
     fn efforts(&self) -> Vec<String> { levels() }
+    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> { Box::pin(signed_in(&CLAUDE, ["auth", "status"], "\"loggedIn\":false")) }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
-            static EMPTY: OnceLock<tempfile::TempDir> = OnceLock::new();
-            let empty = match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("storyajar-").tempdir()?; EMPTY.get_or_init(|| d) } };
-            let mut cmd = Command::new("claude");
-            cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--system-prompt", &call.system, "--output-format", "stream-json", "--verbose", "--include-partial-messages"])
-                .current_dir(empty.path());
+            // a file, because a world is longer than Windows lets a command be
+            let mut system = tempfile::Builder::new().prefix("storyajar-").tempfile()?;
+            system.write_all(call.system.as_bytes())?;
+            let mut cmd = Command::new(CLAUDE.command);
+            cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--system-prompt-file"]).arg(system.path())
+                .current_dir(empty()?);
             if let Some(s) = &call.schema { cmd.args(["--json-schema", &s.to_string()]); }
             let mut done = Value::Null;
             let (_, why) = run(cmd, &call.prompt, call.timeout, |x| {
@@ -130,12 +172,16 @@ pub fn codex_safe() -> Vec<&'static str> {
 pub struct Codex(pub Option<String>);
 impl Model for Codex {
     fn efforts(&self) -> Vec<String> { levels() }
+    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> {
+        // with a key in CODEX_API_KEY it answers without being signed in
+        Box::pin(async { signed_in(&CODEX, ["login", "status"], "Notloggedin").await.filter(|t| !matches!(t, Trouble::SignedOut(_)) || std::env::var_os("CODEX_API_KEY").is_none()) })
+    }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
             let dir = tempfile::Builder::new().prefix("storyajar-").tempdir()?;
             let (system, schema) = (dir.path().join("system.md"), dir.path().join("schema.json"));
             tokio::fs::write(&system, &call.system).await?;
-            let mut cmd = Command::new("codex");
+            let mut cmd = Command::new(CODEX.command);
             cmd.args(codex_safe()).args(["--disable", "shell_tool", "--disable", "unified_exec", "--disable", "image_generation", "--json", "-s", "read-only", "-C"]).arg(dir.path())
                 .args(["-c", &format!("model_instructions_file={}", json!(system)), "-c", "web_search=\"disabled\"", "-c", &format!("model_reasoning_effort=\"{}\"", call.effort())]).env_remove("OPENAI_API_KEY");
             if let Some(m) = &self.0 { cmd.args(["-m", m]); }
@@ -162,6 +208,13 @@ impl Model for Codex {
 pub struct OpenAi { pub url: String, pub model: String, pub key: Option<String>, pub efforts: Vec<String> }
 impl Model for OpenAi {
     fn efforts(&self) -> Vec<String> { self.efforts.clone() }
+    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> {
+        Box::pin(async move {
+            let mut req = reqwest::Client::new().get(format!("{}/models", self.url.trim_end_matches('/'))).timeout(Duration::from_secs(5));
+            if let Some(k) = &self.key { req = req.bearer_auth(k); }
+            match req.send().await { Err(_) => Some(Trouble::Unreachable(self.url.clone())), Ok(r) if matches!(r.status().as_u16(), 401 | 403) => Some(Trouble::Refused(self.url.clone())), _ => None }
+        })
+    }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
             let system = match &call.schema { Some(s) => format!("{}\n\n{}\n{s}", call.system, Lang::of(&call.system).word("json_only")), None => call.system.clone() };

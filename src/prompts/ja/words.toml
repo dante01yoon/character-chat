@@ -246,6 +246,14 @@ notice_max = "{name}の上限 {a} → {b}"
 notice_skill = "スキル"
 notice_mark = "状態"
 
+# モデルに何も聞かないうちに、ターミナルと最初の画面に出る
+model_missing = "このパソコンに{name}がないか、このターミナルから見つかりません。{page} からインストールし、新しいターミナルで`{login}`を実行してから、StoryAjarを起動し直してください。"
+model_signed_out = "{name}はインストールされていますが、ログインしていません。ターミナルで`{login}`を実行してください。"
+model_unreachable = "{url} から応答がありません。モデルサーバーを起動するか、アドレスを確認してください。"
+model_refused = "{url} のモデルサーバーがキーを受け付けません。キーを確認して、StoryAjarを起動し直してください。"
+models_page = "https://storyajar.com/ja/docs/models/"
+model_meanwhile = "物語は今すぐ見て回れます。返事をもらうにはモデルが必要です。使えるほかのモデル：{page}"
+
 [describe]
 "A number of this world's own. Without `max` it is used up and comes back with rest, like mana. With `max` it goes up and down by what happens, like affection." = "この世界だけの数値。max がなければ、魔力のように使うと減り、休むと戻る。max があれば、好感度のように出来事で上がり下がりする。"
 "What changes it, and roughly how much" = "何がこの値を変え、だいたいどれだけ変えるか"
