@@ -27,11 +27,12 @@ pub fn stage(world: &World, setup: &Setup) -> Result<World> {
         w.facts.retain(|f| !f.places.is_empty() || !f.known_by.is_empty());
         let facts: HashSet<String> = w.facts.iter().map(|f| f.id.clone()).collect();
         for c in &mut w.characters {
+            if alone || with.contains(&c.id) { c.act = None; }
             for b in &mut c.beliefs { b.contradicted_by.retain(|x| facts.contains(x)); }
             for l in &mut c.lies { l.exposed_by.retain(|x| facts.contains(x)); }
         }
         w.start.present = uniq(with.iter().cloned());
-        if alone { w.events.clear(); w.acts.clear(); w.rules = None; for c in &mut w.characters { c.act = None; } }
+        if alone { w.events.clear(); w.acts.clear(); w.rules = None; }
         w.events.retain(|e| e.who.as_deref().is_none_or(keep));
     }
     w.events.retain(|e| e.who.is_none() || e.who.as_deref() != as_);
