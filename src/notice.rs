@@ -1,7 +1,7 @@
 //! What the code counted in a turn, as short notices, and the paragraph after which each belongs.
 use serde::Serialize;
 
-use crate::{schema::*, sheet::{self, Change}, story::*};
+use crate::{lang::Lang, schema::*, sheet::{self, Change}, story::*};
 
 /// `line` is which of the turn's lines, `after` which of its paragraphs, both from 0. Both are missing if nobody could tell where it happened.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -27,13 +27,18 @@ fn place(t: &Turn, n: i64) -> Option<(usize, usize)> {
     usize::try_from(n).ok()?.checked_sub(1).and_then(|n| all.into_iter().nth(n))
 }
 
+/// What the dice decided. The server also sends it before the answer is written.
+pub fn roll(l: &Lang, stat: &str, difficulty: Difficulty, tier: Tier) -> Change {
+    let name = l.word("notice_ruling").to_string();
+    Change { kind: "ruling", label: name.clone(), name, text: l.say("notice_roll", &[("stat", &stat), ("difficulty", &l.list("difficulty")[difficulty as usize]), ("tier", &l.list("tiers")[tier as usize])]), why: String::new(), full: String::new() }
+}
 /// What happened besides the player's situation: a new act, a roll, an emergency. The code knows it before the answer is written.
 fn events(g: &Game, a: &State, b: &State, t: &Turn) -> Vec<Change> {
     let l = g.lang();
     let new = |kind, name: &str, label: String, text: String| Change { kind, name: l.word(name).into(), label, text, why: String::new(), full: String::new() };
     let mut out = Vec::new();
     if let Some(x) = g.opens(a, b) { out.push(new("act", "spot_act", l.say("notice_act", &[("n", &(b.act + 1))]), x.title.clone())); }
-    if let Some(r) = &t.judgement.ruling { out.push(new("ruling", "notice_ruling", l.word("notice_ruling").into(), l.say("notice_roll", &[("stat", &r.stat), ("difficulty", &l.list("difficulty")[r.difficulty as usize]), ("tier", &l.list("tiers")[r.tier as usize])]))); }
+    if let Some(r) = &t.judgement.ruling { out.push(roll(l, &r.stat, r.difficulty, r.tier)); }
     let title = |d: &Danger| g.world.event(&d.event).and_then(|e| e.crisis.as_ref()).map(|c| c.title.clone());
     let crisis = match (&a.crisis, crisis_end(a, &t.judgement), &b.crisis) {
         (Some(d), Some(met), _) => title(d).map(|x| (if met { "notice_met" } else { "notice_lost" }, x)),

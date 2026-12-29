@@ -39,7 +39,7 @@ async fn main() -> Result<()> {
         }
         "import" => {
             let from = arg(1).context(HELP)?;
-            let data = if from.contains("://") { stories()?.fetch(from).await? } else { std::fs::read(from)? };
+            let data = if from.contains("://") { stories()?.fetch(from).await? } else { std::fs::read(from).with_context(|| format!("Could not read {from}"))? };
             let (id, w, story) = pack::unpack(&worlds, &data)?;
             println!("Added \"{}\" as {id}.", w.title);
             if let Some(g) = story { println!("A played story came with it: {}", store::Store::new(config::load(&root)?.storage, worlds).add(g).await?.id); }
@@ -102,6 +102,7 @@ async fn make(root: &Path, id: Option<&str>, file: Option<&str>, adventure: bool
     if file == "--events" {
         let w = open(&root.join("worlds"), id)?;
         if !w.events.is_empty() { bail!("It already has events."); }
+        println!("Writing events. This can take a few minutes.");
         let w = author::add_events(&w, &*model).await?;
         author::save(&dir, &w)?;
         println!("Added {} events to \"{}\".", w.events.len(), w.title);
@@ -109,7 +110,9 @@ async fn make(root: &Path, id: Option<&str>, file: Option<&str>, adventure: bool
     }
     if !id.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_') || id.starts_with(['-', '_']) || id.is_empty() || id.chars().count() > 40 { bail!("A name starts with a letter or digit and has at most 40 letters, digits, - or _."); }
     if dir.join("world.json").exists() { bail!("Already exists: {}", dir.display()); }
-    let w = author::make(&std::fs::read_to_string(file)?, adventure, &*model).await?;
+    let text = std::fs::read_to_string(file).with_context(|| format!("Could not read {file}"))?;
+    println!("Writing the world. This takes a few minutes, longer with a model on your own computer.");
+    let w = author::make(&text, adventure, &*model).await?;
     author::save(&dir, &w)?;
     println!("Made \"{}\": {} characters, {} places, {} facts, {} events\nTest it: storyajar eval {id}", w.title, w.characters.len(), w.places.len(), w.facts.len(), w.events.len());
     Ok(())

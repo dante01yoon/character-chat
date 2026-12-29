@@ -130,17 +130,19 @@ fn plot_now(g: &Game, s: &State) -> String {
     let crisis = s.crisis.as_ref().and_then(|d| g.world.event(&d.event)).and_then(|e| Some((e, e.crisis.as_ref()?))).map_or(String::new(), |(e, c)| format!("\n{}", l.say("judge_crisis", &[("title", &c.title), ("text", &e.text), ("solve", &c.solve)])));
     act + &crisis
 }
-fn judge_prompt(g: &Game, s: &State, input: &str, budget: usize) -> String {
+fn judge_prompt(g: &Game, s: &State, input: &str, budget: usize) -> (String, Vec<usize>) {
     let l = g.lang();
     let or = |xs: &[String]| if xs.is_empty() { l.word("nothing").to_string() } else { xs.join(", ") };
     let waiting = g.cast().flat_map(|c| &c.beliefs).filter(|b| s.asked.contains(&b.id) && !is_broken(s, b)).map(|b| format!("{}: {}", b.id, b.objections[passed(s, &b.id)]));
     let recall = Recall { turns: vec![], words: vec![input.into()] };
     let sheet = match (&g.world.rules, &s.sheet) { (Some(r), Some(x)) => format!("\n{}\n{}{}", l.word("player_sheet"), sheet::describe(l, r, x), me_text(g)), _ => String::new() } + &plot_now(g, s);
-    l.say("judge_now", &[
-        ("record", &memory(g, &visible(g, &[]), budget, &recall)), ("place", &if s.out { l.word("judge_out") } else { &s.place }), ("present", &or(&s.present)),
+    let m = memory(g, &visible(g, &[]), budget, &recall);
+    let now = l.say("judge_now", &[
+        ("place", &if s.out { l.word("judge_out") } else { &s.place }), ("present", &or(&s.present)),
         ("player", &g.as_.as_ref().map_or(l.word("judge_stranger").into(), |x| l.say("judge_as", &[("id", x)]))), ("found", &or(&s.found)), ("exposed", &or(&s.exposed)), ("sheet", &sheet),
         ("waiting", &bullets(l, waiting)), ("settled", &bullets(l, settled(g, &[]))), ("beats", &bullets(l, beats(g, s).into_iter().map(|b| format!("{}: {}", b.id, b.text)))), ("input", &input),
-    ])
+    ]);
+    (format!("{}{}{now}", m.record, m.linked), m.seams)
 }
 
 /// Cuts the name tag in front of a line, and anything the model went on to write for someone else.
@@ -181,11 +183,13 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
     let l = g.lang();
     let free = g.world.rules.is_some();
     let judge = format!("{}{}\n\n{}\n{}", l.prompt("judge", &[]), match &g.world.rules { None => String::new(), Some(r) => format!("\n{}{}", l.prompt("free", &[]), if r.stats.is_empty() { String::new() } else { format!("\n{}{}", l.prompt("attempt", &[]), own(l, "play_rolls", r, |p| &p.rolls)) } + &if r.waits() { format!("\n{}", l.word("judge_waits")) } else { String::new() }) + &if g.world.plotted() { format!("\n{}", l.prompt("plot", &[])) } else { String::new() } }, l.word("world"), world_text(g, &before));
-    let ids: Vec<String> = beats(g, &before).into_iter().map(|b| b.id).collect();
-    let ask = Call::new(Role::Judge, judge, judge_prompt(g, &before, input, budget)).json(judgement_schema(&g.world, &people, &ids));
+    let (prompt, seams) = judge_prompt(g, &before, input, budget);
+    let mut ask = Call::new(Role::Judge, judge, prompt).json(judgement_schema(&g.world, &people));
+    ask.seams = seams;
     let (judged, found) = tokio::join!(parsed::<Judgement>(model, ask), seek(g, &all, input, budget, model));
     let (raw, tokens) = judged?;
-    let mut tokens = tokens + found.1;
+    let mut tokens = tokens;
+    tokens += found.1;
     let mut said = raw.clone();
     said.recall.turns = uniq(raw.recall.turns.iter().copied().chain(found.0));
     said.speakers = rouse(g, &said, input); // before check() fills an empty speaker with the last one, put forward a character who heard the matter
@@ -228,13 +232,17 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
             (Some(_), false) => length.map_or(String::new(), |x| format!("\n{}", l.word(match x { Length::Short => "talk_short", Length::Normal => "talk_normal", Length::Long => "talk_long" }))),
             _ => String::new(),
         } };
-        let prompt = format!("{}{}\n\n{}\n{}\n\n{}{}\n{}\n\n{}{size}",
-            first(g, who.filter(|_| !late), who.is_none()), memory(g, &seen, budget, &recall), l.word("order"), brief(g, &before, &s, &j, who, closing) + &if who.is_none() { cards(g, &s, &j, now) } else { String::new() },
+        let m = memory(g, &seen, budget, &recall);
+        let record = first(g, who.filter(|_| !late), who.is_none()) + &m.record;
+        let seams = m.seams.iter().map(|x| x + record.len() - m.record.len()).collect();
+        let prompt = format!("{record}{}{}\n{}\n\n{}{}\n{}\n\n{}{size}",
+            m.linked, l.word("order"), brief(g, &before, &s, &j, who, closing) + &if who.is_none() { cards(g, &s, &j, now) } else { String::new() },
             if who.is_some() && !late { remind(g, &seen, &j.recall.turns) } else { String::new() }, l.word("now"),
             if late { l.say("player_here", &[("name", &g.player_name())]) } else { std::iter::once(format!("{}: {now}", g.player_name())).chain(so_far).collect::<Vec<_>>().join("\n") },
             who.map_or(l.word("narrate").into(), |x| l.say("your_turn", &[("name", &g.name_of(Some(x)))])));
         let stream = |t: &str| emit(Emit::Text { text: t.into() });
         let mut call = Call::new(Role::Act, act_rules(g, &s, who), prompt);
+        call.seams = seams;
         call.careful = true;
         call.on_text = Some(&stream);
         let turn = async {
@@ -289,7 +297,7 @@ async fn sequel(g: &Game, t: &Turn, model: &dyn Model) -> Result<Option<Act>> {
     if !now.over(&s) || s.out || s.act_turns < 3 || r.play.as_ref().is_some_and(|p| p.ends) { return Ok(None); }
     let past = bullets(l, now.acts().map(|a| format!("{}: {}", a.title, a.text)));
     let system = format!("{}{}\n\n{}\n\n{}\n{}{}", l.prompt("sequel", &[]), own(l, "play_tell", r, |p| &p.tell), l.say("story", &[("title", &g.world.title), ("common", &g.world.common), ("style", &g.world.style)]), l.word("people"), bullets(l, g.cast().map(|c| format!("{}: {}. {}", c.name, c.role, c.wants))), me_text(g));
-    let prompt = format!("{}\n\n{}\n{}\n\n{}\n{past}", memory(&now, &visible(&now, &[]), SEQUEL, &Recall::default()), l.word("player_sheet"), sheet::describe(l, r, sheet), l.word("sequel_past"));
+    let prompt = format!("{}{}\n{}\n\n{}\n{past}", memory(&now, &visible(&now, &[]), SEQUEL, &Recall::default()).record, l.word("player_sheet"), sheet::describe(l, r, sheet), l.word("sequel_past"));
     let mut call = Call::new(Role::Review, system, prompt).json(sequel_schema());
     call.careful = true;
     let (a, _) = parsed::<Sequel>(model, call).await?;

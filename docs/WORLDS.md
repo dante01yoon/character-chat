@@ -36,7 +36,7 @@ letters/
   art/            pictures, named as in IMAGES.md
 ```
 
-You can also zip the folder yourself. Say who made it in `about`:
+You can also zip the folder yourself. `make` writes the `text` and `tags` of `about`. Say there who made it, too:
 
 ```json
 "about": { "author": "Name", "text": "Two lines without spoilers.", "tags": ["mystery"], "rating": "15+", "license": "CC BY 4.0", "version": "1.0" }

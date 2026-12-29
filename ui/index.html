@@ -187,7 +187,7 @@ function show(name) {
   if (!$("home").hidden) homeY = scrollY;
   for (const id of ["home", "story", "get", "begin", "paint", "talk", "curtain"]) $(id).hidden = id !== name;
   document.body.toggleAttribute("data-wide", name === "home" || name === "story"); if (name !== "talk" && name !== "curtain") { document.body.removeAttribute("data-sheet"); document.title = "StoryAjar"; }
-  document.body.toggleAttribute("data-curtain", name === "curtain"); stage(name === "talk"); scrollTo(0, 0);
+  document.body.toggleAttribute("data-curtain", name === "curtain"); stage(name === "talk"); if (name === "talk") fold(); scrollTo(0, 0);
 }
 /** A world with a cover is played in the dark, with the place it is in behind the page, so that its pictures and the screen belong together. */
 function stage(on) {
@@ -236,7 +236,7 @@ function remover(s, then) {
   b.onclick = async () => {
     if (!confirm(t("Remove {title}, {n} turns, from your stories? The file is moved to sessions/removed, so it can still be brought back by hand.", { title: s.title, n: s.turns }))) return;
     b.disabled = true;
-    try { await api("sessions/" + s.id, {}, "DELETE"); localStorage.removeItem("read:" + s.id); } catch (e) { b.disabled = false; return alert(t(e.message)); }
+    try { await api("sessions/" + s.id, {}, "DELETE"); for (const x of ["read:", "sent:"]) localStorage.removeItem(x + s.id); } catch (e) { b.disabled = false; return alert(t(e.message)); }
     await then();
   };
   return b;
@@ -283,7 +283,7 @@ async function story(id) {
   const parts = [], part = (name, count, ...body) => { const s = el("section", "part"), h = el("h2", "", t(name)); if (count) h.append(el("small", "", ` ${count}`)); s.append(h, ...body); parts.push([name, s]); return s; };
   const about = el("div", "about"), long = el("div", "long"); about.append(long); long.append(...x.long.split("\n").filter(Boolean).map(p => el("p", "", p)));
   if (x.guide.length) { const g = el("div", "guide"), u = el("ul"); u.append(...x.guide.map(q => el("li", "", q))); g.append(el("h3", "", t("How to enjoy it")), u); about.append(g); }
-  part("About", 0, about);
+  if (x.guide.length || x.long && x.long !== x.tagline) part("About", 0, about);
   const people = el("ul", "people"); people.append(...x.people.map(p => {
     const li = el("li"), of = all.filter(a => a.of === p.id), box = el("div");
     if (p.face) { const b = el("button", "peek"); b.type = "button"; b.setAttribute("aria-label", t("See pictures of {name}", { name: p.name })); b.append(picture(p.face, "", "")); b.onclick = () => view(of, 0); if (of.length > 1) b.append(el("small", "", t("Pictures: {n}", { n: of.length }))); li.append(b); }
@@ -322,7 +322,8 @@ $("viewer").onkeydown = e => { if (e.key === "ArrowLeft") view(viewing, seen - 1
 /** The address says what is on the screen, so the browser's own back button works: nothing, #get=<id or address of a shared story>, #story/<world>, #begin/<world>, #draw/<world>, or #<session>. */
 function route() {
   for (const x of ["viewer", "pens"]) if ($(x).open) $(x).close();
-  if (busy) return history.pushState(null, "", "#" + session.id); // an answer is being written
+  if (busy && location.hash === "#" + session.id) return;
+  quit();
   const from = new URLSearchParams(location.hash.slice(1)).get("get"); if (from) return get(from);
   const [kind, id] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (!kind) return home();
@@ -331,7 +332,10 @@ function route() {
   if (kind === "draw") return easel(id).catch(leave);
   return open(kind).catch(leave);
 }
-const leave = () => { if (busy) return; if (location.hash) history.pushState(null, "", location.pathname); return home(); };
+/** Stops showing the answer that is being written. The server writes it to the end, and opening the story again shows it. */
+let visit = 0, stream = null;
+function quit() { if (!busy) return; visit++; busy = false; pending = null; stream?.cancel().catch(() => {}); stream = null; }
+const leave = () => { quit(); if (location.hash) history.pushState(null, "", location.pathname); return home(); };
 onhashchange = route;
 /** A template is one zip with the world and its pictures. The server checks it. */
 $("bring").onclick = () => $("template").click();
@@ -517,7 +521,7 @@ const given = () => [...$("stats").querySelectorAll("input")].map(i => [i.name.s
 function points() {
   const left = (world.rules?.points ?? 0) - given().reduce((n, x) => n + x[1], 0);
   $("pointsLeft").textContent = left < 0 ? t("{n} points too many", { n: -left }) : t("Share out your points. Left: {n}", { n: left });
-  $("pointsLeft").classList.toggle("over", left < 0);
+  $("pointsLeft").classList.toggle("over", left < 0); return left;
 }
 $("stats").oninput = points;
 function mode() {
@@ -528,7 +532,8 @@ function mode() {
 $("modes").onchange = mode;
 $("beginForm").onsubmit = async e => {
   e.preventDefault();
-  const f = new FormData(e.target), m = f.get("mode"), who = f.getAll("person");
+  const f = new FormData(e.target), m = f.get("mode"), who = f.getAll("person"), left = $("points").hidden ? 0 : points();
+  if (left > 0) { if (!confirm(t("Points left: {n}. Share them out evenly and begin?", { n: left }))) return; const all = [...$("stats").querySelectorAll("input")]; for (let i = 0; i < left; i++) { const x = all[i % all.length]; x.value = (+x.value || 0) + 1; } points(); }
   try { const made = await api("sessions", { world: world.id, lang, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("hero").value.trim() ? { me: $("hero").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) }); history.pushState(null, "", "#" + made.id); localStorage.setItem("last", made.id); from = 0; draw(made); show("talk"); $("input").focus(); if (wish === world.id) askPen(null, true); wish = null; }
   catch (x) { $("beginError").textContent = m === "with" && !who.length ? t("Pick someone to call.") : x.message; }
 };
@@ -556,9 +561,18 @@ function say(text, of = session, notes = []) {
 }
 /** What the code counted, said in colour and in words. A new act is a heading rather than a chip. */
 function chips(notes) {
-  const box = el("p", "notices"); box.append(...notes.map(n => { const x = el("span", "notice"); x.dataset.kind = n.kind; x.append(el("b", "", n.label), ` ${n.text}`); return x; }));
-  return notes.length ? [box] : [];
+  const box = el("p", "notices"), line = el("span"), more = el("button"); line.append(...notes.flatMap(n => { const x = el("span", "notice"); x.dataset.kind = n.kind; x.append(el("b", "", n.label), ` ${n.text}`); return [x, " "]; }));
+  more.type = "button"; more.setAttribute("aria-label", t("Show all notices")); more.onclick = () => { const x = line.textContent; opened.delete(x) || opened.add(x); fold(); };
+  box.append(line, more); return notes.length ? [box] : [];
 }
+const opened = new Set(); // the notices pressed open, by their text, because every new piece of an answer draws the page again
+/** Keeps notices on one line. Only a line that is cut off gets the button that opens it. */
+function fold() {
+  const all = [...document.querySelectorAll("#script .notices")]; all.forEach(p => { p.classList.remove("open"); p.lastChild.hidden = true; });
+  const cut = all.map(p => p.firstChild.scrollWidth > p.firstChild.clientWidth);
+  all.forEach((p, i) => { const on = cut[i] && opened.has(p.firstChild.textContent); p.classList.toggle("open", on); p.lastChild.hidden = !cut[i]; p.lastChild.setAttribute("aria-expanded", on); });
+}
+addEventListener("resize", fold);
 function choices() {
   const box = $("choices"), on = !busy && cut === null && !pending, list = on ? (session.ended ? [[t("I come back to this place"), () => send(`(${t("I come back to this place")})`)], [t("Choose another story"), leave]] : session.choices.map(c => [c, () => send(c), true])) : [];
   box.hidden = !list.length;
@@ -586,6 +600,8 @@ function lineRow(l, notes) {
   if (l.speaker !== null) faced = l.speaker;
   return row("", l.speaker === null ? "" : l.name, body);
 }
+/** What the dice decided stands above the answer until the answer is reread and it finds its place in it. */
+const rolled = notes => chips(notes).map(x => row("roll", "", x));
 const small = n => n.kind === "tie" || n.kind === "ended" || n.why;
 /** Under the story of a turn: the notices that found no place in it, and in small print who feels differently and why things grew. */
 function after(notes) {
@@ -601,7 +617,7 @@ function state() {
   const list = (id, xs) => { $(id).replaceChildren(...xs.map(x => el("li", "", x))); $(id).parentElement.hidden = !xs.length; };
   const bars = [[t("Body"), s.body, s.bodyMax, "body"], ...(s.gauges ?? []).map(g => [g.id, g.now, g.max, "other", g.moves])].filter(x => x[2]);
   each("spot", e => (e.textContent = s.spot)); each("clock", e => (e.textContent = s.clock));
-  each("gauges", e => e.replaceChildren(...bars.map(([name, now, max, kind, moves]) => { const g = el("span", `gauge ${kind}`), b = el("i"); g.classList.toggle("low", !moves && now * 10 < max * 3); b.style.setProperty("--full", `${Math.min(100, (now / max) * 100)}%`); g.append(el("b", "", name), el("span", "", `${now} / ${max}`), b); return g; })));
+  each("gauges", e => e.replaceChildren(...bars.map(([name, now, max, kind, moves]) => { const g = el("span", `gauge ${kind}`), b = el("i"); g.classList.toggle("low", !moves && now * 10 < max * 3); b.style.setProperty("--full", `${Math.min(100, (now / max) * 100)}%`); g.append(el("b", "", name), el("span", "", `${now}/${max}`), b); return g; })));
   pairs("purse", [[t("Money"), s.money], ...(s.traits ?? []).map(x => [x.name, x.text])].filter(x => x[1]));
   list("marks", s.marks); const goals = [...s.goals].reverse(); list("later", goals.slice(5)); list("goals", goals.slice(0, 5)); 
   const near = x => session.present.some(p => p.name === x.who) ? 2 : session.cast.some(c => c.name === x.who) ? 1 : 0, ties = [...s.ties].reverse().sort((a, b) => near(b) - near(a)).map(x => [x.who, [x.bond, x.text].filter(Boolean).join(t(". "))]), first = Math.max(6, s.ties.filter(near).length);
@@ -620,17 +636,17 @@ function draw(next) {
     const first = list.length;
     const box = mine(turn.player, () => { cut = i; $("input").value = turn.player; note(); draw(); $("input").focus(); });
     const notes = settling && i === shown.length - 1 ? [] : turn.notices, act = turn.act && !settling && !notes.some(n => n.kind === "act" && n.line !== null);
-    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : i === session.turns.length - 1 && soon.some(x => x.kind === "place") ? [row("scene", "", el("div", "view soon"))] : []), ...inOrder(turn.lines).map(l => lineRow(l, notes.filter(n => n.line === turn.lines.indexOf(l) && n.kind !== "ended"))), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...after(notes), ...sceneBox(i, turn));
+    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(settling && i === shown.length - 1 ? rolled(turn.notices.filter(n => n.kind === "ruling")) : []), ...(act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : i === session.turns.length - 1 && soon.some(x => x.kind === "place") ? [row("scene", "", el("div", "view soon"))] : []), ...inOrder(turn.lines).map(l => lineRow(l, notes.filter(n => n.line === turn.lines.indexOf(l) && n.kind !== "ended"))), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...after(notes), ...sceneBox(i, turn));
     list.slice(first).forEach((li, k) => (li.dataset.at = `${i}.${k}`));
   });
   if (pending) {
     met = new Map();
     const now = session.sheet ? pending.lines.filter(l => !l.fact) : pending.lines;
-    list.push(row("mine", session.me?.name ?? t("Me"), mine(pending.text)), ...(pending.scene ? [row("scene", "", picture(pending.scene, "", "view"))] : []), ...now.map(l => lineRow(l)));
+    list.push(row("mine", session.me?.name ?? t("Me"), mine(pending.text)), ...rolled(pending.rolls), ...(pending.scene ? [row("scene", "", picture(pending.scene, "", "view"))] : []), ...now.map(l => lineRow(l)));
     if (!now.at(-1)?.text || now.at(-1).fact) list.push(row("wait", "", el("div", "say", t("Waiting for an answer"))));
   }
   if (session.ended && !pending && cut === null) list.push(row("end", "", el("p", "say", t("The end"))));
-  const y = scrollY; $("script").replaceChildren(...list); choices(); room();
+  const y = scrollY; $("script").replaceChildren(...list); fold(); choices(); room();
   if (held) document.querySelector(`[data-keep="${held}"]`)?.focus({ preventScroll: true });
   const f = !pending && cut === null && art?.fill, over = f && !f.on && !f.drawing.length; $("fillEnd").hidden = !over; if (over) $("fillWhy").textContent = f.why ? t("Drawing along the way has stopped, because it failed twice for the same reason. {why}", { why: t(f.why) }) : t("The {n} pictures you agreed to along the way are used up.", { n: f.max });
   if (scrollY !== y) scrollTo(0, y); // Safari looks for the row it was holding on to, and jumps to the top when that row was drawn anew
@@ -645,7 +661,7 @@ function draw(next) {
   const facts = session.found.map(f => el("li", "", f.text));
   if (session.me) facts.unshift(el("li", "", t("I am {name}. {role} Wants: {wants}", session.me)), ...session.me.secrets.map(x => el("li", "", t("Hiding: {x}", { x }))));
   $("facts").replaceChildren(...(facts.length ? facts : [el("li", "", t("Nothing yet. What you find by looking around or asking gathers here."))]));
-  $("rewound").hidden = cut === null; $("rewoundText").textContent = cut === null ? "" : t("Turns rewound: {n}. Sending something new makes it final.", { n: session.turns.length - cut });
+  $("state").classList.toggle("past", cut !== null); $("rewound").hidden = cut === null; $("rewoundText").textContent = cut === null ? "" : t("Turns rewound: {n}. Sending something new makes it final.", { n: session.turns.length - cut });
   $("send").disabled = busy; $("end").disabled = busy;
 }
 let settling = false; // the answer is written, but what it changed isn't counted yet
@@ -690,46 +706,50 @@ async function send(picked) {
   const after = cut ?? session.turns.length, whole = session, was = cut;
   if (!picked) $("input").value = "";
   if (touch.matches) $("input").blur(); // the keyboard would cover the answer
+  localStorage.setItem("sent:" + session.id, JSON.stringify({ text, after })); // until it is answered, in case that fails while we are away
   await listen(text, after, whole, was, () => fetch(`/api/sessions/${session.id}/say`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, after, model, effort: [...document.querySelector("[data-effort]").options].some(o => o.value === effort) && effort || undefined, length: length || undefined }) }));
 }
+/** Whether what was sent got no answer. A turn may hold only the front of it. */
+const lost = (now, text, after) => { const x = now.turns[after]?.player; return !x || !text.startsWith(x); };
 /** Shows an answer while it is being made. If the connection breaks or the page was reloaded, it is picked up again, because the server goes on without us. */
 async function listen(text, after, whole, was, ask) {
-  const resumed = busy; busy = true; settling = false; cut = null; note(); session = { ...whole, turns: whole.turns.slice(0, after) }; pending = { text, lines: [] }; draw(); if (!resumed) toLast();
-  let done = false, reached = false;
-  const failed = why => { busy = false; pending = null; session = whole; cut = was; $("input").value ||= text; note(why); draw(); down(); };
+  const resumed = busy; busy = true; settling = false; cut = null; note(); session = { ...whole, turns: whole.turns.slice(0, after) }; pending = { text, lines: [], rolls: [] }; draw(); if (!resumed) toLast();
+  let done = false, reached = false; const here = visit, gone = () => here !== visit;
+  const failed = why => { localStorage.removeItem("sent:" + whole.id); busy = false; pending = null; session = whole; cut = was; $("input").value ||= text; note(why); draw(); down(); };
   const again = async () => {
     for (let i = 0; i < 5; i++) {
       const now = await api("sessions/" + whole.id).catch(() => null);
-      if (session.id !== whole.id) return;
+      if (gone()) return;
       if (now?.answering) return listen(now.answering.text, now.answering.after, now, null, () => fetch(`/api/sessions/${now.id}/live`));
-      if (now) { if (now.turns[after]?.player !== text) return failed(t("The connection was lost.")); busy = false; pending = null; return draw(now); }
-      await new Promise(r => setTimeout(r, 2000));
+      if (now) { if (lost(now, text, after)) return failed(t("The connection was lost.")); localStorage.removeItem("sent:" + whole.id); busy = false; pending = null; return draw(now); }
+      await new Promise(r => setTimeout(r, 2000)); if (gone()) return;
     }
     failed(t("The connection was lost."));
   };
   try {
-    const r = await ask();
+    const r = await ask(); if (gone()) return r.body?.cancel();
     if (r.status === 404) return again();
     if (!r.ok) throw new Error((await r.json()).error);
     reached = true;
-    const read = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "";
+    const read = stream = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "";
     for (;;) {
-      const { value, done: end } = await read.read(); if (end) break;
+      const { value, done: end } = await read.read(); if (gone() && !done) return; if (end) break;
       const rows = (rest + value).split("\n"); rest = rows.pop();
       for (const x of rows) {
         const e = JSON.parse(x);
         if (e.type === "found") pending.lines.push(...e.facts.map(f => ({ speaker: null, text: f.text, fact: f.id })));
+        if (e.type === "ruling") pending.rolls = [e.notice];
         if (e.type === "scene") pending.scene = e.scene;
         if (e.type === "speaker") pending.lines.push({ speaker: e.speaker, name: e.name, portrait: e.portrait, text: "" });
         if (e.type === "text") pending.lines.at(-1).text += e.text;
         if (e.type === "error") return failed(e.message);
-        if (e.type === "done") { done = true; busy = false; pending = null; settling = !!e.session.sheet; art = e.session.art ?? null; $("input").value ||= e.rest; note("", !!e.rest); $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); steady(e.session); watch(); if (!touch.matches) $("input").focus({ preventScroll: true }); }
+        if (e.type === "done") { done = true; localStorage.removeItem("sent:" + whole.id); busy = false; pending = null; settling = !!e.session.sheet; art = e.session.art ?? null; $("input").value ||= e.rest; note("", !!e.rest); $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); steady(e.session); watch(); if (!touch.matches) $("input").focus({ preventScroll: true }); }
         else if (e.type === "session") { if (session.id === e.session.id && !busy) { settling = false; if (cut === null) steady(e.session); } }
         else draw();
       }
     }
     if (!done) await again(); else if (settling && !busy && session.id === whole.id) { settling = false; steady(); }
-  } catch (e) { if (!done) await (reached ? again() : failed(e.message)); }
+  } catch (e) { if (!done && !gone()) await (reached ? again() : failed(e.message)); }
 }
 $("form").onsubmit = e => { e.preventDefault(); send(); };
 $("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
@@ -740,6 +760,8 @@ document.querySelectorAll("[data-home]").forEach(b => (b.onclick = leave));
 async function open(id) {
   cut = null; settling = false; note(); const now = await api("sessions/" + id), last = JSON.parse(localStorage.getItem("read:" + id) ?? "{}"), was = last.n === now.turns.length ? last : {}; // an answer that came meanwhile is shown instead
   localStorage.setItem("last", id);
+  const sent = JSON.parse(localStorage.getItem("sent:" + id) ?? "null");
+  if (sent && !now.answering) { localStorage.removeItem("sent:" + id); if (lost(now, sent.text, sent.after)) { $("input").value ||= sent.text; note(t("It broke off while you were away.")); } }
   from = Math.max(0, Math.min(now.turns.length - PAGE, was.at ? parseInt(was.at) - 2 : Infinity)); draw(now); show("talk");
   const place = () => {
     const li = was.at && document.querySelector(`[data-at="${was.at}"]`);

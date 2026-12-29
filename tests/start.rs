@@ -125,3 +125,16 @@ async fn an_installed_program_draws_with_the_portrait_and_gets_the_words_on_stan
     assert!(calls.contains("generate create z_image --aspect_ratio 1:1 --wait") && calls.contains("in: One portrait"), "{calls}");
     assert!(calls.lines().filter(|x| !x.starts_with("in: ")).all(|x| !x.contains("portrait")), "{calls}");
 }
+
+#[test]
+fn claude_gets_the_whole_prompt_in_pieces_with_one_mark_at_the_end_of_the_record() {
+    let mut call = storyajar::model::Call::new(storyajar::model::Role::Act, "", "one\n둘\nnow");
+    let mark = serde_json::json!({ "type": "ephemeral" });
+    let blocks = |call: &storyajar::model::Call, mark: &serde_json::Value| storyajar::model::marked(call, mark)["message"]["content"].as_array().unwrap().clone();
+    assert_eq!(blocks(&call, &mark), [serde_json::json!({ "type": "text", "text": "one\n둘\nnow" })]);
+    call.seams = vec![4, 8];
+    let got = blocks(&call, &mark);
+    assert_eq!(got.iter().map(|x| x["text"].as_str().unwrap()).collect::<String>(), call.prompt);
+    assert_eq!(got.iter().map(|x| x["cache_control"].is_object()).collect::<Vec<_>>(), [false, true, false]);
+    assert!(blocks(&call, &serde_json::Value::Null).iter().all(|x| x["cache_control"].is_null()));
+}

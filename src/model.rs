@@ -1,5 +1,5 @@
 //! Every model call goes through here. To add a model, implement Model or use the command adapter.
-use std::{collections::HashMap, io::Write, path::Path, process::Stdio, sync::{Arc, OnceLock}, time::Duration};
+use std::{collections::HashMap, io::Write, path::Path, process::Stdio, sync::{Arc, OnceLock, atomic::{AtomicUsize, Ordering::SeqCst}}, time::Duration};
 
 use anyhow::{Context, Result, bail};
 use futures::{StreamExt, future::BoxFuture};
@@ -19,6 +19,8 @@ pub struct Call<'a> {
     pub role: Role,
     pub system: String,
     pub prompt: String,
+    /// Places in `prompt`, in bytes and from front to back. What stands before the last of them comes back unchanged with the next turn, so a model with a cache can keep it.
+    pub seams: Vec<usize>,
     /// If true, think a little longer.
     pub careful: bool,
     /// How hard the player asked the model to think, one of its `efforts`. It replaces the usual level of a careful call.
@@ -30,7 +32,7 @@ pub struct Call<'a> {
 }
 impl Call<'_> {
     pub fn new(role: Role, system: impl Into<String>, prompt: impl Into<String>) -> Self {
-        Call { role, system: system.into(), prompt: prompt.into(), careful: false, effort: None, schema: None, timeout: Duration::from_secs(120), on_text: None }
+        Call { role, system: system.into(), prompt: prompt.into(), seams: vec![], careful: false, effort: None, schema: None, timeout: Duration::from_secs(120), on_text: None }
     }
     pub fn json(mut self, schema: Value) -> Self {
         self.schema = Some(schema);
@@ -43,8 +45,23 @@ impl Call<'_> {
         if self.schema.is_none() && let Some(f) = self.on_text { f(text); }
     }
 }
+/// What a call read, in tokens. A model that keeps no cache, or doesn't say, has only the total. What is in neither part of the cache was read afresh.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Tokens {
+    #[serde(rename = "tokens")]
+    pub total: u64,
+    /// Read afresh and put in the cache, which costs more than a plain read.
+    #[serde(default, rename = "cacheWrite", skip_serializing_if = "none")]
+    pub write: u64,
+    /// Taken from the cache, which costs a small part of a plain read.
+    #[serde(default, rename = "cacheRead", skip_serializing_if = "none")]
+    pub read: u64,
+}
+fn none(n: &u64) -> bool { *n == 0 }
+impl From<u64> for Tokens { fn from(total: u64) -> Self { Tokens { total, ..Default::default() } } }
+impl std::ops::AddAssign for Tokens { fn add_assign(&mut self, x: Self) { self.total += x.total; self.write += x.write; self.read += x.read; } }
 #[derive(Clone, Debug, PartialEq)]
-pub struct Reply { pub text: String, pub tokens: u64 }
+pub struct Reply { pub text: String, pub tokens: Tokens }
 
 pub trait Model: Send + Sync {
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>>;
@@ -84,8 +101,8 @@ impl Model for Tuned<'_> {
 }
 
 /// Reads a JSON answer. Asks once more if the shape is wrong.
-pub async fn parsed<T: DeserializeOwned>(model: &dyn Model, call: Call<'_>) -> Result<(T, u64)> {
-    let once = async || -> Result<(T, u64)> { let r = model.call(call.clone()).await?; Ok((serde_json::from_str(&r.text).context("the model sent an answer of the wrong shape")?, r.tokens)) };
+pub async fn parsed<T: DeserializeOwned>(model: &dyn Model, call: Call<'_>) -> Result<(T, Tokens)> {
+    let once = async || -> Result<(T, Tokens)> { let r = model.call(call.clone()).await?; Ok((serde_json::from_str(&r.text).context("the model sent an answer of the wrong shape")?, r.tokens)) };
     match once().await { Ok(x) => Ok(x), Err(_) => once().await }
 }
 
@@ -145,6 +162,17 @@ fn head(x: &str, n: usize) -> String {
     x.chars().take(n).collect()
 }
 
+/// How long Claude keeps the record: as long as Claude Code keeps the rest, or it refuses the call. That is an hour with a subscription and five minutes with a key.
+/// Which one it takes shows only when it refuses. The last is no mark at all.
+fn marks() -> [Value; 3] { [json!({ "type": "ephemeral", "ttl": "1h" }), json!({ "type": "ephemeral" }), Value::Null] }
+static MARK: AtomicUsize = AtomicUsize::new(0);
+/// The prompt cut at its seams, marked at the last one. Claude Code itself marks only the very end, which is different every turn.
+pub fn marked(call: &Call, mark: &Value) -> Value {
+    let mut from = 0;
+    let mut content: Vec<Value> = call.seams.iter().copied().chain([call.prompt.len()]).map(|at| { let text = &call.prompt[from..at]; from = at; json!({ "type": "text", "text": text }) }).collect();
+    if let Some(last) = call.seams.len().checked_sub(1) && !mark.is_null() { content[last]["cache_control"] = mark.clone(); }
+    json!({ "type": "user", "message": { "role": "user", "content": content } })
+}
 /// Claude through the installed Claude Code, signed in however its owner signed in: an API key if ANTHROPIC_API_KEY is set, the login otherwise. No tools, in an empty folder.
 pub struct Claude(pub String);
 impl Model for Claude {
@@ -155,19 +183,26 @@ impl Model for Claude {
             // a file, because a world is longer than Windows lets a command be
             let mut system = tempfile::Builder::new().prefix("storyajar-").tempfile()?;
             system.write_all(call.system.as_bytes())?;
-            let mut cmd = Command::new(CLAUDE.command);
-            cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--system-prompt-file"]).arg(system.path())
-                .current_dir(empty()?);
-            if let Some(s) = &call.schema { cmd.args(["--json-schema", &s.to_string()]); }
-            let mut done = Value::Null;
-            let (_, why) = run(cmd, &call.prompt, call.timeout, |x| {
-                let Ok(m) = serde_json::from_str::<Value>(x) else { return };
-                if m["type"] == "result" { done = m; } else if m["type"] == "stream_event" && m["event"]["delta"]["type"] == "text_delta" && let Some(t) = m["event"]["delta"]["text"].as_str() { call.piece(t); }
-            }).await?;
-            if done.is_null() || done["is_error"] == true { bail!("Claude couldn't answer. {}", done["result"].as_str().or(done["subtype"].as_str()).map_or_else(|| head(&why, 300), str::to_string)); }
-            let u = &done["usage"];
-            let tokens = ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"].iter().filter_map(|k| u[k].as_u64()).sum();
-            Ok(Reply { text: if call.schema.is_some() { done["structured_output"].to_string() } else { done["result"].as_str().unwrap_or("").into() }, tokens })
+            loop {
+                let mut cmd = Command::new(CLAUDE.command);
+                cmd.args(["-p", "--safe-mode", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--no-session-persistence", "--model", &self.0, "--effort", call.effort(), "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--system-prompt-file"]).arg(system.path())
+                    .current_dir(empty()?);
+                if let Some(s) = &call.schema { cmd.args(["--json-schema", &s.to_string()]); }
+                let (mut done, mark) = (Value::Null, MARK.load(SeqCst));
+                let (_, why) = run(cmd, &marked(&call, &marks()[mark]).to_string(), call.timeout, |x| {
+                    let Ok(m) = serde_json::from_str::<Value>(x) else { return };
+                    if m["type"] == "result" { done = m; } else if m["type"] == "stream_event" && m["event"]["delta"]["type"] == "text_delta" && let Some(t) = m["event"]["delta"]["text"].as_str() { call.piece(t); }
+                }).await?;
+                if done.is_null() || done["is_error"] == true {
+                    let why = done["result"].as_str().or(done["subtype"].as_str()).map_or_else(|| head(&why, 300), str::to_string);
+                    if why.contains("cache_control") && mark + 1 < marks().len() { MARK.store(mark + 1, SeqCst); continue; }
+                    bail!("Claude couldn't answer. {why}");
+                }
+                let count = |k: &str| done["usage"][k].as_u64().unwrap_or(0);
+                let (write, read) = (count("cache_creation_input_tokens"), count("cache_read_input_tokens"));
+                let tokens = Tokens { total: count("input_tokens") + write + read, write, read };
+                return Ok(Reply { text: if call.schema.is_some() { done["structured_output"].to_string() } else { done["result"].as_str().unwrap_or("").into() }, tokens });
+            }
         })
     }
 }
@@ -197,12 +232,12 @@ impl Model for Codex {
             if let Some(m) = &self.0 { cmd.args(["-m", m]); }
             if let Some(s) = &call.schema { tokio::fs::write(&schema, s.to_string()).await?; cmd.arg("--output-schema").arg(&schema); }
             cmd.arg("-");
-            let (mut text, mut tokens, mut why) = (String::new(), 0, String::new());
+            let (mut text, mut tokens, mut why) = (String::new(), Tokens::default(), String::new());
             let (_, errors) = run(cmd, &call.prompt, call.timeout, |x| {
                 let Ok(m) = serde_json::from_str::<Value>(x) else { return };
                 match m["type"].as_str() {
                     Some("item.completed") if m["item"]["type"] == "agent_message" => text = m["item"]["text"].as_str().unwrap_or("").into(),
-                    Some("turn.completed") => tokens = m["usage"]["input_tokens"].as_u64().unwrap_or(0),
+                    Some("turn.completed") => tokens = Tokens { total: m["usage"]["input_tokens"].as_u64().unwrap_or(0), read: m["usage"]["cached_input_tokens"].as_u64().unwrap_or(0), write: 0 },
                     Some("error" | "turn.failed") => why = m["message"].as_str().or(m["error"]["message"].as_str()).unwrap_or("").into(),
                     _ => {}
                 }
@@ -235,6 +270,7 @@ impl Model for OpenAi {
             let system = match &call.schema { Some(s) => format!("{}\n\n{}\n{s}", call.system, Lang::of(&call.system).word("json_only")), None => call.system.clone() };
             let mut body = json!({ "model": self.model, "stream": true, "stream_options": { "include_usage": true }, "max_tokens": 2000, "chat_template_kwargs": { "enable_thinking": false },
                 "messages": [{ "role": "system", "content": system }, { "role": "user", "content": call.prompt }] });
+            if call.role == Role::Write && let Some(b) = body.as_object_mut() { b.remove("max_tokens"); } // a whole world is ten times as long
             if let Some(s) = &call.schema { body["response_format"] = json!({ "type": "json_schema", "json_schema": { "name": "result", "strict": true, "schema": s } }); }
             if call.careful && let Some(e) = &call.effort { // thinking counts towards the length, so both limits go
                 body["reasoning_effort"] = json!(e);
@@ -244,17 +280,20 @@ impl Model for OpenAi {
             if let Some(k) = &self.key { req = req.bearer_auth(k); }
             let res = req.send().await.context("could not reach the model server")?;
             if !res.status().is_success() { let s = res.status().as_u16(); bail!("The model server answered with {s}. {}", head(&res.text().await.unwrap_or_default(), 300)); }
-            let (mut text, mut tokens, mut rest, mut body) = (String::new(), 0, Vec::new(), res.bytes_stream());
+            let (mut text, mut tokens, mut cut, mut rest, mut body) = (String::new(), Tokens::default(), false, Vec::new(), res.bytes_stream());
             let mut read = |row: &[u8]| {
                 let Some(m) = std::str::from_utf8(row).ok().and_then(|x| x.trim().strip_prefix("data:")).and_then(|x| serde_json::from_str::<Value>(x.trim()).ok()) else { return };
                 if let Some(t) = m["choices"][0]["delta"]["content"].as_str().filter(|t| !t.is_empty()) { text.push_str(t); call.piece(t); }
-                if let Some(n) = m["usage"]["prompt_tokens"].as_u64() { tokens = n; }
+                cut |= m["choices"][0]["finish_reason"] == "length";
+                if let Some(total) = m["usage"]["prompt_tokens"].as_u64() { tokens = Tokens { total, read: m["usage"]["prompt_tokens_details"]["cached_tokens"].as_u64().unwrap_or(0), write: 0 }; }
             };
             while let Some(chunk) = body.next().await {
                 rest.extend_from_slice(&chunk?);
                 while let Some(at) = rest.iter().position(|b| *b == b'\n') { let row: Vec<u8> = rest.drain(..=at).collect(); read(&row); }
             }
             read(&rest);
+            // half a story answer can still be read, half a JSON can't
+            if cut && (call.schema.is_some() || text.trim().is_empty()) { bail!("The answer was cut off at the length limit before it was finished. If the model server has a limit of its own, raise it: often it is called the context length. Or use another model."); }
             if call.schema.is_some() { text = match (text.find('{'), text.rfind('}')) { (Some(a), Some(b)) if a < b => text[a..=b].into(), _ => String::new() }; }
             if text.trim().is_empty() { bail!("The model server sent an empty answer."); }
             Ok(Reply { text, tokens })
@@ -272,7 +311,7 @@ impl Model for Script {
             let mut rows: Vec<String> = Vec::new();
             let (ok, why) = run(shell(&self.line), &input, call.timeout, |x| { call.piece(&if rows.is_empty() { x.to_string() } else { format!("\n{x}") }); rows.push(x.into()); }).await?;
             if !ok { bail!("The text command failed. {}", head(&why, 300)); }
-            Ok(Reply { text: rows.join("\n"), tokens: 0 })
+            Ok(Reply { text: rows.join("\n"), tokens: 0.into() })
         })
     }
 }

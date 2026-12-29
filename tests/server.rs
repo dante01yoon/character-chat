@@ -397,11 +397,49 @@ async fn connects_to_a_local_model_that_speaks_the_openai_shape() {
     let grow = |x: &str| *got.lock().unwrap() += x;
     let mut c = Call::new(Role::Act, "", "");
     c.on_text = Some(&grow);
-    assert_eq!(m.call(c).await.unwrap(), Reply { text: "안녕".into(), tokens: 7 });
+    assert_eq!(m.call(c).await.unwrap(), Reply { text: "안녕".into(), tokens: 7.into() });
     assert_eq!(*got.lock().unwrap(), "안녕");
     assert_eq!(m.call(Call::new(Role::Judge, "", "").json(json!({}))).await.unwrap().text, "{\"a\":1}");
 }
 
+#[tokio::test]
+async fn a_world_may_be_as_long_as_it_takes_and_an_answer_cut_short_says_so() {
+    let l = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = l.local_addr().unwrap().port();
+    let asked = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let log = asked.clone();
+    tokio::spawn(async move { loop {
+        let (mut s, _) = l.accept().await.unwrap();
+        let mut got = Vec::new();
+        let body: Value = loop {
+            let mut b = [0; 4096];
+            let n = s.read(&mut b).await.unwrap();
+            got.extend_from_slice(&b[..n]);
+            if let Some((_, x)) = String::from_utf8_lossy(&got).split_once("\r\n\r\n") && let Ok(x) = serde_json::from_str(x) { break x; }
+        };
+        log.lock().unwrap().push(body);
+        s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"{\\\"a\\\":{}\"}}]}\n\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: [DONE]\n").await.unwrap();
+    } });
+    let m = OpenAi { url: format!("http://127.0.0.1:{port}/v1"), model: "x".into(), key: None, efforts: vec![] };
+    for role in [Role::Write, Role::Judge] { assert!(m.call(Call::new(role, "", "").json(json!({}))).await.unwrap_err().to_string().contains("length limit")); }
+    assert_eq!(m.call(Call::new(Role::Act, "", "")).await.unwrap().text, "{\"a\":{}");
+    assert_eq!(asked.lock().unwrap().iter().map(|b| b["max_tokens"].as_i64()).collect::<Vec<_>>(), [None, Some(2000), Some(2000)]);
+}
+#[tokio::test]
+async fn the_roll_is_sent_in_words_before_the_answer_and_again_with_the_turn() {
+    let a = app(None, vec![]).await;
+    let mut w = drawn();
+    w.rules = serde_json::from_value(json!({ "startsAt": "21:00", "stats": [{ "id": "might", "text": "Strength", "start": 30 }], "points": 0, "body": 0, "coins": [], "purse": 0, "items": [], "hero": "Who are you?" })).unwrap();
+    std::fs::write(a.dir.path().join("worlds/letters/world.json"), json!(w).to_string()).unwrap();
+    a.set(fake(Judgement { attempt: Some(Attempt { stat: "might".into(), difficulty: Difficulty::Normal, danger: false }), ..j() }));
+    let id = a.new_story().await;
+    let sent = a.say(&id, json!({ "text": "I force the door" })).await;
+    let nth = |kind: &str| sent.iter().position(|x| x["type"] == kind).unwrap();
+    assert!(nth("ruling") < nth("text"));
+    let (early, late) = (&sent[nth("ruling")]["notice"], &sent[nth("done")]["session"]["turns"][0]["notices"][0]);
+    assert!(early["text"].as_str().unwrap().contains("might"));
+    for k in ["kind", "label", "text"] { assert_eq!(early[k], late[k]); }
+}
 #[tokio::test]
 async fn a_screen_gets_the_act_the_crisis_and_the_pictures_that_exist() {
     let a = app(None, vec![]).await;

@@ -47,7 +47,7 @@ People stop trusting a character that forgets. Four steps can fail, and each has
 | Find | If the ledger no longer fits, a model reads the lines of every turn that isn't sent, in blocks and in parallel, and returns turn numbers. It finds "brittle" for "can't eat peanuts" where a word search wouldn't |
 | Use | The old turn is sent in full if it fits. A character in a call of their own also gets its ledger lines right before the answer. In a story without adventure rules, if the judge named no speaker, code picks a character who heard it |
 
-The prompt keeps, in order: the latest turns, the ledger (bonds, secrets and who the player is, then promises, people, things and events), the old turns involved, then as much of the rest as fits.
+The prompt keeps the latest turns whole and the ledger (bonds, secrets and who the player is first, then promises, people, things and events), then the old turns involved. The first two stand at the front and only grow at their end. When they pass 85% of the budget, the oldest whole turns go until 65% is left. So for many turns in a row a model with a cache reads only what is new.
 
 ## What has been measured
 

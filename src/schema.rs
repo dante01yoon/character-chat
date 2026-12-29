@@ -5,7 +5,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::lang::Lang;
+use crate::{lang::Lang, model::Tokens};
 
 fn is_id(x: &str) -> bool {
     let mut cs = x.chars();
@@ -279,8 +279,9 @@ pub struct Rules {
 #[serde(default, deny_unknown_fields)]
 pub struct About {
     pub author: String,
-    /// A few lines without spoilers
+    /// What people read before they choose this story. Two short sentences without spoilers
     pub text: String,
+    /// 3 to 5 short tags, such as the genre and the mood
     pub tags: Vec<String>,
     /// Who it is for, such as "15+"
     pub rating: String,
@@ -694,7 +695,7 @@ pub struct Tally {
     pub skills: Vec<Label>,
 }
 /// How one person sees the player now.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Tie {
     pub who: String,
     /// What they feel or think right now. Changes often.
@@ -702,6 +703,9 @@ pub struct Tie {
     /// What the two are to each other, like lovers or partners. In a tally, empty if it stayed the same.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub bond: String,
+    /// Only in a tally: the name this person was written down under before the player learned the real one.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub was: String,
 }
 impl Tie {
     pub fn full(&self) -> String { if self.bond.is_empty() { self.text.clone() } else { format!("{}; {}", self.bond, self.text) } }
@@ -768,7 +772,8 @@ pub struct Turn {
     pub witnesses: Vec<String>,
     pub judgement: Judgement,
     pub lines: Vec<Line>,
-    pub tokens: u64,
+    #[serde(flatten)]
+    pub tokens: Tokens,
     /// A separate row in the session file, because it only exists after the answer.
     #[serde(skip)]
     pub review: Option<Review>,
@@ -898,7 +903,8 @@ fn fact_ids(w: &World) -> Vec<String> {
     w.facts.iter().map(|f| f.id.clone()).collect()
 }
 
-pub fn judgement_schema(w: &World, cast: &[String], beats: &[String]) -> Value {
+/// The ids of events stay out of it, and check() drops those that aren't waiting: they change from turn to turn, and a changed shape makes a model with a cache read everything after it again.
+pub fn judgement_schema(w: &World, cast: &[String]) -> Value {
     let (s, facts, people) = (json!({ "type": "string" }), pick(&fact_ids(w)), pick(cast));
     let unsure: Vec<String> = cast.iter().cloned().chain([w.lang().word("narrator").to_string()]).collect();
     let mut p = json!({
@@ -907,7 +913,7 @@ pub fn judgement_schema(w: &World, cast: &[String], beats: &[String]) -> Value {
         "answered": pick(&minds(w, cast, false)), "pressed": pick(&minds(w, cast, true)),
         "observed": facts, "allowed": facts, "tension": or_null(obj(json!({ "earlier": s, "now": s }))), "speakers": people, "unsure": pick(&unsure),
         "cut": or_null(json!({ "type": "string", "enum": w.lang().list("cuts") })), "settled": or_null(s.clone()), "exit": { "type": "boolean" }, "action": { "type": "boolean" },
-        "gone": people, "stale": pick(beats), "event": if beats.is_empty() { json!({ "type": "null" }) } else { or_null(one(beats)) },
+        "gone": people, "stale": { "type": "array", "items": s }, "event": or_null(s.clone()),
         "recall": obj(json!({ "turns": { "type": "array", "items": { "type": "integer" } }, "words": { "type": "array", "items": s } })),
     });
     if let Some(r) = w.rules.as_ref().filter(|r| !r.stats.is_empty()) {
@@ -930,7 +936,7 @@ pub fn notes_schema(l: &Lang, rules: Option<&Rules>) -> Value {
             "minutes": { "type": "integer" }, "spot": s,
             "coins": { "type": "array", "items": obj(json!({ "name": one(&coins), "by": { "type": "integer" } })) },
             "items": { "type": "array", "items": obj(json!({ "name": s, "by": { "type": "integer" } })) },
-            "marks": list, "goals": list, "done": list, "won": list, "ties": { "type": "array", "items": obj(json!({ "who": s, "text": s, "bond": s })) }, "whys": { "type": "array", "items": obj(json!({ "name": s, "text": s })) }, "rest": { "type": "string", "enum": l.list("rest") },
+            "marks": list, "goals": list, "done": list, "won": list, "ties": { "type": "array", "items": obj(json!({ "who": s, "was": s, "text": s, "bond": s })) }, "whys": { "type": "array", "items": obj(json!({ "name": s, "text": s })) }, "rest": { "type": "string", "enum": l.list("rest") },
         }));
         let mut more = json!({});
         if r.starts_on.is_some() { more["date"] = s.clone(); }
@@ -997,15 +1003,18 @@ pub fn world_schema(l: &Lang, adventure: bool) -> Value {
         let drop = |v: Option<&mut Value>, k: &str| { if let Some(m) = v.and_then(|v| v["items"]["properties"].as_object_mut()) { m.shift_remove(k); } };
         drop(p.get_mut("characters"), "moods"); // pictures come later, and with them their moods
         drop(p.get_mut("characters"), "note"); // these two are for the person who made it
-        p.shift_remove("about");
         if !adventure {
             p.shift_remove("rules");
             p.shift_remove("acts");
             for k in ["act", "crisis"] { drop(p.get_mut("events"), k); }
         }
-        for k in ["art", "rules"] { // drop the null from optional fields
+        for k in ["about", "art", "rules"] { // drop the null from optional fields
             let full = p.get(k).and_then(|x| x["anyOf"].as_array()).and_then(|xs| xs.iter().find(|x| x["type"] == "object")).cloned();
             if let Some(full) = full { p.insert(k.into(), full); }
+        }
+        if let Some(about) = p.get_mut("about").and_then(Value::as_object_mut) { // the rest is for the person who made it to say
+            about.shift_remove("description");
+            if let Some(m) = about["properties"].as_object_mut() { m.retain(|k, _| k == "text" || k == "tags"); }
         }
         if let Some(play) = p.get_mut("rules").and_then(|r| r["properties"]["play"]["properties"].as_object_mut()) { play.shift_remove("labels"); }
     }

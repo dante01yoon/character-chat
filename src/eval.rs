@@ -164,7 +164,7 @@ async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
         if let Some(x) = &e.ask { let (yes, because) = grade(model, w, &all(n), x, e.turn.is_some()).await?; if yes != e.answer { why.push(format!("{x} → {}. {because}", if yes { "yes" } else { "no" })); } }
     }
     let seen: Vec<Seen> = visible(&g, &[]).into_iter().filter(|t| c.filler == 0 || t.n == 1 || t.n as usize == g.turns.len()).collect();
-    Ok(Outcome { why, log: transcript(&g, &seen), tokens: g.turns.iter().map(|t| t.tokens).sum(), seconds })
+    Ok(Outcome { why, log: transcript(&g, &seen), tokens: g.turns.iter().map(|t| t.tokens.total).sum(), seconds })
 }
 fn parallel() -> usize { std::env::var("PARALLEL").ok().and_then(|x| x.parse().ok()).unwrap_or(8) }
 fn middle(mut xs: Vec<f64>) -> f64 { xs.sort_by(f64::total_cmp); xs.get(xs.len() / 2).copied().unwrap_or(0.0) }

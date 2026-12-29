@@ -33,46 +33,65 @@ fn always(n: &Note) -> bool {
     matches!(n.kind, NoteKind::Bond | NoteKind::Secret) || (n.kind == NoteKind::Person && n.line < 0)
 }
 
-pub struct Pack { pub turns: Vec<Seen>, pub ledger: Vec<(i64, Note)> }
+/// Letters a line of the ledger takes.
+fn cost(n: &Note) -> usize { len(&n.text) + 10 }
+/// Where the whole turns begin when the record is over the budget. Whole turns and ledger grow to 85% of it, then the oldest turns go until 65% is left.
+/// One turn at a time would keep more of them, but every move changes the front of the prompt and a model with a cache reads all of it again.
+fn start(seen: &[Seen], budget: usize) -> usize {
+    let (mut at, mut whole, mut notes) = (0, 0, 0);
+    for (i, t) in seen.iter().enumerate() {
+        whole += size(t);
+        let full = |whole: usize, notes: usize, share: usize| whole + notes.min(budget * 2 / 5) > budget * share / 100;
+        if !full(whole, notes, if at == 0 { 100 } else { 85 }) { continue; }
+        while at < i && full(whole, notes, 65) { whole -= size(&seen[at]); notes += seen[at].notes.iter().map(cost).sum::<usize>(); at += 1; }
+    }
+    at
+}
+
+/// `turns` are the newest, without a gap. `linked` are older ones tied to what was just said.
+pub struct Pack { pub ledger: Vec<(i64, Note)>, pub turns: Vec<Seen>, pub linked: Vec<Seen> }
 /// Within the budget (in letters), the whole record. Beyond it: recent turns, the ledger of old ones, and old turns tied to what was just said.
 pub fn pack(seen: &[Seen], budget: usize, recall: &Recall) -> Pack {
-    if seen.iter().map(size).sum::<usize>() <= budget { return Pack { turns: seen.to_vec(), ledger: vec![] }; }
-    let whole = budget as f64;
-    let mut left = whole;
-    let mut keep = vec![false; seen.len()];
-    let add = |i: usize, floor: f64, left: &mut f64, keep: &mut Vec<bool>| {
-        let cost = size(&seen[i]) as f64;
-        if !keep[i] && *left - cost >= floor { *left -= cost; keep[i] = true; }
-        keep[i]
-    };
-    for i in (0..seen.len()).rev() { if !add(i, whole * 0.6, &mut left, &mut keep) { break; } }
-    if !keep.contains(&true) && let Some(x) = keep.last_mut() { *x = true; }
-    let old: Vec<usize> = (0..seen.len()).filter(|i| !keep[*i]).collect();
-    let mut ledger: Vec<(i64, Note)> = old.iter().flat_map(|i| seen[*i].notes.iter().map(|n| (seen[*i].n, n.clone()))).collect();
+    let (old, turns) = seen.split_at(start(seen, budget));
+    let mut ledger: Vec<(i64, Note)> = old.iter().flat_map(|t| t.notes.iter().map(|n| (t.n, n.clone()))).collect();
     let rank = |n: &Note| if always(n) { -1 } else { n.kind as i64 };
     ledger.sort_by(|a, b| rank(&a.1).cmp(&rank(&b.1)).then(b.0.cmp(&a.0)));
     // seek() looks for the lines that didn't fit
-    ledger.retain(|(_, n)| { let cost = (len(&n.text) + 10) as f64; let ok = left - cost >= whole * 0.2; if ok { left -= cost; } ok });
+    let mut room = budget * 2 / 5;
+    ledger.retain(|(_, n)| { let ok = cost(n) <= room; if ok { room -= cost(n); } ok });
     ledger.sort_by_key(|x| x.0);
-    let olds: Vec<&Seen> = old.iter().map(|i| &seen[*i]).collect();
-    let linked = old.iter().copied().filter(|i| recall.turns.contains(&seen[*i].n));
-    for i in linked.chain(find(&olds, &recall.words.join(" ")).into_iter().take(8).map(|k| old[k])) { add(i, 0.0, &mut left, &mut keep); }
-    for i in (0..seen.len()).rev() { if !add(i, 0.0, &mut left, &mut keep) { break; } }
-    Pack { turns: seen.iter().zip(&keep).filter(|(_, k)| **k).map(|(t, _)| t.clone()).collect(), ledger }
+    let mut left = budget.saturating_sub(turns.iter().map(size).sum::<usize>() + ledger.iter().map(|x| cost(&x.1)).sum::<usize>());
+    let olds: Vec<&Seen> = old.iter().collect();
+    let mut keep = vec![false; old.len()];
+    for i in (0..old.len()).filter(|i| recall.turns.contains(&old[*i].n)).chain(find(&olds, &recall.words.join(" ")).into_iter().take(8)) {
+        if !keep[i] && size(&old[i]) <= left { left -= size(&old[i]); keep[i] = true; }
+    }
+    Pack { linked: old.iter().zip(keep).filter(|x| x.1).map(|x| x.0.clone()).collect(), turns: turns.to_vec(), ledger }
 }
-pub fn memory(g: &Game, seen: &[Seen], budget: usize, recall: &Recall) -> String {
-    let p = pack(seen, budget, recall);
-    let rows: Vec<String> = p.ledger.iter().map(|(n, x)| format!("[{n}] {}", x.text)).collect();
-    let l = g.lang();
-    let (ledger, record) = if rows.is_empty() { (String::new(), "record") } else { (format!("{}\n{}\n\n", l.word("ledger"), rows.join("\n")), "record_some") };
-    format!("{ledger}{}\n{}", l.word(record), transcript(g, &p.turns))
+/// The record as it goes into a prompt.
+pub struct Memory {
+    /// The ledger and the newest turns. The next turn only adds to it, until the oldest turns go.
+    pub record: String,
+    /// Where each turn in `record` ends.
+    pub seams: Vec<usize>,
+    /// The old turns this moment calls for. Others the next time, so they stand after what stays.
+    pub linked: String,
+}
+pub fn memory(g: &Game, seen: &[Seen], budget: usize, recall: &Recall) -> Memory {
+    let (l, p) = (g.lang(), pack(seen, budget, recall));
+    let lines: Vec<String> = p.ledger.iter().map(|(n, x)| format!("[{n}] {}", x.text)).collect();
+    let ledger = if lines.is_empty() { String::new() } else { format!("{}\n{}\n\n", l.word("ledger"), lines.join("\n")) };
+    let mut record = format!("{ledger}{}\n", l.word(if p.turns.len() < seen.len() { "record_some" } else { "record" }));
+    let seams = rows(g, &p.turns).iter().map(|x| { record += &format!("{x}\n\n"); record.len() }).collect();
+    if p.turns.is_empty() { record += &format!("{}\n\n", l.word("no_record")); }
+    Memory { record, seams, linked: if p.linked.is_empty() { String::new() } else { format!("{}\n{}\n\n", l.word("record_linked"), transcript(g, &p.linked)) } }
 }
 
 /// When the ledger exceeds its share, searches the old lines whose turns aren't sent, in blocks and in parallel. Runs alongside the judge.
-pub async fn seek(g: &Game, seen: &[Seen], input: &str, budget: usize, model: &dyn Model) -> (Vec<i64>, u64) {
+pub async fn seek(g: &Game, seen: &[Seen], input: &str, budget: usize, model: &dyn Model) -> (Vec<i64>, Tokens) {
     let p = pack(seen, budget, &Recall::default());
-    let old: Vec<String> = seen.iter().filter(|t| !p.turns.iter().any(|x| x.n == t.n)).flat_map(|t| t.notes.iter().map(|n| format!("[{}] {}\n", t.n, n.text))).collect();
-    if p.ledger.len() == old.len() { return (vec![], 0); }
+    let old: Vec<String> = seen[..seen.len() - p.turns.len()].iter().flat_map(|t| t.notes.iter().map(|n| format!("[{}] {}\n", t.n, n.text))).collect();
+    if p.ledger.len() == old.len() { return (vec![], Tokens::default()); }
     let mut blocks = vec![(String::new(), 0)];
     for row in old {
         if blocks.last().is_some_and(|b| b.1 > budget) { blocks.push((String::new(), 0)); }
@@ -83,7 +102,7 @@ pub async fn seek(g: &Game, seen: &[Seen], input: &str, budget: usize, model: &d
     let recent = transcript(g, &seen[seen.len().saturating_sub(2)..]);
     let found = futures::future::join_all(blocks.iter().map(|b| parsed::<Seek>(model, Call::new(Role::Judge,
         format!("{}\n\n{}\n{}", l.prompt("seek", &[]), l.word("ledger"), b.0), l.say("seek_now", &[("recent", &recent), ("input", &input)])).json(seek_schema())))).await;
-    found.into_iter().flatten().fold((vec![], 0), |(mut turns, n), (x, t)| { turns.extend(x.turns.into_iter().take(4)); (turns, n + t) })
+    found.into_iter().flatten().fold((vec![], Tokens::default()), |(mut turns, mut n), (x, t)| { turns.extend(x.turns.into_iter().take(4)); n += t; (turns, n) })
 }
 
 /// A memory can't reach the screen if nobody speaks. Lets a character who heard it do so.

@@ -90,7 +90,7 @@ pub trait Model: Send + Sync {
 }
 ```
 
-`Call` has `role`, `system`, `prompt`, `careful`, `effort`, `schema`, `timeout` and `on_text`. If `on_text` is set and `schema` isn't, pass on the text as it arrives; the pieces together must equal `Reply.text`. `Reply.tokens` is the number of input tokens, 0 if unknown.
+`Call` has `role`, `system`, `prompt`, `seams`, `careful`, `effort`, `schema`, `timeout` and `on_text`. What stands in `prompt` before the last of the `seams` (byte positions) comes back unchanged with the next turn, so a model that can be told what to cache should cache up to there; others can ignore it. If `on_text` is set and `schema` isn't, pass on the text as it arrives; the pieces together must equal `Reply.text`. `Reply.tokens` holds the number of input tokens, and how many of them were written to a cache and read from one. All are 0 if unknown.
 
 ## An image model in Rust
 

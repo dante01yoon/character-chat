@@ -175,14 +175,17 @@ pub fn visible(g: &Game, who: &[String]) -> Vec<Seen> {
     }).collect()
 }
 pub fn transcript(g: &Game, seen: &[Seen]) -> String {
+    if seen.is_empty() { g.lang().word("no_record").into() } else { rows(g, seen).join("\n\n") }
+}
+/// Each turn as text.
+pub fn rows(g: &Game, seen: &[Seen]) -> Vec<String> {
     let (l, mut prev) = (g.lang(), 0);
-    let rows: Vec<String> = seen.iter().map(|t| {
+    seen.iter().map(|t| {
         let gap = if t.n > prev + 1 && prev != 0 { format!("{}\n", l.word("gap")) } else { String::new() };
         prev = t.n;
         let lines: Vec<String> = t.lines.iter().map(|l| format!("{}: {}", g.name_of(l.speaker.as_deref()), l.text)).collect();
         format!("{gap}[{} | {}]\n{}: {}\n{}", t.n, g.world.place(&t.place).map_or(t.place.as_str(), |p| &p.name), g.player_name(), t.player, lines.join("\n"))
-    }).collect();
-    if rows.is_empty() { l.word("no_record").into() } else { rows.join("\n\n") }
+    }).collect()
 }
 
 /// What the player has settled. Only what all these characters heard, the last five.
@@ -375,7 +378,7 @@ pub fn settle(g: &Game, mut s: State, t: &Turn) -> State {
     if let (Some(sheet), Some(rules)) = (&mut s.sheet, &g.world.rules) {
         if let Some(x) = t.judgement.ruling.as_ref().filter(|_| r.tally.as_ref().is_some_and(|t| t.minutes >= 120)) { sheet::learn(sheet, &x.stat, 2); } // hours were spent practising
         let day = sheet::day(rules, sheet);
-        sheet::apply(g.lang(), rules, sheet, r.tally.as_ref());
+        sheet::apply(g.lang(), rules, sheet, r.tally.as_ref(), &g.world.characters.iter().map(|c| c.name.as_str()).collect::<Vec<_>>());
         if sheet::day(rules, sheet) > day + 1 { s.crisis = None; } // no emergency waits for days
     }
     s

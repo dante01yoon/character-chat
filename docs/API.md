@@ -154,7 +154,7 @@ Send `{ "text": "...", "after": 3, "model": "..." }`. `model` is an `id` from `G
 |---|---|
 | `thinking` | Received |
 | `found` | `facts` found by looking |
-| `ruling` | What the dice decided. `stat`, `difficulty`, `tier` |
+| `ruling` | What the dice decided, known seconds before the first words. `stat`, `difficulty`, `tier`, and `notice` with the same in words: `{ kind, label, text }` |
 | `scene` | A picture to show above the answer, `scene`. Comes before the words, and only if there is a picture |
 | `speaker` | This character speaks next. `speaker`, `name`, `portrait` |
 | `text` | A piece of their words, `text` |

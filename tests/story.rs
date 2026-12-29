@@ -107,10 +107,20 @@ fn a_rewound_state_equals_the_state_back_then_and_survives_saving() {
     assert!(store::read("broken\n").is_err());
 }
 #[test]
+fn a_turn_keeps_what_was_read_afresh_apart_from_the_cache_and_older_files_still_open() {
+    let mut turn = plain("1");
+    turn.tokens = Tokens { total: 100, write: 30, read: 60 };
+    let new = store::write(&game(vec![turn.clone()])).unwrap();
+    assert_eq!(store::read(&new).unwrap().turns[0].tokens, turn.tokens);
+    let old = new.replace("\"tokens\":100,\"cacheWrite\":30,\"cacheRead\":60", "\"tokens\":100");
+    assert_ne!(old, new);
+    assert_eq!(store::read(&old).unwrap().turns[0].tokens, 100.into());
+}
+#[test]
 fn over_budget_the_recent_text_the_ledger_and_the_related_old_turns_stay() {
     let seen: Vec<Seen> = (0..100).map(|i| Seen { n: i + 1, player: if i == 9 { format!("My umbrella handle is a duck {}", "b".repeat(70)) } else { "a".repeat(80) }, place: "post-office".into(), lines: vec![], notes: if i == 3 { vec![note(NoteKind::Promise, "They come when the first snow falls", -1)] } else { vec![] } }).collect();
     let kept = pack(&seen, 2000, &Recall { turns: vec![20], words: xs(&["duck umbrella"]) });
-    let ns: Vec<i64> = kept.turns.iter().map(|t| t.n).collect();
+    let ns: Vec<i64> = kept.linked.iter().chain(&kept.turns).map(|t| t.n).collect();
     assert_eq!(kept.ledger.iter().map(|x| x.0).collect::<Vec<_>>(), [4]);
     assert!([10, 20, 100].iter().all(|n| ns.contains(n)) && !ns.contains(&50) && ns.len() * 100 <= 2000);
     let all = pack(&seen, 1_000_000, &Recall::default());
@@ -118,6 +128,32 @@ fn over_budget_the_recent_text_the_ledger_and_the_related_old_turns_stay() {
     let of = |first: NoteKind, rest: NoteKind| seen.iter().map(|t| Seen { notes: vec![note(if t.n == 1 { first } else { rest }, &"c".repeat(40), -1)], ..t.clone() }).collect::<Vec<_>>();
     assert_eq!(pack(&of(NoteKind::Person, NoteKind::Promise), 2000, &Recall::default()).ledger[0].0, 1); // who the player is doesn't lose its place to promises
     assert_eq!(pack(&of(NoteKind::Promise, NoteKind::Event), 2000, &Recall::default()).ledger[0].0, 1);
+}
+#[test]
+fn the_front_of_the_prompt_stays_the_same_from_turn_to_turn_so_a_model_can_keep_it() {
+    let of = |n: usize| game((0..n).map(|i| t(&format!("{i} {}", "a".repeat(80)), j(), Review { notes: vec![note(NoteKind::Thing, &format!("Thing {i}"), -1)], ..Default::default() })).collect());
+    let ask = |n: usize| { let g = of(n); memory(&g, &visible(&g, &[]), 3000, &Recall { turns: vec![(n % 7) as i64 + 1], words: vec![] }) };
+    let (mut same, mut linked, mut before) = (0, 0, ask(1));
+    for n in 2..=80 {
+        let now = ask(n);
+        assert!(now.record.len() == *now.seams.last().unwrap() && now.record.contains(&format!("{} a", n - 1)));
+        let kept = &before.record[..*before.seams.last().unwrap()];
+        if now.record.starts_with(kept) && now.seams.contains(&kept.len()) { same += 1; }
+        linked += usize::from(!now.linked.is_empty());
+        before = now;
+    }
+    assert!(same >= 70 && linked > 40, "{same} {linked}");
+}
+#[test]
+fn what_could_happen_is_not_part_of_the_shape_and_an_event_that_is_not_waiting_is_dropped() {
+    let w = with_events(vec![event("fire", None), event("parade", None)]);
+    let shape = judgement_schema(&w, &xs(&["moonsun"])).to_string();
+    assert!(!shape.contains("fire") && !shape.contains("parade"));
+    let g = on(w, vec![plain("1"), plain("2"), plain("3")]);
+    let got = |x: &str| checked(&g, Judgement { event: Some(x.into()), stale: xs(&["nonsense"]), ..j() });
+    assert_eq!(got("parade").event.as_deref(), Some("parade"));
+    assert_ne!(got("made-up").event.as_deref(), Some("made-up"));
+    assert!(got("parade").stale.is_empty());
 }
 #[test]
 fn a_ledger_line_goes_only_to_those_who_heard_it() {
@@ -283,6 +319,7 @@ fn pictures_are_optional_but_a_newly_written_world_must_describe_them() {
     let has = |v: &serde_json::Value, k: &str| v["required"].as_array().unwrap().contains(&json!(k));
     assert!(has(&s, "art") && has(&s["properties"]["characters"]["items"], "look") && !has(&s, "rules"));
     assert!(has(&world_schema(l, true), "rules"));
+    assert_eq!(s["properties"]["about"]["required"], json!(["text", "tags"])); // who made it and what others may do with it is not for a model to say
 }
 #[test]
 fn a_session_remembers_its_world_and_old_sessions_without_it_still_open() {

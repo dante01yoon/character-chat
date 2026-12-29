@@ -72,8 +72,15 @@ fn passed(r: &Rules, s: &Sheet, t: &Tally) -> i64 {
     if minutes + off * DAY > 0 { minutes + off * DAY } else { minutes }
 }
 
+/// The entry of someone whose real name has just come out. Two people made one can't be told apart again, so in any doubt there is none:
+/// the old name has to be on the sheet letter for letter and not be a character's own, the new one has to be new, and nobody may go by the old one in the same turn.
+fn renamed(s: &Sheet, t: &Tally, new: &Tie, cast: &[&str]) -> Option<Tie> {
+    let (who, was) = (new.who.trim(), new.was.trim());
+    if cast.contains(&was) || s.ties.iter().any(|y| y.who == who) || t.ties.iter().any(|y| y.who.trim() == was || y.was.trim() == was && y.who.trim() != who) { return None; }
+    s.ties.iter().find(|y| y.who == was).cloned()
+}
 /// Adds the changes read from the answer. Spending more than the purse holds is dropped, and items nobody has can't be lost.
-pub fn apply(l: &Lang, r: &Rules, s: &mut Sheet, t: Option<&Tally>) {
+pub fn apply(l: &Lang, r: &Rules, s: &mut Sheet, t: Option<&Tally>, cast: &[&str]) {
     let fell = s.body == 0 && s.body_max > 0;
     if let Some(t) = t {
         s.minutes += passed(r, s, t);
@@ -88,11 +95,11 @@ pub fn apply(l: &Lang, r: &Rules, s: &mut Sheet, t: Option<&Tally>) {
         s.goals.drain(..s.goals.len().saturating_sub(12)); // the oldest go, so a new one is never lost
         for x in lines(l, &t.ties.iter().map(|x| x.who.clone()).collect::<Vec<_>>(), 12) {
             let Some(new) = t.ties.iter().rev().find(|y| y.who.trim() == x) else { continue };
-            let old = s.ties.iter().find(|y| y.who == x).cloned();
+            let old = s.ties.iter().find(|y| y.who == x).cloned().or_else(|| renamed(s, t, new, cast));
+            if let Some(y) = &old { s.ties.retain(|z| z.who != y.who); } // whoever changed last goes to the end
             let pick = |new: &str, old: Option<String>| { let new: String = new.trim().chars().take(l.room(30)).collect(); if new.is_empty() { old.unwrap_or_default() } else { new } };
-            let tie = Tie { text: pick(&new.text, old.as_ref().map(|y| y.text.clone())), bond: pick(&new.bond, old.map(|y| y.bond)), who: x };
+            let tie = Tie { text: pick(&new.text, old.as_ref().map(|y| y.text.clone())), bond: pick(&new.bond, old.map(|y| y.bond)), who: x, was: String::new() };
             if tie.text.is_empty() && tie.bond.is_empty() { continue; }
-            s.ties.retain(|y| y.who != tie.who); // whoever changed last goes to the end
             s.ties.push(tie);
         }
         let heal = match t.rest { Rest::None => 0, Rest::Some => 15, Rest::Full => 60 };
