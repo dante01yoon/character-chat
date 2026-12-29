@@ -9,8 +9,9 @@ version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 git -c core.autocrlf=false archive -o "$file" --prefix="storyajar-$version/" --add-file="$program" HEAD ui worlds examples LICENSE
 
 stories=$(git ls-tree -d --name-only HEAD:worlds) out=$(mktemp -d) server=
-trap 'test -z "$server" || kill "$server"; rm -rf "$out"' EXIT
-case $file in *.zip) unzip -q "$file" -d "$out" ;; *) tar -xzf "$file" -C "$out" ;; esac
+trap 'test -z "$server" || kill "$server"; sleep 1; rm -rf "$out" || true' EXIT
+untar=tar; test -z "${SYSTEMROOT:-}" || untar=$(cygpath "$SYSTEMROOT")/System32/tar.exe # the one Windows users have, which opens zip files
+"$untar" -xf "$file" -C "$out"
 folder="$out/storyajar-$version"
 test ! -e "$folder/sessions"
 cd "$out" # not the folder it was unpacked to
