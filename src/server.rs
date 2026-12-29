@@ -9,14 +9,20 @@ use serde_json::{Value, json};
 use tokio::sync::{mpsc::{UnboundedSender, unbounded_channel}, watch};
 use tokio_stream::{StreamExt, wrappers::UnboundedReceiverStream};
 
-use crate::{art::*, config::Choice, get::{Refused, Stories}, lang::{LANGS, Lang}, model::{Model, Tuned}, notice, pack, schema::*, sheet, store::*, story::*, turn::*};
+use crate::{art::*, config::{Choice, Pen}, get::{Refused, Stories}, lang::{LANGS, Lang}, model::{Model, Tuned}, notice, pack, schema::*, sheet, store::*, story::*, turn::*};
 
 pub type Models = Box<dyn Fn() -> BoxFuture<'static, Vec<Choice>> + Send + Sync>;
+pub type Pens = Box<dyn Fn() -> BoxFuture<'static, Vec<Pen>> + Send + Sync>;
+/// The most pictures one agreement of the player can stand for while a story goes on.
+const FILL: usize = 50;
 pub struct Options {
     /// The first is the default.
     pub models: Models,
     pub default: Choice,
-    pub image: Option<Arc<dyn ImageModel>>,
+    /// Every way to draw that can be chosen now. The connected one comes first.
+    pub images: Pens,
+    /// Draws when a request doesn't choose.
+    pub image: Option<Pen>,
     pub worlds: PathBuf,
     pub storage: Arc<dyn Storage>,
     pub ui: PathBuf,
@@ -24,8 +30,9 @@ pub struct Options {
     pub origins: Vec<String>,
     pub stories: Stories,
 }
-struct App { o: Options, port: u16, store: Store, known: Mutex<Vec<Choice>>, /// Many people run on a single graphics card, so only one world is drawn at a time
-    drawing: AtomicBool }
+struct App { o: Options, port: u16, store: Store, known: Mutex<Vec<Choice>>, /// Many people run on a single graphics card, so only one picture is drawn at a time
+    pen: tokio::sync::Mutex<()>, /// The world being drawn, and what stops it.
+    drawing: Mutex<Option<(String, Arc<AtomicBool>)>> }
 
 /// Callers are told what they did wrong. Our own faults are only logged.
 struct Bad(StatusCode, String);
@@ -59,6 +66,11 @@ fn follow(mut rows: watch::Receiver<Vec<Value>>) -> Response {
     res
 }
 
+/// An address changes with its picture, so a browser may keep it.
+fn shown(bytes: Vec<u8>) -> Result<Response, Bad> {
+    let Some(kind) = kind_of(&bytes) else { return none("No such image.") };
+    Ok(([(header::CONTENT_TYPE, format!("image/{kind}").as_str()), (header::X_CONTENT_TYPE_OPTIONS, "nosniff"), (header::CACHE_CONTROL, "private, max-age=31536000, immutable")], bytes).into_response())
+}
 /// Portrait addresses.
 type Faces = Arc<dyn Fn(Option<&str>) -> Value + Send + Sync>;
 /// The picture of the event that happens, or of the place the player has just come to.
@@ -66,13 +78,25 @@ fn scene(face: &Faces, event: Option<&str>, place: Option<&str>) -> Value {
     let of = |x: Option<&str>| x.map_or(Value::Null, |x| face(Some(&format!("~{x}"))));
     Some(of(event)).filter(|x| !x.is_null()).unwrap_or_else(|| of(place))
 }
+/// The pictures of the turns by their index, and what is being drawn for this session.
+fn easel(s: &Session) -> Value {
+    let (g, e) = (s.game(), s.easel());
+    let keys: Vec<String> = (0..g.turns.len()).map(|n| turn_key(&g, n)).collect();
+    let name = |id: &str| match id.strip_prefix('~') { Some(_) => json!({ "kind": "place" }), None => json!({ "kind": "portrait", "name": g.name_of(Some(id)) }) };
+    json!({
+        "pictures": keys.iter().map(|k| e.pictures.iter().rev().find(|x| x.starts_with(k)).map(|x| format!("/api/sessions/{}/art/{x}", encode(&s.id)))).collect::<Vec<_>>(),
+        "scene": e.scene.as_ref().and_then(|x| Some(json!({ "turn": keys.iter().position(|k| *k == x.key)?, "drawing": x.why.is_none(), "why": x.why }))),
+        "fill": e.fill.as_ref().map(|f| json!({ "with": f.pen.id, "name": f.pen.name, "left": f.left, "max": f.max, "on": f.why.is_none() && f.left > 0, "why": f.why, "drawing": f.now.iter().map(|x| name(x)).collect::<Vec<_>>() })),
+    })
+}
 impl App {
     fn faces(&self, g: &Game) -> Faces {
         let have = g.from.as_ref().map(|f| portraits(&self.o.worlds.join(f))).unwrap_or_default();
         let from = g.from.clone().unwrap_or_default();
         Arc::new(move |id| id.and_then(|x| have.get(&nfc(x)).map(|p| json!(format!("/api/worlds/{}/art/{}?v={}", encode(&from), encode(x), p.1)))).unwrap_or(Value::Null))
     }
-    fn view(&self, id: &str, g: &Game) -> Value {
+    fn view(&self, session: &Session) -> Value {
+        let (id, g, art) = (&session.id, &session.game(), easel(session));
         let (face, w, l) = (self.faces(g), &g.world, g.lang());
         let mut states = vec![start(g)];
         for t in &g.turns { let s = &states[states.len() - 1]; states.push(settle(g, step(g, s, &t.judgement), t)); }
@@ -99,12 +123,12 @@ impl App {
             "found": s.found.iter().filter_map(|x| w.fact(x)).map(|f| json!({ "id": f.id, "text": f.text })).collect::<Vec<_>>(),
             "cast": g.cast().map(|c| json!({ "name": c.name, "portrait": face(Some(&c.id)), "moods": c.moods.iter().map(|m| (m.clone(), face(Some(&format!("{}~{m}", c.id))))).filter(|x| !x.1.is_null()).collect::<serde_json::Map<_, _>>() })).collect::<Vec<_>>(),
             "extras": g.from.as_ref().map(|f| portraits(&self.o.worlds.join(f))).unwrap_or_default().keys().filter_map(|k| Some((k.strip_prefix('@')?.to_string(), face(Some(k))))).collect::<serde_json::Map<_, _>>(),
-            "ended": s.out, "choices": choices, "cover": face(Some("~cover")),
+            "ended": s.out, "choices": choices, "art": { "scene": art["scene"], "fill": art["fill"] }, "cover": face(Some("~cover")),
             "act": g.act(s).map(|a| json!({ "n": s.act + 1, "of": s.acts, "title": a.title })), "over": g.over(s),
             "crisis": s.crisis.as_ref().and_then(|d| Some((d, w.event(&d.event)?.crisis.as_ref()?))).map(|(d, c)| json!({ "title": c.title, "left": d.left, "of": c.turns })),
             "sheet": w.rules.as_ref().zip(s.sheet.as_ref()).map(|(r, x)| json!({ "clock": sheet::clock(l, r, x), "spot": x.spot, "body": x.body, "bodyMax": x.body_max, "money": (!r.coins.is_empty()).then(|| sheet::money(l, r, x.purse)), "stats": x.stats.iter().map(|(k, n)| json!({ "id": k, "value": n })).collect::<Vec<_>>(), "items": x.items, "gauges": x.gauges, "traits": x.traits, "skills": x.skills, "marks": x.marks, "goals": x.goals, "ties": x.ties })),
             "turns": g.turns.iter().enumerate().map(|(i, t)| json!({
-                "player": t.player, "clock": clock(&states[i]), "act": g.opens(&states[i], &states[i + 1]).map(|a| json!({ "n": states[i + 1].act + 1, "title": a.title })), "over": g.over(&states[i + 1]) && !g.over(&states[i]),
+                "player": t.player, "picture": art["pictures"][i], "clock": clock(&states[i]), "act": g.opens(&states[i], &states[i + 1]).map(|a| json!({ "n": states[i + 1].act + 1, "title": a.title })), "over": g.over(&states[i + 1]) && !g.over(&states[i]),
                 "crisis": crisis(&states[i], &states[i + 1], t),
                 "scene": scene(&face, t.judgement.event.as_deref(), (states[i].place != states[i + 1].place).then_some(t.place.as_str())), "ruling": t.judgement.ruling.as_ref().map(|r| json!({ "stat": r.stat, "difficulty": r.difficulty, "tier": r.tier })), "growth": growth(i), "changes": changes(i), "ties": ties(i), "present": there(i, &t.judgement), "notices": notices(i),
                 "lines": t.lines.iter().map(|l| { let mut v = json!({ "speaker": l.speaker, "text": l.text, "name": g.name_of(l.speaker.as_deref()), "portrait": face(l.speaker.as_deref()) }); if let Some(f) = &l.fact { v["fact"] = json!(f); } v }).collect::<Vec<_>>(),
@@ -170,6 +194,7 @@ impl App {
                 };
                 let p = play(&g, &text, &Tuned { model, effort }, &emit, choice.budget, dice(), length).await?;
                 app.store.add_turn(&s, after, p.turn).await?;
+                app.fill(&s);
                 anyhow::Ok(p.rest)
             }.await;
             alive.abort();
@@ -177,9 +202,9 @@ impl App {
             match played {
                 Err(e) => send(json!({ "type": "error", "message": e.to_string(), "text": text })),
                 Ok(rest) => {
-                    send(json!({ "type": "done", "rest": rest, "session": app.view(&s.id, &s.game()) }));
+                    send(json!({ "type": "done", "rest": rest, "session": app.view(&s) }));
                     let _one = s.turn.lock().await;
-                    match app.reread(&s, s.game().turns.len(), model).await { Ok(()) => send(json!({ "type": "session", "session": app.view(&s.id, &s.game()) })), Err(e) => eprintln!("reread failed: {e:#}") }
+                    match app.reread(&s, s.game().turns.len(), model).await { Ok(()) => send(json!({ "type": "session", "session": app.view(&s) })), Err(e) => eprintln!("reread failed: {e:#}") }
                 }
             }
             let mut now = s.live();
@@ -194,6 +219,7 @@ impl App {
         let app = self.clone();
         tokio::spawn(async move {
             let _one = s.turn.lock().await;
+            { let mut e = s.easel(); e.fill = None; if let Some(x) = &e.scene { x.stop.notify_one(); } }
             let done = app.store.remove(&s).await;
             if done.is_err() { s.busy.store(false, SeqCst); }
             done
@@ -201,18 +227,97 @@ impl App {
         Ok(reply(StatusCode::OK, json!({})))
     }
 
+    /// Only a way to draw that is on the list, or the connected one.
+    async fn pen(&self, with: &Value) -> Result<Pen, Bad> {
+        match with {
+            Value::Null => self.o.image.clone().map_or_else(|| bad("No image model is connected. See docs/ADAPTERS.md."), Ok),
+            x => (self.o.images)().await.into_iter().find(|p| Some(p.id.as_str()) == x.as_str()).map_or_else(|| bad("That way of drawing isn't available right now. Choose another one."), Ok),
+        }
+    }
+    /// The world as its author wrote it. Pictures are drawn from that one, so that every language shares them.
+    fn world(&self, id: &str) -> Result<Option<World>> { Ok(worlds(&self.o.worlds, None)?.into_iter().find(|w| w.id == id).and_then(|w| w.world.ok())) }
+
     /// Finishes and saves the drawing even if the screen disconnects.
-    fn paint(self: &Arc<Self>, dir: PathBuf, w: World, stale: bool) -> Result<Response, Bad> {
-        let Some(image) = self.o.image.clone() else { return bad("No image model is connected. See docs/ADAPTERS.md.") };
-        if self.drawing.swap(true, SeqCst) { return Err(Bad(StatusCode::CONFLICT, "Already drawing.".into())); }
+    async fn paint(self: &Arc<Self>, id: String, w: World, body: &Value) -> Result<Response, Bad> {
+        let pen = self.pen(&body["with"]).await?;
+        let Ok(kinds) = serde_json::from_value::<Option<Vec<Kind>>>(body["kinds"].clone()) else { return bad("kinds is a list of portrait and place.") };
+        let max = match &body["max"] { Value::Null => usize::MAX, x => match x.as_u64() { Some(n) => n as usize, None => return bad("max must be a number.") } };
+        let order = Order { kinds: kinds.unwrap_or(vec![Kind::Portrait]), stale: body["stale"] == true, max };
+        let stop = Arc::new(AtomicBool::new(false));
+        {
+            let mut now = self.drawing.lock().unwrap_or_else(|e| e.into_inner());
+            if now.is_some() { return Err(Bad(StatusCode::CONFLICT, "Already drawing.".into())); }
+            *now = Some((id.clone(), stop.clone()));
+        }
         let (tx, res) = stream();
-        let app = self.clone();
+        let (app, dir) = (self.clone(), self.o.worlds.join(id));
         tokio::spawn(async move {
-            let r = draw(&dir, &w, &*image, stale, &|e| { let _ = tx.send(json!(e)); }).await;
-            app.drawing.store(false, SeqCst);
-            let _ = tx.send(match r { Ok(()) => json!({ "type": "done", "art": art_of(&dir, &w, true) }), Err(e) => json!({ "type": "error", "message": e.to_string() }) });
+            let r = draw(&dir, &w, &*pen.image, &order, &app.pen, &stop, &|e| { let _ = tx.send(json!(e)); }).await;
+            *app.drawing.lock().unwrap_or_else(|e| e.into_inner()) = None;
+            let _ = tx.send(match r { Ok(()) => json!({ "type": "done", "art": art_of(&dir, &w, app.o.image.is_some()) }), Err(e) => json!({ "type": "error", "message": e.to_string() }) });
         });
         Ok(res)
+    }
+
+    /// Draws one turn. The story goes on meanwhile, and the picture is there when it is done.
+    async fn sketch(self: &Arc<Self>, s: Arc<Session>, body: &Value) -> Result<Response, Bad> {
+        let g = s.game();
+        let Some(n) = body["turn"].as_u64().map(|n| n as usize).filter(|n| *n < g.turns.len()) else { return bad("turn is the place of a turn in turns, from 0.") };
+        let pen = self.pen(&body["with"]).await?;
+        let dir = g.from.as_ref().map(|f| self.o.worlds.join(f)).filter(|_| pen.image.references());
+        let Some(call) = scene_call(&g, n, dir.as_deref()) else { return bad("There is nothing to draw.") };
+        let (key, stop) = (turn_key(&g, n), Arc::new(tokio::sync::Notify::new()));
+        {
+            let mut e = s.easel();
+            if let Some(x) = e.scene.as_ref().filter(|x| x.why.is_none()) {
+                if (0..g.turns.len()).any(|n| turn_key(&g, n) == x.key) { return Err(Bad(StatusCode::CONFLICT, "Already drawing.".into())); }
+                x.stop.notify_one(); // its turn was rewound away, so nobody waits for it
+            }
+            e.scene = Some(Sketch { key: key.clone(), why: None, stop: stop.clone() });
+        }
+        let (app, now) = (self.clone(), s.clone());
+        tokio::spawn(async move {
+            let work = async { let _one = app.pen.lock().await; picture(&*pen.image, &call).await };
+            let r = tokio::select! { r = work => Some(r), _ = stop.notified() => None };
+            let r = match r { Some(Ok((data, kind))) => app.store.hang(&now, &key, (&data, kind)).await, Some(Err(e)) => Err(e), None => Ok(()) };
+            let mut e = now.easel();
+            if e.scene.as_ref().is_some_and(|x| Arc::ptr_eq(&x.stop, &stop)) { e.scene = r.err().map(|x| Sketch { key, why: Some(x.to_string()), stop }); }
+        });
+        Ok(reply(StatusCode::ACCEPTED, easel(&s)))
+    }
+
+    /// Draws what the last turn lacks, if the player turned that on. It goes to the folder of the world, for every story there.
+    fn fill(self: &Arc<Self>, s: &Arc<Session>) {
+        let g = s.game();
+        let Some(from) = g.from.clone().filter(|_| s.easel().fill.as_ref().is_some_and(|f| f.why.is_none() && f.left > 0)) else { return };
+        let Ok(Some(w)) = self.world(&from) else { return };
+        let dir = self.o.worlds.join(from);
+        let todo: Vec<String> = { let mut e = s.easel(); let Some(f) = &mut e.fill else { return }; let xs: Vec<String> = wanted(&g).into_iter().filter(|x| needs(&dir, &w, x, false) && !f.now.contains(x)).take(f.left).collect(); f.now.extend(xs.clone()); xs };
+        let (app, s) = (self.clone(), s.clone());
+        tokio::spawn(async move {
+            for id in todo {
+                let _one = app.pen.lock().await;
+                let mut pen = None;
+                if needs(&dir, &w, &id, false) && let Some(f) = s.easel().fill.as_mut().filter(|f| f.why.is_none() && f.left > 0) { f.left -= 1; pen = Some(f.pen.clone()); } // counted when it is sent, because a failure can cost as much
+                let r = match pen { Some(p) => draw_one(&dir, &w, &id, false, &*p.image).await, None => Ok(()) };
+                let mut e = s.easel();
+                let Some(f) = &mut e.fill else { return };
+                f.now.retain(|x| *x != id);
+                let why = r.err().map(|e| e.to_string());
+                if let (Some(a), Some(b)) = (&f.last, &why) && alike(a, b) { f.why = why.clone(); }
+                f.last = why;
+            }
+        });
+    }
+    async fn set_fill(&self, s: &Session, body: &Value) -> Result<Response, Bad> {
+        let Some(max) = body["max"].as_u64().map(|n| n as usize).filter(|n| *n <= FILL) else { return bad(format!("max is the most pictures to draw, up to {FILL}. 0 turns it off.")) };
+        if max == 0 { s.easel().fill = None; return Ok(reply(StatusCode::OK, easel(s))); }
+        let pen = self.pen(&body["with"]).await?;
+        let mut e = s.easel();
+        let now = e.fill.take().map(|f| f.now).unwrap_or_default();
+        e.fill = Some(Fill { pen, left: max, max, now, last: None, why: None });
+        drop(e);
+        Ok(reply(StatusCode::OK, easel(s)))
     }
 
     /// A world to hand to someone else, with a played story in it only if one is given.
@@ -242,9 +347,21 @@ impl App {
         let Ok(segs) = path[1..].split('/').map(|x| percent_decode_str(x).decode_utf8().map(|x| x.into_owned())).collect::<Result<Vec<_>, _>>() else { return none("Not found.") };
         if segs[0] != "api" { return Ok(self.file(&path).await); }
         if parts.method == Method::DELETE {
-            let [_, kind, id] = segs.as_slice() else { return none("Not found.") };
-            let Some(s) = (if kind == "sessions" { self.store.get(id).await? } else { None }) else { return none("Not found.") };
-            return self.remove(s).await;
+            let segs: Vec<&str> = segs[1..].iter().map(String::as_str).collect();
+            if let ["worlds", id, "art"] = segs.as_slice() {
+                let now = self.drawing.lock().unwrap_or_else(|e| e.into_inner());
+                let Some((_, stop)) = now.as_ref().filter(|x| x.0 == *id) else { return none("Nothing is being drawn.") };
+                stop.store(true, SeqCst);
+                return Ok(reply(StatusCode::OK, json!({})));
+            }
+            let ["sessions", id, rest @ ..] = segs.as_slice() else { return none("Not found.") };
+            let Some(s) = self.store.get(id).await? else { return none("Not found.") };
+            return match rest {
+                [] => self.remove(s).await,
+                ["art"] => { { let mut e = s.easel(); if let Some(x) = e.scene.take() { x.stop.notify_one(); } } Ok(reply(StatusCode::OK, easel(&s))) }
+                ["art", name] => if self.store.unhang(&s, name).await? { Ok(reply(StatusCode::OK, easel(&s))) } else { none("No such image.") },
+                _ => none("Not found."),
+            };
         }
         let post = parts.method == Method::POST;
         if !post && parts.method != Method::GET { return none("Not found."); }
@@ -262,21 +379,25 @@ impl App {
         let asked = |k: &str| parts.uri.query()?.split('&').find_map(|x| x.strip_prefix(k)?.strip_prefix('=')).and_then(|x| Some(percent_decode_str(x).decode_utf8().ok()?.into_owned()));
         let segs: Vec<&str> = segs[1..].iter().map(String::as_str).collect();
         match (post, segs.as_slice()) {
-            (false, ["worlds"]) => ok(worlds(&self.o.worlds, asked("lang").as_deref())?.iter().map(|f| match &f.world {
-                Ok(w) => json!({ "id": f.id, "lang": w.lang().id, "title": w.title, "about": w.about, "opening": w.opening, "characters": w.characters.iter().map(|c| json!({ "id": c.id, "name": c.name, "role": c.role })).collect::<Vec<_>>(), "places": w.places.iter().map(|p| json!({ "id": p.id, "name": p.name })).collect::<Vec<_>>(), "art": art_of(&self.o.worlds.join(&f.id), w, self.o.image.is_some()), "cover": portraits(&self.o.worlds.join(&f.id)).get("~cover").map(|p| format!("/api/worlds/{}/art/~cover?v={}", encode(&f.id), p.1)), "rules": w.rules.as_ref().map(|r| json!({ "points": r.points, "stats": r.stats, "hero": r.hero })), "errors": [] }),
+            (false, ["worlds"]) => { let first: Vec<Listed> = worlds(&self.o.worlds, None)?; ok(worlds(&self.o.worlds, asked("lang").as_deref())?.iter().zip(&first).map(|(f, first)| match &f.world {
+                Ok(w) => json!({ "id": f.id, "lang": w.lang().id, "title": w.title, "about": w.about, "opening": w.opening, "characters": w.characters.iter().map(|c| json!({ "id": c.id, "name": c.name, "role": c.role })).collect::<Vec<_>>(), "places": w.places.iter().map(|p| json!({ "id": p.id, "name": p.name })).collect::<Vec<_>>(), "art": art_of(&self.o.worlds.join(&f.id), first.world.as_ref().unwrap_or(w), self.o.image.is_some()), "cover": portraits(&self.o.worlds.join(&f.id)).get("~cover").map(|p| format!("/api/worlds/{}/art/~cover?v={}", encode(&f.id), p.1)), "rules": w.rules.as_ref().map(|r| json!({ "points": r.points, "stats": r.stats, "hero": r.hero })), "errors": [] }),
                 Err(e) => json!({ "id": f.id, "lang": null, "title": f.id, "about": null, "opening": null, "characters": [], "places": [], "art": null, "rules": null, "errors": e }),
-            }).collect()),
+            }).collect()) }
             (true, ["worlds"]) => {
                 let Some(from) = body["from"].as_str() else { return bad("from must be the address of a story.") };
                 self.add(self.o.stories.fetch(from).await?).await
             }
             // a picture or a link on another site sends no Origin, and these make the engine call out or start a program
-            (false, ["stories", _] | ["ready"]) if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") => Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())),
+            (false, ["stories", _] | ["ready"] | ["images"]) if !parts.headers.contains_key(header::ORIGIN) && parts.headers.get("sec-fetch-site").is_some_and(|x| x != "same-origin" && x != "none") => Err(Bad(StatusCode::FORBIDDEN, "Another site can't ask for this.".into())),
             (false, ["stories", from]) => ok(json!(self.o.stories.about(from).await?)),
             (false, ["ready"]) => {
                 let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
                 let trouble = self.chosen(asked("model").as_deref()).await?.model.trouble().await;
                 ok(json!({ "problem": trouble.map(|t| t.say(lang)), "models": lang.word("models_page") }))
+            }
+            (false, ["images"]) => {
+                let lang = asked("lang").and_then(|x| Lang::get(&x)).unwrap_or(&LANGS[0]);
+                ok(futures::future::join_all((self.o.images)().await.into_iter().map(|p| async move { json!({ "id": p.id, "name": p.name, "note": p.note, "pays": p.pays, "price": p.price, "faces": p.image.references(), "problem": p.image.trouble().await.map(|t| t.say(lang)) }) })).await.into())
             }
             (false, ["models"]) => ok(self.models().await.iter().map(|m| json!({ "id": m.id, "name": m.name, "group": m.group, "efforts": m.model.efforts() })).collect()),
             (false, ["sessions"]) => {
@@ -290,7 +411,7 @@ impl App {
             }
             (true, ["sessions"]) => {
                 let setup: Setup = match serde_json::from_value(body) { Ok(x) => x, Err(e) => return bad(format!("A new story doesn't have this shape. {e}")) };
-                match self.store.create(&setup).await { Ok(s) => Ok(reply(StatusCode::CREATED, self.view(&s.id, &s.game()))), Err(e) => bad(e.to_string()) }
+                match self.store.create(&setup).await { Ok(s) => Ok(reply(StatusCode::CREATED, self.view(&s))), Err(e) => bad(e.to_string()) }
             }
             (false, ["worlds", id, "template"]) => {
                 let Some(id) = worlds(&self.o.worlds, None)?.into_iter().map(|w| w.id).find(|w| w == id) else { return none("There is no such world.") };
@@ -298,13 +419,12 @@ impl App {
             }
             (_, ["worlds", id, "art", rest @ ..]) => {
                 let Some(Listed { world: Ok(w), id }) = worlds(&self.o.worlds, None)?.into_iter().find(|w| w.id == *id) else { return none("There is no such world.") };
-                let dir = self.o.worlds.join(id);
+                let dir = self.o.worlds.join(&id);
                 match (post, rest) {
-                    (true, []) => self.paint(dir, w, body["stale"] == true),
+                    (true, []) => self.paint(id, w, &body).await,
                     (false, [who]) => {
                         let Some(bytes) = portraits(&dir).get(&nfc(who)).and_then(|p| std::fs::read(&p.0).ok()) else { return none("No such image.") };
-                        let Some(kind) = kind_of(&bytes) else { return none("No such image.") };
-                        Ok(([(header::CONTENT_TYPE, format!("image/{kind}").as_str()), (header::X_CONTENT_TYPE_OPTIONS, "nosniff"), (header::CACHE_CONTROL, "private, max-age=31536000, immutable")], bytes).into_response())
+                        shown(bytes)
                     }
                     _ => none("Not found."),
                 }
@@ -314,7 +434,7 @@ impl App {
                 match (post, rest) {
                     (false, []) => {
                         let answering = s.live().as_ref().map(|x| json!({ "text": x.text, "after": x.after })); // read first, so an answer that ends right now is already in the story
-                        let mut v = self.view(&s.id, &s.game());
+                        let mut v = self.view(&s);
                         v["answering"] = json!(answering);
                         ok(v)
                     }
@@ -324,6 +444,10 @@ impl App {
                     }
                     (false, ["template"]) => { let g = s.game(); self.template(g.from.clone().unwrap_or("story".into()), Some(g)).await }
                     (true, ["say"]) => self.say(s, &body).await,
+                    (false, ["art"]) => ok(easel(&s)),
+                    (true, ["art"]) => self.sketch(s, &body).await,
+                    (false, ["art", name]) => { let Some(bytes) = self.store.picture(&s, name).await? else { return none("No such image.") }; shown(bytes) }
+                    (true, ["fill"]) => self.set_fill(&s, &body).await,
                     (false, ["curtain"]) => {
                         if !s.busy.load(SeqCst) { let _one = s.turn.lock().await; if let Err(e) = self.reread(&s, s.game().turns.len(), &*self.o.default.model).await { eprintln!("reread failed: {e:#}"); } }
                         ok(epilogue(&s.game()))
@@ -373,6 +497,6 @@ async fn handle(Shared(app): Shared<Arc<App>>, req: Request) -> Response {
 pub async fn serve(o: Options, port: u16) -> Result<(u16, impl Future<Output = Result<()>>)> {
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     let port = listener.local_addr()?.port();
-    let app = Arc::new(App { store: Store::new(o.storage.clone(), o.worlds.clone()), known: Mutex::new(vec![o.default.clone()]), drawing: AtomicBool::new(false), port, o });
+    let app = Arc::new(App { store: Store::new(o.storage.clone(), o.worlds.clone()), known: Mutex::new(vec![o.default.clone()]), pen: Default::default(), drawing: Default::default(), port, o });
     Ok((port, async move { Ok(axum::serve(listener, Router::new().fallback(handle).with_state(app)).await?) }))
 }

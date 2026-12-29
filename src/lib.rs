@@ -4,6 +4,7 @@ pub mod author;
 pub mod config;
 pub mod eval;
 pub mod get;
+pub mod image;
 pub mod lang;
 pub mod memory;
 pub mod model;

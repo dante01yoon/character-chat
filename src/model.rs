@@ -55,9 +55,10 @@ pub trait Model: Send + Sync {
 }
 /// A program that brings a subscription.
 #[derive(Debug, PartialEq)]
-pub struct Program { command: &'static str, name: &'static str, page: &'static str, login: &'static str }
+pub struct Program { pub command: &'static str, name: &'static str, page: &'static str, login: &'static str }
 const CLAUDE: Program = Program { command: "claude", name: "Claude Code", page: "https://code.claude.com/docs/en/setup", login: "claude auth login" };
 const CODEX: Program = Program { command: "codex", name: "Codex", page: "https://learn.chatgpt.com/docs/codex/cli", login: "codex login" };
+pub const HIGGSFIELD: Program = Program { command: "higgsfield", name: "Higgsfield CLI", page: "https://github.com/higgsfield-ai/cli", login: "higgsfield auth login" };
 #[derive(Debug, PartialEq)]
 pub enum Trouble { Missing(&'static Program), SignedOut(&'static Program), Unreachable(String), Refused(String) }
 impl Trouble {
@@ -116,13 +117,13 @@ async fn run(mut cmd: Command, input: &str, timeout: Duration, mut line: impl Fn
     tokio::time::timeout(timeout, work).await.context("the model didn't answer in time")?
 }
 /// Asks an installed program whether it is signed in. `no` is what it says, without spaces, when it isn't.
-async fn signed_in(p: &'static Program, args: [&str; 2], no: &str) -> Option<Trouble> {
+pub async fn signed_in(p: &'static Program, args: [&str; 2], no: &[&str]) -> Option<Trouble> {
     let mut cmd = Command::new(p.command);
     cmd.args(args).current_dir(empty().ok()?);
     let mut said = String::new();
     match run(cmd, "", Duration::from_secs(10), |x| said += x).await {
         Err(e) if e.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound) => Some(Trouble::Missing(p)),
-        Ok((false, why)) if (said + &why).replace(' ', "").contains(no) => Some(Trouble::SignedOut(p)),
+        Ok((false, why)) if { let said = (said + &why).replace(' ', ""); no.iter().any(|x| said.contains(x)) } => Some(Trouble::SignedOut(p)),
         _ => None,
     }
 }
@@ -148,7 +149,7 @@ fn head(x: &str, n: usize) -> String {
 pub struct Claude(pub String);
 impl Model for Claude {
     fn efforts(&self) -> Vec<String> { levels() }
-    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> { Box::pin(signed_in(&CLAUDE, ["auth", "status"], "\"loggedIn\":false")) }
+    fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> { Box::pin(signed_in(&CLAUDE, ["auth", "status"], &["\"loggedIn\":false"])) }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
             // a file, because a world is longer than Windows lets a command be
@@ -183,7 +184,7 @@ impl Model for Codex {
     fn efforts(&self) -> Vec<String> { levels() }
     fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> {
         // with a key in CODEX_API_KEY it answers without being signed in
-        Box::pin(async { signed_in(&CODEX, ["login", "status"], "Notloggedin").await.filter(|t| !matches!(t, Trouble::SignedOut(_)) || std::env::var_os("CODEX_API_KEY").is_none()) })
+        Box::pin(async { signed_in(&CODEX, ["login", "status"], &["Notloggedin"]).await.filter(|t| !matches!(t, Trouble::SignedOut(_)) || std::env::var_os("CODEX_API_KEY").is_none()) })
     }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {
@@ -213,19 +214,21 @@ impl Model for Codex {
     }
 }
 
+/// Whether a server is there and takes the key.
+pub async fn answers(url: &str, path: &str, key: Option<&str>) -> Option<Trouble> {
+    let mut req = reqwest::Client::new().get(format!("{}/{path}", url.trim_end_matches('/'))).timeout(Duration::from_secs(5));
+    if let Some(k) = key { req = req.bearer_auth(k); }
+    match req.send().await { Err(_) => Some(Trouble::Unreachable(shown(url))),
+        Ok(r) if r.status() == 401 => Some(Trouble::Refused(shown(url))), // 403 can be a good key that may not list models
+        _ => None,
+    }
+}
 /// Any model behind an OpenAI-style address: LM Studio, Ollama, llama.cpp, vLLM, mlx_lm.
 pub struct OpenAi { pub url: String, pub model: String, pub key: Option<String>, pub efforts: Vec<String> }
 impl Model for OpenAi {
     fn efforts(&self) -> Vec<String> { self.efforts.clone() }
     fn trouble(&self) -> BoxFuture<'_, Option<Trouble>> {
-        Box::pin(async move {
-            let mut req = reqwest::Client::new().get(format!("{}/models", self.url.trim_end_matches('/'))).timeout(Duration::from_secs(5));
-            if let Some(k) = &self.key { req = req.bearer_auth(k); }
-            match req.send().await { Err(_) => Some(Trouble::Unreachable(shown(&self.url))),
-                Ok(r) if r.status() == 401 => Some(Trouble::Refused(shown(&self.url))), // 403 can be a good key that may not list models
-                _ => None,
-            }
-        })
+        Box::pin(answers(&self.url, "models", self.key.as_deref()))
     }
     fn call<'a>(&'a self, call: Call<'a>) -> BoxFuture<'a, Result<Reply>> {
         Box::pin(async move {

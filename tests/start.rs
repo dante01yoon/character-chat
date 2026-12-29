@@ -19,7 +19,7 @@ fn start(path: &Path, more: &[(&str, &str)]) -> Started {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     std::fs::copy(&built, &program).unwrap();
     let mut cmd = Command::new(program);
-    for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "LC_ALL", "LC_MESSAGES"] { cmd.env_remove(k); }
+    for k in ["ROOT", "UI", "CONFIG", "MODEL", "MODEL_URL", "MODEL_KEY", "IMAGE", "IMAGE_COMMAND", "IMAGE_URL", "IMAGE_KEY", "COMFY_URL", "COMFY_API_KEY", "LC_ALL", "LC_MESSAGES"] { cmd.env_remove(k); }
     let mut child = cmd.current_dir(away).env("PATH", path).env("PORT", "0").env("LANG", "en_US.UTF-8").envs(more.iter().copied()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     let mut at = String::new();
     BufReader::new(child.stdout.take().unwrap()).read_line(&mut at).unwrap();
@@ -95,4 +95,33 @@ async fn claude_is_asked_only_whether_it_is_signed_in_and_a_long_world_does_not_
     let calls = std::fs::read_to_string(&log).unwrap();
     let asked = calls.lines().find(|x| x.starts_with("-p")).unwrap();
     assert!(asked.contains("--system-prompt-file") && !asked.contains("Moonsun"), "{asked}");
+}
+/// Codex and the Higgsfield CLI as shell scripts that note how they were called.
+#[cfg(unix)]
+#[tokio::test]
+async fn an_installed_program_draws_with_the_portrait_and_gets_the_words_on_standard_input() {
+    use std::os::unix::fs::PermissionsExt;
+    let bin = tempfile::tempdir().unwrap();
+    let log = bin.path().join("log");
+    let program = |name: &str, body: &str| {
+        let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+        let file = bin.path().join(name);
+        std::fs::write(&file, format!("#!/bin/sh\nif [ \"$2\" = status ]; then exit 0; fi\necho \"$0 $*\" >> '{0}'\nwhile read -r x; do echo \"in: $x\" >> '{0}'; done\n{body}\n", log.display())).unwrap();
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    program("codex", r#"while [ "$1" != -C ]; do shift; done; printf '\211PNG123' > "$2/out.png""#);
+    program("higgsfield", r#"echo '[{"result_url": "http://127.0.0.1:1/x.png"}]'; echo 'Done: http://127.0.0.1:1/x.png'"#);
+    let s = start(bin.path(), &[("IMAGE", "codex"), ("MODEL_URL", "http://127.0.0.1:1"), ("MODEL", "x")]);
+    let all = get(&s, "/api/images?lang=ko").await;
+    let of = |k: &str| all.as_array().unwrap().iter().map(|x| x[k].clone()).collect::<Vec<_>>();
+    assert_eq!((of("id"), of("pays")), (vec![json!("default"), json!("higgsfield")], vec![json!("plan"), json!("credit")])); // the connected Codex isn't listed twice
+    let http = reqwest::Client::new();
+    let draw = async |body: Value| http.post(format!("{}/api/worlds/letters/art", s.at)).json(&body).send().await.unwrap().text().await.unwrap();
+    let said = draw(json!({ "max": 1 })).await;
+    assert!(said.contains(r#""ready":1"#), "{said}");
+    let said = draw(json!({ "max": 1, "with": "higgsfield" })).await;
+    assert!(said.contains("Higgsfield sent no image"), "{said}"); // only https is fetched
+    let calls = std::fs::read_to_string(&log).unwrap();
+    assert!(calls.contains("generate create z_image --aspect_ratio 1:1 --wait") && calls.contains("in: One portrait"), "{calls}");
+    assert!(calls.lines().filter(|x| !x.starts_with("in: ")).all(|x| !x.contains("portrait")), "{calls}");
 }

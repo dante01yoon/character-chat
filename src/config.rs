@@ -2,10 +2,11 @@
 use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}, sync::Arc, time::Duration};
 
 use anyhow::{Context, Result, bail};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-use crate::{art::*, model::*, store::*, turn::BUDGET};
+use crate::{art::*, image::*, model::*, store::*, turn::BUDGET};
 
+fn key(name: &Option<String>) -> Result<Option<String>> { name.as_ref().map(|k| std::env::var(k).with_context(|| format!("environment variable {k} is not set"))).transpose() }
 /// One text model: { claude = "name" }, { codex = "name" }, { url = "...", model = "..." } or { command = "..." }.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -28,10 +29,67 @@ impl Spec {
         Ok(match (&self.claude, &self.codex, &self.url, &self.command) {
             (Some(m), None, None, None) => Arc::new(Claude(m.clone())),
             (None, Some(m), None, None) => Arc::new(Codex((!m.is_empty()).then(|| m.clone()))),
-            (None, None, Some(url), None) => Arc::new(OpenAi { url: url.clone(), model: self.model.clone().unwrap_or("default".into()), key: self.key_env.as_ref().map(|k| std::env::var(k).with_context(|| format!("environment variable {k} is not set"))).transpose()?, efforts: self.efforts.clone() }),
+            (None, None, Some(url), None) => Arc::new(OpenAi { url: url.clone(), model: self.model.clone().unwrap_or("default".into()), key: key(&self.key_env)?, efforts: self.efforts.clone() }),
             (None, None, None, Some(c)) => Arc::new(Script { line: c.clone(), efforts: self.efforts.clone() }),
             _ => bail!("Give each model exactly one of claude, codex, url and command."),
         })
+    }
+}
+/// One way to draw: exactly one of `codex = true`, `higgsfield`, `comfy`, `url` and `command`.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct ImageSpec {
+    pub codex: bool,
+    /// The model of the Higgsfield CLI.
+    pub higgsfield: Option<String>,
+    /// The address of a ComfyUI, or of Comfy Cloud.
+    pub comfy: Option<String>,
+    /// A workflow exported from ComfyUI with `%prompt%` in it, next to this file. Z-Image Turbo without one.
+    pub workflow: Option<PathBuf>,
+    /// Another one, for pictures of people who have a portrait already. It has a node titled `%reference%`.
+    pub edit: Option<PathBuf>,
+    pub url: Option<String>,
+    pub model: Option<String>,
+    pub quality: Option<String>,
+    pub command: Option<String>,
+    /// Whether `higgsfield`, `url` or `command` takes portraits to keep a face. The others are known.
+    pub references: Option<bool>,
+    pub key_env: Option<String>,
+    /// What one picture costs in US dollars, to show before drawing.
+    pub price: Option<f64>,
+}
+/// Who pays for a picture.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Pays { Free, Plan, Credit, Money, Unknown }
+/// A way to draw to choose on screen.
+#[derive(Clone)]
+pub struct Pen { pub id: String, pub name: String, pub note: String, pub pays: Pays, pub price: Option<f64>, pub image: Arc<dyn ImageModel> }
+impl ImageSpec {
+    /// `dir` is where the file with the settings is.
+    fn build(&self, dir: &Path) -> Result<Pen> {
+        let flow = |f: &PathBuf| Workflow::read(&std::fs::read_to_string(dir.join(f)).with_context(|| format!("could not read {}", f.display()))?).with_context(|| f.display().to_string());
+        let host = |x: &str| reqwest::Url::parse(x).ok().and_then(|u| Some(format!("{}{}", u.host_str()?, u.port().map_or(String::new(), |p| format!(":{p}"))))).with_context(|| "The address of an image model must start with http:// or https://.");
+        let (name, note, pays, image): (&str, String, Pays, Arc<dyn ImageModel>) = match (self.codex, &self.higgsfield, &self.comfy, &self.url, &self.command) {
+            (true, None, None, None, None) => ("ChatGPT subscription", "Codex".into(), Pays::Plan, Arc::new(CodexImage)),
+            (false, Some(m), None, None, None) => ("Higgsfield", m.clone(), Pays::Credit, Arc::new(Higgsfield { model: m.clone(), references: self.references == Some(true) })),
+            (false, None, Some(url), None, None) => {
+                let (v2, key) = (is_cloud(url), key(&self.key_env)?);
+                if v2 && key.is_none() { bail!("Comfy Cloud needs a key. Name the environment variable that holds it in key_env."); }
+                let flows = (self.workflow.as_ref().map(flow).transpose()?, self.edit.as_ref().map(flow).transpose()?);
+                let note = format!("{}, {}", host(url)?, self.workflow.as_ref().map_or("Z-Image Turbo".into(), |f| f.display().to_string()));
+                let pays = if v2 { Pays::Credit } else if is_here(url) { Pays::Free } else { Pays::Unknown };
+                (if v2 { "Comfy Cloud" } else { "ComfyUI" }, note, pays, Arc::new(Comfy { url: url.clone(), key, workflow: flows.0.unwrap_or_else(Workflow::own), edit: flows.1, v2 }))
+            }
+            (false, None, None, Some(url), None) => {
+                let (model, host) = (self.model.clone().context("An image model with a url needs a model.")?, host(url)?);
+                let references = self.references.unwrap_or(host == "api.openai.com");
+                ("Image server", format!("{host}, {model}"), if is_here(url) { Pays::Free } else { Pays::Money }, Arc::new(OpenAiImage { url: url.clone(), model, quality: self.quality.clone(), key: key(&self.key_env)?, references }))
+            }
+            (false, None, None, None, Some(line)) => ("Your own command", String::new(), Pays::Unknown, Arc::new(Command { line: line.clone(), references: self.references == Some(true) })),
+            _ => bail!("Give each image model exactly one of codex, higgsfield, comfy, url and command."),
+        };
+        Ok(Pen { id: "default".into(), name: name.into(), note, pays, price: self.price, image })
     }
 }
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -44,15 +102,19 @@ pub struct File {
     pub note: Option<Spec>,
     /// Extra text models to choose from on screen, shown under these names.
     pub models: BTreeMap<String, Spec>,
-    /// "codex", or a command that draws.
-    pub image: Option<String>,
+    /// "codex", a command that draws, or a table with an ImageSpec.
+    pub image: Option<toml::Value>,
+    /// Extra ways to draw to choose from on screen, shown under these names.
+    pub images: BTreeMap<String, ImageSpec>,
 }
 
 /// A text model to choose on screen. `budget` is how many letters of past conversation to send.
 #[derive(Clone)]
 pub struct Choice { pub id: String, pub name: String, pub group: String, pub model: Arc<dyn Model>, pub budget: usize }
 
-pub struct Plugged { pub text: Arc<dyn Model>, pub name: String, pub image: Option<Arc<dyn ImageModel>>, pub storage: Arc<dyn Storage>, pub budget: usize, own: bool, extra: Vec<(String, Arc<dyn Model>, Option<usize>)> }
+pub struct Plugged { pub text: Arc<dyn Model>, pub name: String, /// Draws when nothing else is chosen.
+    pub image: Option<Pen>, /// The others in chat.toml.
+    pub pens: Vec<Pen>, pub storage: Arc<dyn Storage>, pub budget: usize, own: bool, extra: Vec<(String, Arc<dyn Model>, Option<usize>)> }
 
 fn env(k: &str) -> Option<String> { std::env::var(k).ok().filter(|x| !x.is_empty()) }
 pub fn load(root: &Path) -> Result<Plugged> {
@@ -70,19 +132,56 @@ pub fn load(root: &Path) -> Result<Plugged> {
     let mut own = HashMap::new();
     for (role, s) in [(Role::Judge, &f.judge), (Role::Act, &f.act), (Role::Review, &f.review), (Role::Note, &f.note)] { if let Some(s) = s { own.insert(role, s.build()?); } }
     let custom = f.text.is_some() || !own.is_empty();
-    let image: Option<Arc<dyn ImageModel>> = match env("IMAGE_COMMAND").or(env("IMAGE")).or(f.image) { None => None, Some(x) if x == "codex" => Some(Arc::new(CodexImage)), Some(x) => Some(Arc::new(Command(x))) };
+    let dir = path.parent().unwrap_or(root);
+    let image = match (env("IMAGE_COMMAND"), env("IMAGE"), env("IMAGE_URL"), f.image) {
+        (Some(x), ..) => Some((ImageSpec { command: Some(x), ..Default::default() }, dir)),
+        (_, Some(x), ..) => Some((named(&x), Path::new(""))),
+        (_, _, Some(url), _) => Some((ImageSpec { url: Some(url), model: env("IMAGE_MODEL"), key_env: env("IMAGE_KEY").map(|_| "IMAGE_KEY".into()), ..Default::default() }, dir)),
+        (.., Some(toml::Value::String(x))) => Some((named(&x), dir)),
+        (.., Some(x)) => Some((x.try_into().context("could not read [image]")?, dir)),
+        _ => None,
+    }.map(|(x, dir)| x.build(dir)).transpose()?;
+    let pens = f.images.iter().map(|(k, x)| Ok(Pen { id: format!("My images:{k}"), name: k.clone(), ..x.build(dir).with_context(|| format!("[images.\"{k}\"]"))? })).collect::<Result<Vec<_>>>()?;
     let budget = env("BUDGET").map(|x| x.parse().context("BUDGET must be a number")).transpose()?.or(f.text.as_ref().and_then(|s| s.budget)).unwrap_or(BUDGET);
     Ok(Plugged {
-        text: if own.is_empty() { rest } else { Arc::new(ByRole { own, rest }) }, image, budget, own: custom,
+        text: if own.is_empty() { rest } else { Arc::new(ByRole { own, rest }) }, image, pens, budget, own: custom,
         name: if custom { "chat.toml".into() } else { name }, storage: Arc::new(Files(root.join("sessions"))),
         extra: f.models.iter().map(|(k, s)| Ok((k.clone(), s.build()?, s.budget))).collect::<Result<_>>()?,
     })
+}
+
+const COMFY: &str = "http://127.0.0.1:8188";
+/// A ComfyUI as the environment describes it. The key is only for Comfy Cloud: another server has no use for it.
+fn comfy(url: String) -> ImageSpec {
+    ImageSpec { key_env: is_cloud(&url).then(|| "COMFY_API_KEY".into()), workflow: env("COMFY_WORKFLOW").map(Into::into), edit: env("COMFY_EDIT").map(Into::into), comfy: Some(url), ..Default::default() }
+}
+/// What IMAGE says. Anything that isn't a name is a command.
+fn named(x: &str) -> ImageSpec {
+    match x {
+        "codex" => ImageSpec { codex: true, ..Default::default() },
+        "comfy" => comfy(env("COMFY_URL").unwrap_or(COMFY.into())),
+        _ => match x.strip_prefix("higgsfield:") { Some(m) => ImageSpec { higgsfield: Some(m.into()), ..Default::default() }, None => ImageSpec { command: Some(x.into()), ..Default::default() } },
+    }
 }
 
 fn installed(name: &str) -> bool {
     std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(format!("{name}{}", std::env::consts::EXE_SUFFIX)).is_file())) // on Windows npm also leaves a `name` that can't be started
 }
 impl Plugged {
+    /// Finds the ways to draw on this computer. Looking for them draws nothing. The connected one comes first.
+    pub async fn images(&self) -> Vec<Pen> {
+        let mut out: Vec<Pen> = self.image.iter().chain(&self.pens).cloned().collect();
+        let mut add = |id: &str, x: ImageSpec| match x.build(Path::new("")) {
+            Ok(p) => if !out.iter().any(|o| (&o.note, o.pays) == (&p.note, p.pays)) { out.push(Pen { id: id.into(), ..p }); },
+            Err(e) => eprintln!("{e:#}"),
+        };
+        if installed("codex") { add("codex", ImageSpec { codex: true, ..Default::default() }); }
+        if installed(HIGGSFIELD.command) { add("higgsfield", ImageSpec { higgsfield: Some("z_image".into()), ..Default::default() }); }
+        let here = env("COMFY_URL").unwrap_or(COMFY.into());
+        if is_cloud(&here) && env("COMFY_API_KEY").is_some() || reqwest::Client::new().get(format!("{}/system_stats", here.trim_end_matches('/'))).timeout(Duration::from_millis(700)).send().await.is_ok_and(|r| r.status().is_success()) { add("comfy", comfy(here)); }
+        if env("COMFY_API_KEY").is_some() { add("comfy-cloud", comfy("https://cloud.comfy.org".into())); }
+        out
+    }
     /// Finds the models usable on this computer. The first is the default.
     pub async fn models(&self) -> Vec<Choice> {
         let mut out = vec![Choice { id: "default".into(), name: self.name.clone(), group: "Default".into(), model: self.text.clone(), budget: self.budget }];

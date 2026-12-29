@@ -159,6 +159,11 @@ fn is_spoken(rest: &str) -> bool {
     rest.strip_prefix(['(', '（']).and_then(|x| x.split_once([')', '）'])).map_or(rest, |x| x.1).trim_start().starts_with(['|', '｜'])
 }
 
+/// The characters who say something in these lines, also where the narrator writes for them.
+pub fn voices(g: &Game, lines: &[Line]) -> Vec<String> {
+    g.cast().filter(|c| lines.iter().any(|l| l.speaker.as_ref() == Some(&c.id) || l.speaker.is_none() && l.fact.is_none() && l.text.lines().any(|x| x.trim_start().strip_prefix(&c.name).is_some_and(is_spoken)))).map(|c| c.id.clone()).collect()
+}
+
 pub struct Played {
     pub turn: Turn,
     /// What was left over because the listeners changed.

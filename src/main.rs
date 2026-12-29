@@ -86,7 +86,8 @@ async fn serve(root: &Path) -> Result<()> {
     let default = config::Choice { id: "default".into(), name: plugged.name.clone(), group: "Default".into(), model: plugged.text.clone(), budget: plugged.budget };
     let finder = plugged.clone();
     let (port, run) = server::serve(server::Options {
-        models: Box::new(move || { let p = finder.clone(); Box::pin(async move { p.models().await }) }), default, image: plugged.image.clone(), worlds: root.join("worlds"), storage: plugged.storage.clone(),
+        models: Box::new(move || { let p = finder.clone(); Box::pin(async move { p.models().await }) }), default,
+        images: { let p = plugged.clone(); Box::new(move || { let p = p.clone(); Box::pin(async move { p.images().await }) }) }, image: plugged.image.clone(), worlds: root.join("worlds"), storage: plugged.storage.clone(),
         ui: std::env::var_os("UI").map(PathBuf::from).unwrap_or(root.join("ui")), hosts: list("HOSTS"), origins: list("ORIGINS"), stories: stories()?,
     }, port).await?;
     println!("http://127.0.0.1:{port}");
@@ -149,17 +150,20 @@ async fn doctor(root: &Path, image: bool) -> Result<()> {
     let picture = async {
         if !image { return None; }
         let Some(m) = &c.image else { return Some(Err(anyhow::anyhow!("No image model is connected."))) };
-        let call = art::ImageCall { v: 1, kind: "portrait", prompt: "Appearance: a lighthouse keeper in a fur hat\nStyle: watercolour".into(), width: 1024, height: 1024 };
-        Some(m.draw(&call).await.and_then(|b| art::kind_of(&b).map(|k| format!("{k} {:.1}MB", b.len() as f64 / 1e6)).context("Not a PNG, JPEG or WebP of at most 10 MB.")))
+        let call = art::ImageCall { v: 1, kind: "portrait", prompt: "Appearance: a lighthouse keeper in a fur hat\nStyle: watercolour".into(), width: 1024, height: 1024, references: vec![] };
+        Some(m.image.draw(&call).await.and_then(|b| art::kind_of(&b).map(|k| format!("{k} {:.1}MB", b.len() as f64 / 1e6)).context("Not a PNG, JPEG or WebP of at most 10 MB.")))
     };
     let mut ok = show("text: the model is there and signed in", c.text.trouble().await.map_or(Ok(String::new()), |t| Err(anyhow::anyhow!(t.say(terminal())))));
     let text = async { if ok { Some(tokio::join!(act, forms)) } else { None } };
-    let (t, k, p) = tokio::join!(text, keep, picture);
+    // draws nothing
+    let pens = async { futures::future::join_all(c.image.iter().chain(&c.pens).map(|p| async move { (format!("image: {} is there. {}", p.name, p.note), p.image.trouble().await) })).await };
+    let (t, k, p, pens) = tokio::join!(text, keep, picture, pens);
     if let Some((a, f)) = t {
         ok &= show("text: answers, and the pieces add up to the answer", a);
         for (role, r) in ["judge", "review", "note"].iter().zip(f) { ok &= show(&format!("text: {role} returns JSON of the right shape"), r); }
     }
     ok &= show("storage: writes, appends, replaces and lists", k);
+    for (name, t) in pens { ok &= show(name.trim(), t.map_or(Ok(String::new()), |t| Err(anyhow::anyhow!(t.say(terminal()))))); }
     if let Some(p) = p { ok &= show("image: returns a PNG, JPEG or WebP", p); }
     std::process::exit(if ok { 0 } else { 1 })
 }

@@ -24,7 +24,7 @@ async fn main() -> Result<()> {
     let all = vec![default.clone()];
     let (port, run) = serve(Options {
         models: Box::new(move || { let all = all.clone(); Box::pin(async move { all }) }),
-        default, image: None, worlds: PathBuf::from("worlds"), storage: Arc::new(Files("sessions".into())),
+        default, images: Box::new(|| Box::pin(async { vec![] })), image: None, worlds: PathBuf::from("worlds"), storage: Arc::new(Files("sessions".into())),
         ui: PathBuf::from("ui"), hosts: vec![], origins: vec![], stories: storyajar::get::Stories::new(storyajar::get::HOME)?,
     }, 4317).await?;
     println!("http://127.0.0.1:{port}");

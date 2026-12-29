@@ -4,7 +4,7 @@ use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexG
 use anyhow::{Context, Result, bail};
 use futures::future::BoxFuture;
 
-use crate::{lang::{LANGS, Lang}, schema::*, story::stage};
+use crate::{config::Pen, lang::{LANGS, Lang}, schema::*, story::stage};
 
 pub struct Listed { pub id: String, pub world: Result<World, Vec<String>> }
 /// The file of a world in another language than its original, which is world.json.
@@ -26,11 +26,20 @@ pub trait Storage: Send + Sync {
     fn write<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
     fn append<'a>(&'a self, id: &'a str, text: &'a str) -> BoxFuture<'a, Result<()>>;
     /// Takes it off the list. A story can be months of play, so keep a copy if you can.
+    /// Its pictures go with it.
     fn remove<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<()>>;
+
+    // Pictures the player had drawn for a session. Leave these three out and stories work as before, without such pictures.
+    /// The names of the pictures of a session, in any order.
+    fn pictures<'a>(&'a self, _id: &'a str) -> BoxFuture<'a, Result<Vec<String>>> { Box::pin(async { Ok(vec![]) }) }
+    fn picture<'a>(&'a self, _id: &'a str, _name: &'a str) -> BoxFuture<'a, Result<Option<Vec<u8>>>> { Box::pin(async { Ok(None) }) }
+    /// Keeps a picture under a new name, or takes it away if there is no data. Names hold only letters, digits, `-` and one `.`.
+    fn keep_picture<'a>(&'a self, _id: &'a str, _name: &'a str, _data: Option<&'a [u8]>) -> BoxFuture<'a, Result<()>> { Box::pin(async { bail!("This storage keeps no pictures.") }) }
 }
 pub struct Files(pub PathBuf);
 impl Files {
     fn at(&self, id: &str) -> PathBuf { self.0.join(format!("{id}.jsonl")) }
+    fn art(&self, id: &str) -> PathBuf { self.0.join(format!("{id}.art")) }
 }
 impl Storage for Files {
     fn list(&self) -> BoxFuture<'_, Result<Vec<String>>> {
@@ -60,7 +69,33 @@ impl Storage for Files {
         Box::pin(async move {
             let to = self.0.join("removed");
             tokio::fs::create_dir_all(&to).await?;
+            for name in self.pictures(id).await? { // one by one, because the folder may be there from an earlier time
+                let to = to.join(format!("{id}.art"));
+                tokio::fs::create_dir_all(&to).await?;
+                tokio::fs::rename(self.art(id).join(&name), to.join(&name)).await?;
+            }
+            let _ = tokio::fs::remove_dir(self.art(id)).await;
             Ok(tokio::fs::rename(self.at(id), to.join(format!("{id}.jsonl"))).await?)
+        })
+    }
+    fn pictures<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Vec<String>>> {
+        Box::pin(async move { match std::fs::read_dir(self.art(id)) {
+            Ok(d) => Ok(d.flatten().map(|f| f.file_name().to_string_lossy().into_owned()).filter(|x| !x.starts_with('.') && !x.ends_with(".tmp")).collect()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(vec![]),
+            Err(e) => Err(e.into()),
+        } })
+    }
+    fn picture<'a>(&'a self, id: &'a str, name: &'a str) -> BoxFuture<'a, Result<Option<Vec<u8>>>> {
+        Box::pin(async move { match tokio::fs::read(self.art(id).join(name)).await { Ok(x) => Ok(Some(x)), Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None), Err(e) => Err(e.into()) } })
+    }
+    fn keep_picture<'a>(&'a self, id: &'a str, name: &'a str, data: Option<&'a [u8]>) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let at = self.art(id).join(name);
+            let Some(data) = data else { return Ok(tokio::fs::remove_file(at).await?) };
+            tokio::fs::create_dir_all(self.art(id)).await?;
+            let tmp = self.art(id).join(format!("{name}.tmp"));
+            tokio::fs::write(&tmp, data).await?;
+            Ok(tokio::fs::rename(tmp, at).await?)
         })
     }
 }
@@ -99,11 +134,24 @@ pub struct Session {
     pub turn: tokio::sync::Mutex<()>,
     /// The answer being made, so that a screen that was reloaded can pick it up again.
     live: Mutex<Option<Live>>,
+    easel: Mutex<Easel>,
+    /// Lets in one change of the pictures at a time. true once the session is removed.
+    wall: tokio::sync::Mutex<bool>,
 }
+/// The pictures of a session, and what is being drawn for it. Only `pictures` outlives the server.
+#[derive(Default)]
+pub struct Easel { pub pictures: Vec<String>, pub scene: Option<Sketch>, pub fill: Option<Fill> }
+/// A picture of one turn that was asked for. `why` is set once it failed.
+#[derive(Clone)]
+pub struct Sketch { pub key: String, pub why: Option<String>, pub stop: Arc<tokio::sync::Notify> }
+/// Drawing what is missing while the player goes on. `why` is set once it stopped by itself.
+#[derive(Clone)]
+pub struct Fill { pub pen: Pen, pub left: usize, pub max: usize, pub now: Vec<String>, pub last: Option<String>, pub why: Option<String> }
 #[derive(Clone)]
 pub struct Live { pub text: String, pub after: usize, pub rows: tokio::sync::watch::Receiver<Vec<serde_json::Value>> }
 impl Session {
     pub fn live(&self) -> MutexGuard<'_, Option<Live>> { self.live.lock().unwrap_or_else(|e| e.into_inner()) }
+    pub fn easel(&self) -> MutexGuard<'_, Easel> { self.easel.lock().unwrap_or_else(|e| e.into_inner()) }
     pub fn game(&self) -> Game { self.game.lock().unwrap_or_else(|e| e.into_inner()).clone() }
     fn set(&self, turns: Vec<Turn>) { self.game.lock().unwrap_or_else(|e| e.into_inner()).turns = turns; }
 }
@@ -112,8 +160,8 @@ pub struct Store { open: Mutex<HashMap<String, Arc<Session>>>, storage: Arc<dyn 
 impl Store {
     pub fn new(storage: Arc<dyn Storage>, worlds: PathBuf) -> Self { Store { open: Default::default(), storage, worlds } }
     /// Returns the open one if there is one. If two requests open it together, only one remains.
-    fn keep(&self, id: &str, game: Game) -> Arc<Session> {
-        self.open.lock().unwrap_or_else(|e| e.into_inner()).entry(id.into()).or_insert_with(|| Arc::new(Session { id: id.into(), game: Mutex::new(game), busy: Default::default(), turn: Default::default(), live: Mutex::new(None) })).clone()
+    fn keep(&self, id: &str, game: Game, pictures: Vec<String>) -> Arc<Session> {
+        self.open.lock().unwrap_or_else(|e| e.into_inner()).entry(id.into()).or_insert_with(|| Arc::new(Session { id: id.into(), game: Mutex::new(game), busy: Default::default(), turn: Default::default(), live: Mutex::new(None), easel: Mutex::new(Easel { pictures, ..Default::default() }), wall: Default::default() })).clone()
     }
     pub async fn create(&self, setup: &Setup) -> Result<Arc<Session>> {
         let Some(found) = worlds(&self.worlds, setup.lang.as_deref())?.into_iter().find(|w| w.id == setup.world) else { bail!("There is no such world.") };
@@ -124,7 +172,7 @@ impl Store {
     pub async fn add(&self, g: Game) -> Result<Arc<Session>> {
         let id = format!("{}-{:08x}", jiff::Timestamp::now().strftime("%Y%m%d%H%M%S"), rand::random::<u32>());
         self.storage.write(&id, &write(&g)?).await?;
-        Ok(self.keep(&id, g))
+        Ok(self.keep(&id, g, vec![]))
     }
     pub async fn list(&self) -> Result<Vec<String>> {
         let mut xs = self.storage.list().await?;
@@ -137,13 +185,42 @@ impl Store {
         let Some(text) = self.storage.read(id).await? else { return Ok(None) };
         let g = read(&text)?;
         if !text.ends_with('\n') { self.storage.write(id, &write(&g)?).await?; } // a broken last row would also break the next one appended to it
-        Ok(Some(self.keep(id, g)))
+        let pictures = self.storage.pictures(id).await.unwrap_or_else(|e| { eprintln!("could not list the pictures of {id}: {e:#}"); vec![] }); // the story itself is fine
+        Ok(Some(self.keep(id, g, pictures)))
     }
     /// Call it while holding s.turn, with s.busy set, so that nothing is written to it afterwards.
     pub async fn remove(&self, s: &Session) -> Result<()> {
+        let mut gone = s.wall.lock().await;
         self.storage.remove(&s.id).await?;
+        *gone = true;
         self.open.lock().unwrap_or_else(|e| e.into_inner()).remove(&s.id);
         Ok(())
+    }
+    /// Hangs a picture beside the turn with this key, in place of the one that was there.
+    pub async fn hang(&self, s: &Session, key: &str, (data, kind): (&[u8], &str)) -> Result<()> {
+        let gone = s.wall.lock().await;
+        if *gone { return Ok(()); }
+        let name = format!("{key}-{:08x}.{kind}", rand::random::<u32>());
+        self.storage.keep_picture(&s.id, &name, Some(data)).await?;
+        let old: Vec<String> = { let mut e = s.easel(); let old = e.pictures.iter().filter(|x| x.starts_with(key)).cloned().collect(); e.pictures.push(name); old };
+        for x in old { self.drop_one(s, &x).await?; }
+        Ok(())
+    }
+    async fn drop_one(&self, s: &Session, name: &str) -> Result<()> {
+        self.storage.keep_picture(&s.id, name, None).await?;
+        s.easel().pictures.retain(|x| x != name);
+        Ok(())
+    }
+    /// Takes a picture away for good. false if there is no such picture.
+    pub async fn unhang(&self, s: &Session, name: &str) -> Result<bool> {
+        let _one = s.wall.lock().await;
+        if !s.easel().pictures.iter().any(|x| x == name) { return Ok(false); }
+        self.drop_one(s, name).await?;
+        Ok(true)
+    }
+    pub async fn picture(&self, s: &Session, name: &str) -> Result<Option<Vec<u8>>> {
+        if !s.easel().pictures.iter().any(|x| x == name) { return Ok(None); } // only names from the listing are opened
+        self.storage.picture(&s.id, name).await
     }
     /// Adds a turn after turn `after`. If the player rewound, the later turns disappear now.
     pub async fn add_turn(&self, s: &Session, after: usize, t: Turn) -> Result<()> {

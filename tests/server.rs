@@ -3,7 +3,7 @@ mod common;
 use std::{path::Path, sync::{Arc, Mutex}};
 
 use anyhow::Result;
-use storyajar::{art::*, config::Choice, get::{HOME, Stories}, model::*, pack::{MAX, pack}, schema::*, server::{Options, serve}, store::*};
+use storyajar::{art::*, config::{self, Choice, Pays}, get::{HOME, Stories}, model::*, pack::{MAX, pack}, schema::*, server::{Options, serve}, store::*};
 use common::*;
 use futures::future::BoxFuture;
 use serde_json::{Value, json};
@@ -36,7 +36,10 @@ async fn app_with(image: Option<Arc<dyn ImageModel>>, more: Vec<Choice>, stories
     let model = Arc::new(Swap(Mutex::new(Arc::new(fake(j())))));
     let default = Choice { id: "default".into(), name: "Default".into(), group: "Default".into(), model: model.clone(), budget: 120_000 };
     let all: Vec<Choice> = std::iter::once(default.clone()).chain(more).collect();
+    let image = image.map(|image| config::Pen { id: "default".into(), name: "Test pen".into(), note: String::new(), pays: Pays::Free, price: None, image });
+    let pens: Vec<config::Pen> = image.iter().cloned().collect();
     let (port, run) = serve(Options {
+        images: Box::new(move || { let pens = pens.clone(); Box::pin(async move { pens }) }),
         models: Box::new(move || { let all = all.clone(); Box::pin(async move { all }) }), default, image, worlds: dir.path().join("worlds"), storage: Arc::new(Files(dir.path().join("sessions"))),
         ui: dir.path().join("ui"), hosts: vec![], origins: vec!["http://my-ui.test".into()], stories: Stories::new(stories).unwrap(),
     }, 0).await.unwrap();
@@ -308,7 +311,8 @@ async fn once_drawn_the_speaker_comes_with_a_picture_address() {
     let first = a.post("/api/worlds/letters/art", json!({})).await;
     assert_eq!(a.post("/api/worlds/letters/art", json!({})).await.status(), 409);
     go.notify_one();
-    assert_eq!(rows(first).await.last().unwrap(), &json!({ "type": "done", "art": { "total": 2, "ready": 2, "stale": 0, "canDraw": true } }));
+    let art = rows(first).await.last().unwrap()["art"].clone();
+    assert_eq!((&art["total"], &art["ready"], &art["stale"], &art["canDraw"]), (&json!(2), &json!(2), &json!(0), &json!(true))); // an older screen reads these
     let said = a.say(&id, json!({ "text": "Hello" })).await;
     let url = said.iter().find(|e| e["type"] == "speaker").unwrap()["portrait"].as_str().unwrap();
     assert_eq!(said.last().unwrap()["session"]["turns"][0]["lines"][0]["portrait"], url);
@@ -319,7 +323,8 @@ async fn once_drawn_the_speaker_comes_with_a_picture_address() {
 }
 async fn paint(d: &Path, w: &World, pen: &dyn ImageModel, stale: bool) -> usize {
     let failed = Mutex::new(0);
-    draw(d, w, pen, stale, &|e| if matches!(e, Drawing::Failed { .. }) { *failed.lock().unwrap() += 1 }).await.unwrap();
+    let order = Order { kinds: vec![Kind::Portrait], stale, max: usize::MAX };
+    draw(d, w, pen, &order, &Default::default(), &Default::default(), &|e| if matches!(e, Drawing::Failed { .. }) { *failed.lock().unwrap() += 1 }).await.unwrap();
     failed.into_inner().unwrap()
 }
 #[tokio::test]
@@ -332,8 +337,10 @@ async fn only_missing_pictures_are_drawn_and_a_persons_own_is_never_overwritten(
     std::fs::create_dir(d.path().join("art")).unwrap();
     std::fs::write(d.path().join("art/\u{1106}\u{116e}\u{11ab}\u{1109}\u{1165}\u{11ab}.webp"), "drawn by a person").unwrap(); // the name of 문선 the way a Mac spells it (NFD)
     paint(d.path(), &w, &pen, false).await;
-    assert_eq!(*asked.lock().unwrap(), [portrait_prompt("navy raincoat", w.art.as_ref().map(|a| a.style.as_str()))]);
-    assert_eq!(art_of(d.path(), &w, true), Art { total: 2, ready: 2, stale: 0, can_draw: true });
+    let (all, prompt) = (asked.lock().unwrap().clone(), portrait_prompt("navy raincoat", w.art.as_ref().map(|a| a.style.as_str())));
+    assert!(all.len() == 1 && all[0].starts_with(&prompt) && all[0].contains("nobody who looks like a real person"), "{all:?}");
+    let n = art_of(d.path(), &w, true);
+    assert_eq!((n.total, n.ready, n.stale), (2, 2, 0)); // the rules aren't part of what made.json remembers, so older pictures stay up to date
     paint(d.path(), &w, &pen, true).await;
     assert_eq!(asked.lock().unwrap().len(), 1);
     for c in &mut w.characters { c.look = c.look.take().map(|x| x + ", hat"); }
@@ -354,9 +361,10 @@ async fn one_failed_picture_does_not_stop_the_rest_and_non_pictures_are_not_save
 }
 #[tokio::test]
 async fn the_command_adapter_reads_standard_input_and_reports_why_it_failed() {
-    let call = ImageCall { v: 1, kind: "portrait", prompt: "'; echo leaked #".into(), width: 8, height: 8 };
-    assert_eq!(serde_json::from_slice::<Value>(&Command("cat".into()).draw(&call).await.unwrap()).unwrap(), json!(call));
-    assert!(Command("echo out of memory >&2 && exit 3".into()).draw(&call).await.unwrap_err().to_string().contains("out of memory"));
+    let call = ImageCall { v: 1, kind: "portrait", prompt: "'; echo leaked #".into(), width: 8, height: 8, references: vec![] };
+    let pen = |line: &str| Command { line: line.into(), references: false };
+    assert_eq!(String::from_utf8(pen("cat").draw(&call).await.unwrap()).unwrap(), r##"{"v":1,"kind":"portrait","prompt":"'; echo leaked #","width":8,"height":8}"##); // what scripts have always read
+    assert!(pen("echo out of memory >&2 && exit 3").draw(&call).await.unwrap_err().to_string().contains("out of memory"));
     let got = Mutex::new(String::new());
     let grow = |x: &str| *got.lock().unwrap() += x;
     let mut c = Call::new(Role::Act, "'; echo leaked #", "Hello");
@@ -470,4 +478,218 @@ async fn a_story_without_adventure_rules_has_people_there_but_no_ties() {
     let id = a.new_story().await;
     let v = a.say(&id, json!({ "text": "one" })).await.pop().unwrap()["session"].clone();
     assert_eq!((&v["turns"][0]["ties"], v["turns"][0]["present"].as_array().unwrap().len()), (&json!([]), 2));
+}
+
+/// Remembers every request, and answers when it is let.
+struct Brush { asked: Mutex<Vec<ImageCall>>, go: Option<Arc<Notify>>, faces: bool, fail: Mutex<Option<&'static str>> }
+fn brush(go: Option<Arc<Notify>>, faces: bool) -> Arc<Brush> { Arc::new(Brush { asked: Default::default(), go, faces, fail: Default::default() }) }
+impl Brush { fn asked(&self) -> Vec<ImageCall> { self.asked.lock().unwrap().clone() } }
+impl ImageModel for Brush {
+    fn references(&self) -> bool { self.faces }
+    fn draw<'a>(&'a self, c: &'a ImageCall) -> BoxFuture<'a, Result<Vec<u8>>> { Box::pin(async move {
+        self.asked.lock().unwrap().push(c.clone());
+        if let Some(n) = &self.go { n.notified().await; }
+        match *self.fail.lock().unwrap() { Some(why) => Err(anyhow::anyhow!(why)), None => Ok(PNG.to_vec()) }
+    }) }
+}
+impl App {
+    async fn see(&self, path: &str) -> Value { self.get(path).await.json().await.unwrap() }
+    async fn delete(&self, path: &str) -> u16 { self.http.delete(format!("{}{path}", self.at)).send().await.unwrap().status().as_u16() }
+    /// Waits until the pictures of a session are as `f` says.
+    async fn until(&self, id: &str, f: impl Fn(&Value) -> bool) -> Value {
+        for _ in 0..200 { let x = self.see(&format!("/api/sessions/{id}/art")).await; if f(&x) { return x; } tokio::time::sleep(std::time::Duration::from_millis(20)).await; }
+        panic!("never came: {}", self.see(&format!("/api/sessions/{id}/art")).await)
+    }
+}
+#[tokio::test]
+async fn a_scene_is_drawn_while_the_story_goes_on_and_stays_with_its_turn() {
+    let (go, id);
+    let pen = brush(Some({ go = Arc::new(Notify::new()); go.clone() }), false);
+    let a = app(Some(pen.clone()), vec![]).await;
+    id = a.new_story().await;
+    let at = format!("/api/sessions/{id}/art");
+    a.say(&id, json!({ "text": "One" })).await;
+    for bad in [json!({}), json!({ "turn": 1 }), json!({ "turn": -1 }), json!({ "turn": 0, "with": "rm -rf" })] { assert_eq!(a.post(&at, bad.clone()).await.status(), 400, "{bad}"); }
+    assert_eq!(a.post(&at, json!({ "turn": 0 })).await.status(), 202);
+    assert_eq!(a.post(&at, json!({ "turn": 0 })).await.status(), 409); // two quick presses are one picture
+    a.say(&id, json!({ "text": "Two" })).await; // nobody waits for it
+    assert_eq!(a.see(&at).await["scene"], json!({ "turn": 0, "drawing": true, "why": null }));
+    go.notify_one();
+    let first = a.until(&id, |x| x["pictures"][0].is_string()).await["pictures"][0].as_str().unwrap().to_string();
+    assert_eq!(a.get(&first).await.bytes().await.unwrap().as_ref(), PNG);
+    assert_eq!(a.see(&format!("/api/sessions/{id}")).await["turns"][0]["picture"], first);
+    assert_eq!(pen.asked().len(), 1);
+
+    // drawn again, the old one stays until the new one is there. A failure leaves it
+    *pen.fail.lock().unwrap() = Some("no credit left");
+    a.post(&at, json!({ "turn": 0 })).await;
+    go.notify_one();
+    let x = a.until(&id, |x| x["scene"]["why"].is_string()).await;
+    assert_eq!((&x["scene"]["why"], &x["pictures"][0]), (&json!("no credit left"), &json!(first)));
+    *pen.fail.lock().unwrap() = None;
+    a.post(&at, json!({ "turn": 0 })).await;
+    go.notify_one();
+    let second = a.until(&id, |x| x["scene"].is_null() && x["pictures"][0] != json!(first)).await["pictures"][0].as_str().unwrap().to_string();
+    assert_eq!(a.get(&first).await.status(), 404);
+
+    // stopped, nothing comes
+    a.post(&at, json!({ "turn": 1 })).await;
+    assert_eq!(a.delete(&at).await, 200);
+    go.notify_one();
+    assert_eq!(a.until(&id, |x| x["scene"].is_null()).await["pictures"], json!([second, null]));
+
+    // another server finds it in the folder, and the story file knows nothing of it
+    let files = Files(a.dir.path().join("sessions"));
+    let text = files.read(&id).await.unwrap().unwrap();
+    assert!(!text.contains("png") && files.pictures(&id).await.unwrap().len() == 1 && files.list().await.unwrap() == [id.clone()]);
+    let store = Store::new(Arc::new(files), a.dir.path().join("worlds"));
+    assert!(second.ends_with(&store.get(&id).await.unwrap().unwrap().easel().pictures[0]));
+
+    // a turn that was rewound away takes its picture with it
+    a.say(&id, json!({ "text": "Another one", "after": 0 })).await;
+    assert_eq!(a.see(&at).await["pictures"], json!([null]));
+    a.post(&at, json!({ "turn": 0 })).await;
+    go.notify_one(); // the permit left by the stopped one is used up here, so one more
+    go.notify_one();
+    let third = a.until(&id, |x| x["pictures"][0].is_string()).await["pictures"][0].as_str().unwrap().to_string();
+    assert_eq!((a.delete(&third).await, a.delete(&third).await, a.delete(&format!("{at}/..%2f..%2fx")).await), (200, 404, 404));
+    assert_eq!(a.see(&at).await["pictures"], json!([null]));
+}
+#[tokio::test]
+async fn the_pictures_of_a_removed_story_are_kept_aside_with_it() {
+    let go = Arc::new(Notify::new());
+    let a = app(Some(brush(Some(go.clone()), false)), vec![]).await;
+    let id = a.new_story().await;
+    a.say(&id, json!({ "text": "One" })).await;
+    a.post(&format!("/api/sessions/{id}/art"), json!({ "turn": 0 })).await;
+    go.notify_one();
+    a.until(&id, |x| x["pictures"][0].is_string()).await;
+    a.post(&format!("/api/sessions/{id}/art"), json!({ "turn": 0 })).await; // still being drawn when the story goes
+    let sessions = a.dir.path().join("sessions");
+    std::fs::create_dir_all(sessions.join(format!("removed/{id}.art"))).unwrap(); // left from an earlier time
+    std::fs::write(sessions.join(format!("removed/{id}.art/old.png")), PNG).unwrap();
+    assert_eq!(a.delete(&format!("/api/sessions/{id}")).await, 200);
+    go.notify_one();
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    assert!(!sessions.join(format!("{id}.art")).exists());
+    assert_eq!(std::fs::read_dir(sessions.join(format!("removed/{id}.art"))).unwrap().count(), 2);
+}
+/// Everything the player hasn't seen carries a word that must never reach the image model.
+#[tokio::test]
+async fn a_scene_is_made_only_from_what_is_on_the_screen() {
+    let mut v = json!(drawn());
+    fn hide(v: &mut Value, at: &str) {
+        match v {
+            Value::Object(m) => for (k, x) in m.iter_mut() { hide(x, k); },
+            Value::Array(xs) => for x in xs { hide(x, at); },
+            Value::String(x) if !["id", "place", "places", "present", "knownBy", "contradictedBy", "exposedBy", "who", "act", "name"].contains(&at) => *x = format!("SECRET {x}"),
+            _ => {}
+        }
+    }
+    hide(&mut v, "");
+    let mut w: World = serde_json::from_value(v).unwrap();
+    w.characters[0].look = Some("grey hair".into());
+    w.characters[1].look = Some("navy raincoat".into());
+    w.art = Some(ArtStyle { style: "ink".into() });
+    for p in &mut w.places { p.sight = Some(format!("the sight of {}", p.id)); }
+    w.places[1].name = "SECRET place".into();
+    let judged = Judgement { underlying: "SECRET wish".into(), event: Some("SECRET-event".into()), stale: xs(&["SECRET"]), ..j() };
+    let mut one = t("I knock", judged, Review { slips: xs(&["SECRET slip"]), ..Default::default() });
+    one.lines.push(Line { speaker: None, text: "SECRET fact".into(), fact: Some("f".into()) });
+    let mut two = plain("SECRET, said later");
+    two.lines[0].text = "SECRET answer".into();
+    let mut g = on(w, vec![one, two]);
+    g.me = Some("SECRET past".into());
+    g.world.characters[0].name = "Moonsun".into();
+    let said = scene_call(&g, 0, None).unwrap().prompt;
+    assert!(!said.contains("SECRET"), "{said}");
+    assert!(["I knock", "Hm.", "grey hair", "the sight of post-office", "ink", "never recognisable", "nothing sexual"].iter().all(|x| said.contains(x)), "{said}");
+    assert!(!said.contains("Jay") && !said.contains("navy raincoat"), "{said}"); // the judge knows Jay is here, but the screen hasn't named him
+    g.turns[0].lines[0].text = "Jay is behind you.".into();
+    assert!(scene_call(&g, 0, None).unwrap().prompt.contains("navy raincoat"));
+    g.as_ = Some("jay".into()); // now Jay is the player
+    assert!(!scene_call(&g, 0, None).unwrap().prompt.contains("navy raincoat"));
+}
+#[tokio::test]
+async fn portraits_go_along_only_to_a_model_that_can_use_them() {
+    for faces in [true, false] {
+        let pen = brush(None, faces);
+        let a = app(Some(pen.clone()), vec![]).await;
+        let art = a.dir.path().join("worlds/letters/art");
+        std::fs::create_dir_all(&art).unwrap();
+        for x in ["moonsun.png", "jay.png"] { std::fs::write(art.join(x), PNG).unwrap(); }
+        let id = a.new_story().await;
+        a.say(&id, json!({ "text": "One" })).await;
+        a.post(&format!("/api/sessions/{id}/art"), json!({ "turn": 0 })).await;
+        a.until(&id, |x| x["pictures"][0].is_string()).await;
+        let c = &pen.asked()[0];
+        assert_eq!(c.references, if faces { vec![art.join("moonsun.png")] } else { vec![] }); // Jay said nothing
+        assert_eq!((c.kind, c.width, c.height, c.prompt.contains("in this order: ")), ("scene", 1536, 1024, faces));
+        assert_eq!(a.see("/api/images").await, json!([{ "id": "default", "name": "Test pen", "note": "", "pays": "free", "price": null, "faces": faces, "problem": null }]));
+    }
+}
+#[tokio::test]
+async fn what_is_missing_is_drawn_on_the_way_only_when_asked_and_only_so_often() {
+    let pen = brush(None, false);
+    let a = app(Some(pen.clone()), vec![]).await;
+    let file = a.dir.path().join("worlds/letters/world.json");
+    let mut w = drawn();
+    for p in &mut w.places { p.sight = Some(format!("the sight of {}", p.id)); }
+    std::fs::write(&file, json!(w).to_string()).unwrap();
+    let other = w.places.iter().find(|p| p.id != "post-office").unwrap().id.clone();
+    let id = a.new_story().await;
+    let fill = format!("/api/sessions/{id}/fill");
+    a.say(&id, json!({ "text": "One" })).await;
+    assert_eq!((pen.asked().len(), a.see(&format!("/api/sessions/{id}")).await["art"]["fill"].clone()), (0, Value::Null)); // off until the player turns it on
+    for bad in [json!({}), json!({ "max": 51 }), json!({ "max": -1 }), json!({ "max": 3, "with": "nothing" })] { assert_eq!(a.post(&fill, bad.clone()).await.status(), 400, "{bad}"); }
+    assert_eq!(a.post(&fill, json!({ "max": 2, "with": "default" })).await.status(), 200);
+    a.set(fake(Judgement { place: other.clone(), present: xs(&["moonsun"]), ..j() }));
+    a.say(&id, json!({ "text": "Two" })).await;
+    let x = a.until(&id, |x| x["fill"]["left"] == 0 && x["fill"]["drawing"] == json!([])).await;
+    assert_eq!(pen.asked().iter().map(|c| c.kind).collect::<Vec<_>>(), ["place", "portrait"]);
+    assert!(pen.asked()[0].prompt.contains(&format!("the sight of {other}")) && x["fill"]["on"] == false);
+    let now = a.see(&format!("/api/sessions/{id}")).await;
+    assert!(now["turns"][1]["scene"].is_string() && now["turns"][0]["lines"][0]["portrait"].is_string(), "{now}");
+    a.set(fake(Judgement { place: "post-office".into(), speakers: xs(&["jay"]), ..j() }));
+    a.say(&id, json!({ "text": "Three" })).await; // the limit is reached
+    assert_eq!(a.post(&fill, json!({ "max": 9 })).await.status(), 200);
+    a.say(&id, json!({ "text": "Four" })).await;
+    a.until(&id, |x| x["fill"]["drawing"] == json!([])).await;
+    assert_eq!(pen.asked().iter().map(|c| c.kind).collect::<Vec<_>>(), ["place", "portrait", "portrait"]); // what is there is used again
+    assert_eq!(a.post(&fill, json!({ "max": 0 })).await.json::<Value>().await.unwrap()["fill"], Value::Null);
+}
+#[tokio::test]
+async fn drawing_on_the_way_stops_after_the_same_failure_twice() {
+    let pen = brush(None, false);
+    *pen.fail.lock().unwrap() = Some("no credit left, request 81");
+    let a = app(Some(pen.clone()), vec![]).await;
+    let id = a.new_story().await;
+    a.post(&format!("/api/sessions/{id}/fill"), json!({ "max": 9 })).await;
+    for n in 0..4 { a.say(&id, json!({ "text": "Hello" })).await; a.until(&id, |x| x["fill"]["drawing"] == json!([])).await; assert_eq!(pen.asked().len(), (n + 1).min(2)); }
+    let x = a.see(&format!("/api/sessions/{id}/art")).await;
+    assert_eq!((&x["fill"]["on"], &x["fill"]["left"], &x["fill"]["why"]), (&json!(false), &json!(7), &json!("no credit left, request 81")));
+}
+#[tokio::test]
+async fn a_batch_keeps_to_what_was_agreed_and_stops_when_told_or_when_it_makes_no_sense() {
+    let (d, mut w) = (tempfile::tempdir().unwrap(), drawn());
+    w.places[0].sight = Some("a counter".into());
+    w.places[1].sight = Some("a pier".into());
+    let bare = w.places.len() - 2;
+    let n = art_of(d.path(), &w, true);
+    assert_eq!((n.kinds[&Kind::Portrait], n.kinds[&Kind::Place]), (Stock { total: 2, ..Default::default() }, Stock { total: 2, bare, ..Default::default() }));
+    let run = async |pen: &dyn ImageModel, kinds: Vec<Kind>, max: usize, stop: bool| {
+        let said = Mutex::new(vec![]);
+        draw(d.path(), &w, pen, &Order { kinds, stale: false, max }, &Default::default(), &stop.into(), &|e| said.lock().unwrap().push(e)).await.unwrap();
+        said.into_inner().unwrap()
+    };
+    let both = || vec![Kind::Portrait, Kind::Place];
+    let pen = brush(None, false);
+    assert_eq!(run(&*pen, both(), 9, true).await.last(), Some(&Drawing::Stopped { done: 0, total: 4, why: None }));
+    *pen.fail.lock().unwrap() = Some("no credit left (request 12)");
+    assert_eq!(run(&*pen, both(), 9, false).await.last(), Some(&Drawing::Stopped { done: 2, total: 4, why: Some("no credit left (request 12)".into()) }));
+    assert_eq!(pen.asked().len(), 2);
+    let pen = brush(None, false);
+    run(&*pen, vec![Kind::Place], 1, false).await;
+    assert_eq!((pen.asked().len(), pen.asked()[0].kind, art_of(d.path(), &w, true).kinds[&Kind::Place].ready), (1, "place", 1));
+    assert!(pen.asked()[0].prompt.contains("a counter") && !pen.asked()[0].prompt.contains(&w.places[0].text));
 }
