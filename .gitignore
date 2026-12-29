@@ -1,4 +1,5 @@
 target/
+__pycache__/
 sessions/
 .DS_Store
 # Your own settings, worlds and pictures stay on your computer
