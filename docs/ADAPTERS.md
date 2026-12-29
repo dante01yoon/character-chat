@@ -10,7 +10,7 @@ A screen is not an adapter: anything that speaks the HTTP of [API.md](API.md) wi
 |---|---|
 | Claude, through the Claude Code you installed and signed in to. If `ANTHROPIC_API_KEY` is set, it is used and billed | `storyajar` |
 | your ChatGPT subscription | `MODEL=codex storyajar` |
-| another app you are signed in to: Antigravity CLI, GitHub Copilot CLI, Kimi Code or OpenCode | nothing. Choose it on the page **Connect an AI**. To make it the default, `MODEL=antigravity storyajar` or `MODEL=antigravity:<model> storyajar` |
+| another app you are signed in to: Antigravity CLI, GitHub Copilot CLI, Kimi Code or OpenCode | nothing. Choose it under **Settings**, **Connect another AI**. To make it the default, `MODEL=antigravity storyajar` or `MODEL=antigravity:<model> storyajar` |
 | a service with your own key: OpenRouter, OpenAI, Gemini, xAI, Mistral, Kimi or Vercel AI Gateway | `storyajar connect openrouter`, then choose it on the same page |
 | a local model | `MODEL_URL=http://127.0.0.1:1234/v1 MODEL=name BUDGET=8000 storyajar` |
 | pictures from your ChatGPT subscription | `IMAGE=codex storyajar` |
@@ -23,7 +23,7 @@ Subscriptions work through the program of whoever sells them, installed and sign
 
 ## The page that connects
 
-**Settings**, then **Connect an AI**, lists what this computer has. For each it says whether it is ready, installed but signed out, or missing, what to do about it, and who pays. Looking calls no model and costs nothing. A key that is found is used for nothing but asking the service for its list of models, until you choose one of them. The default never changes by itself.
+**Settings**, then **Connect another AI**, lists what this computer has. For each it says whether it is ready, installed but signed out, or missing, what to do about it, and who pays. Looking calls no model and costs nothing. A key that is found is used for nothing but asking the service for its list of models, until you choose one of them. The default never changes by itself.
 
 The same page shows what can draw. A model menu shows at most eight models of each kind, so a service with hundreds of them has the rest on this page.
 
@@ -43,8 +43,8 @@ The text of a story may come from a stranger, and these products can run command
 |---|---|---|---|
 | Antigravity CLI 1.6.4 | an agent of our own without tools, `--sandbox`, and a settings folder of its own for each call | played with a real account on macOS | a tool that lists background tasks. A message holds at most 192,000 bytes |
 | OpenCode 1.19.6 | a configuration of our own without tools, nothing read from yours, and its history in memory | the real program, with a stand-in server and with a local model | no tool. Providers you wrote into its settings yourself don't show |
-| GitHub Copilot CLI 1.0.129 | `--available-tools=`, no built-in MCP, no custom instructions. Before 1.0.115 an empty list meant every tool, so older ones are refused | the real program against a stand-in server. **Not tried with an account** | its own system prompt, in front of ours, and its history |
-| Kimi Code 2.9.1 | an agent file of our own without tools, which replaces its system prompt | the real program against a stand-in server. **Not tried with an account** | its history |
+| GitHub Copilot CLI 1.0.129 | `--available-tools=`, no built-in MCP, no custom instructions. Before 1.0.115 an empty list meant every tool, so older ones are refused | the real program against a stand-in server. **Not tried with an account** | its own system prompt, in front of ours, and its history. MCP servers and hooks from your own settings may still start, but the model is given no tool |
+| Kimi Code 2.9.1 | an agent file of our own without tools, which replaces its system prompt | the real program against a stand-in server. **Not tried with an account** | its history. MCP servers and hooks from your own settings may still start, but the model is given no tool |
 
 None of these was tried on Linux or Windows.
 
@@ -67,7 +67,7 @@ Add an entry to `AGENTS` in `src/acp.rs`: name, command, address to install it f
 
 1. the request that reaches the model lists no tools, or none that can do harm;
 2. a model that asks for a command, a file and a web page gets none of them;
-3. it reads nothing of yours: no instructions, skills, hooks or MCP servers;
+3. none of your own instructions reach the model, and what else it takes from your settings is in the table;
 4. signed out, it says so before a model is called.
 
 Point the product at a server of your own that answers in OpenAI's shape and look at what arrives. Reading its documentation isn't enough. For one of the four above, the documented flag did nothing.
