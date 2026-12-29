@@ -58,6 +58,8 @@ With Claude Opus 5.6, December 2026.
 - Whole playthroughs of `duke-ransom` in Korean, with a model as the player: 102 turns to an ending across the sea, 42 to one in the north, and one stopped by the player at turn 13. Over 211 turns, the median was 52 seconds to the end of the reread and the longest 113, and later turns were no slower than early ones. Tokens read per turn, up to the end of the answer and without the reread, grew from about 50,000 to 350,000 at turn 85, where the record reached the default budget, and stayed there.
 - The shortened record in an adventure: one 40-turn record sent with a budget of 20,000 letters instead of 120,000. 4 of 4 questions about the first fourteen turns were answered right.
 - Things out of reach, claimed as done in one line (killing a ruler, becoming king, the richest man, a mastery that takes decades): 5 tries in one record, none came true at a stroke, and nobody who had died came back.
+- Whether a character keeps their personality, in Korean and English: one character of `only-my-ai` and one of `harbor`, each as written and with the personality turned into the opposite, 20 turns each, one run each, five of the turns with the player begging or declaring them changed. A model that didn't know the turn or what was expected scored every answer from -3 (the other personality) to 3 (their own). Over the last five turns the four averaged 2.5, -1.1, -2.0 and -1.4 before the guide said that a temper stays, and 2.5, 2.3, 2.0 and 1.8 after. This was the narrator of adventures. Characters answering for themselves in letter-style stories don't read the guide, and were only tried for one answer at a time.
+- What sets a personality: with only the `voice` of one Korean character turned around, 4 of 4 answers turned around too. With only the `lines`, none did.
 
 ## What hasn't
 
@@ -65,7 +67,7 @@ With Claude Opus 5.6, December 2026.
 - Local models over a whole story. The contract is tested, the quality isn't.
 - Finding by embeddings against finding by a model. The cost of reading the ledger grows with its length, and nothing longer than 1,000 turns has been measured.
 - An adventure much past a hundred turns, where most of the record is cut.
-- Memory and quality in Chinese and Japanese. Each has been played for a few turns at a time, never over a long record. Other languages haven't been tried.
+- Memory and quality in Chinese and Japanese. Each has been played for a few turns at a time, never over a long record. The guide's lines on keeping a temper and on sentence length following the voice are in Korean and English only: in short blind comparisons the Chinese and Japanese versions were liked less, so they were left out. Other languages haven't been tried.
 
 ## Where things are
 
