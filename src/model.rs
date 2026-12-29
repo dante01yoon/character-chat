@@ -129,7 +129,9 @@ async fn signed_in(p: &'static Program, args: [&str; 2], no: &str) -> Option<Tro
 /// A folder with nothing in it, so that a program started there finds no settings of a project.
 fn empty() -> Result<&'static Path> {
     static EMPTY: OnceLock<tempfile::TempDir> = OnceLock::new();
-    Ok(match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("storyajar-").tempdir()?; EMPTY.get_or_init(|| d) } }.path())
+    let dir = match EMPTY.get() { Some(x) => x, None => { let d = tempfile::Builder::new().prefix("storyajar-").tempdir()?; EMPTY.get_or_init(|| d) } }.path();
+    std::fs::create_dir_all(dir)?; // systems clean their temporary folder, and then nothing could be started in it
+    Ok(dir)
 }
 /// An address without a password or key that may be in it.
 fn shown(url: &str) -> String {

@@ -20,8 +20,10 @@ while read -r name v; do
   test -s "$out/text" || { echo "$name has no license file." >&2; exit 1; }
   cat "$out/text"
 done < "$out/crates" > "$notices"
+library="$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" # Rust's own library, and musl in the Linux file
+test -s "$library"
 
-git -c core.autocrlf=false archive -o "$file" --prefix="storyajar-$version/" --add-file="$program" --add-file="$notices" HEAD ui worlds examples LICENSE
+git -c core.autocrlf=false archive -o "$file" --prefix="storyajar-$version/" --add-file="$program" --add-file="$notices" --add-file="$library" HEAD ui worlds examples LICENSE
 "$untar" -xf "$file" -C "$out"
 folder="$out/storyajar-$version"
 test ! -e "$folder/sessions"; test -s "$folder/THIRD-PARTY-LICENSES.txt"

@@ -68,12 +68,13 @@ The files aren't signed yet, so your computer can't tell who made them. `SHA256S
 
 ### Get a new version
 
-Your saved stories are in the `sessions` folder next to the program. No download contains a folder of that name. Stop StoryAjar, unpack the new version next to the old one, and copy your things over:
+Your saved stories are in the `sessions` folder next to the program. No download contains a folder of that name. Stop StoryAjar, unpack the new version next to the old one, and copy your saved stories over, with your own folder names:
 
 ```sh
-cp -R storyajar-OLD/sessions storyajar-NEW/      # your saved stories
-cp storyajar-OLD/chat.toml storyajar-NEW/        # your settings, if you made that file
+cp -R storyajar-OLD/sessions storyajar-NEW/
 ```
+
+If you made a settings file, copy `chat.toml` the same way. If you played the Korean worlds in `examples/ko`, those saves are in `examples/ko/sessions`: copy that folder into the new `examples/ko`.
 
 With two versions side by side, write the new folder's full name after `cd`.
 
@@ -94,7 +95,7 @@ Wherever this page says `./storyajar`, use `./target/release/storyajar`. To upda
 
 ## What a turn costs
 
-One message from you is not one call to the model. A judge reads it, one or more writers answer, and up to three helpers reread the answer, take notes and suggest what to do next. Four turns we counted took 5, 5, 5 and 6 calls.
+One message from you is not one call to the model. A judge reads it, one or more writers answer, and up to three helpers reread the answer, take notes and suggest what to do next. In a long story it also searches the notes on old turns, which is a call or more. Four turns we counted took 5, 5, 5 and 6 calls.
 
 - **How much it reads.** In a long adventure in Korean, a turn read about 50,000 tokens at the start and 350,000 from turn 85 on, where it stopped growing. That leaves out the reread after the answer. It was measured with Claude Opus 5.6 and the default settings. Other stories and languages differ, and [DESIGN.md](docs/DESIGN.md#what-has-been-measured) has the details.
 - **Who pays.** With a Claude or ChatGPT subscription, playing uses up the same limits as your other work there. With an API key you pay for every token.
@@ -249,7 +250,7 @@ One platform where people publish stories and other people play them. The platfo
 - **Publish your own.** Export it and [upload the zip](https://storyajar.com/publish):
 
   ```sh
-  ./storyajar export letters     # writes letters.zip
+  ./storyajar export letters
   ```
 
 - **Star and like.** A star keeps a story on your own shelf. A like says you enjoyed it.
@@ -275,9 +276,11 @@ Still to build: screens you can share the way you share a story. The guides are 
 ## Test it
 
 ```sh
-cargo test                     # the rules, no model involved
-./storyajar eval letters       # a real model plays the world and is graded
+cargo test
+./storyajar eval letters
 ```
+
+The first checks the rules and calls no model. In the second, a real model plays the world and is graded.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to send a change, [SECURITY.md](SECURITY.md) how to report a hole.
 

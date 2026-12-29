@@ -9,4 +9,4 @@ Unpack the file for your computer and start `storyajar` in it, then open <http:/
 
 The files aren't signed. [If your computer won't open it](https://github.com/dante01yoon/storyajar#if-your-computer-wont-open-it) says what to do.
 
-Coming from an older version? Your saved stories are in its `sessions` folder. [Copy them over](https://github.com/dante01yoon/storyajar#get-a-new-version) before you delete it.
+Coming from an older version? Your saved stories are in its `sessions` folder, and in `examples/ko/sessions` if you played the worlds there. [Copy them over](https://github.com/dante01yoon/storyajar#get-a-new-version) before you delete it.

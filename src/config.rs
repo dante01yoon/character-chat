@@ -80,7 +80,7 @@ pub fn load(root: &Path) -> Result<Plugged> {
 }
 
 fn installed(name: &str) -> bool {
-    std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(name).is_file() || d.join(format!("{name}.exe")).is_file()))
+    std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(format!("{name}{}", std::env::consts::EXE_SUFFIX)).is_file())) // on Windows npm also leaves a `name` that can't be started
 }
 impl Plugged {
     /// Finds the models usable on this computer. The first is the default.

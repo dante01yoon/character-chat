@@ -4,12 +4,12 @@ A world is one file, `worlds/<name>/world.json`. It holds everything that is tru
 
 ## From a text
 
-```sh
-storyajar make myworld story.txt               # from an excerpt, a setting, or a few lines of wishes
-storyajar make myworld story.txt --adventure   # the same text as an adventure
-storyajar make myworld --events                # add events to a world that has none
-storyajar eval myworld                         # test it with a real model
-```
+| Command | What it does |
+|---|---|
+| `storyajar make myworld story.txt` | From an excerpt, a setting, or a few lines of wishes |
+| `storyajar make myworld story.txt --adventure` | The same text as an adventure |
+| `storyajar make myworld --events` | Add events to a world that has none |
+| `storyajar eval myworld` | Test it with a real model |
 
 If the text is someone else's, check the rights before you share the world.
 
@@ -17,11 +17,11 @@ If the text is someone else's, check the rights before you share the world.
 
 A template is one zip with a world and its pictures. Whoever gets it adds it and plays.
 
-```sh
-storyajar export letters            # writes letters.zip
-storyajar import letters.zip        # adds it to your worlds
-storyajar import https://storyajar.com/stories/<id>   # the same, straight from storyajar.com
-```
+| Command | What it does |
+|---|---|
+| `storyajar export letters` | Writes letters.zip |
+| `storyajar import letters.zip` | Adds it to your worlds |
+| `storyajar import https://storyajar.com/stories/<id>` | The same, straight from storyajar.com |
 
 On the screen these are "Save as a template" under a world, and "Add a template" under Settings on the first screen. The box below it takes the address of a story.
 

@@ -5,10 +5,12 @@ The bundled screen in `ui/` uses only what is on this page, so a screen of your 
 ## Starting the server
 
 ```sh
-./storyajar      # http://127.0.0.1:4317
+./storyajar
 ```
 
-[The README](../README.md#start-playing) says how to get it. Below, `storyajar` means this program. It uses the folder you run it in if that holds `worlds`, and otherwise the folder it is in.
+It answers at `http://127.0.0.1:4317`.
+
+[The README](../README.md#start-playing) says how to get it. Below, `storyajar` means this program. It uses the folder it is in if that holds `worlds`, and otherwise the folder you run it in. `ROOT` names another.
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -19,7 +21,7 @@ The bundled screen in `ui/` uses only what is on this page, so a screen of your 
 | `IMAGE` | `codex` draws portraits with your ChatGPT subscription | none |
 | `IMAGE_COMMAND` | A command that draws portraits. See [IMAGES.md](IMAGES.md) | none |
 | `CONFIG` | The file that lists models. See [ADAPTERS.md](ADAPTERS.md) | `chat.toml` if it exists |
-| `ROOT` | The folder with `worlds`, `sessions` and `ui` | current folder, or the program's own |
+| `ROOT` | The folder with `worlds`, `sessions` and `ui` | the program's own folder, or the current one |
 | `PORT` | Port | `4317` |
 | `UI` | The folder of your own screen | `ROOT/ui` |
 | `ORIGINS` | Other origins allowed to call the server, separated by commas | none |
