@@ -74,11 +74,17 @@
 .script .face { display: block; width: min(100%, 13rem); height: auto; margin-bottom: .75rem; border-radius: 6px; }
 .script .face.wide { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .script .say > p + p { margin-top: .7em; }
-.script .voice .face { margin-top: 1rem; }
+.script .say > p + .face { margin-top: 1rem; }
 .view { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; }
 .script .scene .view { aspect-ratio: 21 / 9; object-position: 50% 20%; }
 .script li + .scene .view { aspect-ratio: 3 / 1; object-position: 50% 30%; }
-.script .act { display: block; color: var(--dim); font-size: 16px; }
+/* Three shapes: speech is upright and indented under a name, what somebody does is smaller and in the letters of the story, and the scene is a plain paragraph. */
+.script .voice { padding-left: 1rem; border-left: 2px solid var(--line); }
+.script .voice b { margin-right: .4rem; font: 700 14px/1.7 var(--tool); color: var(--found); }
+.script .said { display: block; font: 500 17px/1.75 var(--tool); }
+.script .act { color: var(--dim); font: 400 15px/1.7 var(--story); }
+.script .mine .voice { padding: 0; border: 0; }
+.script .mine .said { font: inherit; }
 .script .mine { margin-top: 2.25rem; color: var(--mine); }
 .script .mine .say { font: 500 16px/1.7 var(--tool); }
 .script .mine .link { min-height: 28px; padding: 0; }
@@ -199,8 +205,6 @@
 .script .end .say { padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--dim); }
 
 /* Adventure: sheet, rulings, many voices */
-.script .voice { margin: .35em 0; }
-.script .voice b { margin-right: .6rem; font: 600 14px/1.8 var(--tool); color: var(--dim); }
 .script .change { margin-top: .9rem; }
 .script .change > div { display: grid; gap: .6rem; padding-top: .8rem; border-top: 1px solid var(--line); }
 .script .change ul { display: flex; flex-wrap: wrap; gap: .15rem 1.1rem; color: var(--dim); font-size: 13px; }
@@ -210,7 +214,8 @@
 .script .act-row p { padding-bottom: .5rem; border-bottom: 1px solid var(--line); font: 400 22px/1.5 var(--story); color: var(--found); }
 /* A notice comes after the answer was read, so it takes most of its height from the room between paragraphs and pushes the text below it down only a little. */
 .play[data-sheet] .script .say > p { margin: 0; }
-.play[data-sheet] .script .say > :is(p, .act) + p:not(.notices) { margin-top: 28px; }
+.play[data-sheet] .script .say > p + p:not(.notices) { margin-top: 28px; }
+.script .say > .voice + .voice:not(:has(b)), .play[data-sheet] .script .say > .voice + .voice:not(:has(b)) { margin-top: 0; padding-top: .35em; } /* the same person goes on */
 .play[data-sheet] .script .say > .notices { min-height: 22px; }
 .play[data-sheet] .script .say > .notices + p:not(.notices) { margin-top: 12px; }
 /* One line, so that the text below stays where it is. The rest opens at a press anywhere on the line. */
@@ -345,8 +350,6 @@
 .play[data-stage] .script .say { line-height: 1.85; }
 .play[data-stage] :is(.script .face.wide, .script .view) { width: calc(100% + 2.5rem); max-width: none; margin: 1.25rem -1.25rem .25rem; border-radius: 0; -webkit-mask: linear-gradient(#0000, #000 10%, #000 72%, #0000); mask: linear-gradient(#0000, #000 10%, #000 72%, #0000); }
 .play[data-stage] .script .face.wide { aspect-ratio: 16 / 10; object-position: 50% 15%; }
-.play[data-stage] .script .voice { margin: 1em 0; }
-.play[data-stage] .script .voice b { color: var(--found); }
 .play[data-stage] .script .mine { padding: .9rem 1.1rem; background: var(--raised); border-radius: 6px; }
 .play[data-stage] .choices .btn { border-color: var(--line); color: var(--ink); }
 .play[data-stage] .choices .btn:hover { border-color: var(--found); }

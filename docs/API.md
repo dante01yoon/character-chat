@@ -135,7 +135,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `art` | What is being drawn for this story, `{ scene, fill }`. See [IMAGES.md](IMAGES.md#the-pictures-of-a-story) |
 | `sheet` | Adventure only, otherwise `null`: `clock`, `spot`, `body`, `bodyMax`, `money`, `stats`, `items`, `gauges` (`{ id, now, max }`, and `moves: true` if it rises and falls with events), `traits` and `skills` (`{ name, text }`), `marks` (condition), `goals`, `ties` (`{ who, text, bond }`: how each person sees you now, and what the two of you are to each other). If `bodyMax` is 0 or `money` is `null`, this world doesn't count it |
 | `turns[]` | `{ player, lines, clock, ruling, growth, changes, ties, present, notices }` |
-| `turns[].lines[]` | `{ speaker, name, text, portrait, fact? }`. `speaker` `null` is narration. With `fact` it is a newly found fact. A line in parentheses is a gesture |
+| `turns[].lines[]` | `{ speaker, name, text, portrait, fact? }`. `speaker` `null` is narration. With `fact` it is a newly found fact. In narration, a line such as `Name(expression) \| (what they do) "What they say"` is somebody speaking. Parentheses in speech, at the start, in the middle or at the end, hold what the speaker does. Right after a letter, as in `Orly(ORY)`, they are part of the words. A line in parentheses is a gesture |
 | `turns[].ruling` | What the dice decided: `stat`, `difficulty` (`easy` `normal` `hard` `reckless`), `tier` (`great` `success` `cost` `fail`) |
 | `turns[].growth` | Abilities, limits, ranks, skills and values that rise and fall, whenever they changed, each with what made it happen, ready to show |
 | `turns[].changes` | Everything else that changed that turn, ready to show |

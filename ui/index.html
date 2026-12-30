@@ -588,19 +588,36 @@ $("beginForm").onsubmit = async e => {
 function picture(src, alt, cls = "face") {
   const i = el("img", cls); i.loading = "lazy"; i.src = src; i.alt = alt; i.onerror = () => i.remove(); i.classList.toggle("wide", !!session?.cover); i.onload = () => i.classList.toggle("wide", i.naturalWidth > i.naturalHeight * 1.2); return i; // a world with a cover has wide pictures, so the room is kept before they load
 }
-/** `notes` are the notices to put between the paragraphs. */
-function say(text, of = session, notes = []) {
+/** What somebody says, cut where it is marked: what they do stands in brackets. `[does, words]`, in the order they were written, and the quotation marks stay with the speech.
+ *  Brackets right after a letter, as in "Orly(ORY)", explain that word and stay in it. An open one at the very end is still being written. */
+function pieces(text) {
+  const act = String.raw`(?<![\p{L}\p{N}])[(（](?=[^)）]*[\p{L}\p{N}])(?:[^()（）]|[(（][^()（）]*[)）])*[)）]`;
+  text = text.trim().replace(RegExp(`^(["“「])\\s*(${act})\\s*(?!["”」]?$)`, "u"), "$2 $1").replace(RegExp(`(?<=[^\\s"“「])\\s*(${act})\\s*(["”」])$`, "u"), "$2 $1");
+  return text.split(RegExp(`(${act}|(?<![\\p{L}\\p{N}])[(（][^()（）"“”「」]+$)`, "u")).map((x, i) => i % 2 ? [true, x.replace(/^.(.*)[)）]$/s, "$1").trim()] : [false, x]).filter(x => x[1].trim());
+}
+/** One paragraph of a person: the name, what they do first, and then the speech with whatever they do in the middle of it. */
+function spoken(name, text) {
+  const p = el("p", "voice"), all = pieces(text), at = all.findIndex(x => !x[0]), said = el("span", "said"), act = x => el("span", "act", x[1]);
+  if (name) p.append(el("b", "", name), " ");
+  p.append(...(at < 0 ? all : all.slice(0, at)).flatMap(x => [act(x), " "]));
+  if (at >= 0) { said.append(...all.slice(at).map(x => x[0] ? act(x) : x[1])); p.append(said); }
+  return p;
+}
+/** `notes` are the notices to put between the paragraphs. `by` is who says it, when it is one person: a name, or an empty string if the name stands elsewhere. Without it a narrator writes. */
+function say(text, of = session, notes = [], by = null) {
   const box = el("div", "say");
   text.split("\n").filter(x => x.trim()).forEach((part, i) => {
-    const act = part.trim().match(/^[(（]([^()（）]*)[)）]\s*(.*)$/s), voice = part.trim().match(/^([^|｜"“]{1,40}?)\s*[|｜]\s*(.+)$/s);
-    if (act) { box.append(el("span", "act", act[1])); if (act[2]) box.append(el("span", "", act[2]), "\n"); }
-    else if (voice) {
-      const p = el("p", "voice"), one = of?.cast?.find(c => voice[1] === c.name || voice[1].startsWith(c.name) && /^\s*[(（].*[)）]$/.test(voice[1].slice(c.name.length)));
-      const name = one?.name ?? voice[1], mood = one && voice[1].slice(name.length).replace(/[\s()（）]/g, ""), extra = one ? null : Object.keys(of?.extras ?? {}).filter(x => name.includes(x)).sort((a, b) => b.length - a.length)[0], face = one ? one.moods?.[mood] ?? one.portrait : of?.extras?.[extra];
-      if (face && met.get(name) !== face) { met.set(name, face); p.append(picture(face, name)); }
-      else if (!face && coming.has(name) && !met.has(name)) { met.set(name, ""); p.append(waiting()); }
-      p.append(el("b", "", name), el("span", "", voice[2])); box.append(p);
-    } else box.append(el("p", "", part));
+    const voice = part.trim().match(/^([^|｜"“]{1,40}?)\s*[|｜]\s*(.+)$/s), alone = part.trim().match(/^[(（]((?:[^()（）]|[(（][^()（）]*[)）])*)[)）]\s*(.*)$/s);
+    if (voice) {
+      const one = of?.cast?.find(c => voice[1] === c.name || voice[1].startsWith(c.name) && /^\s*[(（].*[)）]$/.test(voice[1].slice(c.name.length)));
+      const name = one?.name ?? voice[1], mood = one && voice[1].slice(name.length).trim().slice(1, -1).trim(), extra = one ? null : Object.keys(of?.extras ?? {}).filter(x => name.includes(x)).sort((a, b) => b.length - a.length)[0], face = one ? one.moods?.[mood] ?? one.portrait : of?.extras?.[extra];
+      const p = spoken(name, mood && !one.moods?.[mood] && /\s/.test(mood) ? `(${mood}) ${voice[2]}` : voice[2]); // an expression is one of a few words. Anything longer is something they do
+      if (face && met.get(name) !== face) { met.set(name, face); box.append(picture(face, name)); }
+      else if (!face && coming.has(name) && !met.has(name)) { met.set(name, ""); box.append(waiting()); }
+      box.append(p);
+    } else if (by !== null) box.append(spoken(i ? "" : by, part));
+    else if (alone) { const p = el("p"); p.append(el("span", "act", alone[1]), alone[2] && ` ${alone[2]}`); box.append(p); }
+    else box.append(el("p", "", part));
     box.append(...chips(notes.filter(n => n.after === i)));
   });
   return box;
@@ -630,7 +647,7 @@ function choices() {
   }));
 }
 /** The button keeps its room while an answer is written, so that the text doesn't move when it comes back. */
-const mine = (text, rewind) => { const box = el("div"), b = el("button", "link", t("Rewind to here")); b.type = "button"; b.onclick = rewind; b.style.visibility = busy ? "hidden" : ""; box.append(say(text), b); met = new Map(); return box; };
+const mine = (text, rewind) => { const box = el("div"), b = el("button", "link", t("Rewind to here")); b.type = "button"; b.onclick = rewind; b.style.visibility = busy ? "hidden" : ""; box.append(say(text, session, [], ""), b); met = new Map(); return box; };
 const listed = xs => { const u = el("ul"); u.append(...xs.map(x => el("li", "", x))); return u; };
 const row = (cls, who, body) => { const li = el("li", cls); li.append(el("span", "who", who), body); return li; };
 let met = new Map(); // name -> the picture last shown. In the narrator's text a face appears the first time in a turn, and again when the expression changes
@@ -641,10 +658,10 @@ let faced = null; // a face is shown only when the speaker changes
 const inOrder = lines => session.sheet ? [...lines.filter(l => !l.fact), ...lines.filter(l => l.fact)] : lines;
 function lineRow(l, notes) {
   if (l.fact) return row("note", t("Found"), el("div", "say", l.text));
-  const body = say(l.text, session, notes);
+  const body = say(l.text, session, notes, l.speaker === null ? null : l.name);
   if (l.portrait && l.speaker !== faced) body.prepend(picture(l.portrait, l.name)); else if (!l.portrait && coming.has(l.name) && l.speaker !== faced) body.prepend(waiting());
   if (l.speaker !== null) faced = l.speaker;
-  return row("", l.speaker === null ? "" : l.name, body);
+  return row("", "", body);
 }
 /** What the dice decided stands above the answer until the answer is reread and it finds its place in it. */
 const rolled = notes => chips(notes).map(x => row("roll", "", x));

@@ -180,7 +180,8 @@ function beats(line) {
     if (voice) {
       const one = session.cast?.find(c => voice[1] === c.name || voice[1].startsWith(c.name) && /^\s*[(（].*[)）]$/.test(voice[1].slice(c.name.length)));
       const name = one?.name ?? voice[1].replace(/\s*[(（].*$/, ""), mood = one && voice[1].slice(name.length).replace(/[\s()（）]/g, ""), extra = Object.keys(session.extras ?? {}).filter(x => name.includes(x)).sort((a, b) => b.length - a.length)[0];
-      return [{ is: "said", text: bare(voice[2]), name, face: one ? one.moods?.[mood] ?? one.portrait : session.extras?.[extra], loud: /^(anger|surprise|pain)$/.test(mood) }];
+      const does = voice[2].match(/^(["“「]?)\s*[(（]([^()（）]+)[)）]\s*(.+)$/); // what they do goes in a caption before the bubble
+      return [...(does ? [{ is: "told", text: does[2] }] : []), { is: "said", text: bare(does ? does[1] + does[3] : voice[2]), name, face: one ? one.moods?.[mood] ?? one.portrait : session.extras?.[extra], loud: /^(anger|surprise|pain)$/.test(mood) }];
     }
     if (line.speaker) return [{ is: "said", text: bare(row), name: line.name, face: line.portrait }];
     return [{ is: isSound(row) ? "sound" : "told", text: row }];
