@@ -205,6 +205,12 @@
 .script .end .say { padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--dim); }
 
 /* Adventure: sheet, rulings, many voices */
+/* How people see the player now: a small face, a name and a few words. */
+.script .felt ul { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.script .felt li { display: flex; align-items: center; gap: .5rem; min-height: 40px; }
+.script .felt b { flex: none; max-width: 45%; font-size: 14px; }
+.script .felt .mini { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--raised); }
+.script .felt summary { width: fit-content; min-height: 44px; align-content: center; color: var(--dim); font-size: 13px; cursor: pointer; }
 .script .change { margin-top: .9rem; }
 .script .change > div { display: grid; gap: .6rem; padding-top: .8rem; border-top: 1px solid var(--line); }
 .script .change ul { display: flex; flex-wrap: wrap; gap: .15rem 1.1rem; color: var(--dim); font-size: 13px; }

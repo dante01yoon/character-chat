@@ -628,7 +628,7 @@ function chips(notes) {
   more.type = "button"; more.setAttribute("aria-label", t("Show all notices")); more.onclick = () => { const x = line.textContent; opened.delete(x) || opened.add(x); fold(); };
   box.append(line, more); return notes.length ? [box] : [];
 }
-const opened = new Set(); // the notices pressed open, by their text, because every new piece of an answer draws the page again
+const opened = new Set(); // the notices pressed open, by their text, and the lists of people, by their turn, because every new piece of an answer draws the page again
 /** Keeps notices on one line. Only a line that is cut off gets the button that opens it. */
 function fold() {
   const all = [...document.querySelectorAll("#script .notices")]; all.forEach(p => { p.classList.remove("open"); p.lastChild.hidden = true; });
@@ -665,8 +665,20 @@ function lineRow(l, notes) {
 }
 /** What the dice decided stands above the answer until the answer is reread and it finds its place in it. */
 const rolled = notes => chips(notes).map(x => row("roll", "", x));
-const small = n => n.kind === "tie" || n.kind === "ended" || n.why;
-/** Under the story of a turn: the notices that found no place in it, and in small print who feels differently and why things grew. */
+const small = n => n.kind === "ended" || n.why;
+/** Who sees the player differently after a turn, with the face they had last in it. Three of them, and the others behind a press. */
+function felt(i, turn) {
+  const all = turn.ties.map(x => {
+    const one = session.cast.find(c => c.name === x.who) ?? session.cast.find(c => x.who.startsWith(`${c.name} `) || c.name.startsWith(`${x.who} `)), extra = Object.keys(session.extras ?? {}).filter(k => x.who.includes(k)).sort((a, b) => b.length - a.length)[0];
+    const face = met.get(one?.name ?? x.who) || one?.portrait || session.extras?.[extra], before = session.turns.slice(0, i).flatMap(t => t.ties).findLast(y => y.who === x.who), li = el("li");
+    li.append(face ? picture(face, "", "mini") : "", el("b", "", x.who), " ", el("span", "", before?.text === x.text ? x.bond : x.text || x.bond)); return li;
+  });
+  if (!all.length) return [];
+  const box = el("div"), list = xs => { const u = el("ul"); u.setAttribute("aria-label", t("People")); u.append(...xs); return u; }; box.append(list(all.slice(0, 3)));
+  if (all.length > 3) { const d = el("details"), key = `felt:${i}`; d.open = opened.has(key); d.ontoggle = () => d.open ? opened.add(key) : opened.delete(key); d.append(el("summary", "", t("More people")), list(all.slice(3))); box.append(d); }
+  return [row("felt", "", box)];
+}
+/** Further down: the notices that found no place in the story, and in small print why things grew. */
 function after(notes) {
   const box = el("div"), rest = notes.filter(small);
   box.append(...chips(notes.filter(n => n.line === null && n.kind !== "act" && n.kind !== "tie" && n.kind !== "ended")));
@@ -699,7 +711,7 @@ function draw(next) {
     const first = list.length;
     const box = mine(turn.player, () => { aside = loose(); cut = i; $("input").value = turn.player; note(); draw(); $("input").focus(); });
     const notes = settling && i === shown.length - 1 ? [] : turn.notices, act = turn.act && !settling && !notes.some(n => n.kind === "act" && n.line !== null);
-    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(settling && i === shown.length - 1 ? rolled(turn.notices.filter(n => n.kind === "ruling")) : []), ...(act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : i === session.turns.length - 1 && soon.some(x => x.kind === "place") ? [row("scene", "", el("div", "view soon"))] : []), ...inOrder(turn.lines).map(l => lineRow(l, notes.filter(n => n.line === turn.lines.indexOf(l) && n.kind !== "ended"))), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...after(notes), ...sceneBox(i, turn));
+    list.push(row("mine", session.me?.name ?? t("Me"), box), ...(settling && i === shown.length - 1 ? rolled(turn.notices.filter(n => n.kind === "ruling")) : []), ...(act ? [row("act-row", "", el("p", "", t("Act {n}. {title}", turn.act)))] : []), ...(turn.scene ? [row("scene", "", picture(turn.scene, "", "view"))] : i === session.turns.length - 1 && soon.some(x => x.kind === "place") ? [row("scene", "", el("div", "view soon"))] : []), ...inOrder(turn.lines).map(l => lineRow(l, notes.filter(n => n.line === turn.lines.indexOf(l) && n.kind !== "ended"))), ...felt(i, turn), ...(turn.over ? [row("act-row", "", el("p", "", t("The story line has come to its end. You can stop here, or go on: after a few more turns a new one begins.")))] : []), ...after(notes), ...sceneBox(i, turn));
     list.slice(first).forEach((li, k) => (li.dataset.at = `${i}.${k}`));
   });
   if (pending) {
