@@ -305,6 +305,24 @@ async fn sequel(g: &Game, t: &Turn, model: &dyn Model) -> Result<Option<Act>> {
     Ok((!until.is_empty() && !a.title.trim().is_empty() && !a.text.trim().is_empty()).then(|| Act { id: format!("more-{}", s.act + 1), title: a.title.trim().into(), text: a.text.trim().into(), until, day: None }))
 }
 
+/// Takes off the parentheses around the whole text and those without a partner at either end. The ones inside belong to the text.
+fn bare(x: &str) -> &str {
+    let x = x.trim();
+    let (mut depth, mut low, mut early) = (0, 0, false); // early: the first one closes before the end
+    for (i, c) in x.char_indices() {
+        match c { '(' | '（' => depth += 1, ')' | '）' => depth -= 1, _ => {} }
+        low = low.min(depth);
+        early |= depth == 0 && i + c.len_utf8() < x.len();
+    }
+    let (open, close) = (x.strip_prefix(['(', '（']), x.strip_suffix([')', '）']));
+    match (open, close) {
+        (Some(y), _) if depth > 0 => bare(y),
+        (_, Some(y)) if low < 0 => bare(y),
+        (Some(y), Some(_)) if !early => y.strip_suffix([')', '）']).map_or("", bare),
+        _ => x,
+    }
+}
+
 /// Offers things to do. Each can be sent back exactly as it is.
 /// It never gets the world's secrets, because a choice would become a hint.
 pub async fn offer(g: &Game, t: &Turn, model: &dyn Model) -> Result<Vec<String>> {
@@ -316,7 +334,7 @@ pub async fn offer(g: &Game, t: &Turn, model: &dyn Model) -> Result<Vec<String>>
     if s.out { return Ok(vec![]); }
     let seen = visible(&now, &[]);
     let log = format!("{}{}", if seen.len() <= 6 { first(g, None, true) } else { String::new() }, transcript(&now, &seen[seen.len().saturating_sub(6)..]));
-    let clean = |x: &str| x.trim_matches(|c: char| c.is_whitespace() || "()（）".contains(c)).to_string();
+    let clean = |x: &str| bare(x).to_string();
     if let (Some(r), Some(sheet)) = (&g.world.rules, &s.sheet) {
         let act = now.act(&s).map_or(String::new(), |a| format!("\n\n{}", l.say("moves_act", &[("title", &a.title), ("text", &a.text)])));
         let rush = s.crisis.as_ref().and_then(|d| g.world.event(&d.event)).and_then(|e| e.crisis.as_ref()).map_or(String::new(), |c| format!("\n\n{}", l.say("moves_crisis", &[("title", &c.title)])));
