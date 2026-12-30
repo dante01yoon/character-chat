@@ -134,6 +134,49 @@ class Line(unittest.TestCase):
         f.begin(f.load("late"), 1, "T", "B", "at")
         self.assertEqual(self.run_line(f.load("late"), {"start": None}, tick=0)["stage"], "start")
 
+    def merge(self, conclusions, state="OPEN", head=None, main_moves=None):
+        """What `merge` answers and what it pushed, on a repository of its own."""
+        subprocess.run(["git", "init", "-q", "--bare", f.HOME / "repo.git"], check=True)
+        who = {f"GIT_{r}_{k}": "x" for r in ("AUTHOR", "COMMITTER") for k in ("NAME", "EMAIL")}
+        with mock.patch.dict(os.environ, who):
+            first = f.git("commit-tree", f.git("mktree", input=b"").decode().strip(), input="first").decode().strip()
+            base = f.commit(first, {"src/a.rs": b"one\n"}, "base")
+            made = f.commit(base, {"src/a.rs": b"two\n"}, "Fix it")
+            f.git("update-ref", "refs/heads/main", f.commit(base, main_moves, "other work") if main_moves else base)
+        s, pushed, tested = {"number": 7, "approved": "at", "pr": "url", "base": base, "commit": made, "opened": f.time.time()}, [], []
+        pr = {"number": 9, "state": state, "headRefOid": head or made, "statusCheckRollup": [{"name": k, "conclusion": v} for k, v in conclusions.items()]}
+        with mock.patch.object(f, "slug", lambda: "owner/x"), mock.patch.object(f, "gh", lambda *a, **k: json.dumps(pr)), mock.patch.object(f, "still_approved"), mock.patch.object(f, "fetch"), mock.patch.object(f, "signed", lambda: who), \
+                mock.patch.object(f, "job"), mock.patch.object(f, "sandboxed", lambda *a: tested.append(1) or (0, "")), mock.patch.object(f, "push", lambda repo, sha, branch: pushed.append((sha, branch))):
+            try: said = f.merge(s, {})
+            except f.Stop: said = "human"
+        for sha, branch in pushed: self.assertEqual((branch, f.git("log", "-1", "--format=%P", sha).decode().split()[1], f.git("show", f"{sha}:src/a.rs")), ("main", made, b"two\n"))
+        return said, len(pushed), len(tested)
+
+    def test_it_merges_only_what_passed_every_check(self):
+        green = dict.fromkeys(f.CHECKS, "SUCCESS")
+        for want, given in [
+            (("done", 1, 0), dict(conclusions=green)),
+            (("done", 1, 1), dict(conclusions=green, main_moves={"src/b.rs": b"new\n"})),  # tested again together with it
+            (("human", 0, 0), dict(conclusions=green, main_moves={"src/a.rs": b"three\n"})),
+            (("merge", 0, 0), dict(conclusions={})),
+            (("merge", 0, 0), dict(conclusions={"factory": "SUCCESS"})),
+            (("merge", 0, 0), dict(conclusions={**green, "test (macos-latest)": ""})),
+            (("merge", 0, 0), dict(conclusions={**green, "another": ""})),
+            (("human", 0, 0), dict(conclusions={**green, "test (macos-latest)": "FAILURE"})),
+            (("human", 0, 0), dict(conclusions={**green, "another": "CANCELLED"})),
+            (("human", 0, 0), dict(conclusions=green, head="0" * 40)),
+            (("human", 0, 0), dict(conclusions=green, state="CLOSED")),
+            (("done", 0, 0), dict(conclusions={}, state="MERGED")),
+        ]: self.assertEqual(self.merge(**given), want, given)
+
+    def test_waiting_for_github_asks_once_a_tick_and_says_nothing(self):
+        asked, s = [], f.load("wait")
+        f.begin(s, 1, "T", "B", "at")
+        s["stage"] = "merge"
+        s = self.run_line(s, {"merge": lambda s, t: asked.append(1) or "merge"})
+        with mock.patch("builtins.print") as said: f.report(s)
+        self.assertEqual((len(asked), s["stage"], said.call_count), (1, "merge", 0))
+
     def tick(self, issues, triage=None):
         calls, moved = [], []
         def move(s): moved.append(s["number"]); s["stage"] = "done"; f.save(s)

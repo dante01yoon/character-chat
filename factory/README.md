@@ -1,6 +1,6 @@
 # The factory
 
-It takes a bug report to a pull request: sort, reproduce, fix, review, test, open. A person decides twice: which issue it may work on, and what gets merged. It never merges.
+It takes a bug report to `main`: sort, reproduce, fix, review, test, open, merge. A person decides once: which issue it may work on. It never releases.
 
 It runs on the maintainer's Mac with their own Codex and Claude Code logins. The repository holds no secret for it, and GitHub Actions only runs the usual tests.
 
@@ -14,7 +14,7 @@ It runs on the maintainer's Mac with their own Codex and Claude Code logins. The
 | Fix | Codex, in a sandbox | only allowed files changed, and `cargo test --locked` passes on exactly the commit that will be sent |
 | Review | Claude, no tools | nothing left that has to change |
 | Open | the script | the approval still stands |
-| **Merge** | **a person** | |
+| Merge | the script | every check on GitHub passed on exactly this commit, and the approval still stands. If `main` has moved, all tests pass again together with it |
 
 A model never decides that a stage is done. The script runs the tests itself, on a fresh copy, and reads the changed files itself.
 
@@ -34,12 +34,13 @@ If the text changes after the approval, or changed in the ten minutes before it,
 
 ## When a person takes over
 
-The script opens no pull request, puts `needs-human` on and keeps the commit in its own folder when
+The script merges nothing, puts `needs-human` on and keeps the commit in its own folder when
 
 - the change touches anything but `src/`, `ui/`, `docs/`, `examples/` and its own new test: workflows, releases, dependencies, the factory, an existing test;
 - it is larger than 8 files or 250 lines, or adds a link, a program, an invisible character or a path of somebody's computer;
 - the bug can't be shown by a test, or the right behavior is a decision;
 - three fixes didn't hold, or the reviewer objected twice;
+- a check on GitHub fails, or the change no longer fits on `main` (the pull request stays open);
 - the sandbox let something through.
 
 ## What a stranger's text can reach
@@ -54,7 +55,7 @@ Anyone can write an issue, so every model that reads one is treated as if it too
 
 Before every run the script tries to break out of both sandboxes: the home folder, logins, the keychain, other local services, the internet, other programs. If one way works, nothing runs.
 
-What this doesn't cover: a hole in macOS or Codex itself, code that fills the disk or writes to the system log, a service that starts on one of the 200 ports in the middle of a test, and a clever change that a person merges. Read the pull request. When it opens, GitHub Actions runs the new code too, on a machine of its own with a token that can only read this public repository.
+What this doesn't cover: a hole in macOS or Codex itself, code that fills the disk or writes to the system log, a service that starts on one of the 200 ports in the middle of a test, and a clever change that the reviewer misses. After your approval nobody else has to look before it is on `main`, so approve only what you would let a stranger ask for, and read what was merged before a release. When a pull request opens, GitHub Actions runs the new code too, on a machine of its own with a token that can only read this public repository.
 
 ## Set it up
 

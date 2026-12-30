@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Takes an issue from triage to a pull request on one Mac. README.md next to this file says what it does and what it may not do.
+"""Takes an issue from triage to a merge on one Mac. README.md next to this file says what it does and what it may not do.
 
     factory.py tick               look at GitHub once: sort new issues, move one approved issue on
     factory.py try issue.json     run {"title": ..., "body": ...} from a file down the same line, without GitHub
@@ -25,7 +25,8 @@ ROUNDS, REVIEWS, TRIES = 3, 2, 3  # fixes, reviews, and starts of one stage afte
 TRIAGE_A_DAY = 20
 SETTLED = 10  # minutes a text must have stood when it is approved, so nobody approves a page that has just changed
 TICK = 840  # seconds. bb stops a script after 900
-NEEDS = {"start": 200, "reproduce": 540, "fix": 660, "review": 260, "ship": 60}  # a stage starts only if this much is left
+NEEDS = {"start": 200, "reproduce": 540, "fix": 660, "review": 260, "ship": 60, "merge": 330}  # a stage starts only if this much is left
+CHECKS = {"factory", "test (ubuntu-latest)", "test (macos-latest)", "test (windows-latest)"}  # what GitHub has to pass before a merge
 FIRST, COUNT = 21000, 200  # the ports tests may use
 CLAUDE = "claude-opus-5-6"
 STARTED = time.monotonic()
@@ -431,25 +432,66 @@ def body(s):
 
 def ship(s, t):
     if s["name"].startswith("local-"): return "done"
-    repo, branch = slug(), f"factory/issue-{s['number']}-{re.sub('[^0-9]', '', s['approved'])[:12]}"
-    issue = look(repo).get(s["number"])
-    if not issue or approval(issue, repo.split("/")[0]) != s["approved"]: raise Stop("the issue was closed, or its text or approval changed, while the factory worked on it")
+    repo, branch = slug(), branch_of(s)
+    still_approved(s, repo)
     title = clean(s["said"]["title"], 72).replace("\n", " ")
-    me = json.loads(gh("api", "user"))  # GitHub's own address for them, so that no private one ends up in a public commit
-    who = {"name": me["login"], "email": f"{me['id']}+{me['login']}@users.noreply.github.com"}
-    env = {f"GIT_{role}_{k.upper()}": v for role in ("AUTHOR", "COMMITTER") for k, v in who.items()}
-    s["commit"] = s.get("commit") or git("commit-tree", f"{s['fixed']}^{{tree}}", "-p", s["base"], input=f"{title}\n\nFixes #{s['number']}\n", env=env).decode().strip()
+    s["commit"] = s.get("commit") or git("commit-tree", f"{s['fixed']}^{{tree}}", "-p", s["base"], input=f"{title}\n\nFixes #{s['number']}\n", env=signed()).decode().strip()
     save(s)
     there = git("ls-remote", f"https://github.com/{repo}.git", f"refs/heads/{branch}").decode().split()
     if there and there[0] != s["commit"]: raise Stop(f"the branch {branch} already holds other work")
-    git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", f"https://github.com/{repo}.git", f"{s['commit']}:refs/heads/{branch}")
+    push(repo, s["commit"], branch)
     old = json.loads(gh("pr", "list", "-R", repo, "--head", branch, "--state", "all", "--limit", "200", "--json", "url,isCrossRepository"))
     old = [x for x in old if not x["isCrossRepository"]]  # a fork can use the same name
     s["pr"] = old[0]["url"] if old else gh("pr", "create", "-R", repo, "--head", branch, "--base", "main", "--title", title, "--body-file", "-", input=body(s)).strip()
+    s["opened"] = time.time()
+    return "merge"
+
+
+def merge(s, t):
+    """Puts it on main once every check on GitHub has passed on exactly this commit. Comes back at the next tick while they run."""
+    repo, branch = slug(), branch_of(s)
+    pr = json.loads(gh("pr", "view", s["pr"], "--json", "number,state,headRefOid,statusCheckRollup"))
+    if pr["state"] == "MERGED": return "done"
+    if pr["state"] != "OPEN" or pr["headRefOid"] != s["commit"]: raise Stop("the pull request was closed, or holds other work now")
+    still_approved(s, repo)
+    said = {x.get("name") or x.get("context"): x.get("conclusion") or x.get("state") for x in pr["statusCheckRollup"]}
+    bad = sorted(k for k, v in said.items() if v not in (None, "", "SUCCESS", "PENDING", "EXPECTED"))
+    if bad: raise Stop(f"on GitHub, this did not pass: {', '.join(bad)}")
+    if any(said.get(x) != "SUCCESS" for x in CHECKS | set(said)):
+        if time.time() - s["opened"] > 86400: raise Stop("the checks on GitHub did not end within a day")
+        return "merge"
+    fetch(repo)
+    main = git("rev-parse", "refs/heads/main").decode().strip()
+    code, out = run(["git", "--git-dir", HOME / "repo.git", "merge-tree", "--write-tree", main, s["commit"]], 60, check=False)
+    if code: raise Stop("it no longer fits on main")
+    title = git("log", "-1", "--format=%s", s["commit"]).decode().strip()
+    made = git("commit-tree", out.decode().split()[0], "-p", main, "-p", s["commit"], input=f"Merge pull request #{pr['number']} from {branch}\n\n{title}\n", env=signed()).decode().strip()
+    if main != s["base"]:  # GitHub tested it on an older main
+        code, out = sandboxed(job("check", made, t), t, ["cargo", "test", "--offline", "--locked"], 180)
+        if code: raise Stop(f"together with what is new on main, `cargo test` fails:\n{out[-1500:]}")
+    push(repo, made, "main")  # never by force, so it fails if main moved again
     return "done"
 
 
-LINE = {"start": start, "reproduce": reproduce, "fix": fix, "review": review, "ship": ship}
+def branch_of(s): return f"factory/issue-{s['number']}-{re.sub('[^0-9]', '', s['approved'])[:12]}"
+
+
+def still_approved(s, repo):
+    issue = look(repo).get(s["number"])
+    if not issue or approval(issue, repo.split("/")[0]) != s["approved"]: raise Stop("the issue was closed, or its text or approval changed, while the factory worked on it")
+
+
+def signed():
+    me = json.loads(gh("api", "user"))  # GitHub's own address for them, so that no private one ends up in a public commit
+    who = {"name": me["login"], "email": f"{me['id']}+{me['login']}@users.noreply.github.com"}
+    return {f"GIT_{role}_{k.upper()}": v for role in ("AUTHOR", "COMMITTER") for k, v in who.items()}
+
+
+def push(repo, sha, branch):
+    git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", f"https://github.com/{repo}.git", f"{sha}:refs/heads/{branch}")
+
+
+LINE = {"start": start, "reproduce": reproduce, "fix": fix, "review": review, "ship": ship, "merge": merge}
 
 
 def save(s):
@@ -467,7 +509,7 @@ def load(name):
 def begin(s, number, title, body, approved):
     """A fresh run on a text that no longer changes."""
     s.update(number=number, title=title, body=body, approved=approved, stage="start", tries=0, round=0, reviews=0, notes="", log=[])
-    for k in ("base", "test", "fixed", "said", "findings", "failure", "passed", "commit", "pr", "labeled"): s.pop(k, None)
+    for k in ("base", "test", "fixed", "said", "findings", "failure", "passed", "commit", "pr", "opened", "labeled"): s.pop(k, None)
     if len(title) + len(body) > MAX_ISSUE: s.update(stage="human", why="the issue is too long to hand to a model")
     save(s)
 
@@ -493,7 +535,7 @@ def advance(s):
             print(f"{s['name']}: {stage} broke off, and will run again. {s['error']}")
         s["log"].append(f"{stage}: {round(time.monotonic() - begun)} s")
         save(s)
-        if s["tries"]: break
+        if s["tries"] or s["stage"] == stage == "merge": break  # GitHub is still testing
     if s["stage"] in ("done", "human"): shutil.rmtree(HOME / "work", ignore_errors=True)
 
 
@@ -586,7 +628,7 @@ def hand_over(s, number, repo):
 def report(s):
     if s["stage"] == "done": print(f"{s['name']}: done. {s.get('pr', 'No pull request, because it came from a file.')}")
     elif s["stage"] == "human": print(f"{s['name']}: needs a person. {clean(s['why'], 1500)}")
-    else: print(f"{s['name']}: goes on with {s['stage']} next time.")
+    elif s["stage"] != "merge": print(f"{s['name']}: goes on with {s['stage']} next time.")
 
 
 def fetch(repo):
