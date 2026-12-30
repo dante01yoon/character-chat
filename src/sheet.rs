@@ -208,8 +208,10 @@ pub fn diff(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<String> { passing(
 pub fn passing(l: &Lang, r: &Rules, a: &Sheet, b: &Sheet) -> Vec<Change> {
     let new = |kind, name: &str, label: &str, text: String, full: String| Change { kind, name: name.into(), label: label.into(), text, why: String::new(), full };
     let mut out = Vec::new();
-    if a.body != b.body && a.body_max == b.body_max { out.push(new("body", l.word("body_name"), l.word("body_name"), format!("{} → {}", a.body, b.body), l.say("diff_body", &[("a", &a.body), ("b", &b.body)]))); }
-    for (x, y) in a.gauges.iter().zip(&b.gauges) { if !y.moves && x.max == y.max && x.now != y.now { out.push(new("gauge", &y.id, &y.id, format!("{} → {}", x.now, y.now), format!("{} {} → {}", x.id, x.now, y.now))); } }
+    // a value that only rose with its limit was announced with the limit
+    let moved = |now: (i64, i64), max: (i64, i64)| now.0 != now.1 && now.1 - now.0 != max.1 - max.0;
+    if moved((a.body, b.body), (a.body_max, b.body_max)) { out.push(new("body", l.word("body_name"), l.word("body_name"), format!("{} → {}", a.body, b.body), l.say("diff_body", &[("a", &a.body), ("b", &b.body)]))); }
+    for (x, y) in a.gauges.iter().zip(&b.gauges) { if !y.moves && moved((x.now, y.now), (x.max, y.max)) { out.push(new("gauge", &y.id, &y.id, format!("{} → {}", x.now, y.now), format!("{} {} → {}", x.id, x.now, y.now))); } }
     if a.purse != b.purse { let (more, sum) = (b.purse > a.purse, money(l, r, (b.purse - a.purse).abs())); out.push(new("money", "", l.word("notice_money"), format!("{}{sum}", if more { '+' } else { '−' }), l.say(if more { "diff_gain" } else { "diff_spend" }, &[("what", &sum)]))); }
     let have = |s: &Sheet, name: &str| s.items.iter().find(|x| x.name == name).map_or(0, |x| x.count);
     for i in &b.items { let had = have(a, &i.name); if i.count > had { let what = count(l, &i.name, i.count - had); out.push(new("item", &i.name, l.word("notice_item"), what.clone(), l.say("diff_gain", &[("what", &what)]))); } }
