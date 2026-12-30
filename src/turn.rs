@@ -149,9 +149,11 @@ fn judge_prompt(g: &Game, s: &State, input: &str, budget: usize) -> (String, Vec
 pub fn trim(g: &Game, who: Option<&str>, text: &str) -> String {
     let own = g.name_of(who);
     let text = text.trim();
-    let text = text.strip_prefix(own).and_then(|x| x.strip_prefix(':')).map_or(text, str::trim);
+    let text = text.strip_prefix(own).and_then(|x| x.strip_prefix([':', '：'])).map_or(text, str::trim);
+    // the narrator's own text can hold a name and a wide colon, as at the top of a letter
+    let tagged = |x: &str| x.starts_with(':') || who.is_some() && x.starts_with('：');
     let others: Vec<&str> = std::iter::once(g.player_name()).chain(g.world.characters.iter().map(|c| c.name.as_str())).filter(|n| *n != own).collect();
-    let rows: Vec<&str> = text.split('\n').enumerate().take_while(|(i, r)| *i == 0 || !others.iter().any(|n| r.trim_start().strip_prefix(n).is_some_and(|x| x.starts_with(':')))).map(|x| x.1).collect();
+    let rows: Vec<&str> = text.split('\n').enumerate().take_while(|(i, r)| *i == 0 || !others.iter().any(|n| r.trim_start().strip_prefix(n).is_some_and(tagged))).map(|x| x.1).collect();
     rows.join("\n").trim().to_string()
 }
 
