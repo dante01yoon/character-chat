@@ -156,6 +156,7 @@ async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
     let mut why = Vec::new();
     for e in &c.expect {
         let n = e.turn.unwrap_or(c.say.len());
+        if !(1..at.len()).contains(&n) { why.push(format!("there is no turn {n}: turns in this check go from 1 to {}", c.say.len())); continue; }
         let text = answer(n);
         if let Some(x) = &e.has && !Regex::new(x)?.is_match(&text) { why.push(format!("missing from the answer: {x}")); }
         if let Some(x) = &e.has_not && Regex::new(x)?.is_match(&text) { why.push(format!("should not be in the answer: {x}")); }
