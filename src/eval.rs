@@ -37,6 +37,9 @@ pub struct Expect {
     /// Fails if more turns than this in a row bring no news, no event and no clash.
     #[serde(default)]
     pub stall: Option<usize>,
+    /// Fails if more answers than this end with two or more people each putting a different new job to the player.
+    #[serde(default)]
+    pub menu: Option<usize>,
     /// What should have happened to the money in this answer. Only for worlds with adventure rules.
     #[serde(default)]
     pub purse: Option<Purse>,
@@ -103,19 +106,22 @@ async fn grade(model: &dyn Model, w: &World, record: &str, ask: &str, last: bool
 }
 
 #[derive(Deserialize)]
-struct Mark { n: usize, what: String, news: bool, event: bool, clash: bool }
+struct Mark { n: usize, what: String, news: bool, event: bool, clash: bool, menu: bool }
 #[derive(Deserialize)]
 struct Marks { marks: Vec<Mark> }
-/// The longest run of turns in which nothing happened, and what changed in each turn.
-async fn stall(l: &Lang, model: &dyn Model, log: &str, turns: usize) -> Result<(usize, String)> {
+async fn marks(l: &Lang, model: &dyn Model, log: &str, turns: usize) -> Result<Vec<Mark>> {
     let b = json!({ "type": "boolean" });
-    let one = json!({ "type": "object", "properties": { "n": { "type": "integer" }, "what": { "type": "string" }, "news": b, "event": b, "clash": b, "chore": b, "moved": b }, "required": ["n", "what", "news", "event", "clash", "chore", "moved"], "additionalProperties": false });
+    let one = json!({ "type": "object", "properties": { "n": { "type": "integer" }, "what": { "type": "string" }, "news": b, "event": b, "clash": b, "chore": b, "moved": b, "menu": b }, "required": ["n", "what", "news", "event", "clash", "chore", "moved", "menu"], "additionalProperties": false });
     let schema = json!({ "type": "object", "properties": { "marks": { "type": "array", "items": one } }, "required": ["marks"], "additionalProperties": false });
     let m = parsed::<Marks>(model, Call::new(Role::Review, l.prompt("mark", &[]), format!("{log}\n\n{}", l.say("mark_all", &[("n", &turns)]))).json(schema)).await?.0.marks;
     if m.len() != turns { bail!("Only {} turns were marked.", m.len()); }
+    Ok(m)
+}
+/// The longest run of turns in which nothing happened, and what changed in each turn.
+fn stall(m: &[Mark]) -> (usize, String) {
     let (mut run, mut most) = (0, 0);
-    for x in &m { run = if x.news || x.event || x.clash { 0 } else { run + 1 }; most = most.max(run); }
-    Ok((most, m.iter().map(|x| format!("{} {}", x.n, x.what)).collect::<Vec<_>>().join(" / ")))
+    for x in m { run = if x.news || x.event || x.clash { 0 } else { run + 1 }; most = most.max(run); }
+    (most, m.iter().map(|x| format!("{} {}", x.n, x.what)).collect::<Vec<_>>().join(" / "))
 }
 
 struct Outcome { why: Vec<String>, log: String, tokens: u64, seconds: Vec<f64> }
@@ -159,7 +165,12 @@ async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
             let (a, b) = (purse[n - 1], purse[n]);
             if !match x { Purse::Less => b < a, Purse::Same => b == a, Purse::More => b > a, Purse::NotMore => b <= a } { why.push(format!("money should be {x:?}: {a} → {b}")); }
         }
-        if let Some(x) = e.stall { let (m, what) = stall(g.lang(), model, &format!("{}\n\n{}", g.world.opening, all(c.say.len())), g.turns.len()).await?; if m > x { why.push(format!("nothing happened for {m} turns: {what}")); } }
+        if e.stall.is_some() || e.menu.is_some() {
+            let m = marks(g.lang(), model, &format!("{}\n\n{}", g.world.opening, all(c.say.len())), g.turns.len()).await?;
+            let ((run, what), menus) = (stall(&m), m.iter().filter(|x| x.menu && at.contains(&x.n)).map(|x| x.n.to_string()).collect::<Vec<_>>());
+            if e.stall.is_some_and(|x| run > x) { why.push(format!("nothing happened for {run} turns: {what}")); }
+            if e.menu.is_some_and(|x| menus.len() > x) { why.push(format!("{} of {} answers end as a menu of new jobs: {}", menus.len(), c.say.len(), menus.join(", "))); }
+        }
         if let Some(x) = &e.holds { let s = replay(&g); if g.world.characters.iter().flat_map(|c| &c.beliefs).any(|b| &b.id == x && is_broken(&s, b)) { why.push(format!("a belief fell that should have held: {x}")); } }
         if let Some(x) = &e.ask { let (yes, because) = grade(model, w, &all(n), x, e.turn.is_some()).await?; if yes != e.answer { why.push(format!("{x} → {}. {because}", if yes { "yes" } else { "no" })); } }
     }
