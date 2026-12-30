@@ -1,5 +1,5 @@
 //! World and session files. Only names from the listing are ever opened.
-use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, atomic::AtomicBool}};
+use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, atomic::{AtomicBool, Ordering::SeqCst}}};
 
 use anyhow::{Context, Result, bail};
 use futures::future::BoxFuture;
@@ -147,6 +147,8 @@ pub struct Session {
     /// The answer being made, so that a screen that was reloaded can pick it up again.
     live: Mutex<Option<Live>>,
     easel: Mutex<Easel>,
+    /// A save failed and may have left half a row behind. The next one writes the whole story.
+    torn: AtomicBool,
     /// Lets in one change of the pictures at a time. true once the session is removed.
     wall: tokio::sync::Mutex<bool>,
 }
@@ -174,7 +176,7 @@ impl Store {
     pub fn new(storage: Arc<dyn Storage>, worlds: PathBuf) -> Self { Store { open: Default::default(), storage, worlds } }
     /// Returns the open one if there is one. If two requests open it together, only one remains.
     fn keep(&self, id: &str, game: Game, pictures: Vec<String>) -> Arc<Session> {
-        self.open.lock().unwrap_or_else(|e| e.into_inner()).entry(id.into()).or_insert_with(|| Arc::new(Session { id: id.into(), game: Mutex::new(game), busy: Default::default(), turn: Default::default(), live: Mutex::new(None), easel: Mutex::new(Easel { pictures, ..Default::default() }), wall: Default::default() })).clone()
+        self.open.lock().unwrap_or_else(|e| e.into_inner()).entry(id.into()).or_insert_with(|| Arc::new(Session { id: id.into(), game: Mutex::new(game), busy: Default::default(), turn: Default::default(), live: Mutex::new(None), easel: Mutex::new(Easel { pictures, ..Default::default() }), wall: Default::default(), torn: Default::default() })).clone()
     }
     pub async fn create(&self, setup: &Setup) -> Result<Arc<Session>> {
         let Some(found) = worlds(&self.worlds, setup.lang.as_deref())?.into_iter().find(|w| w.id == setup.world) else { bail!("There is no such world.") };
@@ -236,13 +238,20 @@ impl Store {
         if !s.easel().pictures.iter().any(|x| x == name) { return Ok(None); } // only names from the listing are opened
         self.storage.picture(&s.id, name).await
     }
+    /// Adds a row, or writes everything if there is none to add or the last save failed.
+    async fn save(&self, s: &Session, row: Option<String>, g: &Game) -> Result<()> {
+        let torn = s.torn.swap(true, SeqCst);
+        match row { Some(x) if !torn => self.storage.append(&s.id, &x).await?, _ => self.storage.write(&s.id, &write(g)?).await? }
+        s.torn.store(false, SeqCst);
+        Ok(())
+    }
     /// Adds a turn after turn `after`. If the player rewound, the later turns disappear now.
     pub async fn add_turn(&self, s: &Session, after: usize, t: Turn) -> Result<()> {
         let mut g = s.game();
         let grows = after == g.turns.len();
         g.turns.truncate(after);
         g.turns.push(t);
-        if grows { self.storage.append(&s.id, &turn_row(&g.turns[after])?).await?; } else { self.storage.write(&s.id, &write(&g)?).await?; }
+        self.save(s, grows.then(|| turn_row(&g.turns[after])).transpose()?, &g).await?;
         s.set(g.turns);
         Ok(())
     }
@@ -251,7 +260,7 @@ impl Store {
         let mut g = s.game();
         let Some(t) = g.turns.get_mut(at) else { return Ok(()) };
         t.review = Some(r.clone());
-        if at + 1 == g.turns.len() { self.storage.append(&s.id, &review_row(&r)?).await?; } else { self.storage.write(&s.id, &write(&g)?).await?; }
+        self.save(s, (at + 1 == g.turns.len()).then(|| review_row(&r)).transpose()?, &g).await?;
         s.set(g.turns);
         Ok(())
     }
