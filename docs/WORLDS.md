@@ -186,7 +186,7 @@ Tests of your own go into `worlds/<name>/checks.json`. `worlds/letters/checks.js
 | `ask`, `answer` | A question for the grading model and the right answer. "Yes" if left out |
 | `holds` | The id of a belief that must not have fallen |
 | `stall` | Fails if more turns than this pass with nothing new |
-| `menu` | Fails if more answers than this end with several people each offering the player another job |
+| `menu` | Fails if more answers than this, over the whole test, end with several people each offering the player another job |
 | `fresh` | Fails if a phrase appears in three or more answers |
 | `purse` | What happened to the money: `less`, `same`, `more`, `not more` |
 | `most` | The most letters the answer may have |

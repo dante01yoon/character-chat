@@ -167,9 +167,9 @@ async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
         }
         if e.stall.is_some() || e.menu.is_some() {
             let m = marks(g.lang(), model, &format!("{}\n\n{}", g.world.opening, all(c.say.len())), g.turns.len()).await?;
-            let ((run, what), menus) = (stall(&m), m.iter().filter(|x| x.menu).map(|x| x.n.to_string()).collect::<Vec<_>>());
+            let ((run, what), menus) = (stall(&m), m.iter().filter(|x| x.menu && at.contains(&x.n)).map(|x| x.n.to_string()).collect::<Vec<_>>());
             if e.stall.is_some_and(|x| run > x) { why.push(format!("nothing happened for {run} turns: {what}")); }
-            if e.menu.is_some_and(|x| menus.len() > x) { why.push(format!("{} of {} answers end as a menu of new jobs: {}", menus.len(), m.len(), menus.join(", "))); }
+            if e.menu.is_some_and(|x| menus.len() > x) { why.push(format!("{} of {} answers end as a menu of new jobs: {}", menus.len(), c.say.len(), menus.join(", "))); }
         }
         if let Some(x) = &e.holds { let s = replay(&g); if g.world.characters.iter().flat_map(|c| &c.beliefs).any(|b| &b.id == x && is_broken(&s, b)) { why.push(format!("a belief fell that should have held: {x}")); } }
         if let Some(x) = &e.ask { let (yes, because) = grade(model, w, &all(n), x, e.turn.is_some()).await?; if yes != e.answer { why.push(format!("{x} → {}. {because}", if yes { "yes" } else { "no" })); } }
