@@ -237,7 +237,7 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
         let seams = m.seams.iter().map(|x| x + record.len() - m.record.len()).collect();
         let prompt = format!("{record}{}{}\n{}\n\n{}{}\n{}\n\n{}{size}",
             m.linked, l.word("order"), brief(g, &before, &s, &j, who, closing) + &if who.is_none() { cards(g, &s, &j, now) } else { String::new() },
-            if who.is_some() && !late { remind(g, &seen, &j.recall.turns) } else { String::new() }, l.word("now"),
+            if (who.is_some() || free) && !late { remind(g, &seen, &j.recall.turns, who.is_none()) } else { String::new() }, l.word("now"),
             if late { l.say("player_here", &[("name", &g.player_name())]) } else { std::iter::once(format!("{}: {now}", g.player_name())).chain(so_far).collect::<Vec<_>>().join("\n") },
             who.map_or(l.word("narrate").into(), |x| l.say("your_turn", &[("name", &g.name_of(Some(x)))])));
         let stream = |t: &str| emit(Emit::Text { text: t.into() });

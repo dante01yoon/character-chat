@@ -38,6 +38,7 @@ record_linked = "Older turns in full that seem tied to this moment (all of them 
 line = "Line {n} | {name}: {text}"
 line_fact = "Line {n} | {name}: {text} (written by the author; don't check it)"
 remind = "Things from the past you heard and remember that seem tied to what was just said. If they really are, don't claim not to know and don't let them pass: let it show that you remember. Look at whose story each one is, and never tell someone else's as your own"
+remind_narrator = "Things that happened earlier in this story and seem tied to what was just said. They happened: don't write as if they hadn't, and don't let them pass if they matter here. Someone who wasn't there doesn't know of them"
 seek_now = "Just now\n{recent}\n\nThe player's new text\n{input}"
 jot_now = "Earlier record (for reference only)\n{before}\n\nThis turn\n{turn}"
 jot_sheet = "The player's situation before this turn"

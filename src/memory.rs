@@ -114,10 +114,11 @@ pub fn rouse(g: &Game, j: &Judgement, input: &str) -> Vec<String> {
 }
 
 /// Puts the memories that were found right in front of the speaker. Buried in a long record they are known and still missed.
-pub fn remind(g: &Game, seen: &[Seen], turns: &[i64]) -> String {
+/// The narrator of an adventure writes the answer and speaks for everyone, so it gets them too, in words of its own.
+pub fn remind(g: &Game, seen: &[Seen], turns: &[i64], narrator: bool) -> String {
     let rows: Vec<String> = seen.iter().filter(|t| turns.contains(&t.n)).flat_map(|t| if t.notes.is_empty() { vec![format!("- {}", transcript(g, std::slice::from_ref(t)).replace('\n', " / "))] } else { t.notes.iter().map(|n| format!("- [{}] {}", t.n, n.text)).collect() }).collect();
     if rows.is_empty() { return String::new(); }
-    format!("{}\n{}\n\n", g.lang().word("remind"), rows.join("\n"))
+    format!("{}\n{}\n\n", g.lang().word(if narrator { "remind_narrator" } else { "remind" }), rows.join("\n"))
 }
 
 pub fn check_notes(t: &Turn, notes: Vec<Note>) -> Vec<Note> {
