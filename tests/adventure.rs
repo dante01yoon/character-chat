@@ -46,7 +46,7 @@ fn a_hero_who_has_grown_a_lot_can_still_fail_at_what_is_hard_for_them() {
 }
 #[test]
 fn money_puts_the_number_where_the_language_does() {
-    for (lang, large, small, wanted) in [("en", "Gold", "Silver", "Gold 5 Silver 4996"), ("ko", "억", "만원", "5억 4996만원"), ("ja", "億", "万ウォン", "5億 4996万ウォン"), ("zh", "亿韩元", "万韩元", "5亿韩元 4996万韩元")] {
+    for (lang, large, small, wanted) in [("en", "Gold", "Silver", "Gold 5 Silver 4996"), ("ko", "억", "만원", "5억 4996만원"), ("ja", "億", "万ウォン", "5億 4996万ウォン"), ("zh", "亿韩元", "万韩元", "5亿韩元 4996万韩元"), ("ko", "2금", "금", "2금 5 4996금")] {
         let r = Rules { coins: vec![Coin { id: large.into(), worth: 10000 }, Coin { id: small.into(), worth: 1 }], ..rules() };
         assert_eq!(sheet::money(Lang::get(lang).unwrap(), &r, 54996), wanted);
     }

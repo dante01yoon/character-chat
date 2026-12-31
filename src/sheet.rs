@@ -134,7 +134,10 @@ pub fn apply(l: &Lang, r: &Rules, s: &mut Sheet, t: Option<&Tally>, cast: &[&str
 
 pub fn money(l: &Lang, r: &Rules, purse: i64) -> String {
     let mut left = purse;
-    let parts: Vec<String> = r.coins.iter().filter_map(|c| { let n = left / c.worth; left %= c.worth; (n > 0).then(|| l.say("coin", &[("name", &c.id), ("n", &n)])) }).collect();
+    let parts: Vec<String> = r.coins.iter().filter_map(|c| { let n = left / c.worth; left %= c.worth; (n > 0).then(|| {
+        // a name like 100M-won would run into a number in front of it
+        if c.id.starts_with(char::is_numeric) { format!("{} {n}", c.id) } else { l.say("coin", &[("name", &c.id), ("n", &n)]) }
+    }) }).collect();
     if parts.is_empty() { l.word("nothing").into() } else { parts.join(" ") }
 }
 /// The day of the story, counted from 1.
