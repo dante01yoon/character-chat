@@ -276,6 +276,8 @@
 .gauge b { font-weight: 600; }
 .gauge > span { text-align: right; }
 .gauge i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: linear-gradient(var(--fill), var(--fill)) 0 / var(--full) 100% no-repeat, var(--line); }
+.gauge small { grid-column: 1 / -1; color: var(--dim); }
+.state > summary .gauge small { display: none; }
 .gauge.body { --fill: #b0404a; }
 .gauge.other { --fill: #6f8fb0; }
 .gauge.low > span { color: var(--bad); font-weight: 600; }

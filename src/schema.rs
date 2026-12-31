@@ -181,12 +181,20 @@ pub struct Stat {
 #[serde(deny_unknown_fields)]
 pub struct Gauge {
     pub id: String,
-    /// What changes it, and roughly how much
+    /// What it is, then what changes it and roughly how much. Players see the first sentence under the number
     pub text: String,
     pub start: i64,
     /// The highest it can go, for something that rises and falls with events and never refills by resting: affection, reputation, suspicion. null for something that is used up, like mana
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max: Option<i64>,
+}
+
+impl Gauge {
+    /// The first sentence, which says to the player what the number is. The rest is for the model.
+    pub fn lead(&self) -> &str {
+        let end = self.text.char_indices().map(|(i, c)| (i + c.len_utf8(), c)).find(|&(i, c)| c == '。' || c == '.' && self.text[i..].starts_with(char::is_whitespace));
+        self.text[..end.map_or(self.text.len(), |x| x.0)].trim()
+    }
 }
 
 /// How this kind of story is played. Write only what differs from the defaults; the engine fills in the rest.
