@@ -14,7 +14,7 @@ pub fn letters() -> World {
     w
 }
 pub fn name(id: &str) -> String { letters().character(id).map_or(id.into(), |c| c.name.clone()) }
-pub fn game(turns: Vec<Turn>) -> Game { Game { world: letters(), as_: None, turns, from: None, me: None } }
+pub fn game(turns: Vec<Turn>) -> Game { Game { world: letters(), as_: None, turns, from: None, me: None, drawn: Default::default() } }
 pub fn on(world: World, turns: Vec<Turn>) -> Game { Game { world, ..game(turns) } }
 pub fn event(id: &str, who: Option<&str>) -> Event { Event { id: id.into(), who: who.map(str::to_string), text: "This happens now".into(), act: None, crisis: None } }
 pub fn with_events(events: Vec<Event>) -> World { World { events, ..letters() } }

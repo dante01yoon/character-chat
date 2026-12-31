@@ -284,9 +284,30 @@ pub async fn review(g: &Game, t: &Turn, model: &dyn Model) -> Result<Review> {
     let (l, s) = (g.lang(), step(g, &replay(g), &t.judgement));
     let rows: Vec<String> = t.lines.iter().enumerate().map(|(i, x)| l.say(if x.fact.is_some() { "line_fact" } else { "line" }, &[("n", &i), ("name", &g.name_of(x.speaker.as_deref())), ("text", &x.text)])).collect();
     let call = Call::new(Role::Review, format!("{}\n\n{}\n{}", l.prompt("review", &[]), l.word("world"), world_text(g, &s)), format!("{}: {}\n\n{}", g.player_name(), t.player, rows.join("\n"))).json(review_schema(&g.world, &g.on_stage(&s).map(|c| c.id.clone()).collect::<Vec<_>>()));
-    let (r, notes, choices, act) = tokio::join!(parsed::<Review>(model, call), jot(g, t, model), offer(g, t, model), sequel(g, t, model));
+    let (r, notes, choices, act, next) = tokio::join!(parsed::<Review>(model, call), jot(g, t, model), offer(g, t, model), sequel(g, t, model), fit(g, t, model));
     let (notes, tally) = notes?;
-    Ok(Review { notes, tally, choices: choices.unwrap_or_default(), act: act.unwrap_or_default(), ..check_review(g, t, r?.0) })
+    Ok(Review { notes, tally, choices: choices.unwrap_or_default(), act: next.unwrap_or_default().or(act.unwrap_or_default()), ..check_review(g, t, r?.0) })
+}
+
+/// An act can be over after this many turns, so by then the next one has to be written.
+const FIT: usize = 5;
+/// The next act, if the world only has a plan for it. It is written again every few turns, because the player may have turned elsewhere since.
+/// It never gets the world's secrets either.
+async fn fit(g: &Game, t: &Turn, model: &dyn Model) -> Result<Option<Act>> {
+    let mut now = g.clone();
+    now.turns.push(t.clone());
+    let (l, s) = (g.lang(), replay(&now));
+    let Some((r, sheet)) = g.world.rules.as_ref().zip(s.sheet.as_ref()) else { return Ok(None) };
+    let Some(plan) = g.world.acts.get(now.due(&s).unwrap_or(s.act + 1)).filter(|a| a.fit && !s.out && s.act_turns >= FIT) else { return Ok(None) };
+    if g.turns.iter().rev().take(FIT - 1).filter_map(|t| t.review.as_ref()?.act.as_ref()).any(|x| x.id == plan.id) { return Ok(None); }
+    let past = bullets(l, now.acts().take(s.act + 1).map(|a| format!("{}: {}", a.title, a.text)));
+    let system = format!("{}{}\n\n{}\n\n{}\n{}{}", l.prompt("fit", &[]), own(l, "play_tell", r, |p| &p.tell), l.say("story", &[("title", &g.world.title), ("common", &g.world.common), ("style", &g.world.style)]), l.word("people"), bullets(l, now.on_stage(&s).map(|c| format!("{}: {}. {}", c.name, c.role, c.wants))), me_text(g));
+    let prompt = format!("{}{}\n{}\n\n{}\n{past}\n\n{}", memory(&now, &visible(&now, &[]), SEQUEL, &Recall::default()).record, l.word("player_sheet"), sheet::describe(l, r, sheet), l.word("fit_past"), l.say("fit_plan", &[("title", &plan.title), ("text", &plan.text), ("until", &bullets(l, plan.until.iter().cloned()))]));
+    let mut call = Call::new(Role::Review, system, prompt).json(sequel_schema());
+    call.careful = true;
+    let (a, _) = parsed::<Sequel>(model, call).await?;
+    let until: Vec<String> = a.until.into_iter().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).take(3).collect();
+    Ok((!until.is_empty() && !a.title.trim().is_empty() && !a.text.trim().is_empty()).then(|| Act { title: a.title.trim().into(), text: a.text.trim().into(), until, ..plan.clone() }))
 }
 
 /// A new act for a player who goes on after the last one, made from what they left open. It comes right behind the last, or the story would stand still.
@@ -304,7 +325,7 @@ async fn sequel(g: &Game, t: &Turn, model: &dyn Model) -> Result<Option<Act>> {
     call.careful = true;
     let (a, _) = parsed::<Sequel>(model, call).await?;
     let until: Vec<String> = a.until.into_iter().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).take(3).collect();
-    Ok((!until.is_empty() && !a.title.trim().is_empty() && !a.text.trim().is_empty()).then(|| Act { id: format!("more-{}", s.act + 1), title: a.title.trim().into(), text: a.text.trim().into(), until, day: None }))
+    Ok((!until.is_empty() && !a.title.trim().is_empty() && !a.text.trim().is_empty()).then(|| Act { id: format!("more-{}", s.act + 1), title: a.title.trim().into(), text: a.text.trim().into(), until, day: None, fit: false }))
 }
 
 /// Takes off the parentheses around the whole text and those without a partner at either end. The ones inside belong to the text.
