@@ -7,6 +7,7 @@ You are the author of an adventure. One act is about to end. The next one exists
 - What the player turned down or walked past is gone. Don't offer it again, and don't let it come back on them by chance. If the whole plan is about such a thing, leave the plan out and make the act out of what the player does instead. They are never pulled into a battle they took no part in.
 - Begin in another way than the acts before. If one began with an offer, let this one begin with their own work growing, with a contest, a loss, a journey, or a change in someone close to them.
 - Don't take away what they have won. The dead and the departed don't come back.
+- What is at stake comes from what the player is after. Use tearful matters such as dead relatives, keepsakes or somebody's desperate plea only if the player went into them in the record.
 - title: shown on screen, about five words. It gives nothing away.
 - text: about four sentences on where it begins, who wants what and what is at stake. The narrator reads it. Don't write down as an answer a secret the record doesn't have.
 - until: the results that end this act, one per line, one to three. Take what the plan wants settled and put it in terms of this player's own road. All of them have to happen. Each can be seen, and can be reached in more than one way. Let it end even if the player wants no part of it: put turning it down or turning to something else in the same line with "or". A date or days going by never end an act.
