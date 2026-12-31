@@ -174,6 +174,7 @@ moves_crisis = "지금 급한 일이 벌어지고 있다({title}). 셋 다 이 �
 clock = "{day}일째 {time}"
 clock_date = "{day}일째, {month} {date}일 {time}"
 count = "{name} {n}개"
+coin = "{n}{name}"
 when = "때와 곳: {clock} ({part}), {spot}"
 body = "몸: {now}/{max}"
 stats = "능력(10이 보통 사람): {list}"

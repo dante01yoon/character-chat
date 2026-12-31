@@ -1,6 +1,6 @@
 //! Adventure rules. The code does the counting, and the narrator doesn't know the secrets.
 mod common;
-use storyajar::{model::*, notice, schema::*, sheet, store, story::*, turn::*};
+use storyajar::{lang::Lang, model::*, notice, schema::*, sheet, store, story::*, turn::*};
 use common::*;
 use serde_json::json;
 
@@ -43,6 +43,13 @@ fn a_hero_who_has_grown_a_lot_can_still_fail_at_what_is_hard_for_them() {
     let told = |difficulty, tier| sheet::verdict(g.lang(), &Ruling { stat: "might".into(), difficulty, chance: 25, roll: 20, tier, hurt: 0 }, &s);
     assert!(told(Difficulty::Reckless, Tier::Success).contains("only the first hurdle falls") && told(Difficulty::Reckless, Tier::Cost).contains("only the first one falls"));
     assert!(told(Difficulty::Hard, Tier::Success).contains("works as hoped") && told(Difficulty::Reckless, Tier::Great).contains("far better"));
+}
+#[test]
+fn money_puts_the_number_where_the_language_does() {
+    for (lang, large, small, wanted) in [("en", "Gold", "Silver", "Gold 5 Silver 4996"), ("ko", "억", "만원", "5억 4996만원"), ("ja", "億", "万ウォン", "5億 4996万ウォン"), ("zh", "亿韩元", "万韩元", "5亿韩元 4996万韩元")] {
+        let r = Rules { coins: vec![Coin { id: large.into(), worth: 10000 }, Coin { id: small.into(), worth: 1 }], ..rules() };
+        assert_eq!(sheet::money(Lang::get(lang).unwrap(), &r, 54996), wanted);
+    }
 }
 #[test]
 fn money_and_items_add_and_subtract_but_nobody_spends_what_they_lack() {
