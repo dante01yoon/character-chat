@@ -690,9 +690,9 @@ function state() {
   const each = (name, go) => document.querySelectorAll(`[data-${name}]`).forEach(go);
   const pairs = (id, xs) => { $(id).replaceChildren(...xs.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", String(v))); return d; })); ($(id).closest("details:not(.state), section") ?? $(id)).hidden = !xs.length; };
   const list = (id, xs) => { $(id).replaceChildren(...xs.map(x => el("li", "", x))); $(id).parentElement.hidden = !xs.length; };
-  const bars = [[t("Body"), s.body, s.bodyMax, "body"], ...(s.gauges ?? []).map(g => [g.id, g.now, g.max, "other", g.moves])].filter(x => x[2]);
+  const bars = [[t("Body"), s.body, s.bodyMax, "body"], ...(s.gauges ?? []).map(g => [g.id, g.now, g.max, "other", g.moves, g.text])].filter(x => x[2]);
   each("spot", e => (e.textContent = s.spot)); each("clock", e => (e.textContent = s.clock));
-  each("gauges", e => e.replaceChildren(...bars.map(([name, now, max, kind, moves]) => { const g = el("span", `gauge ${kind}`), b = el("i"); g.classList.toggle("low", !moves && now * 10 < max * 3); b.style.setProperty("--full", `${Math.min(100, (now / max) * 100)}%`); g.append(el("b", "", name), el("span", "", `${now}/${max}`), b); return g; })));
+  each("gauges", e => e.replaceChildren(...bars.map(([name, now, max, kind, moves, text]) => { const g = el("span", `gauge ${kind}`), b = el("i"); g.classList.toggle("low", !moves && now * 10 < max * 3); b.style.setProperty("--full", `${Math.min(100, (now / max) * 100)}%`); g.append(el("b", "", name), el("span", "", `${now}/${max}`), b); if (text) g.append(el("small", "", text)); return g; })));
   pairs("purse", [[t("Money"), s.money], ...(s.traits ?? []).map(x => [x.name, x.text])].filter(x => x[1]));
   list("marks", s.marks); const goals = [...s.goals].reverse(); list("later", goals.slice(5)); list("goals", goals.slice(0, 5)); 
   const near = x => session.present.some(p => p.name === x.who) ? 2 : session.cast.some(c => c.name === x.who) ? 1 : 0, ties = [...s.ties].reverse().sort((a, b) => near(b) - near(a)).map(x => [x.who, [x.bond, x.text].filter(Boolean).join(t(". "))]), first = Math.max(6, s.ties.filter(near).length);

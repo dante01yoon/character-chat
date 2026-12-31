@@ -480,7 +480,7 @@ async fn a_screen_gets_the_act_the_crisis_and_the_pictures_that_exist() {
 async fn each_turn_says_whose_view_changed_and_who_was_there() {
     let a = app(None, vec![]).await;
     let mut w = drawn();
-    w.rules = serde_json::from_value(json!({ "startsAt": "21:00", "stats": [], "points": 0, "body": 0, "coins": [], "purse": 0, "items": [], "hero": "Who are you?" })).unwrap();
+    w.rules = serde_json::from_value(json!({ "startsAt": "21:00", "stats": [], "points": 0, "body": 0, "coins": [], "purse": 0, "items": [], "hero": "Who are you?", "gauges": [{ "id": "Fame", "text": "How well the town knows you. A brave act moves it by 5.", "start": 3, "max": 100 }] })).unwrap();
     std::fs::write(a.dir.path().join("worlds/letters/world.json"), json!(w).to_string()).unwrap();
     let id = a.new_story().await;
     // what the clerk reads from each answer, and who the judge puts in the scene
@@ -510,6 +510,7 @@ async fn each_turn_says_whose_view_changed_and_who_was_there() {
     let v = turn("another two", 1, json!([tie("Jay", "neighbour", "glad")]), &["jay"], &["jay"]).await; // rewinding takes later changes with it
     assert_eq!(ties(&v), [first, json!([tie("Jay", "neighbour", "glad")])]);
     assert_eq!(v["sheet"]["ties"].as_array().unwrap().iter().map(|t| t["text"].as_str().unwrap()).collect::<Vec<_>>(), ["wary", "curious", "glad"]);
+    assert_eq!(v["sheet"]["gauges"], json!([{ "id": "Fame", "now": 3, "max": 100, "moves": true, "text": "How well the town knows you." }])); // what it means, not how the clerk counts it
 }
 #[tokio::test]
 async fn a_story_without_adventure_rules_has_people_there_but_no_ties() {
