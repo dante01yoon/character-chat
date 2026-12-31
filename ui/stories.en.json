@@ -1,6 +1,6 @@
 {
   "duke-ransom": {
-    "tagline": "The rebel Grand Duke, pinned under his horse, just surrendered to me, a serf. My share of the ransom: 8,000 gold",
+    "tagline": "The rebel Grand Duke just surrendered to me, a serf. My share of the ransom: 8,000 gold",
     "genre": [
       "Classic isekai fantasy"
     ],
@@ -9,11 +9,11 @@
       "Sword Mastery",
       "Lands and War",
       "Deals and Trials",
-      "Two Continents",
+      "A New Story Every Start",
       "Romance"
     ],
     "rating": "15+",
-    "long": "You open your eyes in the body of a serf on the losing side of a battle. You don't even have a name, just a wooden tag around your neck. Then the Grand Duke of the North, pinned under his own horse, throws you his right-hand glove and surrenders. By the law of this kingdom, a captive belongs to whoever took him, and your share of a Grand Duke's ransom would buy three small castles. But your own captain, who stands to collect exactly the same share, wants the man's throat cut right now. And at the far end of the field, torches are coming closer.\n\nYou can keep the Grand Duke alive and win your money in court. You can sell him on the spot for a pittance, side with the captain, or leave them both and crawl away down the ditch. Whatever you choose, the story grows from there. Knight, mercenary, assassin, merchant, official, mage, bandit, doctor, sailor. Change your trade, and the friends you've made and the debts you owe come with you.\n\nThis world won't wait for you. The coward who fled at your side may be knighted before you are. A carter who started with two donkeys may end up running a trading company. Winter comes, the price of bread climbs, and beyond the Southern Sea, from which no ship has ever returned, lies another continent that no one here knows about.",
+    "long": "You open your eyes in the body of a serf dragged off to war. You don't even have a name, just a wooden tag around your neck. Then the Grand Duke of the North holds out his right-hand glove and surrenders to you. By the law of this kingdom, a captive belongs to whoever took him, and your share of a Grand Duke's ransom would buy three small castles. And right then, someone is coming.\n\nWhere and how you caught him is different every time you start. It might be a wheat field after the battle, a boat drifting downriver, or a courtroom in the middle of a hearing. What comes after is different too. There are twelve openings and seven big stories, and a new start steers clear of the ones you had lately.\n\nTake the Grand Duke home and collect. Sell him for a pittance. Let him go and forget him. Whatever you choose, the story goes on from there. Knight, mercenary, assassin, merchant, official, mage, bandit, doctor, sailor. Change your trade, and the friends you've made and the debts you owe come with you. You can also bake bread, eat with the neighbors and live quietly. When you turn something down, that's the end of it.",
     "guide": [
       "The first scene plays out over just a few minutes. Try one thing at a time. Big fights, trials and negotiations pause at every turning point and wait for your next move.",
       "People act in their own interest. Figure out what you can offer them, or where they're weak, put it on the table, and you'll get somewhere. Just whine and they'll laugh it off. Get your promises on paper.",
@@ -29,7 +29,7 @@
           "High noble",
           "Promises on paper"
         ],
-        "text": "The Grand Duke of the North, and your captive. Even with a broken leg, he's haggling down his own ransom.",
+        "text": "The Grand Duke of the North, and your captive. He's in no shape to fight, and he still haggles over his own ransom.",
         "quote": "I said eight thousand. I never said today.",
         "art": true,
         "moods": [
@@ -46,7 +46,7 @@
           "Terrible liar",
           "Halberd"
         ],
-        "text": "The centurion of your unit. If the Grand Duke lives, he collects the same eight thousand you do. He's bent on killing him anyway.",
+        "text": "An officer of the royal army who was born a serf and rose to captain. He fights with a halberd and always collects his share.",
         "quote": "Move. I don't want to hit you. Don't move, and I'll hit you.",
         "art": true,
         "moods": [
@@ -63,8 +63,8 @@
           "Reads the room",
           "Ambitious"
         ],
-        "text": "A soldier from your own squad who was busy playing dead. He's the only witness to the surrender, and his testimony has a price.",
-        "quote": "I'm dead. Don't talk to me. I'll come back to life once that guy's gone.",
+        "text": "A conscript in the royal army. Quick on his feet, quicker to read a room, and he puts a price on everything he sees.",
+        "quote": "Hey, you see that guy's hands? Calluses only where you'd hold a sword. That man's worth money.",
         "art": true,
         "moods": [
           "afraid",
@@ -196,7 +196,7 @@
           "Exact figures",
           "Vague on the rest"
         ],
-        "text": "A moneychanger who buys ransom papers cheap and collects on them in full. He turns up before the rumors do.",
+        "text": "A money changer who buys ransom papers cheap and collects on them in full. He only names a price to people who walk in with the paper.",
         "quote": "Eight thousand on paper, yes. I, on the other hand, am offering you forty, right here, right now.",
         "art": true
       },
@@ -542,8 +542,8 @@
           "Incurably curious",
           "Met later on"
         ],
-        "text": "30, female. Nora Charpentier, a Vermand hull-builder, daughter of the Marsal shipwright Isaac. No Aura. Circles the White Egret in a small boat with just one trouser leg rolled to the knee.",
-        "quote": "Hey, did you see the belly on that ship? How'd she haul that much cargo with a bottom that flat?",
+        "text": "30, female. Nora Charpentier, a Vermand hull-builder, daughter of the Marsal shipwright Isaac. No Aura. Wades around any hull she can find with one trouser leg rolled to the knee, taking measurements.",
+        "quote": "Hey, did you see the belly on that ship? How does she carry that much cargo with a bottom that flat?",
         "art": true
       },
       "balthazar": {
@@ -809,22 +809,6 @@
       {
         "id": "~league",
         "name": "Council Hall of the Merchants' League"
-      },
-      {
-        "id": "~egret",
-        "name": "The Dayan Merchantman White Egret"
-      },
-      {
-        "id": "~imhae",
-        "name": "Linhai, Southern Port of Dayan"
-      },
-      {
-        "id": "~cloud",
-        "name": "The Azure Cloud Sect"
-      },
-      {
-        "id": "~capital",
-        "name": "Shangjing, Imperial Capital of Dayan"
       }
     ]
   },

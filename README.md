@@ -213,7 +213,7 @@ Each screen is one HTML file with no libraries: [the manga](examples/manga/index
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="worlds/duke-ransom/art/~cover.webp" width="100%" alt="A serf looks down at a duke pinned under a horse at sunset, while riders with torches approach"><br><b>My Captive Was the Grand Duke</b><br>English, 中文, 한국어, 日本語<br>You wake up as a serf on a lost battlefield, and a rebel duke surrenders to you. 62 main characters with plots of their own, no fixed job, and a second continent later on.</td>
+<td width="50%" valign="top"><img src="worlds/duke-ransom/art/~cover.webp" width="100%" alt="A serf looks down at a duke pinned under a horse at sunset, while riders with torches approach"><br><b>My Captive Was the Grand Duke</b><br>English, 中文, 한국어, 日本語<br>You wake up as a serf, and a rebel duke surrenders to you. Where it happens and what follows change every time you start: twelve openings, seven big stories, 64 main characters, no fixed job.</td>
 <td width="50%" valign="top"><img src="worlds/only-my-ai/art/~cover.webp" width="100%" alt="A small glowing green creature waves from a laptop at a young developer, while five people crowd around the desk at night"><br><b>The Rookie with the Only AI</b><br>English, 中文, 한국어, 日本語<br>AI exists only in films, until one walks out of your laptop on your first day at a tiny company, and only you can see it. Keep the job, quit it, or live another life.</td>
 </tr>
 <tr>
