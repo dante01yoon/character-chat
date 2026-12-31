@@ -256,7 +256,7 @@ fn a_strong_hero_still_rolls_and_a_breakthrough_raises_what_the_world_counts() {
 }
 
 fn plotted(turns: Vec<Turn>) -> Game {
-    let act = |id: &str| Act { id: id.into(), title: format!("Title {id}"), text: format!("About {id}"), until: vec![format!("End of {id}")], day: None };
+    let act = |id: &str| Act { id: id.into(), title: format!("Title {id}"), text: format!("About {id}"), until: vec![format!("End of {id}")], day: None, fit: false };
     let ev = |id: &str, act: &str, crisis| Event { act: Some(act.into()), crisis, ..event(id, None) };
     let fire = Crisis { title: "Fire".into(), turns: 2, solve: "put it out".into(), fails: "The archive burns down".into() };
     on(World { rules: Some(rules()), acts: vec![act("one"), act("two")], events: vec![ev("fire", "one", Some(fire)), ev("guest", "two", None)], ..letters() }, turns)
@@ -516,7 +516,7 @@ fn the_last_act_is_only_a_knot_unless_the_world_ends_there() {
 #[test]
 fn an_act_made_right_behind_the_last_one_opens_once_and_not_on_the_way_out() {
     let mut g = over(0);
-    let act = Act { id: "more-3".into(), title: "A debt".into(), text: "Someone wants it back".into(), until: xs(&["It is paid"]), day: None };
+    let act = Act { id: "more-3".into(), title: "A debt".into(), text: "Someone wants it back".into(), until: xs(&["It is paid"]), day: None, fit: false };
     g.turns.last_mut().unwrap().review = Some(Review { act: Some(act), ..Default::default() });
     let opened = |turns: Vec<Turn>| {
         let g = on(g.world.clone(), [g.turns.clone(), turns].concat());

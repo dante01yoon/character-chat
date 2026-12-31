@@ -26,7 +26,7 @@ There are two kinds of stories, and they differ in who speaks:
 | A story without adventure rules, like `letters` | One or two characters, each in a call of their own. If how your action turned out matters, the narrator shows that first. If nobody is there to answer, only the narrator writes |
 | An adventure, like `duke-ransom` | One narrator plays everyone. A character gets a call of their own only when you touch something they hide or firmly believe |
 
-After the last act of an adventure a fourth call joins step 5, on the very turn that act ends. It writes a new act from what you were doing and what you left open, so the story goes on until you end it. A world with `rules.play.ends` gets none.
+After the last act of an adventure a fourth call joins step 5, on the very turn that act ends. It writes a new act from what you were doing and what you left open, so the story goes on until you end it. A world with `rules.play.ends` gets none. In a world whose acts are plans, a call like it also writes the next act around what you have become.
 
 ## Memory
 

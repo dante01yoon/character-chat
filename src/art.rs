@@ -8,7 +8,7 @@ use sha2::{Digest, Sha256};
 use tokio::io::AsyncWriteExt;
 use unicode_normalization::UnicodeNormalization;
 
-use crate::{lang::Lang, model::{Codex, Model, Trouble, codex_safe, shell}, schema::{Game, Line, World}, story::replay, turn::voices};
+use crate::{lang::Lang, model::{Codex, Model, Trouble, codex_safe, shell}, schema::{Game, Line, Place, World}, story::replay, turn::voices};
 
 pub const TIMEOUT: Duration = Duration::from_secs(300);
 pub const MAX: usize = 10 * 1024 * 1024;
@@ -166,8 +166,13 @@ fn plan(dir: &Path, w: &World) -> Vec<Plan> {
         let stale = ready && made.get(&id).zip(prompt.as_ref()).is_some_and(|(m, p)| m.key != hash(p)); // images added by a person aren't in made.json, so they never go stale
         Plan { id, kind, prompt, ready, stale }
     };
-    w.characters.iter().map(|c| one(c.id.clone(), Kind::Portrait, c.look.as_ref().map(|l| portrait_prompt(l, style))))
-        .chain(w.places.iter().filter(|p| p.id != "cover" && w.events.iter().all(|e| e.id != p.id)).map(|p| one(format!("~{}", p.id), Kind::Place, p.sight.as_ref().map(|s| place_prompt(s, style))))).collect()
+    let ways = || w.forks.iter().flat_map(|f| &f.ways);
+    let events: Vec<&str> = w.events.iter().chain(ways().flat_map(|y| &y.events)).map(|e| e.id.as_str()).collect();
+    let mut seen = std::collections::HashSet::new();
+    let places: Vec<&Place> = w.places.iter().chain(ways().flat_map(|y| &y.places)).filter(|p| p.id != "cover" && !events.contains(&p.id.as_str()) && seen.insert(&p.id)).collect();
+    let mut seen = std::collections::HashSet::new(); // a way can hold someone the world has too
+    w.characters.iter().chain(ways().flat_map(|y| &y.characters)).filter(|c| seen.insert(&c.id)).collect::<Vec<_>>().into_iter().map(|c| one(c.id.clone(), Kind::Portrait, c.look.as_ref().map(|l| portrait_prompt(l, style))))
+        .chain(places.into_iter().map(|p| one(format!("~{}", p.id), Kind::Place, p.sight.as_ref().map(|s| place_prompt(s, style))))).collect()
 }
 /// `bare` are those the engine can't draw, because the world doesn't say what they look like.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]

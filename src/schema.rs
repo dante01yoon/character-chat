@@ -113,6 +113,9 @@ pub struct Act {
     /// The day of the story on which this act begins, even if the ones before it aren't done, and never earlier. The first day is 1. null if it only waits for the act before it
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub day: Option<i64>,
+    /// true if this is only a plan. Before the act opens, it is written anew around what the player has become, whom they know and what they turned down. If that fails, the plan is used as it is
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fit: bool,
 }
 fn one_or_many<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
     #[derive(Deserialize)]
@@ -297,6 +300,50 @@ pub struct Label {
     pub text: String,
 }
 
+/// Where new stories part. One of the ways is drawn for each new story, and that story never holds the others.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Fork {
+    pub id: String,
+    pub ways: Vec<Way>,
+}
+/// What one way adds to the world. An entry with an id the world already has takes the place of that one.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct Way {
+    pub id: String,
+    /// How the story begins. Left out if the player writes a scene of their own
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub begin: Option<Begin>,
+    /// Goes below what everyone knows. No secrets
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub common: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unknowns: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub places: Vec<Place>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub facts: Vec<Fact>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub characters: Vec<Character>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub events: Vec<Event>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub acts: Vec<Act>,
+}
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Begin {
+    pub opening: String,
+    pub start: Start,
+    /// Instead of rules.startsAt
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starts_at: Option<String>,
+    /// Instead of rules.items
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub items: Option<Vec<String>>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct World {
@@ -326,9 +373,88 @@ pub struct World {
     pub acts: Vec<Act>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rules: Option<Rules>,
+    /// Several openings, several story lines, or both. Empty in a story that has begun
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub forks: Vec<Fork>,
+}
+
+/// Which way each fork took, by id.
+pub type Drawn = BTreeMap<String, String>;
+/// More mixes than this take too long to check each time the worlds are listed.
+const MIXES: usize = 200;
+/// Entries with a known id take the place of the old ones, the others are added.
+fn lay<T: Clone>(on: &mut Vec<T>, more: &[T], id: fn(&T) -> &str) {
+    for x in more { match on.iter_mut().find(|y| id(y) == id(x)) { Some(y) => *y = x.clone(), None => on.push(x.clone()) } }
 }
 
 impl World {
+    /// Takes one way at each fork, but none that the last few stories took. `used` holds what they drew, newest first.
+    pub fn draw(&self, used: &[Drawn]) -> Drawn {
+        self.forks.iter().filter_map(|f| {
+            let mut last: Vec<&str> = Vec::new();
+            for x in used.iter().filter_map(|d| d.get(&f.id)) { if last.len() < f.ways.len() / 2 && !last.contains(&x.as_str()) && f.ways.iter().any(|y| &y.id == x) { last.push(x); } }
+            let left: Vec<&Way> = f.ways.iter().filter(|y| !last.contains(&y.id.as_str())).collect();
+            (!left.is_empty()).then(|| (f.id.clone(), left[rand::random_range(0..left.len())].id.clone()))
+        }).collect()
+    }
+    /// The world with these ways in it and no forks left.
+    pub fn mix(&self, drawn: &Drawn) -> World {
+        let mut w = World { forks: vec![], ..self.clone() };
+        for y in self.forks.iter().filter_map(|f| f.ways.iter().find(|y| Some(&y.id) == drawn.get(&f.id))) {
+            if let Some(x) = &y.common { w.common = format!("{}\n{x}", w.common); }
+            w.unknowns.extend(y.unknowns.iter().cloned());
+            lay(&mut w.places, &y.places, |x| &x.id);
+            lay(&mut w.facts, &y.facts, |x| &x.id);
+            lay(&mut w.characters, &y.characters, |x| &x.id);
+            lay(&mut w.events, &y.events, |x| &x.id);
+            lay(&mut w.acts, &y.acts, |x| &x.id);
+            let Some(b) = &y.begin else { continue };
+            (w.opening, w.start) = (b.opening.clone(), b.start.clone());
+            if let Some(r) = &mut w.rules {
+                if let Some(x) = &b.starts_at { r.starts_at = x.clone(); }
+                if let Some(x) = &b.items { r.items = x.clone(); }
+            }
+        }
+        for c in &mut w.characters { if w.start.present.contains(&c.id) { c.act = None; } } // someone who is there when it begins can't come in later
+        w
+    }
+    /// For a player who brings a scene of their own: the ways without how they begin.
+    pub fn without_openings(mut self) -> World {
+        for f in &mut self.forks { for y in &mut f.ways { y.begin = None; } }
+        self.forks.retain(|f| f.ways.iter().any(|y| *y != Way { id: y.id.clone(), ..Default::default() }));
+        self
+    }
+    fn fork_problems(&self) -> Vec<String> {
+        let mut bad = Vec::new();
+        let mut once = |what: String, xs: Vec<&str>| { for (i, x) in xs.iter().enumerate() {
+            if !is_id(x) { bad.push(format!("{what} id \"{x}\" must start with a letter or digit and be at most 40 letters, digits, - or _")); }
+            if xs[..i].contains(x) { bad.push(format!("{what} id \"{x}\" appears twice")); }
+        } };
+        once("fork".into(), self.forks.iter().map(|f| f.id.as_str()).collect());
+        for f in &self.forks {
+            once(format!("fork {}: way", f.id), f.ways.iter().map(|y| y.id.as_str()).collect());
+            for y in &f.ways {
+                let at = |what: &str| format!("way {}: {what}", y.id);
+                once(at("place"), y.places.iter().map(|x| x.id.as_str()).collect());
+                once(at("fact"), y.facts.iter().map(|x| x.id.as_str()).collect());
+                once(at("character"), y.characters.iter().map(|x| x.id.as_str()).collect());
+                once(at("event"), y.events.iter().map(|x| x.id.as_str()).collect());
+                once(at("act"), y.acts.iter().map(|x| x.id.as_str()).collect());
+            }
+        }
+        for f in &self.forks { if f.ways.is_empty() { bad.push(format!("fork {} has no ways", f.id)); } }
+        for y in self.forks.iter().flat_map(|f| &f.ways) { if y.begin.as_ref().is_some_and(|b| b.starts_at.is_some() || b.items.is_some()) && self.rules.is_none() { bad.push(format!("way {}: startsAt and items need rules", y.id)); } }
+        let mixes = self.forks.iter().map(|f| f.ways.len()).try_fold(1usize, |a, b| a.checked_mul(b)).filter(|n| *n <= MIXES);
+        let Some(mixes) = mixes else { bad.push(format!("the forks make more than {MIXES} different stories")); return bad };
+        if !bad.is_empty() { return bad; }
+        // what fits in one mix can point at nothing in another, so every one is checked. The first that fails is enough to go on with
+        (0..mixes).find_map(|mut n| {
+            let drawn: Drawn = self.forks.iter().map(|f| { let y = &f.ways[n % f.ways.len()]; n /= f.ways.len(); (f.id.clone(), y.id.clone()) }).collect();
+            let bad = self.mix(&drawn).problems();
+            let at = drawn.iter().map(|(f, y)| format!("{f} {y}")).collect::<Vec<_>>().join(", ");
+            (!bad.is_empty()).then(|| bad.into_iter().map(|x| format!("with {at}: {x}")).collect())
+        }).unwrap_or_default()
+    }
     /// The language this world is written in. The world file doesn't have to say it.
     pub fn lang(&self) -> &'static Lang {
         Lang::of(&self.common)
@@ -361,6 +487,7 @@ impl World {
 
     /// Places where the shape is right but the content makes no sense.
     pub fn problems(&self) -> Vec<String> {
+        if !self.forks.is_empty() { return self.fork_problems(); }
         let mut bad = Vec::new();
         let ids = |xs: Vec<&str>| xs.into_iter().map(str::to_string).collect::<Vec<_>>();
         let places = ids(self.places.iter().map(|p| p.id.as_str()).collect());
@@ -799,6 +926,9 @@ pub enum Entry {
         from: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         me: Option<String>,
+        /// The ways this story took at the forks of its world. Kept here so that no model reads them with the world.
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        drawn: Drawn,
     },
     Turn {
         turn: Box<Turn>,
@@ -816,6 +946,7 @@ pub struct Game {
     pub from: Option<String>,
     /// The player's own story. Only the narrator and the judge see it. Characters have to live through it or hear of it.
     pub me: Option<String>,
+    pub drawn: Drawn,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -1008,7 +1139,9 @@ pub fn world_schema(l: &Lang, adventure: bool) -> Value {
     if let Some(p) = v["properties"].as_object_mut() {
         let drop = |v: Option<&mut Value>, k: &str| { if let Some(m) = v.and_then(|v| v["items"]["properties"].as_object_mut()) { m.shift_remove(k); } };
         drop(p.get_mut("characters"), "moods"); // pictures come later, and with them their moods
-        drop(p.get_mut("characters"), "note"); // these two are for the person who made it
+        drop(p.get_mut("characters"), "note"); // these are for the person who made it
+        drop(p.get_mut("acts"), "fit");
+        p.shift_remove("forks");
         if !adventure {
             p.shift_remove("rules");
             p.shift_remove("acts");

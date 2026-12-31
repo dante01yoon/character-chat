@@ -68,6 +68,7 @@ You can also zip the folder yourself. `make` writes the `text` and `tags` of `ab
 | `events` | What happens even if the player does nothing, in this order |
 | `unknowns` | What nobody knows and the story won't answer |
 | `rules` | Makes it an adventure |
+| `forks` | Optional. Several openings or story lines, one drawn for each new story. See [below](#a-different-start-each-time) |
 
 A belief moves one step when the player answers an objection that was raised or shows a fact that contradicts it. Never more than one step per turn, and saying something beautiful doesn't count.
 
@@ -166,6 +167,45 @@ To reuse a genre, copy its `rules.play` into another world. Try it with a few tu
 - When the turns run out, `fails` really happens. Write something that hurts and can't be undone, but lets the story go on.
 - `day` on an act opens it on that day of the story even if the ones before aren't done, so a player who skips three months doesn't leave the story line behind. It never opens earlier, even if everything before it is done. What the skipped acts were waiting for is told as news, unless the player settled it. The first day is 1.
 - `text` and `title` reach the narrator and the screen, so keep secrets out of them.
+
+### Acts that follow the player
+
+An act happens the same way for a boxer and a baker, so two plays of one story line feel alike. `"fit": true` makes an act a plan. Before it opens, the engine writes it anew from the record: the player's trade, the people they know and what they turned down.
+
+- Write in `text` what goes on in the world and who wants what, not what the player does or who comes to them. `until` says what the act wants settled, with a way out in each line. Avoid dates in it: a player who trains for two months would come back to a story that ended without them.
+- The plan is used as it is if the engine can't write the act in time, so it has to work by itself.
+- The first act is always used as written, because nothing has been played yet. Keep it open enough for any trade.
+- Without `fit`, an act stays word for word. Use that for a scene every player should get.
+
+### A different start each time
+
+`forks` are the points where new stories part. For each new story the engine draws one of the `ways` of every fork, and avoids those that the last few stories of that world took. There is nothing to choose on screen.
+
+```json
+"forks": [
+  { "id": "opening", "ways": [
+    { "id": "quay", "begin": { "opening": "The ferry has left without you.", "start": { "place": "quay", "present": ["mira"] } } },
+    { "id": "kitchen", "begin": { "opening": "Something is burning, and it is your fault.", "start": { "place": "kitchen", "present": [] } } }
+  ] },
+  { "id": "line", "ways": [
+    { "id": "strike", "common": "The dockers haven't worked since Monday.", "acts": [ … ] },
+    { "id": "flood", "common": "The river has risen every night this week.", "acts": [ … ] }
+  ] }
+]
+```
+
+| Field of a way | What it does |
+|---|---|
+| `begin` | Replaces `opening` and `start`. `startsAt` and `items` in it replace those of `rules` |
+| `common` | Goes below the `common` of the world |
+| `unknowns` | Added to those of the world |
+| `places`, `facts`, `characters`, `events`, `acts` | Added to those of the world. An entry with an `id` the world already has replaces that entry, so one person can want something else in each way |
+
+- `opening` and `start` of the world are still required. A way without `begin` leaves them as they are.
+- A player who writes a scene of their own begins there, whichever way was drawn.
+- Every mix is checked like a world of its own, and the first that fails is named. All forks together can make 200 mixes at most.
+- A story keeps only the ways it drew, so nothing from the others can reach a model. Which ones they were is in `drawn` in the first row of its file.
+- Two openings with the same people and the same trouble are one opening. Change the place, who is there and what has gone wrong.
 
 ### A large cast
 

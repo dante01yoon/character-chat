@@ -121,7 +121,7 @@ pub fn read(text: &str) -> Result<Game> {
     let mut game: Option<Game> = None;
     for (i, x) in rows.iter().enumerate() {
         match (serde_json::from_str::<Entry>(x), &mut game) {
-            (Ok(Entry::Start { world, as_, from, me, v: 1 }), None) => game = Some(Game { world: *world, as_, from, me, turns: vec![] }),
+            (Ok(Entry::Start { world, as_, from, me, drawn, v: 1 }), None) => game = Some(Game { world: *world, as_, from, me, drawn, turns: vec![] }),
             (Ok(Entry::Turn { turn }), Some(g)) => g.turns.push(*turn),
             (Ok(Entry::Review { review }), Some(g)) => if let Some(t) = g.turns.last_mut() { t.review = Some(*review); },
             (Err(_), Some(_)) if i + 1 == rows.len() => {} // a last row cut off while it was being written
@@ -132,7 +132,7 @@ pub fn read(text: &str) -> Result<Game> {
     game.context("The first row of the session file is broken.")
 }
 pub fn write(g: &Game) -> Result<String> {
-    let mut out = row(&Entry::Start { v: 1, world: Box::new(g.world.clone()), as_: g.as_.clone(), from: g.from.clone(), me: g.me.clone() })?;
+    let mut out = row(&Entry::Start { v: 1, world: Box::new(g.world.clone()), as_: g.as_.clone(), from: g.from.clone(), me: g.me.clone(), drawn: g.drawn.clone() })?;
     for t in &g.turns { out += &turn_row(t)?; if let Some(r) = &t.review { out += &review_row(r)?; } }
     Ok(out)
 }
@@ -180,8 +180,14 @@ impl Store {
     }
     pub async fn create(&self, setup: &Setup) -> Result<Arc<Session>> {
         let Some(found) = worlds(&self.worlds, setup.lang.as_deref())?.into_iter().find(|w| w.id == setup.world) else { bail!("There is no such world.") };
-        let world = found.world.map_err(|e| anyhow::anyhow!(e.join("\n")))?;
-        let g = Game { world: stage(&world, setup)?, as_: setup.as_.clone(), from: Some(setup.world.clone()), me: setup.me.as_ref().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()), turns: vec![] };
+        let mut world = found.world.map_err(|e| anyhow::anyhow!(e.join("\n")))?;
+        if setup.scene.as_deref().is_some_and(|x| !x.trim().is_empty()) { world = world.without_openings(); }
+        let mut used = Vec::new();
+        if !world.forks.is_empty() { for id in self.list().await? { // newest first
+            if let Ok(Some(s)) = self.get(&id).await { let g = s.game(); if g.from.as_ref() == Some(&setup.world) { used.push(g.drawn); } }
+        } }
+        let drawn = world.draw(&used);
+        let g = Game { world: stage(&world.mix(&drawn), setup)?, drawn, as_: setup.as_.clone(), from: Some(setup.world.clone()), me: setup.me.as_ref().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()), turns: vec![] };
         self.add(g).await
     }
     pub async fn add(&self, g: Game) -> Result<Arc<Session>> {

@@ -135,7 +135,9 @@ async fn say(g: &Game, text: &str, model: &dyn Model, budget: usize) -> Result<(
     Ok((p, secs))
 }
 async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
-    let mut g = Game { world: stage(w, &c.setup)?, as_: c.setup.as_.clone(), turns: vec![], from: None, me: c.setup.me.clone() };
+    let drawn = w.draw(&[]); // each run may come upon another mix
+    let w = &w.mix(&drawn);
+    let mut g = Game { world: stage(w, &c.setup)?, as_: c.setup.as_.clone(), turns: vec![], from: None, me: c.setup.me.clone(), drawn };
     let (mut at, mut seconds, mut purse) = (vec![0], Vec::new(), vec![start(&g).sheet.map_or(0, |s| s.purse)]);
     for (i, text) in c.say.iter().enumerate() {
         if i == 1 && c.filler > 0 { let chatter = load(&g.world)?.chatter; for k in 0..c.filler { let (q, a) = &chatter[k % chatter.len()]; let t = blank(q, &g.turns[0], a); g.turns.push(t); } }
