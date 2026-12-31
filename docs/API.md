@@ -130,7 +130,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `extras` | Name → picture for people who are not in the world file, from `art/@<name>.png`. Use it when the name before the bar contains that name |
 | `cover` | A picture for the whole world, or `null` |
 | `act` | Where the story line stands, `{ n, of, title }`, or `null` |
-| `over` | `true` once the last act has ended. The player can still go on, and then a new act may open |
+| `over` | `true` once the last act has ended in a world with `rules.play.ends`. The player can still go on. In any other world the last act is only a knot, a new act opens right behind it, and this stays `false` |
 | `crisis` | An emergency going on now, `{ title, left, of }`. `left` is how many turns remain |
 | `art` | What is being drawn for this story, `{ scene, fill }`. See [IMAGES.md](IMAGES.md#the-pictures-of-a-story) |
 | `sheet` | Adventure only, otherwise `null`: `clock`, `spot`, `body`, `bodyMax`, `money`, `stats`, `items`, `gauges` (`{ id, now, max }`, and `moves: true` if it rises and falls with events), `traits` and `skills` (`{ name, text }`), `marks` (condition), `goals`, `ties` (`{ who, text, bond }`: how each person sees you now, and what the two of you are to each other). If `bodyMax` is 0 or `money` is `null`, this world doesn't count it |
@@ -146,7 +146,7 @@ A world with adventure rules has a `rules` that isn't `null`, and takes two more
 | `turns[].scene` | A picture of the event that happened on that turn, or of the place, on the turn the player arrives there |
 | `turns[].picture` | The picture the player had drawn of this turn, or `null` |
 | `turns[].act` | `{ n, title }` on the turn a new act opens |
-| `turns[].over` | `true` on the turn the last act ended |
+| `turns[].over` | `true` on the turn `over` became `true` |
 | `turns[].crisis` | `{ title, how }`, where `how` is `began`, `met` or `lost` |
 
 ### Saying something
