@@ -289,14 +289,14 @@ pub async fn review(g: &Game, t: &Turn, model: &dyn Model) -> Result<Review> {
     Ok(Review { notes, tally, choices: choices.unwrap_or_default(), act: act.unwrap_or_default(), ..check_review(g, t, r?.0) })
 }
 
-/// A new act for a player who goes on after the last one, made from what they left open. The ending gets a few turns to itself first.
+/// A new act for a player who goes on after the last one, made from what they left open. It comes right behind the last, or the story would stand still.
 /// It never gets the world's secrets, because the narrator reads it.
 async fn sequel(g: &Game, t: &Turn, model: &dyn Model) -> Result<Option<Act>> {
     let mut now = g.clone();
     now.turns.push(t.clone());
     let (l, s) = (g.lang(), replay(&now));
     let Some((r, sheet)) = g.world.rules.as_ref().zip(s.sheet.as_ref()) else { return Ok(None) };
-    if !now.over(&s) || s.out || s.act_turns < 3 || r.play.as_ref().is_some_and(|p| p.ends) { return Ok(None); }
+    if !now.between(&s) || s.out || r.ends() { return Ok(None); }
     let past = bullets(l, now.acts().map(|a| format!("{}: {}", a.title, a.text)));
     let system = format!("{}{}\n\n{}\n\n{}\n{}{}", l.prompt("sequel", &[]), own(l, "play_tell", r, |p| &p.tell), l.say("story", &[("title", &g.world.title), ("common", &g.world.common), ("style", &g.world.style)]), l.word("people"), bullets(l, g.cast().map(|c| format!("{}: {}. {}", c.name, c.role, c.wants))), me_text(g));
     let prompt = format!("{}{}\n{}\n\n{}\n{past}", memory(&now, &visible(&now, &[]), SEQUEL, &Recall::default()).record, l.word("player_sheet"), sheet::describe(l, r, sheet), l.word("sequel_past"));

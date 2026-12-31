@@ -107,13 +107,16 @@ impl Game {
     pub fn act(&self, s: &State) -> Option<&Act> { self.acts().take(s.acts).nth(s.act) }
     /// The act that opens in the answer between these two states.
     pub fn opens(&self, before: &State, after: &State) -> Option<&Act> {
-        let made = before.act_turns == 0 && before.act >= self.world.acts.len(); // made after the last answer, so this one opens it
-        self.act(after).filter(|_| after.act > before.act || made && self.act(before).is_some())
+        let own = self.world.acts.len();
+        let made = before.act_turns == 0 && before.act >= own && self.act(before).is_some() && !after.out; // made after the last answer, so this one opens it
+        self.act(after).filter(|_| made || after.act > before.act && after.act < own)
     }
     /// The player comes to a place the story hasn't shown yet. The opening shows the first one.
     pub fn first_time(&self, before: &State, now: &State) -> bool { before.place != now.place && !now.out && now.place != self.world.start.place && self.turns.iter().all(|t| t.place != now.place) }
-    /// The story line has come to its end. The player may still go on.
-    pub fn over(&self, s: &State) -> bool { !self.world.acts.is_empty() && self.act(s).is_none() }
+    /// The acts so far are behind the player and the next one isn't made yet.
+    pub fn between(&self, s: &State) -> bool { !self.world.acts.is_empty() && self.act(s).is_none() }
+    /// The story line has come to its end, because the world says it ends with the last act. The player may still go on.
+    pub fn over(&self, s: &State) -> bool { self.between(s) && self.world.rules.as_ref().is_some_and(Rules::ends) }
     /// A copy with only the first n turns.
     pub fn until(&self, n: usize) -> Game {
         Game { turns: self.turns[..n].to_vec(), world: self.world.clone(), as_: self.as_.clone(), from: self.from.clone(), me: self.me.clone() }
@@ -359,7 +362,7 @@ pub fn step(g: &Game, s: &State, j: &Judgement) -> State {
         for l in &c.lies { if !next.exposed.contains(&l.id) && l.exposed_by.iter().any(|f| j.presented.contains(f) || j.observed.contains(f)) { next.exposed.push(l.id.clone()); } }
     }
     if let (Some(sheet), Some(r)) = (&mut next.sheet, &j.ruling) { sheet::strain(sheet, r); }
-    next.act_turns += 1;
+    if !next.out { next.act_turns += 1; } // an act made just before the player left still opens when they are back
     next.met = uniq(s.met.iter().copied().chain(j.met.iter().map(|m| m.n)));
     if j.finished && g.act(s).is_some() { (next.act, next.act_turns, next.met) = (g.due(s).unwrap_or(s.act + 1), 0, vec![]); }
     if crisis_end(s, j).is_some() { next.crisis = None; } else if let Some(c) = &mut next.crisis { c.left -= 1; }
@@ -489,8 +492,8 @@ fn scene(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&str>, 
             if !missed.is_empty() { say(l.say("act_missed", &[("list", &missed.iter().map(|x| format!("- {x}")).collect::<Vec<_>>().join("\n"))])); }
             if s.act_turns >= LONG_ACT && s.act_turns % 10 == 0 && s.crisis.is_none() { say(l.word("act_long").into()); }
         }
-        else if s.act > before.act { say(l.word("acts_over").into()); }
-        else if g.over(s) { say(l.word("acts_after").into()); }
+        else if g.over(s) { say(l.word(if s.act > before.act { "acts_over" } else { "acts_after" }).into()); }
+        else if g.between(s) { say(l.word("acts_go_on").into()); }
         if let Some((d, e)) = before.crisis.as_ref().and_then(|d| Some((d, w.event(&d.event)?))) && let Some(c) = &e.crisis {
             say(match crisis_end(before, j) {
                 Some(true) => l.say("crisis_met", &[("title", &c.title)]),

@@ -436,6 +436,8 @@ impl Rules {
     pub fn rich(&self) -> bool { !self.gauges.is_empty() || !self.traits.is_empty() || self.skills.is_some() }
     /// Whether events wait for the player to come to them.
     pub fn waits(&self) -> bool { self.play.as_ref().is_some_and(|p| p.events_wait) }
+    /// Whether the story ends with its last act.
+    pub fn ends(&self) -> bool { self.play.as_ref().is_some_and(|p| p.ends) }
     /// The minute of the day the story starts at.
     pub fn starts(&self) -> Option<i64> {
         let (h, m) = self.starts_at.split_once(':')?;

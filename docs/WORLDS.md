@@ -106,7 +106,7 @@ The engine has no list of genres. It keeps the things every story needs (memory,
 | `counts` | What money, growth and changes in your values are worth | only what the text says |
 | `eventsWait` | `true`: events and emergencies wait until the player goes toward them. `false`: they come when it has been quiet | `false` |
 | `labels` | Your own words at the head of the notices in the story, by kind: `goal` `done` `money` `item` `loss` `growth` `skill` `mark` `ruling`. `{ "goal": "Quest" }` | New goal, Goal complete, Money, Gained and so on |
-| `ends` | `true`: nothing new begins after the last act. `false`: a player who goes on gets a new act | `false` |
+| `ends` | `true`: the story ends with the last act and nothing new begins. `false`: a new act follows right behind | `false` |
 
 `tell`, `rolls` and `counts` are added after the defaults and win where they differ. `choices` replaces its default. Four things can't be changed here, because a story breaks without them: the narrator never speaks or decides for the player, doesn't know the secrets, writes spoken lines as `Name | "words"`, and records only what really happened in the text.
 
@@ -160,7 +160,7 @@ To reuse a genre, copy its `rules.play` into another world. Try it with a few tu
 ```
 
 - `until` is a list, one thing per line, or a single sentence. **Every line needs a way out for a player who wants no part of it**: "or refuses", "or the tenth day has passed". Otherwise the story can get stuck there and never reach its end.
-- A story ends in three ways: the last act ends, the player leaves for good or asks to end it, or the player stops. The screen says so when the last act ends. A player who goes on gets a few quiet turns, then a new act made from what they left open. Set `rules.play.ends` to `true` if nothing should follow.
+- A story ends when the player leaves for good or asks to end it. The last act is only a knot: the answer carries on with what the player is doing, and the next one opens a new act made from what they left open. Set `rules.play.ends` to `true` if the story should end with its last act. Then the answer closes the story, the screen says so, and nothing new follows.
 - An event with an `act` waits for that act, and can still happen later if that act never got to it. One with a `crisis` stays in its act. One without an `act` can happen at any time. With `play.eventsWait` it also waits for the player to go toward it.
 - An event with a `crisis` starts a countdown the code keeps. While it runs, no other event starts and all three suggested actions deal with it. An unexpected way out counts if it is plausible, and a failed roll means it isn't over.
 - When the turns run out, `fails` really happens. Write something that hurts and can't be undone, but lets the story go on.

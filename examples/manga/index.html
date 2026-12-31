@@ -144,7 +144,7 @@ const words = {
   "Page {n}": ["{n}쪽", "第{n}页", "{n}ページ"], "Previous page": ["앞쪽", "上一页", "前のページ"], "Next page": ["다음 쪽", "下一页", "次のページ"], "Pages: {n}": ["{n}쪽", "共{n}页", "全{n}ページ"],
   "The next panel is yours": ["다음 칸은 당신 차례", "下一格由你来画", "次のコマはあなたの番"], "Say something, or (do something)": ["말을 쓰거나 (행동을 쓰세요)", "说点什么，或（做点什么）", "話す、または（行動する）"], "What you say or do": ["할 말이나 행동", "你要说的话或做的事", "話すことや行動"], "Send": ["보내기", "发送", "送る"], "Things you can do": ["할 수 있는 행동", "你可以做的事", "できること"],
   "Drawing the next panels": ["다음 칸을 그리는 중", "正在画下一格", "次のコマを描いています"], "No answer came. {why} Your words are still below.": ["답을 받지 못했습니다. {why} 쓴 말은 아래에 그대로 있습니다.", "没有收到回答。{why} 你写的内容还在下面。", "答えが届きませんでした。{why} 書いた言葉は下に残っています。"], "Try again": ["다시 받기", "重试", "もう一度"], "The connection was lost.": ["연결이 끊겼습니다.", "连接已断开。", "接続が切れました。"],
-  "Found": ["찾은 것", "发现", "見つけたこと"], "Act {n}": ["{n}막", "第{n}幕", "第{n}幕"], "The end": ["끝", "完", "おわり"], "I come back to this place": ["이곳에 다시 찾아간다", "我又回到这个地方", "この場所に戻ってくる"], "The story line has ended. Stop here, or go on until a new one begins.": ["큰 이야기가 끝났습니다. 여기서 덮어도 되고, 이어 가면 새 이야기가 열립니다.", "主线已经结束。可以停在这里，也可以继续，直到新的故事开始。", "大きな物語は終わりました。ここで閉じても、続けて新しい物語を待っても構いません。"],
+  "Found": ["찾은 것", "发现", "見つけたこと"], "Act {n}": ["{n}막", "第{n}幕", "第{n}幕"], "The end": ["끝", "完", "おわり"], "I come back to this place": ["이곳에 다시 찾아간다", "我又回到这个地方", "この場所に戻ってくる"], "The story line has ended. Stop here, or go on.": ["큰 이야기가 끝났습니다. 여기서 덮어도 되고, 이어 가도 됩니다.", "主线已经结束。可以停在这里，也可以继续。", "大きな物語は終わりました。ここで閉じても、続けても構いません。"],
   "Emergency": ["돌발상황", "突发状况", "緊急事態"], "You got past it": ["돌발상황을 넘겼다", "化解了危机", "切り抜けた"], "Too late": ["늦었다", "太迟了", "間に合わなかった"], "Chances left: {n}": ["남은 기회 {n}번", "剩余机会：{n}", "残りの機会：{n}"],
   "great": ["대성공", "大成功", "大成功"], "success": ["성공", "成功", "成功"], "cost": ["대가를 치름", "付出代价", "代償つき"], "fail": ["실패", "失败", "失敗"], "easy": ["쉬운 일", "容易", "たやすい"], "normal": ["해 볼 만한 일", "可以一试", "手が届く"], "hard": ["어려운 일", "困难", "難しい"], "reckless": ["무모한 일", "近乎不可能", "無謀"],
   "How will you enter?": ["어떻게 들어갈까요", "你要怎样进入？", "どう入りますか"], "As myself": ["나로", "作为自己", "自分として"], "As a character": ["인물이 되어", "成为故事中的人物", "登場人物として"], "Call someone to me": ["인물을 불러내기", "把人物叫来", "誰かを呼ぶ"], "Who will you be?": ["누가 될까요", "你要成为谁？", "誰になりますか"], "Who will you call?": ["누구를 부를까요", "你要叫谁来？", "誰を呼びますか"], "Where will you meet? (may stay empty)": ["어디서 만날까요 (비워도 됩니다)", "在哪里见面？（可以留空）", "どこで会いますか（空でも可）"], "Points left: {n}": ["남은 점수 {n}점", "剩余点数：{n}", "残りポイント：{n}"], "Begin": ["시작", "开始", "はじめる"], "Pick someone to call.": ["부를 인물을 고르세요.", "请选择要叫来的人物。", "呼ぶ人を選んでください。"], "Language": ["언어", "语言", "言語"],
@@ -273,7 +273,7 @@ function ends(turn) {
   if (mark || list) one("result", el("div", "back tone low"), mark, list);
   if (turn.crisis) one("title", el("span", "", t({ began: "Emergency", met: "You got past it", lost: "Too late" }[turn.crisis.how])), el("strong", "", turn.crisis.title));
   if (turn.act) one("title", el("span", "", t("Act {n}", turn.act)), el("strong", "", turn.act.title));
-  if (turn.over) one("title", el("span", "", t("The story line has ended. Stop here, or go on until a new one begins.")));
+  if (turn.over) one("title", el("span", "", t("The story line has ended. Stop here, or go on.")));
   return out;
 }
 const told = lines => rows(panels(lines.filter(l => !session.sheet || !l.fact).flatMap(beats)));

@@ -469,11 +469,8 @@ async fn going_on_after_the_ending_opens_a_new_act() {
     else if c.system.contains("three things they could do next") { json!({ "choices": [] }) }
     else { json!({ "disclosed": [], "raised": [], "left": [], "slips": [] }) }.to_string()));
     let made = async |g: &Game| review(&g.until(g.turns.len() - 1), g.turns.last().unwrap(), &m).await.unwrap().act;
-    assert_eq!((made(&over(0)).await, made(&over(2)).await), (None, None)); // the ending has a few turns to itself
-    let mut g = over(3);
-    assert!(g.over(&replay(&g)));
-    let s = replay(&g);
-    assert!(brief(&g, &s, &step(&g, &s, &j()), &j(), None, false).contains("days after the larger story"));
+    assert!(made(&over(0)).await.is_some()); // right behind the last act, with no empty turns between
+    let mut g = over(3); // a story from before that rule, already past its last act
     let told = |g: &Game| { let s = replay(g); brief(g, &s, &step(g, &s, &j()), &j(), None, false) };
     let quit = plotted(vec![plain("ok"), judged("Let's end the story here", Judgement { exit: true, ..j() })]);
     assert!(told(&quit).contains("days after the larger story") && !told(&quit).contains("About one")); // stopping midway is an ending too
@@ -481,7 +478,7 @@ async fn going_on_after_the_ending_opens_a_new_act() {
     assert!(told(&back).contains("About one")); // and going on picks the story up again
     let act = made(&g).await.expect("no new act");
     let mut last = g.clone();
-    last.world.rules.as_mut().unwrap().play = Some(Play { ends: true, ..Default::default() });
+    last.world = ending(last.world);
     assert_eq!(made(&last).await, None);
     g.turns.last_mut().unwrap().review = Some(Review { act: Some(act), ..Default::default() });
     let s = replay(&g);
@@ -492,9 +489,44 @@ async fn going_on_after_the_ending_opens_a_new_act() {
     let states: Vec<State> = (0..=g.turns.len()).map(|n| replay(&g.until(n))).collect();
     let opened: Vec<usize> = (0..g.turns.len()).filter(|&i| g.opens(&states[i], &states[i + 1]).is_some()).collect();
     assert_eq!(opened, vec![5, 15]);
-    assert!(g.over(&replay(&g.until(14)))); // rewinding takes the new act away again
+    assert!(g.act(&replay(&g.until(14))).is_none()); // rewinding takes the new act away again
     g.turns.extend(vec![plain("ok"); 4]);
     assert!(checked(&g, Judgement { met: met(&[1]), ..j() }).finished);
+}
+fn ending(w: World) -> World { World { rules: Some(Rules { play: Some(Play { ends: true, ..Default::default() }), ..rules() }), ..w } }
+/// The instructions for the last turn, as the narrator got them.
+fn told_last(g: &Game) -> String {
+    let (before, j) = (g.until(g.turns.len() - 1), &g.turns.last().unwrap().judgement);
+    let s = replay(&before);
+    brief(&before, &s, &step(&before, &s, j), j, None, false)
+}
+#[test]
+fn the_last_act_is_only_a_knot_unless_the_world_ends_there() {
+    for after in [0, 1, 4] {
+        let g = over(after);
+        let told = told_last(&g);
+        assert!(told.contains("the story has not ended"), "{after}: {told}");
+        assert!(!told.contains("end on one quiet scene") && !told.contains("days after the larger story"), "{after}: {told}");
+        assert!(!g.over(&replay(&g)));
+    }
+    let last = |after| { let g = over(after); on(ending(g.world), g.turns) };
+    assert!(told_last(&last(0)).contains("end on one quiet scene") && told_last(&last(1)).contains("days after the larger story"));
+    assert!(last(0).over(&replay(&last(0))) && !last(0).over(&replay(&last(0).until(11))));
+}
+#[test]
+fn an_act_made_right_behind_the_last_one_opens_once_and_not_on_the_way_out() {
+    let mut g = over(0);
+    let act = Act { id: "more-3".into(), title: "A debt".into(), text: "Someone wants it back".into(), until: xs(&["It is paid"]), day: None };
+    g.turns.last_mut().unwrap().review = Some(Review { act: Some(act), ..Default::default() });
+    let opened = |turns: Vec<Turn>| {
+        let g = on(g.world.clone(), [g.turns.clone(), turns].concat());
+        let states: Vec<State> = (0..=g.turns.len()).map(|n| replay(&g.until(n))).collect();
+        (0..g.turns.len()).filter(|&i| g.opens(&states[i], &states[i + 1]).is_some()).collect::<Vec<_>>()
+    };
+    assert_eq!(opened(vec![plain("ok"), plain("ok")]), vec![5, 12]);
+    let quit = judged("Let's end the story here", Judgement { exit: true, ..j() });
+    assert!(told_last(&on(g.world.clone(), [g.turns.clone(), vec![quit.clone()]].concat())).contains("This is the end of the story"));
+    assert_eq!(opened(vec![quit, plain("I come back"), plain("ok")]), vec![5, 13]);
 }
 #[test]
 fn an_act_that_drags_on_brings_a_chance_to_settle_it() {
