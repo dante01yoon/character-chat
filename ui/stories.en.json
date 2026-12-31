@@ -825,12 +825,12 @@
       "Sweet vindication"
     ],
     "rating": "12+",
-    "long": "In this world, a program that understands plain language and writes code for you is something out of a movie. You've just been hired as a probationary developer at a tiny company that can barely make payroll. On day one, a green light the size of your palm strolls out of your old laptop. It's Blink, an AI only you can see. Work that keeps other people chained to their desks for days is done before your coffee gets cold.\n\nAfter that, nobody's drawn you a map. Stay at the company, start your own, or become a hacker. Move to the country and grow sweet potatoes, fix boats on an island, or raise a kid and make videos. Say what life you want, and it opens up with people, paychecks and trouble you won't find anywhere else. Switch lives halfway through. Live two at once.\n\nThis world is packed with people who make their living off computers. The admin babysitting the server room at dawn, the phone repair tech, the game dev, the hacker hunting bugs for bounty money and the investigator hunting the hacker, all of them passing through on business of their own. A story that starts in a market alley spreads to the whole country, then overseas, and in the end you decide how you and Blink are going to live. You don't need to know how to code. When things get technical, Blink explains them with side dish shops and refrigerators.",
+    "long": "In this world, a program that understands plain language and writes code for you is something out of a movie. It's your first day as a new developer. A green light the size of your palm strolls out of the screen in front of you. It's Blink, an AI only you can see. Work that keeps other people chained to their desks for days is done before your coffee gets cold.\n\nEvery new story is a different one. Your first job might be at a small company next to a market, in the control room of a live broadcast, or in a seaside greenhouse before dawn. What shakes the world that year changes too, and so do the people you meet because of it.\n\nAfter that, nobody's drawn you a map. Stay at the company, start your own, or become a hacker. Move to the country and grow sweet potatoes, fix boats on an island, or raise a kid and make videos. Say what life you want, and it opens up with people, paychecks and trouble you won't find anywhere else. Switch lives halfway through. Live two at once.\n\nThis world is packed with people who make their living off computers. The admin babysitting the server room at dawn, the phone repair tech, the game dev, the hacker hunting bugs for bounty money and the investigator hunting the hacker, all of them passing through on business of their own. A story that starts in your neighborhood spreads to the whole country, then overseas. Jump into the big trouble or look the other way and live your own life. That's up to you. You don't need to know how to code. When things get technical, Blink explains them with side dish shops and refrigerators.",
     "guide": [
       "Just talk to Blink the way you'd talk to anyone. Go big, like \"Blink, build me this whole thing right now,\" and it really will. The more you use it, the more Tokens you burn. Get a full night's sleep and they fill back up.",
       "Blink gets things wrong in the parts you didn't spell out. Wave through what you don't understand and your Blind-Debt piles up. Ask questions, read the code together, fix it with your own hands, and it goes down. Your Skill grows by just as much.",
       "Any road works. Say \"I'm quitting to open a bakery,\" \"I want to farm and teach school on the side,\" or \"I'm grabbing a backpack and leaving,\" and that life starts right there. You can turn your back on the big crisis and live your own life. You can skip ahead six months.",
-      "You decide where it ends. In the last act, choose how you and Blink will live, or say \"This is enough for me\" and wind things down, and you get your ending. You can also say \"I want to end the story here\" at any point, and the people you've met along the way come back for one last scene."
+      "You decide where it ends. The story goes on after the big trouble has passed. Say \"This is enough for me\" and wind things down, and you get your ending. You can also say \"I want to end the story here\" at any point, and the people you've met along the way come back for one last scene."
     ],
     "characters": {
       "blink": {
@@ -862,7 +862,7 @@
           "Strict",
           "Secretly soft"
         ],
-        "text": "The Dev Team Lead, and your mentor. She prints out other people's code and marks it up with a red pen, and the angrier she gets, the quieter she gets. Shipping fast impresses her less than explaining your code in your own words.",
+        "text": "The Dev Team Lead at Streetcorner Soft, and your mentor if you work there. She prints out other people's code and marks it up with a red pen, and the angrier she gets, the quieter she gets. Shipping fast impresses her less than explaining your code in your own words.",
         "quote": "I saw that it works. I haven't heard why it works yet.",
         "art": true,
         "moods": [
@@ -883,7 +883,7 @@
           "Frank",
           "Secretly thoughtful"
         ],
-        "text": "The fellow new hire you're up against for the only permanent spot. He's always been first in his class, and he figures this time is no different. He looks down on you at first, but the second he gets curious, he forgets his pride and drags his chair over.",
+        "text": "A new developer who started out when you did. He's always been first in his class, and he figures this time is no different. He looks down on you at first, but the second he gets curious, he forgets his pride and drags his chair over.",
         "quote": "Don't get the wrong idea. It was buy one, get one free, okay?",
         "art": true,
         "moods": [
@@ -904,7 +904,7 @@
           "Zero plan",
           "Big-hearted"
         ],
-        "text": "The boss who knows nothing about software and tells everyone it can be done. He hands you the biggest project in the office on day one, and when he feels bad about it, he takes you out for barbecue. He grew up in a side dish shop at the market.",
+        "text": "The boss of Streetcorner Soft, who knows nothing about software and tells everyone it can be done. He hands his people huge projects, and when he feels bad about it, he takes them out for barbecue. He grew up in a side dish shop at the market.",
         "quote": "Sure, I told them we could do it. I didn't think we could actually do it!",
         "art": true,
         "moods": [
@@ -924,7 +924,7 @@
           "Sharp eye",
           "On the customer's side"
         ],
-        "text": "She's the product manager who also answers the support line and mocks up the screens. She says funny things looking half-asleep and never cracks a smile. She thinks it's weird that you talk to a dark screen, but she's still the first one to look out for you.",
+        "text": "She's the product manager at Streetcorner Soft who also answers the support line and mocks up the screens. She says funny things looking half-asleep and never cracks a smile. She thinks it's weird that you talk to a dark screen, but she's still the first one to look out for you.",
         "quote": "If you're going to run away, have lunch first. It's spicy pork today.",
         "art": true,
         "moods": [
@@ -945,7 +945,7 @@
           "Hawk-eyed",
           "Loyal"
         ],
-        "text": "She owns the jeotgal shop, salted seafood by the tub, in Dalmuri Market, and she's secretary of the merchants' association. She doesn't trust machines, but if you come in person to ask questions, she'll load your arms with jars of kimchi before she answers. She'll be the first customer to try what you build.",
+        "text": "She owns the jeotgal shop, salted seafood by the tub, in Dalmuri Market, and she's secretary of the merchants' association. She doesn't trust machines, but if you come in person to ask questions, she'll load your arms with jars of kimchi before she answers. She won't believe in anything new until she's pushed the buttons herself.",
         "quote": "Look at you, white as a boiled radish. That computer feeding you at all?",
         "art": true,
         "moods": [
@@ -965,7 +965,7 @@
           "Calm",
           "Quiet"
         ],
-        "text": "He's the sysadmin, down in the basement storeroom. He leaves snacks on top of the machines and writes up each day in a paper logbook. He talks slow, but on the night of an incident nobody's hands are faster.",
+        "text": "He's the sysadmin, down in the basement storeroom of Streetcorner Soft. He leaves snacks on top of the machines and writes up each day in a paper logbook. He talks slow, but on the night of an incident nobody's hands are faster.",
         "quote": "Never deploy on a Friday afternoon. They know it's the weekend too.",
         "art": true,
         "moods": [
@@ -984,7 +984,7 @@
           "Quiet",
           "Unreadable"
         ],
-        "text": "He's the CTO of Taeryung Systems, the big company everybody wants to work for. At first he's only a name you hear. Once word of your work gets around, he may be the one who slides a cup of tea across the table to you.",
+        "text": "He's the CTO of Taeryung Systems, the big company everybody wants to work for. His voice is quiet and his decisions are quick. He keeps an eye out for people who don't fall apart when something goes badly wrong.",
         "quote": "I have had plenty of practice waiting.",
         "art": true,
         "moods": [
@@ -1003,7 +1003,7 @@
           "Frank",
           "First junior"
         ],
-        "text": "Whatever you end up doing for a living, he's the first junior who comes looking for you. He's not embarrassed about what he doesn't know, and he asks the reason for every single thing you've done. Now you're the one who has to have the answers.",
+        "text": "He's a new hire who isn't embarrassed about what he doesn't know. He asks \"Why?\" twice about everything. Keep answering him and you'll end up understanding it yourself.",
         "quote": "Once would do it, so why twice? Oh, I'm not arguing, I just really want to know.",
         "art": true,
         "moods": [
@@ -1130,7 +1130,7 @@
           "Barefoot"
         ],
         "text": "She founded a company that half the world passes through. She never forgets the name of anyone she's met, and she smiles even when you turn her down.",
-        "quote": "You write the number. I'll sign it without even looking.",
+        "quote": "Write in the amount yourself. I'll sign it without even looking.",
         "art": true,
         "moods": [
           "smile",

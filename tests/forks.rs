@@ -134,3 +134,19 @@ async fn a_planned_act_is_written_for_this_player_before_it_can_open() {
     assert!(said(&g).contains("It begins in the ring") && !said(&g).contains("Plan of two") && said(&g).contains("No stranger turns up"));
     assert!(said(&planned(5)).contains("Plan of two")); // the plan itself, when it could not be written
 }
+/// A way that changes what someone wants has to repeat the whole person, so a voice corrected in one copy could stay wrong in the others. Sample lines may differ, because some fit only one scene.
+#[test]
+fn people_sound_and_look_the_same_in_every_way() {
+    let mut seen = 0;
+    for dir in std::fs::read_dir("worlds").unwrap().map(|d| d.unwrap().path()) {
+        for file in std::fs::read_dir(&dir).into_iter().flatten().map(|f| f.unwrap().path()).filter(|f| f.file_name().unwrap().to_str().unwrap().starts_with("world.") && f.extension().is_some_and(|x| x == "json")) {
+            let w = World::parse(&std::fs::read_to_string(&file).unwrap()).unwrap_or_else(|e| panic!("{}: {e:?}", file.display()));
+            for (y, c) in w.forks.iter().flat_map(|f| &f.ways).flat_map(|y| y.characters.iter().map(move |c| (y, c))) {
+                let Some(first) = w.character(&c.id) else { continue };
+                assert_eq!((&c.name, &c.voice, &c.look, &c.moods), (&first.name, &first.voice, &first.look, &first.moods), "{}: {} in {}", file.display(), c.id, y.id);
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen > 0);
+}
