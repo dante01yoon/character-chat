@@ -175,6 +175,7 @@ moves_crisis = "いま突発事態が起きている（{title}）。三つとも
 clock = "{day}日目 {time}"
 clock_date = "{day}日目 {month}{date}日 {time}"
 count = "{name} ×{n}"
+coin = "{n}{name}"
 when = "時と場所：{clock}（{part}）、{spot}"
 body = "体力：{now}/{max}"
 stats = "能力値（一般的な人の能力値は10）：{list}"

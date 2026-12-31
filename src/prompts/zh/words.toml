@@ -175,6 +175,7 @@ moves_crisis = "眼下正有急事（{title}）。三个都写成应对这件事
 clock = "第{day}天 {time}"
 clock_date = "第{day}天 {month}{date}日 {time}"
 count = "{name} ×{n}"
+coin = "{n}{name}"
 when = "时间和地点：{clock}（{part}），{spot}"
 body = "身体：{now}/{max}"
 stats = "能力（10 是普通人）：{list}"

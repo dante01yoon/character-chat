@@ -175,6 +175,7 @@ moves_crisis = "Something urgent is going on ({title}). Make all three different
 clock = "Day {day}, {time}"
 clock_date = "Day {day}, {month} {date}, {time}"
 count = "{name} x{n}"
+coin = "{name} {n}"
 when = "When and where: {clock} ({part}), {spot}"
 body = "Body: {now}/{max}"
 stats = "Abilities (10 is an ordinary person): {list}"
