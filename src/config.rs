@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{acp, art::*, connect::{self, Connection}, image::*, model::*, recipe::Recipe, store::*, turn::BUDGET};
 
-fn key(name: &Option<String>) -> Result<Option<String>> { name.as_ref().map(|k| std::env::var(k).ok().or_else(|| connect::secret(k)).with_context(|| format!("environment variable {k} is not set"))).transpose() }
+fn key(name: &Option<String>) -> Result<Option<String>> { name.as_ref().map(|k| std::env::var(k).ok().filter(|x| !x.is_empty()).or_else(|| connect::secret(k)).with_context(|| format!("environment variable {k} is not set"))).transpose() }
 /// One text model: { claude = "name" }, { codex = "name" }, { app = "antigravity:name" }, { url = "...", model = "..." } or { command = "..." }.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
