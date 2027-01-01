@@ -16,6 +16,7 @@ sessions/
 !/worlds/five-proposals
 !/worlds/paper-director
 !/worlds/wrong-umbrella
+!/worlds/thirteenth-order
 /worlds/*/art/
 !/worlds/letters/art/
 !/worlds/harbor/art/
@@ -26,6 +27,7 @@ sessions/
 !/worlds/five-proposals/art/
 !/worlds/paper-director/art/
 !/worlds/wrong-umbrella/art/
+!/worlds/thirteenth-order/art/
 /ui/*.woff2
 /ui/stories.local*.json
 # Working notes, not part of the project

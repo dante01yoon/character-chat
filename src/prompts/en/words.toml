@@ -173,6 +173,7 @@ fit_plan = "The plan of the next act ({title}): {text}\nWhat it wants settled:\n
 acts_after = "These are the days after the larger story ended. Show what the player does at an easy pace and end on that day as it is. Bring in no new trouble, no urgent request, nobody pressing for an answer. Open a way to something new only when the player goes looking for it."
 act_long = "This current has gone unsettled for a long time. Don't stand in the way of what the player is doing: give that its due first, then let one chance to settle this current now arrive right in front of them. How it is settled is up to the player."
 moves_act = "The larger current of the story ({title}): {text}\nOne of the three pushes this forward."
+moves_recent = "Choices already offered in recent turns:\n{choices}\nDo not repeat the same target for the same reward, or similar haggling and routine practice."
 moves_crisis = "Something urgent is going on ({title}). Make all three different ways of dealing with it."
 
 # The sheet
