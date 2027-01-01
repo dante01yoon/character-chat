@@ -25,6 +25,19 @@ fn a_character_who_left_midway_knows_nothing_said_after() {
     assert_eq!(replay(&g).found, ["blank-page"]);
 }
 #[test]
+fn whoever_was_shown_a_fact_knows_it() {
+    let g = game(vec![judged("I look", Judgement { present: vec![], hearers: vec![], observed: xs(&["storm"]), ..j() }), judged("Look at this", Judgement { present: xs(&["jay"]), hearers: xs(&["jay"]), presented: xs(&["storm"]), ..j() })]);
+    assert!(known(&g, "jay").contains(&"storm".to_string()) && !known(&g, "moonsun").contains(&"storm".to_string()));
+}
+#[tokio::test]
+async fn a_late_arrival_is_not_told_what_was_shown_before() {
+    let fact = letters().fact("storm").unwrap().text.clone();
+    let g = on(with_events(vec![event("arrives", Some("jay"))]), vec![judged("I look", Judgement { present: xs(&["moonsun"]), hearers: xs(&["moonsun"]), observed: xs(&["storm"]), ..j() }), plain("ok"), plain("ok"), plain("ok"), plain("ok")]);
+    let m = fake(Judgement { present: xs(&["moonsun"]), hearers: xs(&["moonsun"]), presented: xs(&["storm"]), event: Some("arrives".into()), ..j() });
+    assert_eq!(say(&g, "Look at this", &m).await.judgement.late.as_deref(), Some("jay"));
+    assert!(m.order("moonsun").contains(&fact) && !m.order("jay").is_empty() && !m.order("jay").contains(&fact));
+}
+#[test]
 fn facts_not_found_and_objections_not_raised_are_dropped() {
     let c = checked(&game(vec![]), Judgement { presented: xs(&["storm"]), answered: xs(&[SHAKES]), ..j() });
     assert!(c.presented.is_empty() && c.answered.is_empty());
