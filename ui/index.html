@@ -273,7 +273,7 @@ async function home() {
 }
 function shelf() {
   const kinds = [...new Set(worlds.flatMap(w => intro(w).genre))]; if (!kinds.includes(genre)) genre = "";
-  $("genres").replaceChildren(...["", ...kinds].map(k => { const b = el("button", "chip", k ? t(k) : t("All")); b.type = "button"; b.setAttribute("aria-pressed", k === genre); b.onclick = () => { genre = k; shelf(); }; return b; }));
+  $("genres").replaceChildren(...["", ...kinds].map(k => { const b = el("button", "chip", k ? t(k) : t("All")); b.type = "button"; b.setAttribute("aria-pressed", k === genre); b.onclick = () => { genre = k; shelf(); $("genres").querySelector("[aria-pressed=true]").focus({ preventScroll: true }); }; return b; }));
   $("worlds").replaceChildren(...worlds.filter(w => !genre || intro(w).genre.includes(genre)).map(w => {
     const li = el("li"), x = intro(w); li.dataset.world = w.id;
     if (w.errors.length) { li.append(el("h3", "", w.title), ...w.errors.map(e => el("p", "broken", e))); return li; }
@@ -401,6 +401,7 @@ async function connect(again) {
   if (again) pens = await api("images?lang=" + encodeURIComponent(lang)).catch(() => pens); else await penning;
   if (here !== visit) return;
   $("connectAgain").disabled = false; $("drawers").hidden = !pens.length; penList("connect", () => {}); if (!all) return; $("connectSaid").textContent = "";
+  await loadModels().catch(() => {}); if (here !== visit) return; // the chosen model may be gone, and then another one is marked
   const card = c => {
     const ready = c.state === "ready", l = option("radio", "writer", c.id, c.name, ready ? t(c.models.length === 1 ? "1 model" : "{n} models", { n: c.models.length }) : " ", c.models.some(m => m.id === model));
     l.querySelector("input").disabled = !ready; l.querySelector("span").after(el("b", c.pays, t(COST[c.pays]))); if (!ready) l.querySelector("small").replaceChildren(...told(c.problem)); return l;
@@ -417,10 +418,10 @@ async function connect(again) {
     $("connectModel").replaceChildren(...[...new Set(c.models.map(group))].flatMap(g => { const xs = c.models.filter(m => group(m) === g).map(m => { const x = el("option", "", g ? m.name.slice(g.length + 1) : m.name); x.value = m.id; return x; }); if (!g) return xs; const o = el("optgroup"); o.label = g; o.append(...xs); return [o]; }));
     $("connectModel").value = model;
   };
-  const choose = async id => { model = id; localStorage.setItem("model", id); use(); await loadModels(); };
+  const choose = async id => { model = id; localStorage.setItem("model", id); await loadModels(); };
   $("connectModel").onchange = () => choose($("connectModel").value);
-  $("writers").onchange = e => { if (e.target.name === "writer") choose(all.find(c => c.id === e.target.value).models[0].id); };
-  use(); await loadModels();
+  $("writers").onchange = e => { if (e.target.name === "writer") { choose(all.find(c => c.id === e.target.value).models[0].id); use(); } }; // only here, because moving the list takes the keyboard away from it
+  use();
 }
 $("connectAgain").onclick = () => connect(true);
 document.querySelector('[data-pens="connect"]').onchange = e => { pen = e.target.value; localStorage.setItem("pen", pen); };
@@ -704,8 +705,8 @@ function draw(next) {
   if (next) { session = next; art = next.art ?? null; }
   const held = document.activeElement?.dataset?.keep, soon = art?.fill?.drawing ?? []; coming = new Set(soon.map(x => x.name).filter(Boolean));
   faced = null; met = new Map();
-  if (cut !== null && cut <= from) from = Math.max(0, cut - PAGE); // or nothing would be left to see
-  const shown = session.turns.slice(0, cut ?? session.turns.length), list = [...(session.cover ? [row("scene", "", picture(session.cover, "", "view"))] : []), row("", "", say(session.opening))];
+  const shown = session.turns.slice(0, cut ?? session.turns.length); if (shown.length <= from) from = Math.max(0, shown.length - PAGE); // or nothing would be left to see
+  const list = [...(session.cover ? [row("scene", "", picture(session.cover, "", "view"))] : []), row("", "", say(session.opening))];
   if (from) list.length = 0;
   $("earlier").hidden = !from; $("earlier").textContent = t("Show the {n} turns before this", { n: from });
   shown.forEach((turn, i) => {
@@ -819,7 +820,7 @@ async function listen(sent, whole, ask) {
     reached = true;
     const read = stream = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "";
     for (;;) {
-      const { value, done: end } = await read.read(); if (gone() && !done) return; if (end) break;
+      const { value, done: end } = await read.read(); if (gone() && (!done || $("talk").hidden && $("curtain").hidden)) return; if (end) break; // what the answer changed still belongs on a story opened again
       const rows = (rest + value).split("\n"); rest = rows.pop();
       for (const x of rows) {
         const e = JSON.parse(x);
