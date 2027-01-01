@@ -17,6 +17,7 @@ sessions/
 !/worlds/paper-director
 !/worlds/wrong-umbrella
 !/worlds/thirteenth-order
+!/worlds/iron-mercenary
 /worlds/*/art/
 !/worlds/letters/art/
 !/worlds/harbor/art/
@@ -28,6 +29,7 @@ sessions/
 !/worlds/paper-director/art/
 !/worlds/wrong-umbrella/art/
 !/worlds/thirteenth-order/art/
+!/worlds/iron-mercenary/art/
 /ui/*.woff2
 /ui/stories.local*.json
 # Working notes, not part of the project
