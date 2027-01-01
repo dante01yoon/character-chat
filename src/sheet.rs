@@ -48,9 +48,12 @@ pub fn learn(s: &mut Sheet, stat: &str, got: i64) {
 }
 
 fn add(items: &mut Vec<Item>, name: &str, by: i64, most: usize) {
-    let name: String = name.trim().chars().take(most).collect();
+    let full = name.trim();
+    let name: String = full.chars().take(most).collect();
     let by = by.clamp(-999, 999);
-    if let Some(i) = items.iter_mut().find(|i| i.name == name) { i.count += by; }
+    if let Some(i) = items.iter_mut().find(|i| i.name == name || i.name == full) { // what the world gives at the start keeps its whole name
+        i.count += by;
+    }
     else if by > 0 && !name.is_empty() && items.len() < 60 { items.push(Item { name, count: by }); }
     items.retain(|i| i.count > 0);
 }
@@ -124,12 +127,12 @@ pub fn apply(l: &Lang, r: &Rules, s: &mut Sheet, t: Option<&Tally>, cast: &[&str
         if r.skills.is_some() {
             for x in &t.skills {
                 let (name, text): (String, String) = (x.name.trim().chars().take(l.room(20)).collect(), x.text.trim().chars().take(l.room(20)).collect());
-                if let Some(y) = s.skills.iter_mut().find(|y| y.name == name) { if !text.is_empty() { y.text = text; } }
+                if let Some(y) = s.skills.iter_mut().find(|y| y.name == name || y.name.trim() == x.name.trim()) { if !text.is_empty() { y.text = text; } }
                 else if !name.is_empty() && s.skills.len() < 24 { s.skills.push(Label { name, text }); }
             }
         }
     }
-    if fell { s.body = s.body.max(s.body_max / 5); } // collapsing doesn't end the story
+    if fell { s.body = s.body.max((s.body_max / 5).max(1)); } // collapsing doesn't end the story
 }
 
 pub fn money(l: &Lang, r: &Rules, purse: i64) -> String {

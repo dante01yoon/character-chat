@@ -610,6 +610,21 @@ fn a_notice_stands_after_the_paragraph_it_happened_in_and_says_what_the_code_cou
     assert!(told(Tally { coins: vec![count("silver", -3)], spots: vec![at("silver", 1)], ..Default::default() }).is_empty()); // the player can't pay, so nothing was paid
 }
 #[test]
+fn a_hero_with_a_tiny_body_gets_up_again_too() {
+    let r = Rules { body: 4, ..rules() };
+    let mut s = Sheet { body: 0, ..sheet::fresh(&r, "") };
+    sheet::apply(letters().lang(), &r, &mut s, Some(&Tally::default()), &[]);
+    assert_eq!(s.body, 1);
+}
+#[test]
+fn what_the_hero_starts_with_is_the_same_thing_later_however_long_its_name() {
+    let (art, thing) = ("sword ".repeat(20).trim().to_string(), "lamp ".repeat(40).trim().to_string());
+    let r = Rules { skills: Some("ranks".into()), known: vec![Label { name: art.clone(), text: "low".into() }], items: vec![thing.clone()], ..rules() };
+    let mut s = sheet::fresh(&r, "");
+    sheet::apply(letters().lang(), &r, &mut s, Some(&Tally { skills: vec![Label { name: art.clone(), text: "high".into() }], items: vec![count(&thing, -1)], ..Default::default() }), &[]);
+    assert_eq!((s.skills, s.items), (vec![Label { name: art, text: "high".into() }], vec![]));
+}
+#[test]
 fn a_goal_that_was_given_up_is_not_called_done() {
     let g = |won: &[&str]| free(rules(), vec![t("I take it", j(), tally(Tally { goals: xs(&["carry the crates"]), ..Default::default() })), t("Enough", j(), tally(Tally { done: xs(&["carry the crates"]), won: xs(won), ..Default::default() }))]);
     let kind = |g: Game| { let before = replay(&Game { turns: g.turns[..1].to_vec(), ..g.clone() }); notice::notices(&g, &before, &replay(&g), &g.turns[1])[0].kind };
@@ -623,6 +638,9 @@ fn a_world_without_rules_has_no_notices_and_a_world_can_name_its_own() {
     let g = named("goal");
     assert_eq!(notice::notices(&g, &replay(&Game { turns: vec![], ..g.clone() }), &replay(&g), &g.turns[0])[0].label, "Quest");
     assert!(g.world.problems().is_empty() && !named("gaol").world.problems().is_empty());
+    let mut g = named("ruling");
+    g.turns[0].judgement.ruling = Some(Ruling { stat: "might".into(), difficulty: Difficulty::Hard, chance: 40, roll: 90, tier: Tier::Fail, hurt: 0 });
+    assert_eq!(notice::notices(&g, &replay(&Game { turns: vec![], ..g.clone() }), &replay(&g), &g.turns[0])[0].label, "Quest");
 }
 #[tokio::test]
 async fn what_a_place_looks_like_is_shown_on_arrival_and_the_judge_never_gets_it() {

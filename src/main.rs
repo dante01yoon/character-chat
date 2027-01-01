@@ -21,10 +21,11 @@ async fn main() -> Result<()> {
     let arg = |i: usize| args.get(i).map(String::as_str);
     let flag = |x: &str| args.iter().any(|a| a == x);
     let value = |x: &str| args.iter().position(|a| a == x).and_then(|i| arg(i + 1));
+    if flag("--help") { println!("{HELP}"); return Ok(()); }
     if arg(0) == Some("connect") { return connect::connect(arg(1)).await; } // it needs no stories
     let root = root()?;
     let worlds = root.join("worlds");
-    if !worlds.is_dir() && !flag("--help") { bail!("There is no worlds folder: {}\nRun this in the StoryAjar folder, or point ROOT at it.", worlds.display()); }
+    if !worlds.is_dir() { bail!("There is no worlds folder: {}\nRun this in the StoryAjar folder, or point ROOT at it.", worlds.display()); }
     match arg(0).unwrap_or("serve") {
         "serve" => serve(&root).await,
         "make" => make(&root, arg(1), arg(2), flag("--adventure")).await,
