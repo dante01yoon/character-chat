@@ -135,10 +135,11 @@ pub fn scene_call(g: &Game, n: usize, dir: Option<&Path>) -> Option<ImageCall> {
     say.push(l.say("scene_text", &[("player", &t.player), ("text", &text)]));
     Some(ImageCall { references: drawn.into_iter().map(|x| x.1).collect(), ..ImageCall::new("scene", &say.join("\n")) })
 }
-/// Ann isn't named in "Anna". Where words aren't parted by spaces, a name counts wherever it stands.
-fn named(text: &str, name: &str) -> bool {
+/// Ann isn't named in "Anna", nor 린 in "어린". Where words aren't parted by spaces, a name counts wherever it stands.
+pub(crate) fn named(text: &str, name: &str) -> bool {
     let joined = |a: Option<char>, b: Option<char>| a.zip(b).is_some_and(|(a, b)| a.is_ascii_alphanumeric() && b.is_ascii_alphanumeric());
-    text.match_indices(name).any(|(i, _)| !joined(text[..i].chars().last(), name.chars().next()) && !joined(name.chars().last(), text[i + name.len()..].chars().next()))
+    let inside = |a: Option<char>, b: Option<char>| a.zip(b).is_some_and(|(a, b)| [a, b].iter().all(|c| ('가'..='힣').contains(c))); // only before a name: particles follow it
+    text.match_indices(name).any(|(i, _)| !joined(text[..i].chars().last(), name.chars().next()) && !inside(text[..i].chars().last(), name.chars().next()) && !joined(name.chars().last(), text[i + name.len()..].chars().next()))
 }
 /// Names a turn by what is in it, so that a picture never shows up beside other words.
 pub fn turn_key(g: &Game, n: usize) -> String {

@@ -346,6 +346,15 @@ fn bare(x: &str) -> &str {
     }
 }
 
+/// The sentences of an act without the people the player hasn't come across. An act may plan for them, but a choice that names one gives them away.
+fn met_only(g: &Game, text: &str) -> String {
+    let told = std::iter::once(g.world.opening.as_str()).chain(g.turns.iter().flat_map(|t| std::iter::once(t.player.as_str()).chain(t.lines.iter().map(|x| x.text.as_str())))).collect::<Vec<_>>().join("\n");
+    let spoke = |c: &Character| g.turns.iter().flat_map(|t| &t.lines).any(|x| x.speaker.as_ref() == Some(&c.id));
+    let unmet: Vec<&str> = g.cast().filter(|c| !spoke(c) && !c.name.split_whitespace().any(|x| crate::art::named(&told, x))).map(|c| c.name.as_str()).collect();
+    let ends = |c: char| matches!(c, '.' | '!' | '?' | '。' | '！' | '？' | '\n');
+    text.split_inclusive(ends).filter(|x| !unmet.iter().any(|n| crate::art::named(x, n))).collect::<String>().trim().to_string()
+}
+
 /// Offers things to do. Each can be sent back exactly as it is.
 /// It never gets the world's secrets, because a choice would become a hint.
 pub async fn offer(g: &Game, t: &Turn, model: &dyn Model) -> Result<Vec<String>> {
@@ -359,7 +368,7 @@ pub async fn offer(g: &Game, t: &Turn, model: &dyn Model) -> Result<Vec<String>>
     let log = format!("{}{}", if seen.len() <= 6 { first(g, None, true) } else { String::new() }, transcript(&now, &seen[seen.len().saturating_sub(6)..]));
     let clean = |x: &str| bare(x).to_string();
     if let (Some(r), Some(sheet)) = (&g.world.rules, &s.sheet) {
-        let act = now.act(&s).map_or(String::new(), |a| format!("\n\n{}", l.say("moves_act", &[("title", &a.title), ("text", &a.text)])));
+        let act = now.act(&s).map(|a| (&a.title, met_only(&now, &a.text))).filter(|x| !x.1.is_empty()).map_or(String::new(), |(title, text)| format!("\n\n{}", l.say("moves_act", &[("title", title), ("text", &text)])));
         let rush = s.crisis.as_ref().and_then(|d| g.world.event(&d.event)).and_then(|e| e.crisis.as_ref()).map_or(String::new(), |c| format!("\n\n{}", l.say("moves_crisis", &[("title", &c.title)])));
         let call = Call::new(Role::Review, l.prompt("moves", &[("outside", &l.word("outside")), ("kinds", &r.play.as_ref().and_then(|p| p.choices.as_deref()).unwrap_or(l.word("moves_kinds")))]), format!("{log}\n\n{}\n{}{}{act}{rush}", l.word("player_sheet"), sheet::describe(l, r, sheet), me_text(g))).json(moves_schema());
         let (m, _) = parsed::<Moves>(model, call).await?;

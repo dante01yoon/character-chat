@@ -233,6 +233,22 @@ async fn suggested_actions_can_be_sent_as_they_are_and_know_no_secrets() {
     assert_eq!(offer(&g, &plain("I look"), &m).await.unwrap(), ["(I open the door) Who's there?", "(I hide)"]);
     assert!(g.world.facts.iter().all(|f| !seen.lock().unwrap().contains(&f.text)));
 }
+#[tokio::test]
+async fn suggested_actions_hear_nothing_of_people_the_player_has_not_met() {
+    let mut w = World { rules: Some(rules()), acts: vec![Act { id: "one".into(), title: "The line".into(), text: "The tower is falling. 마레나 dines alone at the corner! Nobody has seen 린 yet.".into(), until: xs(&["it ends"]), day: None, fit: false }], ..letters() };
+    for (c, name) in w.characters.iter_mut().zip(["마레나", "린"]) { c.name = name.into(); }
+    w.opening = "어린 사내가 문을 연다.".into(); // 린 is only the end of another word here
+    let shown = async |turns: Vec<Turn>| {
+        let seen = std::sync::Mutex::new(String::new());
+        let m = Ask(|c: &Call| { *seen.lock().unwrap() += &c.prompt; Ok(json!({ "choices": [] }).to_string()) });
+        offer(&on(w.clone(), turns), &Turn { lines: vec![], ..plain("I look") }, &m).await.unwrap();
+        seen.into_inner().unwrap()
+    };
+    let before = shown(vec![]).await;
+    assert!(before.contains("The tower is falling.") && !before.contains("마레나") && !before.contains("has seen 린"), "{before}");
+    let after = shown(vec![Turn { lines: vec![Line { speaker: None, text: "마레나가 웃는다.".into(), fact: None }], ..plain("I greet her") }]).await;
+    assert!(after.contains("마레나 dines alone") && !after.contains("has seen 린"), "{after}");
+}
 
 fn rich() -> Rules {
     serde_json::from_value(json!({ "startsAt": "21:00", "stats": [{ "id": "might", "text": "work done with the body", "start": 26, "even": 26 }], "points": 0, "body": 100, "coins": [], "purse": 0, "items": [],
