@@ -50,7 +50,8 @@ async fn main() -> Result<()> {
         "doctor" => doctor(&root, flag("--image")).await,
         "eval" => {
             let id = arg(1).context(HELP)?;
-            let good = eval::run_all(&worlds.join(id), &open(&worlds, id)?, config::load(&root)?.text, value("--runs").unwrap_or("1").parse()?, value("--only"), flag("--show")).await?;
+            let plugged = config::load(&root)?;
+            let good = eval::run_all(&worlds.join(id), &open(&worlds, id)?, plugged.text, plugged.budget, value("--runs").unwrap_or("1").parse()?, value("--only"), flag("--show")).await?;
             end(good).await
         }
         "recall" => {

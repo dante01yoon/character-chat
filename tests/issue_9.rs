@@ -16,7 +16,7 @@ async fn a_check_that_names_a_missing_turn_fails_without_stopping_the_others() {
         let asked = Arc::new(Mutex::new(String::new()));
         let (seen, answers) = (asked.clone(), fake(j()));
         let model = Ask(move |c: &Call| { *seen.lock().unwrap() += &c.prompt; futures::executor::block_on(answers.call(Call { on_text: None, ..c.clone() })).map(|r| r.text) });
-        let passed = run_all(dir.path(), &letters(), Arc::new(model), 1, Some("my own"), false).await.unwrap();
+        let passed = run_all(dir.path(), &letters(), Arc::new(model), 120_000, 1, Some("my own"), false).await.unwrap();
         assert!(asked.lock().unwrap().contains("Are you still there?"), "the next check didn't run");
         passed
     };

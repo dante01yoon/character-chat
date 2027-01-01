@@ -275,6 +275,17 @@ fn a_key_is_saved_for_its_owner_only_and_never_shown_or_put_beside_the_stories()
     assert!(run(&["connect", "comfy"], "\n").0 && !std::fs::read_to_string(&file).unwrap().contains("COMFY"));
 }
 /// A key kept by `storyajar connect` opens Comfy Cloud and a server from chat.toml, as one in the environment does.
+#[test]
+fn an_empty_variable_is_no_key() {
+    let home = tempfile::tempdir().unwrap();
+    std::fs::create_dir(home.path().join("worlds")).unwrap();
+    std::fs::write(home.path().join("chat.toml"), "[text]\nurl = \"http://127.0.0.1:1/v1\"\nkey_env = \"MY_KEY\"\n").unwrap();
+    let doctor = || { let o = Command::new(env!("CARGO_BIN_EXE_storyajar")).arg("doctor").env("ROOT", home.path()).env_remove("CONFIG").env("HOME", home.path()).env("USERPROFILE", home.path()).env("MY_KEY", "").output().unwrap(); String::from_utf8_lossy(&o.stderr).into_owned() + &String::from_utf8_lossy(&o.stdout) };
+    assert!(doctor().contains("MY_KEY is not set"));
+    std::fs::create_dir(home.path().join(".storyajar")).unwrap();
+    std::fs::write(home.path().join(".storyajar/keys"), "MY_KEY=saved\n").unwrap();
+    assert!(!doctor().contains("MY_KEY is not set"));
+}
 #[tokio::test]
 async fn a_saved_key_works_for_pictures_and_for_a_server_in_the_settings() {
     let dir = tempfile::tempdir().unwrap();
