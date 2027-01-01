@@ -398,7 +398,7 @@ $("shelf").textContent = t("Shelf"); $("more").textContent = t("Your state"); $(
 $("next").querySelector("h2").textContent = t("The next panel is yours"); $("input").placeholder = t("Say something, or (do something)"); $("input").setAttribute("aria-label", t("What you say or do")); $("form").lastChild.textContent = t("Send"); $("choices").setAttribute("aria-label", t("Things you can do")); $("failed").lastChild.textContent = t("Try again");
 $("more").onclick = state; $("prev").onclick = () => turnTo(leaf - 1); $("fore").onclick = () => turnTo(leaf + 1); $("failed").lastChild.onclick = () => say($("input").value);
 $("form").onsubmit = e => { e.preventDefault(); say($("input").value); };
-$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); say($("input").value); } };
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); say($("input").value); } };
 addEventListener("keydown", e => { if ($("read").hidden || $("sheet").open || e.target.closest("textarea, input, select") || e.altKey || e.metaKey || e.ctrlKey) return; if (e.key === "ArrowLeft") $("prev").click(); if (e.key === "ArrowRight") $("fore").click(); });
 wide.onchange = () => { if (!$("read").hidden && !busy) turnTo(leaf, false); };
 addEventListener("hashchange", route); route();
