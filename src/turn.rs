@@ -370,7 +370,9 @@ pub async fn offer(g: &Game, t: &Turn, model: &dyn Model) -> Result<Vec<String>>
     if let (Some(r), Some(sheet)) = (&g.world.rules, &s.sheet) {
         let act = now.act(&s).map(|a| (&a.title, met_only(&now, &a.text))).filter(|x| !x.1.is_empty()).map_or(String::new(), |(title, text)| format!("\n\n{}", l.say("moves_act", &[("title", title), ("text", &text)])));
         let rush = s.crisis.as_ref().and_then(|d| g.world.event(&d.event)).and_then(|e| e.crisis.as_ref()).map_or(String::new(), |c| format!("\n\n{}", l.say("moves_crisis", &[("title", &c.title)])));
-        let call = Call::new(Role::Review, l.prompt("moves", &[("outside", &l.word("outside")), ("kinds", &r.play.as_ref().and_then(|p| p.choices.as_deref()).unwrap_or(l.word("moves_kinds")))]), format!("{log}\n\n{}\n{}{}{act}{rush}", l.word("player_sheet"), sheet::describe(l, r, sheet), me_text(g))).json(moves_schema());
+        let prior: Vec<String> = g.turns.iter().rev().take(3).filter_map(|x| x.review.as_ref()).flat_map(|r| r.choices.iter().cloned()).collect();
+        let recent = if prior.is_empty() { String::new() } else { format!("\n\n{}", l.say("moves_recent", &[("choices", &prior.iter().map(|c| format!("- {c}")).collect::<Vec<_>>().join("\n"))])) };
+        let call = Call::new(Role::Review, l.prompt("moves", &[("outside", &l.word("outside")), ("kinds", &r.play.as_ref().and_then(|p| p.choices.as_deref()).unwrap_or(l.word("moves_kinds")))]), format!("{log}\n\n{}\n{}{}{act}{rush}{recent}", l.word("player_sheet"), sheet::describe(l, r, sheet), me_text(g))).json(moves_schema());
         let (m, _) = parsed::<Moves>(model, call).await?;
         return Ok(m.choices.iter().filter(|m| !clean(&m.act).is_empty()).take(3).map(|m| format!("({}) {}", clean(&m.act), m.say.as_deref().unwrap_or("").trim()).trim().to_string()).collect());
     }

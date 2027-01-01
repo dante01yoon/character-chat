@@ -53,7 +53,7 @@
     <form class="start" id="beginForm">
       <fieldset><legend>How will you enter?</legend><div id="modes" class="start" style="padding:0;gap:.5rem"></div></fieldset>
       <fieldset id="who"><legend id="whoTitle"></legend><div id="people" class="start" style="padding:0;gap:.5rem"></div></fieldset>
-      <fieldset id="points"><legend id="pointsLeft"></legend><div class="stats" id="stats"></div></fieldset>
+      <fieldset id="points"><legend id="pointsLeft"></legend><p class="points-tip" id="pointsTip"></p><div class="builds" id="builds"></div><div class="stats" id="stats"></div></fieldset>
       <label class="wide" id="heroBox"><span id="heroText"></span><textarea id="myself" maxlength="1500" rows="5" placeholder="Leave it empty to begin as someone without a name."></textarea></label>
       <label class="wide" id="sceneBox">Where will you meet? (leave empty for the world's first place)<textarea id="scene" maxlength="1000" placeholder="For example: my own kitchen, late at night, water boiling."></textarea></label>
       <div class="row"><button class="btn main">Begin</button><p id="beginError" role="alert"></p></div>
@@ -561,14 +561,83 @@ function begin(w) {
     ...(w.characters.length > 1 ? [option("radio", "mode", "as", t("As a character"), t("You know what they know, and the others treat you as them."))] : []),
     option("radio", "mode", "with", t("Call someone to me"), t("Only the characters you pick, in a place you choose.")));
   const r = w.rules; $("heroText").textContent = r?.hero ?? ""; $("myself").value = "";
-  $("stats").replaceChildren(...(r?.stats ?? []).map(s => { const l = el("label"), i = el("input"); Object.assign(i, { type: "number", name: "stat:" + s.id, min: 0, max: r.points, value: 0 }); const b = el("b", "", s.id); b.append(el("small", "", ` ${s.start}`)); l.append(b, i, el("small", "", s.text)); return l; }));
+  const ss = r?.stats ?? [], totalPts = r?.points ?? 0;
+  $("pointsTip").textContent = t("Each point adds +4% roll chance and raises critical odds (base Normal 60%, Hard 40%).");
+  const applyBuild = vals => { [...$("stats").querySelectorAll("input")].forEach((i, idx) => { i.value = vals[idx] ?? 0; }); points(); };
+  const presets = [];
+  if (ss.length && totalPts > 0) {
+    const evenVals = ss.map((_, i) => Math.floor(totalPts / ss.length) + (i < totalPts % ss.length ? 1 : 0));
+    presets.push({ label: t("Balanced"), vals: evenVals });
+    ss.forEach((s, idx) => {
+      const vals = ss.map(() => 0);
+      const main = Math.min(totalPts, Math.max(1, Math.ceil(totalPts * 0.65)));
+      vals[idx] = main;
+      if (ss.length > 1) vals[(idx + 1) % ss.length] = totalPts - main;
+      presets.push({ label: t("{stat} focus", { stat: s.id }), vals });
+    });
+  }
+  $("builds").replaceChildren(
+    ...presets.map((p, idx) => {
+      const b = el("button", "build" + (idx === 0 ? " on" : ""), p.label); b.type = "button";
+      b.onclick = () => { applyBuild(p.vals); [...$("builds").children].forEach(c => c.classList.toggle("on", c === b)); };
+      return b;
+    }),
+    ...(ss.length && totalPts > 0 ? [(() => {
+      const b = el("button", "build", t("Random 🎲")); b.type = "button";
+      b.onclick = () => {
+        const vals = ss.map(() => 0);
+        for (let k = 0; k < totalPts; k++) vals[Math.floor(Math.random() * ss.length)]++;
+        applyBuild(vals);
+        [...$("builds").children].forEach(c => c.classList.toggle("on", c === b));
+      };
+      return b;
+    })()] : [])
+  );
+  $("stats").replaceChildren(...ss.map((s, idx) => {
+    const card = el("div", "stat-card");
+    const inp = el("input"); Object.assign(inp, { type: "hidden", name: "stat:" + s.id, value: presets[0]?.vals[idx] ?? 0 });
+    inp.dataset.start = s.start; inp.dataset.even = s.even ?? 10;
+    const head = el("div", "stat-head");
+    const title = el("b", "", s.id);
+    const val = el("span", "stat-val");
+    const ctrl = el("div", "stat-ctrl");
+    const minus = el("button", "step", "−"); minus.type = "button";
+    const plus = el("button", "step", "+"); plus.type = "button";
+    minus.onclick = () => { const cur = +inp.value || 0; if (cur > 0) { inp.value = cur - 1; [...$("builds").children].forEach(c => c.classList.remove("on")); points(); } };
+    plus.onclick = () => { if (points() > 0) { inp.value = (+inp.value || 0) + 1; [...$("builds").children].forEach(c => c.classList.remove("on")); points(); } };
+    ctrl.append(minus, plus);
+    head.append(title, val, ctrl);
+    const bar = el("div", "stat-bar"); bar.append(el("i"));
+    const odds = el("div", "stat-odds");
+    const desc = el("small", "", s.text);
+    card.append(inp, head, bar, odds, desc);
+    return card;
+  }));
   mode(); points(); show("begin");
 }
 const given = () => [...$("stats").querySelectorAll("input")].map(i => [i.name.slice(5), Math.max(0, Math.trunc(+i.value) || 0)]);
 function points() {
-  const left = (world.rules?.points ?? 0) - given().reduce((n, x) => n + x[1], 0);
-  $("pointsLeft").textContent = left < 0 ? t("{n} points too many", { n: -left }) : t("Share out your points. Left: {n}", { n: left });
-  $("pointsLeft").classList.toggle("over", left < 0); return left;
+  const totalPts = world.rules?.points ?? 0;
+  const left = totalPts - given().reduce((n, x) => n + x[1], 0);
+  $("pointsLeft").textContent = left < 0 ? t("{n} points too many", { n: -left }) : left === 0 ? t("Build ready (all points used)") : t("Share out your points. Left: {n}", { n: left });
+  $("pointsLeft").classList.toggle("over", left < 0);
+  [...$("stats").querySelectorAll(".stat-card")].forEach(card => {
+    const inp = card.querySelector("input"), add = Math.max(0, Math.trunc(+inp.value) || 0);
+    const start = +inp.dataset.start || 10, even = +inp.dataset.even || 10, cur = start + add;
+    const norm = Math.min(90, Math.max(5, 60 + (cur - even) * 4));
+    const hard = Math.min(65, Math.max(5, 40 + (cur - even) * 4));
+    const delta = add * 4;
+    const valEl = card.querySelector(".stat-val");
+    valEl.innerHTML = ""; valEl.append(document.createTextNode(String(cur)));
+    if (add > 0) valEl.append(el("em", "", ` (+${add})`));
+    card.querySelector(".stat-bar i").style.width = `${Math.min(100, totalPts ? (add / totalPts) * 100 : 0)}%`;
+    card.querySelector(".stat-odds").textContent = delta > 0
+      ? t("Normal {n}% · Hard {h}% (+{d}%)", { n: norm, h: hard, d: delta })
+      : t("Normal {n}% · Hard {h}%", { n: norm, h: hard });
+    const [minus, plus] = card.querySelectorAll(".step");
+    minus.disabled = add <= 0; plus.disabled = left <= 0;
+  });
+  return left;
 }
 $("stats").oninput = points;
 function mode() {

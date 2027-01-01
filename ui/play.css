@@ -244,11 +244,23 @@
 .notice[data-kind="ruling"] { --c: var(--note-roll); }
 .notice[data-kind="crisis"] { background: var(--note-goal); color: var(--bg); }
 .notice[data-kind="act"] { padding-inline: 0; background: none; color: var(--found); font-size: 15px; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .5rem; }
-.start .stats label { grid-template-columns: minmax(0, 1fr) 4.5rem; cursor: default; }
-.start .stats label small { grid-column: 1 / -1; }
-.start .stats b small { font-weight: 400; }
-.start .stats input { min-height: 40px; margin: 0; padding: 0 .5rem; border: 1px solid var(--dim); border-radius: 6px; background: var(--raised); color: var(--ink); font: inherit; }
+.points-tip { margin: 0 0 .55rem; font-size: 13px; color: var(--dim); }
+.builds { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .65rem; }
+.build { min-height: 34px; padding: .25rem .75rem; border: 1px solid var(--dim); border-radius: 999px; background: var(--raised); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.build.on { border-color: var(--note-grow); background: color-mix(in srgb, var(--note-grow) 18%, var(--bg)); color: var(--note-grow); font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .55rem; }
+.stat-card { display: grid; gap: .3rem; padding: .65rem .75rem; border: 1px solid color-mix(in srgb, var(--dim) 45%, transparent); border-radius: 10px; background: var(--raised); }
+.stat-head { display: flex; align-items: center; gap: .45rem; }
+.stat-head b { font-size: 15px; }
+.stat-val { font-size: 14px; font-weight: 700; color: var(--ink); }
+.stat-val em { font-style: normal; color: var(--note-grow); font-weight: 700; }
+.stat-ctrl { margin-left: auto; display: flex; gap: .3rem; }
+.stat-ctrl .step { width: 32px; height: 32px; border: 1px solid var(--dim); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.stat-ctrl .step:disabled { opacity: .35; cursor: default; }
+.stat-bar { height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--dim) 25%, transparent); overflow: hidden; }
+.stat-bar i { display: block; height: 100%; background: var(--note-grow); transition: width .15s ease; }
+.stat-odds { font-size: 12.5px; color: var(--note-roll); font-weight: 600; }
+.stat-card small { color: var(--dim); font-size: 12.5px; line-height: 1.35; }
 .start legend.over { color: var(--bad); }
 .pick { flex: 1 1 14rem; display: grid; grid-template-rows: 1fr auto; }
 .pick .link { justify-self: end; min-height: 32px; }

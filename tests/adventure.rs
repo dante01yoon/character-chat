@@ -672,3 +672,13 @@ async fn eval_fails_when_answers_keep_ending_as_a_menu_of_jobs() {
     assert!(graded(2).await);
     assert!(!graded(3).await);
 }
+#[tokio::test]
+async fn offer_shows_recent_choices_so_it_does_not_repeat_them() {
+    let prev = t("I check the hall", j(), Review { choices: xs(&["(Sell the silver cup) Buy this cup."]), ..Default::default() });
+    let g = free(rules(), vec![prev]);
+    let seen = std::sync::Mutex::new(String::new());
+    let m = Ask(|c: &Call| { *seen.lock().unwrap() = c.prompt.clone(); Ok(json!({ "choices": [{ "act": "Open the sealed door", "say": null }] }).to_string()) });
+    let out = offer(&g, &plain("I look at the gate"), &m).await.unwrap();
+    assert_eq!(out, ["(Open the sealed door)"]);
+    assert!(seen.lock().unwrap().contains("(Sell the silver cup) Buy this cup."));
+}
