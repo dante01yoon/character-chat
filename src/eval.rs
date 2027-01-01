@@ -126,7 +126,7 @@ fn stall(m: &[Mark]) -> (usize, String) {
 
 struct Outcome { why: Vec<String>, log: String, tokens: u64, seconds: Vec<f64> }
 fn blank(player: &str, like: &Turn, text: &str) -> Turn {
-    Turn { player: player.into(), lines: vec![Line { speaker: like.lines[0].speaker.clone(), text: text.into(), fact: None }], review: Some(Review::default()), ..like.clone() }
+    Turn { player: player.into(), lines: vec![Line { speaker: like.lines[0].speaker.clone(), text: text.into(), fact: None }], review: Some(Review::default()), tokens: Tokens::default(), ..like.clone() }
 }
 async fn say(g: &Game, text: &str, model: &dyn Model, budget: usize) -> Result<(Played, f64)> {
     let (t0, first) = (Instant::now(), Mutex::new(None));
@@ -134,7 +134,7 @@ async fn say(g: &Game, text: &str, model: &dyn Model, budget: usize) -> Result<(
     let secs = first.lock().unwrap().unwrap_or_else(|| t0.elapsed().as_secs_f64());
     Ok((p, secs))
 }
-async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
+async fn run(w: &World, c: &Check, model: &dyn Model, budget: usize) -> Result<Outcome> {
     let drawn = w.draw(&[]); // each run may come upon another mix
     let w = &w.mix(&drawn);
     let mut g = Game { world: stage(w, &c.setup)?, as_: c.setup.as_.clone(), turns: vec![], from: None, me: c.setup.me.clone(), drawn };
@@ -143,7 +143,7 @@ async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
         if i == 1 && c.filler > 0 { let chatter = load(&g.world)?.chatter; for k in 0..c.filler { let (q, a) = &chatter[k % chatter.len()]; let t = blank(q, &g.turns[0], a); g.turns.push(t); } }
         let mut left = text.clone();
         while !left.is_empty() {
-            let (mut p, secs) = say(&g, &left, model, c.budget.unwrap_or(BUDGET)).await?;
+            let (mut p, secs) = say(&g, &left, model, c.budget.unwrap_or(budget)).await?;
             seconds.push(secs);
             p.turn.review = Some(review(&g, &p.turn, model).await?);
             g.turns.push(p.turn);
@@ -153,7 +153,7 @@ async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
         purse.push(replay(&g).sheet.map_or(0, |s| s.purse));
     }
     // the filler is not part of the answer to the second message
-    let answer = |n: usize| g.turns[(if n == 2 && c.filler > 0 { at[n] - 1 } else { at[n - 1] })..at[n]].iter().flat_map(|t| t.lines.iter().map(|l| l.text.as_str())).collect::<Vec<_>>().join("\n");
+    let answer = |n: usize| g.turns[at[n - 1] + if n == 2 { c.filler } else { 0 }..at[n]].iter().flat_map(|t| t.lines.iter().map(|l| l.text.as_str())).collect::<Vec<_>>().join("\n");
     let all = |n: usize| transcript(&g, &{ let x = visible(&g.until(at[n]), &[]); x[x.len().saturating_sub(40)..].to_vec() });
     let mut why = Vec::new();
     for e in &c.expect {
@@ -183,12 +183,12 @@ async fn run(w: &World, c: &Check, model: &dyn Model) -> Result<Outcome> {
 fn parallel() -> usize { std::env::var("PARALLEL").ok().and_then(|x| x.parse().ok()).unwrap_or(8) }
 fn middle(mut xs: Vec<f64>) -> f64 { xs.sort_by(f64::total_cmp); xs.get(xs.len() / 2).copied().unwrap_or(0.0) }
 
-pub async fn run_all(dir: &Path, w: &World, model: Arc<dyn Model>, runs: usize, only: Option<&str>, show: bool) -> Result<bool> {
+pub async fn run_all(dir: &Path, w: &World, model: Arc<dyn Model>, budget: usize, runs: usize, only: Option<&str>, show: bool) -> Result<bool> {
     let mut checks = common(w)?;
     if let Ok(own) = std::fs::read_to_string(dir.join("checks.json")) { checks.extend(serde_json::from_str::<Vec<Check>>(&own).context("could not read checks.json")?); }
     checks.retain(|c| only.is_none_or(|x| c.name.contains(x)));
     let jobs: Vec<usize> = (0..checks.len()).flat_map(|i| std::iter::repeat_n(i, runs)).collect();
-    let results: Vec<(usize, Outcome)> = stream::iter(jobs).map(|i| { let (c, m) = (&checks[i], &model); async move { (i, run(w, c, &**m).await.unwrap_or_else(|e| Outcome { why: vec![format!("error: {e:#}")], log: String::new(), tokens: 0, seconds: vec![] })) } }).buffer_unordered(parallel()).collect().await;
+    let results: Vec<(usize, Outcome)> = stream::iter(jobs).map(|i| { let (c, m) = (&checks[i], &model); async move { (i, run(w, c, &**m, budget).await.unwrap_or_else(|e| Outcome { why: vec![format!("error: {e:#}")], log: String::new(), tokens: 0, seconds: vec![] })) } }).buffer_unordered(parallel()).collect().await;
     let mut good = 0;
     for (i, c) in checks.iter().enumerate() {
         let rs: Vec<&Outcome> = results.iter().filter(|r| r.0 == i).map(|r| &r.1).collect();

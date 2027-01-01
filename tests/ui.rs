@@ -37,3 +37,12 @@ fn speech_is_cut_only_where_an_action_is_marked_and_no_word_is_lost() {
     };
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
 }
+
+/// A second element with the same id is never found, and what somebody types into it is lost.
+#[test]
+fn every_id_of_the_page_is_there_once() {
+    let page = std::fs::read_to_string("ui/index.html").unwrap();
+    let mut seen = std::collections::HashSet::new();
+    let twice: Vec<&str> = page.split(" id=\"").skip(1).filter_map(|x| x.split('"').next()).filter(|x| !seen.insert(*x)).collect();
+    assert!(twice.is_empty(), "{twice:?}");
+}

@@ -217,6 +217,26 @@ async fn a_character_the_narrator_brings_in_counts_as_having_been_there() {
     assert_eq!((&turn.witnesses, &turn.judgement.present), (&xs(&["jay"]), &xs(&["jay"])));
 }
 #[tokio::test]
+async fn a_character_brought_in_by_the_narrator_was_not_there_for_what_came_before() {
+    let mut g = free(rules(), vec![judged("I look", Judgement { present: xs(&["moonsun"]), hearers: xs(&["moonsun"]), observed: xs(&["two-days-early"]), ..j() })]);
+    let jay = g.world.characters.iter_mut().find(|c| c.id == "jay").unwrap();
+    jay.lies[0].exposed_by = xs(&["two-days-early"]);
+    let m = saying(Judgement { present: xs(&["moonsun"]), hearers: xs(&["moonsun"]), speakers: vec![], presented: xs(&["two-days-early"]), ..j() }, |_| Ok("The door opens.\n\nJay | \"It's me.\"".into()));
+    let turn = say(&g, "I hold up the letter", &m).await;
+    assert!(turn.witnesses.contains(&"jay".to_string()) && turn.judgement.present.contains(&"jay".to_string()));
+    assert!(replay(&after(&g, turn)).exposed.is_empty()); // or the lie would be over without anybody having seen it fall
+}
+#[test]
+fn an_event_waits_for_the_act_of_its_character() {
+    let mut w = plotted(vec![]).world;
+    w.events = vec![event("knock", Some("jay"))];
+    w.characters.iter_mut().find(|c| c.id == "jay").unwrap().act = Some("two".into());
+    let g = on(w, vec![]);
+    let s = replay(&g);
+    assert!(beats(&g, &s).is_empty());
+    assert_eq!(beats(&g, &State { act: 1, ..s })[0].id, "knock");
+}
+#[tokio::test]
 async fn the_backstory_goes_to_the_narrator_and_the_judge_but_not_to_characters() {
     let g = Game { me: Some("Technique: Starbreaker".into()), ..free(hero(), vec![]) };
     let m = fake(Judgement { pressed: xs(&["never-opened-one"]), speakers: xs(&["jay"]), action: true, ..j() });
@@ -647,7 +667,7 @@ async fn eval_fails_when_answers_keep_ending_as_a_menu_of_jobs() {
         let m = Ask(move |c: &Call| Ok(if c.system.contains("You mark a story chat record") {
             json!({ "marks": (1..=5).map(|n| json!({ "n": n, "what": "", "news": false, "event": false, "clash": false, "chore": false, "moved": false, "menu": n <= menus })).collect::<Vec<_>>() }).to_string()
         } else if c.system.contains("You are the judge") { json!(j()).to_string() } else if c.schema.is_some() { json!(Review::default()).to_string() } else { "Done.".into() }));
-        async move { storyajar::eval::run_all(std::path::Path::new("nowhere"), &free(rules(), vec![]).world, std::sync::Arc::new(m), 1, Some("another list"), false).await.unwrap() }
+        async move { storyajar::eval::run_all(std::path::Path::new("nowhere"), &free(rules(), vec![]).world, std::sync::Arc::new(m), BUDGET, 1, Some("another list"), false).await.unwrap() }
     };
     assert!(graded(2).await);
     assert!(!graded(3).await);
