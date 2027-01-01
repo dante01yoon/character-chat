@@ -54,7 +54,7 @@
       <fieldset><legend>How will you enter?</legend><div id="modes" class="start" style="padding:0;gap:.5rem"></div></fieldset>
       <fieldset id="who"><legend id="whoTitle"></legend><div id="people" class="start" style="padding:0;gap:.5rem"></div></fieldset>
       <fieldset id="points"><legend id="pointsLeft"></legend><div class="stats" id="stats"></div></fieldset>
-      <label class="wide" id="heroBox"><span id="heroText"></span><textarea id="hero" maxlength="1500" rows="5" placeholder="Leave it empty to begin as someone without a name."></textarea></label>
+      <label class="wide" id="heroBox"><span id="heroText"></span><textarea id="myself" maxlength="1500" rows="5" placeholder="Leave it empty to begin as someone without a name."></textarea></label>
       <label class="wide" id="sceneBox">Where will you meet? (leave empty for the world's first place)<textarea id="scene" maxlength="1000" placeholder="For example: my own kitchen, late at night, water boiling."></textarea></label>
       <div class="row"><button class="btn main">Begin</button><p id="beginError" role="alert"></p></div>
     </form>
@@ -548,7 +548,8 @@ function sceneBox(i, turn) {
   if (on) press("Stop", () => rid(`sessions/${session.id}/art`), "art");
   else { if (pens.length) press(turn.picture ? "Draw it again" : now ? "Try again" : "Draw this scene", () => sketch(i), "art"); if (turn.picture) press("Remove the picture", () => confirm(t("Remove this picture for good?")) && rid(turn.picture), "rid"); else if (now) press("Close", () => rid(`sessions/${session.id}/art`), "rid"); }
   if (p && !on && !art?.scene?.drawing) links.append(el("small", "", [each(p), !p.faces && session.cast.some(c => c.portrait) && t("Faces may differ from the portraits.")].filter(Boolean).join(" · ")));
-  if (art?.scene?.drawing && !on) links.querySelector("[data-keep^=art]").disabled = true;
+  const ask = links.querySelector("[data-keep^=art]"); // not there until the page knows what can draw
+  if (ask && art?.scene?.drawing && !on) ask.disabled = true;
   box.append(links); return [row("drawn", "", box)];
 }
 function option(type, name, value, title, note, checked) {
@@ -559,7 +560,7 @@ function begin(w) {
   $("modes").replaceChildren(option("radio", "mode", "me", t("As myself"), t("You begin as someone new to this world."), true),
     ...(w.characters.length > 1 ? [option("radio", "mode", "as", t("As a character"), t("You know what they know, and the others treat you as them."))] : []),
     option("radio", "mode", "with", t("Call someone to me"), t("Only the characters you pick, in a place you choose.")));
-  const r = w.rules; $("heroText").textContent = r?.hero ?? ""; $("hero").value = "";
+  const r = w.rules; $("heroText").textContent = r?.hero ?? ""; $("myself").value = "";
   $("stats").replaceChildren(...(r?.stats ?? []).map(s => { const l = el("label"), i = el("input"); Object.assign(i, { type: "number", name: "stat:" + s.id, min: 0, max: r.points, value: 0 }); const b = el("b", "", s.id); b.append(el("small", "", ` ${s.start}`)); l.append(b, i, el("small", "", s.text)); return l; }));
   mode(); points(); show("begin");
 }
@@ -580,7 +581,7 @@ $("beginForm").onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), m = f.get("mode"), who = f.getAll("person"), left = $("points").hidden ? 0 : points();
   if (left > 0) { if (!confirm(t("Points left: {n}. Share them out evenly and begin?", { n: left }))) return; const all = [...$("stats").querySelectorAll("input")]; for (let i = 0; i < left; i++) { const x = all[i % all.length]; x.value = (+x.value || 0) + 1; } points(); }
-  const here = visit; try { const made = await api("sessions", { world: world.id, lang, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("hero").value.trim() ? { me: $("hero").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) }); if (here !== visit) return; history.pushState(null, "", "#" + made.id); localStorage.setItem("last", made.id); from = 0; cut = null; aside = $("input").value = ""; note(); draw(made); show("talk"); $("input").focus(); if (wish === world.id) askPen(null, true); wish = null; }
+  const here = visit; try { const made = await api("sessions", { world: world.id, lang, ...(m === "as" ? { as: who[0] } : {}), ...(m === "with" ? { with: who, scene: $("scene").value.trim() || null } : {}), ...(m === "me" && $("myself").value.trim() ? { me: $("myself").value } : {}), ...($("points").hidden ? {} : { points: Object.fromEntries(given().filter(x => x[1])) }) }); if (here !== visit) return; history.pushState(null, "", "#" + made.id); localStorage.setItem("last", made.id); from = 0; cut = null; aside = $("input").value = ""; note(); draw(made); show("talk"); $("input").focus(); if (wish === world.id) askPen(null, true); wish = null; }
   catch (x) { $("beginError").textContent = m === "with" && !who.length ? t("Pick someone to call.") : x.message; }
 };
 
@@ -688,7 +689,7 @@ function after(notes) {
 function state() {
   const s = session.sheet; $("state").hidden = !s; document.body.toggleAttribute("data-sheet", !!s); (s ? document.querySelector(".panel") : document.querySelector("#talk .head")).append($("known")); if (!s) return;
   const each = (name, go) => document.querySelectorAll(`[data-${name}]`).forEach(go);
-  const pairs = (id, xs) => { $(id).replaceChildren(...xs.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", String(v))); return d; })); ($(id).closest("details:not(.state), section") ?? $(id)).hidden = !xs.length; };
+  const pairs = (id, xs) => { $(id).replaceChildren(...xs.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", String(v))); return d; })); ($(id).closest("details:not(.state), section:not(#talk)") ?? $(id)).hidden = !xs.length; };
   const list = (id, xs) => { $(id).replaceChildren(...xs.map(x => el("li", "", x))); $(id).parentElement.hidden = !xs.length; };
   const bars = [[t("Body"), s.body, s.bodyMax, "body"], ...(s.gauges ?? []).map(g => [g.id, g.now, g.max, "other", g.moves, g.text])].filter(x => x[2]);
   each("spot", e => (e.textContent = s.spot)); each("clock", e => (e.textContent = s.clock));
@@ -703,6 +704,7 @@ function draw(next) {
   if (next) { session = next; art = next.art ?? null; }
   const held = document.activeElement?.dataset?.keep, soon = art?.fill?.drawing ?? []; coming = new Set(soon.map(x => x.name).filter(Boolean));
   faced = null; met = new Map();
+  if (cut !== null && cut <= from) from = Math.max(0, cut - PAGE); // or nothing would be left to see
   const shown = session.turns.slice(0, cut ?? session.turns.length), list = [...(session.cover ? [row("scene", "", picture(session.cover, "", "view"))] : []), row("", "", say(session.opening))];
   if (from) list.length = 0;
   $("earlier").hidden = !from; $("earlier").textContent = t("Show the {n} turns before this", { n: from });
@@ -836,7 +838,8 @@ async function listen(sent, whole, ask) {
   } catch (e) { if (!done && !gone()) await (reached ? again() : failed(e.message)); }
 }
 $("form").onsubmit = e => { e.preventDefault(); send(); };
-$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+// Safari ends the composition before the Enter that confirms it, and only its code says so
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } };
 $("act").onclick = () => { const i = $("input"), at = i.selectionEnd, gap = at && i.value[at - 1] !== "\n" ? "\n" : ""; i.setRangeText(`${gap}()`, at, at, "end"); i.focus(); i.selectionStart = i.selectionEnd = at + gap.length + 1; stash(); };
 $("undo").onclick = () => { $("input").value = loose(); cut = null; aside = ""; draw(); };
 $("input").addEventListener("input", stash);
