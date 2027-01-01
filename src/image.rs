@@ -191,7 +191,7 @@ impl Comfy {
         let sent = self.send(client().post(base.join("/prompt")?).json(&json!({ "prompt": graph }))).await?;
         let id = sent["prompt_id"].as_str().context("ComfyUI sent no number for the job.")?;
         // an older ComfyUI knows only the second, which takes it out of the queue. /interrupt could stop someone else's
-        let mut left = Job(vec![client().post(base.join(&format!("/api/jobs/{id}/cancel"))?), client().post(base.join("/queue")?).json(&json!({ "delete": [id] }))]);
+        let mut left = Job([client().post(base.join(&format!("/api/jobs/{id}/cancel"))?), client().post(base.join("/queue")?).json(&json!({ "delete": [id] }))].map(|x| signed(x, self.key())).into());
         let done = loop { let mut h = self.look(base.join(&format!("/history/{id}"))?).await?; if h[id].is_object() { break h[id].take(); } };
         left.0.clear();
         if done["status"]["status_str"] == "error" {

@@ -1,5 +1,5 @@
 //! The HTTP server, usable without a screen. docs/API.md explains it.
-use std::{convert::Infallible, path::PathBuf, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering::SeqCst}}};
+use std::{convert::Infallible, path::PathBuf, sync::{Arc, Mutex, atomic::Ordering::SeqCst}};
 
 use anyhow::Result;
 use axum::{Router, body::{Body, to_bytes}, extract::{Request, State as Shared}, http::{HeaderMap, HeaderValue, Method, StatusCode, header}, response::{IntoResponse, Response}};
@@ -36,7 +36,7 @@ pub struct Options {
 }
 struct App { o: Options, port: u16, store: Store, known: Mutex<Vec<Choice>>, /// Many people run on a single graphics card, so only one picture is drawn at a time
     pen: tokio::sync::Mutex<()>, /// The world being drawn, and what stops it.
-    drawing: Mutex<Option<(String, Arc<AtomicBool>)>> }
+    drawing: Mutex<Option<(String, Arc<tokio::sync::Notify>)>> }
 
 /// Callers are told what they did wrong. Our own faults are only logged.
 struct Bad(StatusCode, String);
@@ -252,7 +252,7 @@ impl App {
         let Ok(kinds) = serde_json::from_value::<Option<Vec<Kind>>>(body["kinds"].clone()) else { return bad("kinds is a list of portrait and place.") };
         let max = match &body["max"] { Value::Null => usize::MAX, x => match x.as_u64() { Some(n) => n as usize, None => return bad("max must be a number.") } };
         let order = Order { kinds: kinds.unwrap_or(vec![Kind::Portrait]), stale: body["stale"] == true, max };
-        let stop = Arc::new(AtomicBool::new(false));
+        let stop = Arc::new(tokio::sync::Notify::new());
         {
             let mut now = self.drawing.lock().unwrap_or_else(|e| e.into_inner());
             if now.is_some() { return Err(Bad(StatusCode::CONFLICT, "Already drawing.".into())); }
@@ -275,7 +275,7 @@ impl App {
         if !self.store.keeps_pictures(&s).await? { return bad("This server doesn't keep pictures of scenes."); }
         let pen = self.pen(&body["with"]).await?;
         let dir = g.from.as_ref().map(|f| self.o.worlds.join(f)).filter(|_| pen.image.references());
-        let Some(call) = scene_call(&g, n, dir.as_deref()) else { return bad("There is nothing to draw.") };
+        if scene_call(&g, n, None).is_none() { return bad("There is nothing to draw."); }
         let (key, stop) = (turn_key(&g, n), Arc::new(tokio::sync::Notify::new()));
         {
             let mut e = s.easel();
@@ -290,7 +290,9 @@ impl App {
             let work = async {
                 let _one = app.pen.lock().await;
                 let g = now.game(); // the wait can be long, and nobody wants to pay for a turn that was rewound away meanwhile
-                if now.gone().await || !(0..g.turns.len()).any(|n| turn_key(&g, n) == key) { return Ok(None); }
+                let Some(n) = (0..g.turns.len()).find(|n| turn_key(&g, *n) == key) else { return Ok(None) };
+                let Some(call) = scene_call(&g, n, dir.as_deref()) else { return Ok(None) }; // only now, because what was drawn meanwhile may have changed the portraits
+                if now.gone().await { return Ok(None); }
                 picture(&*pen.image, &call).await.map(Some)
             };
             let r = tokio::select! { r = work => Some(r), _ = stop.notified() => None };
@@ -307,16 +309,16 @@ impl App {
         let Some(from) = g.from.clone().filter(|_| s.easel().fill.as_ref().is_some_and(|f| f.why.is_none() && f.left > 0)) else { return };
         let Ok(Some(w)) = self.world(&from) else { return };
         let dir = self.o.worlds.join(from);
-        let todo: Vec<String> = { let mut e = s.easel(); let Some(f) = &mut e.fill else { return }; let xs: Vec<String> = wanted(&g).into_iter().filter(|x| needs(&dir, &w, x, false) && !f.now.contains(x)).take(f.left).collect(); f.now.extend(xs.clone()); xs };
+        let (todo, mark): (Vec<String>, _) = { let mut e = s.easel(); let Some(f) = &mut e.fill else { return }; let xs: Vec<String> = wanted(&g).into_iter().filter(|x| needs(&dir, &w, x, false) && !f.now.contains(x)).take(f.left).collect(); f.now.extend(xs.clone()); (xs, f.mark.clone()) };
         let (app, s) = (self.clone(), s.clone());
         tokio::spawn(async move {
             for id in todo {
                 let _one = app.pen.lock().await;
                 let mut pen = None;
-                if !s.gone().await && needs(&dir, &w, &id, false) && let Some(f) = s.easel().fill.as_mut().filter(|f| f.why.is_none() && f.left > 0 && f.now.contains(&id)) { f.left -= 1; pen = Some(f.pen.clone()); } // counted when it is sent, because a failure can cost as much
+                if !s.gone().await && needs(&dir, &w, &id, false) && let Some(f) = s.easel().fill.as_mut().filter(|f| Arc::ptr_eq(&f.mark, &mark) && f.why.is_none() && f.left > 0) { f.left -= 1; pen = Some(f.pen.clone()); } // counted when it is sent, because a failure can cost as much
                 let r = match pen { Some(p) => draw_one(&dir, &w, &id, false, &*p.image).await, None => Ok(()) };
                 let mut e = s.easel();
-                let Some(f) = e.fill.as_mut().filter(|f| f.now.contains(&id)) else { continue }; // turned off meanwhile
+                let Some(f) = e.fill.as_mut().filter(|f| Arc::ptr_eq(&f.mark, &mark)) else { continue }; // turned off or changed meanwhile
                 f.now.retain(|x| *x != id);
                 let why = r.err().map(|e| e.to_string());
                 if let (Some(a), Some(b)) = (&f.last, &why) && alike(a, b) { f.why = why.clone(); }
@@ -328,10 +330,7 @@ impl App {
         let Some(max) = body["max"].as_u64().map(|n| n as usize).filter(|n| *n <= FILL) else { return bad(format!("max is the most pictures to draw, up to {FILL}. 0 turns it off.")) };
         if max == 0 { s.easel().fill = None; return Ok(reply(StatusCode::OK, easel(s))); }
         let pen = self.pen(&body["with"]).await?;
-        let mut e = s.easel();
-        let now = e.fill.take().map(|f| f.now).unwrap_or_default();
-        e.fill = Some(Fill { pen, left: max, max, now, last: None, why: None });
-        drop(e);
+        s.easel().fill = Some(Fill { mark: Default::default(), pen, left: max, max, now: vec![], last: None, why: None });
         self.fill(s); // what is on the screen now
         Ok(reply(StatusCode::OK, easel(s)))
     }
@@ -367,7 +366,7 @@ impl App {
             if let ["worlds", id, "art"] = segs.as_slice() {
                 let now = self.drawing.lock().unwrap_or_else(|e| e.into_inner());
                 let Some((_, stop)) = now.as_ref().filter(|x| x.0 == *id) else { return none("Nothing is being drawn.") };
-                stop.store(true, SeqCst);
+                stop.notify_one();
                 return Ok(reply(StatusCode::OK, json!({})));
             }
             let ["sessions", id, rest @ ..] = segs.as_slice() else { return none("Not found.") };

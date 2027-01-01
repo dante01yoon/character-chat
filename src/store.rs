@@ -160,7 +160,7 @@ pub struct Easel { pub pictures: Vec<String>, pub scene: Option<Sketch>, pub fil
 pub struct Sketch { pub key: String, pub why: Option<String>, pub stop: Arc<tokio::sync::Notify> }
 /// Drawing what is missing while the player goes on. `why` is set once it stopped by itself.
 #[derive(Clone)]
-pub struct Fill { pub pen: Pen, pub left: usize, pub max: usize, pub now: Vec<String>, pub last: Option<String>, pub why: Option<String> }
+pub struct Fill { pub mark: Arc<()>, pub pen: Pen, pub left: usize, pub max: usize, pub now: Vec<String>, pub last: Option<String>, pub why: Option<String> }
 #[derive(Clone)]
 pub struct Live { pub text: String, pub after: usize, pub key: String, pub rows: tokio::sync::watch::Receiver<Vec<serde_json::Value>> }
 impl Session {

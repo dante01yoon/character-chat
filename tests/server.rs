@@ -776,6 +776,58 @@ async fn drawing_on_the_way_stops_after_the_same_failure_twice() {
     assert_eq!((&x["fill"]["on"], &x["fill"]["left"], &x["fill"]["why"]), (&json!(false), &json!(7), &json!("no credit left, request 81")));
 }
 #[tokio::test]
+async fn a_failure_from_before_drawing_was_turned_off_says_nothing_about_the_new_one() {
+    let go = Arc::new(Notify::new());
+    let pen = brush(Some(go.clone()), false);
+    *pen.fail.lock().unwrap() = Some("bad key");
+    let a = app(Some(pen.clone()), vec![]).await;
+    let id = a.new_story().await;
+    let fill = format!("/api/sessions/{id}/fill");
+    a.say(&id, json!({ "text": "One" })).await;
+    for again in [json!({ "max": 0 }), json!({ "max": 7 })] { // turned off and on, or only changed
+        let n = pen.asked().len();
+        *pen.fail.lock().unwrap() = Some("bad key");
+        a.post(&fill, json!({ "max": 9 })).await;
+        while pen.asked().len() == n { tokio::time::sleep(std::time::Duration::from_millis(5)).await; }
+        a.post(&fill, again).await;
+        a.post(&fill, json!({ "max": 5 })).await;
+        go.notify_one();
+        let t = tokio::time::timeout(std::time::Duration::from_secs(3), async { while pen.asked().len() < n + 2 { tokio::time::sleep(std::time::Duration::from_millis(5)).await; } }).await;
+        assert!(t.is_ok(), "never drawn with the new choice");
+        go.notify_one();
+        a.until(&id, |x| x["fill"]["drawing"] == json!([]) && x["fill"]["left"] == 4 && x["fill"]["on"] == true).await;
+    }
+}
+#[tokio::test]
+async fn a_scene_that_waited_takes_the_portraits_as_they_are_when_its_turn_comes() {
+    let go = Arc::new(Notify::new());
+    let pen = brush(Some(go.clone()), true);
+    let a = app(Some(pen.clone()), vec![]).await;
+    let art = a.dir.path().join("worlds/letters/art");
+    let id = a.new_story().await;
+    a.say(&id, json!({ "text": "One" })).await;
+    let batch = tokio::spawn(a.http.post(format!("{}/api/worlds/letters/art", a.at)).json(&json!({ "max": 1 })).send());
+    while pen.asked().is_empty() { tokio::time::sleep(std::time::Duration::from_millis(5)).await; }
+    assert_eq!(a.post(&format!("/api/sessions/{id}/art"), json!({ "turn": 0 })).await.status(), 202);
+    go.notify_one();
+    batch.await.unwrap().unwrap().text().await.unwrap();
+    go.notify_one();
+    a.until(&id, |x| x["pictures"][0].is_string()).await;
+    assert_eq!(pen.asked()[1].references, [art.join("moonsun.png")]);
+}
+#[tokio::test]
+async fn a_batch_that_only_waits_for_its_turn_stops_at_once() {
+    let (d, w, pen, turn, stop) = (tempfile::tempdir().unwrap(), drawn(), brush(None, false), tokio::sync::Mutex::new(()), Notify::new());
+    let _busy = turn.lock().await; // someone else is drawing
+    let said = Mutex::new(vec![]);
+    let order = Order { kinds: vec![Kind::Portrait], stale: false, max: 9 };
+    let emit = |e| said.lock().unwrap().push(e);
+    let work = draw(d.path(), &w, &*pen, &order, &turn, &stop, &emit);
+    let (r, _) = tokio::join!(tokio::time::timeout(std::time::Duration::from_secs(1), work), async { tokio::time::sleep(std::time::Duration::from_millis(50)).await; stop.notify_one(); });
+    r.expect("still waiting").unwrap();
+    assert_eq!(said.lock().unwrap().last(), Some(&Drawing::Stopped { done: 0, total: 2, why: None }));
+}
+#[tokio::test]
 async fn a_batch_keeps_to_what_was_agreed_and_stops_when_told_or_when_it_makes_no_sense() {
     let (d, mut w) = (tempfile::tempdir().unwrap(), drawn());
     w.places[0].sight = Some("a counter".into());
@@ -785,7 +837,9 @@ async fn a_batch_keeps_to_what_was_agreed_and_stops_when_told_or_when_it_makes_n
     assert_eq!((n.kinds[&Kind::Portrait], n.kinds[&Kind::Place]), (Stock { total: 2, ..Default::default() }, Stock { total: 2, bare, ..Default::default() }));
     let run = async |pen: &dyn ImageModel, kinds: Vec<Kind>, max: usize, stop: bool| {
         let said = Mutex::new(vec![]);
-        draw(d.path(), &w, pen, &Order { kinds, stale: false, max }, &Default::default(), &stop.into(), &|e| said.lock().unwrap().push(e)).await.unwrap();
+        let halt = Notify::new();
+        if stop { halt.notify_one(); }
+        draw(d.path(), &w, pen, &Order { kinds, stale: false, max }, &Default::default(), &halt, &|e| said.lock().unwrap().push(e)).await.unwrap();
         said.into_inner().unwrap()
     };
     let both = || vec![Kind::Portrait, Kind::Place];
