@@ -152,7 +152,7 @@ pub fn known(g: &Game, who: &str) -> Vec<String> {
     let mut out: Vec<String> = g.world.facts.iter().filter(|f| f.known_by.iter().any(|x| x == who)).map(|f| f.id.clone()).collect();
     for t in &g.turns {
         let Some((first, last)) = heard(t, who) else { continue };
-        if first < 0 { out.extend(t.judgement.observed.iter().cloned()); }
+        if first < 0 { out.extend(t.judgement.observed.iter().chain(&t.judgement.presented).cloned()); }
         out.extend(t.review.iter().flat_map(|r| &r.disclosed).filter(|d| d.line >= first && d.line <= last).map(|d| d.fact.clone()));
     }
     uniq(out)
@@ -232,7 +232,8 @@ pub fn beats(g: &Game, s: &State) -> Vec<Beat> {
     let (w, l) = (&g.world, g.lang());
     let used: HashSet<&str> = g.turns.iter().flat_map(|t| t.judgement.event.iter().chain(&t.judgement.stale)).map(String::as_str).collect();
     let gone = away(g);
-    let ok = |b: &Beat| !used.contains(b.id.as_str()) && !b.who.as_deref().is_some_and(|x| gone.contains(x));
+    let to_come: Vec<&str> = g.cast().filter(|c| !g.on_stage(s).any(|x| x.id == c.id)).map(|c| c.id.as_str()).collect();
+    let ok = |b: &Beat| !used.contains(b.id.as_str()) && !b.who.as_deref().is_some_and(|x| gone.contains(x) || to_come.contains(&x));
     // what an earlier act never got to can still happen, after what belongs to this one. The judge drops what no longer fits. An old emergency would come out of nowhere
     let at = |e: &Event| e.act.as_ref().map_or(Some(s.act), |x| w.acts.iter().position(|a| &a.id == x));
     let (mine, late): (Vec<&Event>, Vec<&Event>) = w.events.iter().filter(|e| at(e).is_some_and(|n| n == s.act || n < s.act && e.crisis.is_none())).partition(|e| at(e) == Some(s.act));
@@ -430,8 +431,10 @@ pub fn brief(g: &Game, before: &State, s: &State, j: &Judgement, who: Option<&st
     list(&mut out, l.word("believed"), c.beliefs.iter().filter(|b| is_broken(before, b)).map(|b| b.text.as_str()));
     list(&mut out, l.word("shared_facts"), s.found.iter().filter(|f| mine.contains(f) && !j.allowed.contains(f)).map(fact));
     list(&mut out, l.word("may_tell"), j.allowed.iter().filter(|f| mine.contains(f)).map(fact));
-    if !is_late { list(&mut out, l.word("saw"), j.observed.iter().map(fact)); }
-    list(&mut out, l.word("evidence"), j.presented.iter().map(fact));
+    if !is_late {
+        list(&mut out, l.word("saw"), j.observed.iter().map(fact));
+        list(&mut out, l.word("evidence"), j.presented.iter().map(fact));
+    }
     if let Some(sheet) = &s.sheet { list(&mut out, l.word("player_marks"), sheet.marks.iter().map(String::as_str)); }
     for b in c.beliefs.iter().filter(|b| !is_broken(before, b)) {
         let (from, to) = (passed(before, &b.id), passed(s, &b.id));

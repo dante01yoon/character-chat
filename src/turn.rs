@@ -270,12 +270,12 @@ pub async fn play(g: &Game, input: &str, model: &dyn Model, emit: &(dyn Fn(Emit)
         j.event = None;
     }
     j.speakers = spoke;
-    if free { // a character brought in by the narrator saw and heard this turn too
+    let mut witnesses: Vec<String> = j.hearers.iter().chain(&j.late).cloned().collect();
+    if free { // a character brought in by the narrator saw and heard this turn too, but not as one of `hearers`: step() ran without them
         for c in g.cast().filter(|c| lines.iter().any(|l| l.speaker.is_none() && l.text.lines().any(|x| x.trim_start().strip_prefix(&c.name).is_some_and(is_spoken)))) {
-            for xs in [&mut j.present, &mut j.hearers] { if !xs.contains(&c.id) { xs.push(c.id.clone()); } }
+            for xs in [&mut j.present, &mut witnesses] { if !xs.contains(&c.id) { xs.push(c.id.clone()); } }
         }
     }
-    let witnesses = j.hearers.iter().chain(&j.late).cloned().collect();
     Ok(Played { rest: rest.into(), turn: Turn { player: now.into(), place: j.place.clone(), witnesses, judgement: j, lines, key: String::new(), tokens, review: None } })
 }
 
