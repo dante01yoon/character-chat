@@ -18,6 +18,7 @@ sessions/
 !/worlds/wrong-umbrella
 !/worlds/thirteenth-order
 !/worlds/iron-mercenary
+!/worlds/arcadia-academy
 /worlds/*/art/
 !/worlds/letters/art/
 !/worlds/harbor/art/
@@ -30,6 +31,7 @@ sessions/
 !/worlds/wrong-umbrella/art/
 !/worlds/thirteenth-order/art/
 !/worlds/iron-mercenary/art/
+!/worlds/arcadia-academy/art/
 /ui/*.woff2
 /ui/stories.local*.json
 # Working notes, not part of the project
