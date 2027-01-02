@@ -56,7 +56,7 @@ fn a_number_presses_a_choice_on_the_screen_but_not_behind_an_open_window() {
     let setup = r##"
         let press, did, open, tag, settling, session;
         const busy = false, cut = null, pending = null, t = x => x, leave = () => did.push("leave"), send = x => did.push(x);
-        const el = (_, cls = "", text = "") => ({ cls: cls.split(" "), text, style: {}, kids: [], append(...xs) { this.kids.push(...xs); }, replaceChildren(...xs) { this.kids = xs; }, click() { this.onclick(); } });
+        const el = (_, cls = "", text = "") => ({ cls: cls.split(" "), text, style: {}, kids: [], append(...xs) { this.kids.push(...xs); }, replaceChildren(...xs) { this.kids = xs; }, click() { if (!this.disabled) { did.push("click"); this.onclick(); } } });
         const box = el(), $ = id => id === "choices" ? box : { hidden: false }, addEventListener = (_, f) => (press = f);
         const document = {
             get activeElement() { return { tagName: tag }; },
@@ -70,7 +70,7 @@ fn a_number_presses_a_choice_on_the_screen_but_not_behind_an_open_window() {
             choices(); press({ key, repeat: now.repeat, preventDefault() {} }); return did.join();
         };
         const got = [after("1"), after("3"), after("4"), after("1", { open: true }), after("1", { ended: true }), after("1", { settling: true }), after("1", { tag: "TEXTAREA" }), after("1", { repeat: true })].join("|");
-        if (got !== "(a) A|c||||||") { console.error(got); process.exit(1); }
+        if (got !== "click,(a) A|click,c||||||") { console.error(got); process.exit(1); }
     "#;
     let out = match Command::new("node").args(["-e", &format!("{setup}{choices}{keys}{check}")]).output() {
         Ok(out) => out,
