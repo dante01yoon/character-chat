@@ -46,3 +46,32 @@ fn every_id_of_the_page_is_there_once() {
     let twice: Vec<&str> = page.split(" id=\"").skip(1).filter_map(|x| x.split('"').next()).filter(|x| !seen.insert(*x)).collect();
     assert!(twice.is_empty(), "{twice:?}");
 }
+
+/// The picture viewer and the picture settings open over a story, whose choices must not be pressed through them.
+#[test]
+fn a_number_presses_a_choice_on_the_screen_but_not_behind_an_open_window() {
+    let page = std::fs::read_to_string("ui/index.html").unwrap().replace("\r\n", "\n");
+    let from = page.find("addEventListener(\"keydown\"").unwrap();
+    let keys = &page[from..from + page[from..].find("\n});\n").unwrap() + 5];
+    let setup = r#"
+        let press, pressed = [], open = false, shown = 3, tag = "BODY";
+        const addEventListener = (_, f) => (press = f), $ = () => ({ hidden: false }), busy = false, pending = null, cut = null;
+        const session = { choices: ["a", "b", "c"] }, send = c => pressed.push(session.choices.indexOf(c));
+        const document = {
+            get activeElement() { return { tagName: tag }; },
+            querySelector: () => open ? {} : null,
+            querySelectorAll: () => [0, 1, 2].slice(0, shown).map(i => ({ click: () => pressed.push(i) })),
+        };
+    "#;
+    let check = r#"
+        const after = (key, now = {}) => { pressed = []; ({ open = false, shown = 3, tag = "BODY" } = now); press({ key, preventDefault() {} }); return pressed.join(); };
+        const got = [after("1"), after("3"), after("4"), after("1", { open: true }), after("1", { shown: 0 }), after("1", { tag: "TEXTAREA" })].join("|");
+        if (got !== "0|2||||") { console.error(got); process.exit(1); }
+    "#;
+    let out = match Command::new("node").args(["-e", &format!("{setup}{keys}{check}")]).output() {
+        Ok(out) => out,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && std::env::var_os("CI").is_none() => return eprintln!("skipped: Node isn't installed"),
+        Err(e) => panic!("{e}"),
+    };
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+}
