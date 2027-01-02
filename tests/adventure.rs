@@ -29,6 +29,22 @@ fn the_same_dice_give_the_same_result_and_more_ability_goes_better() {
     assert_eq!(sheet::rule(&rules(), &s, &attempt(Difficulty::Reckless, false), [100, 100]).hurt, 0);
 }
 #[test]
+fn going_well_leaves_no_wound_and_only_a_big_loss_is_told_as_a_bad_one() {
+    let s = now(&free(rules(), vec![]));
+    let roll = |difficulty, dice| sheet::rule(&rules(), &s, &attempt(difficulty, true), dice);
+    let told = |r: &Ruling| { let t = sheet::verdict(letters().lang(), r, &s); ["lightly hurt", "hurt quite a bit", "badly hurt"].iter().position(|x| t.contains(x)) };
+    for second in 1..=100 {
+        for (difficulty, first) in [(Difficulty::Normal, 30), (Difficulty::Hard, 30), (Difficulty::Reckless, 5)] {
+            let r = roll(difficulty, [first, second]);
+            assert_eq!((r.tier, r.hurt, told(&r)), (Tier::Success, 0, None));
+        }
+        let (cost, fail) = (roll(Difficulty::Hard, [50, second]), roll(Difficulty::Hard, [99, second]));
+        assert!(cost.hurt > 0 && matches!(told(&cost), Some(0 | 1)), "{cost:?}");
+        assert!(fail.hurt >= 15 && told(&fail) == Some(if fail.hurt < 30 { 1 } else { 2 }), "{fail:?}");
+    }
+    assert_eq!(told(&roll(Difficulty::Reckless, [99, 15])), Some(2)); // charging in blind can still go very badly
+}
+#[test]
 fn a_hero_who_has_grown_a_lot_can_still_fail_at_what_is_hard_for_them() {
     let g = free(rules(), vec![]);
     let mut s = now(&g);
