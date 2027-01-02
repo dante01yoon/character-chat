@@ -1,5 +1,5 @@
 //! Pictures: found, or drawn once and reused. docs/IMAGES.md has the contract.
-use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}, process::Stdio, sync::atomic::{AtomicBool, Ordering::SeqCst}, time::{Duration, UNIX_EPOCH}};
+use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}, process::Stdio, time::{Duration, UNIX_EPOCH}};
 
 use anyhow::{Context, Result, bail};
 use futures::future::BoxFuture;
@@ -237,13 +237,13 @@ pub struct Order { pub kinds: Vec<Kind>, pub stale: bool, /// Never more than th
     pub max: usize }
 /// Draws the missing pictures one by one. If one fails the rest are still drawn, unless the next fails for the same reason.
 /// `pen` is held for one picture at a time, and setting `stop` leaves the rest.
-pub async fn draw(dir: &Path, w: &World, image: &dyn ImageModel, order: &Order, pen: &tokio::sync::Mutex<()>, stop: &AtomicBool, emit: &(dyn Fn(Drawing) + Send + Sync)) -> Result<()> {
+pub async fn draw(dir: &Path, w: &World, image: &dyn ImageModel, order: &Order, pen: &tokio::sync::Mutex<()>, stop: &tokio::sync::Notify, emit: &(dyn Fn(Drawing) + Send + Sync)) -> Result<()> {
     let todo: Vec<Plan> = plan(dir, w).into_iter().filter(|x| order.kinds.contains(&x.kind) && x.prompt.is_some() && (!x.ready || order.stale && x.stale)).take(order.max).collect();
     let (total, mut last) = (todo.len(), None::<String>);
     for (done, x) in todo.iter().enumerate() {
         emit(Drawing::Drawing { done, total });
-        let _one = pen.lock().await;
-        if stop.load(SeqCst) { emit(Drawing::Stopped { done, total, why: None }); return Ok(()); }
+        let one = tokio::select! { biased; _ = stop.notified() => None, x = pen.lock() => Some(x) }; // someone else's picture can take minutes
+        let Some(_one) = one else { emit(Drawing::Stopped { done, total, why: None }); return Ok(()); };
         match draw_one(dir, w, &x.id, order.stale, image).await {
             Ok(()) => last = None,
             Err(e) => {

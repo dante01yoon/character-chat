@@ -86,6 +86,17 @@ async fn comfyui_draws_through_its_own_routes() {
     assert!(!lines(&log).iter().any(|x| x.contains("cancel") || x.contains("queue") || x.contains("interrupt")));
 }
 #[tokio::test]
+async fn a_server_that_asks_for_a_key_gets_it_with_the_cancelling_too() {
+    let (at, log) = server(|line, _| match line { "POST /prompt" => ok(json!({ "prompt_id": "p1" })), _ => ok(json!({})) }).await;
+    let pen = Comfy { key: Some("sk-hidden".into()), ..comfy(&at, false, false) };
+    assert!(tokio::time::timeout(std::time::Duration::from_millis(400), pen.draw(&call("x", vec![]))).await.is_err());
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    let log = log.lock().unwrap();
+    let stops: Vec<_> = log.iter().filter(|x| ["POST /api/jobs/p1/cancel", "POST /queue"].contains(&x.line.as_str())).map(|x| x.key.clone()).collect();
+    assert_eq!(stops, vec![log[0].key.clone(); 2]);
+    assert!(log[0].key.is_some());
+}
+#[tokio::test]
 async fn a_picture_nobody_waits_for_is_cancelled_and_only_that_one() {
     let (at, log) = server(|line, _| match line { "POST /prompt" => ok(json!({ "prompt_id": "p1" })), _ => ok(json!({})) }).await;
     let pen = comfy(&at, false, false);
