@@ -19,6 +19,7 @@ sessions/
 !/worlds/thirteenth-order
 !/worlds/iron-mercenary
 !/worlds/arcadia-academy
+!/worlds/after-discharge
 /worlds/*/art/
 !/worlds/letters/art/
 !/worlds/harbor/art/
@@ -32,6 +33,7 @@ sessions/
 !/worlds/thirteenth-order/art/
 !/worlds/iron-mercenary/art/
 !/worlds/arcadia-academy/art/
+!/worlds/after-discharge/art/
 /ui/*.woff2
 /ui/stories.local*.json
 # Working notes, not part of the project
