@@ -39,6 +39,9 @@ fn going_well_leaves_no_wound_and_only_a_big_loss_is_told_as_a_bad_one() {
     }
     let told = |hurt| { let t = sheet::verdict(letters().lang(), &Ruling { stat: "might".into(), difficulty: Difficulty::Hard, chance: 40, roll: 99, tier: Tier::Fail, hurt }, &s); ["lightly hurt", "hurt quite a bit", "badly hurt"].iter().position(|x| t.contains(x)) };
     assert_eq!([0, 1, 9, 10, 29, 30].map(told), [None, Some(0), Some(0), Some(1), Some(1), Some(2)]);
+    let down = Sheet { body: 0, ..s };
+    let falls = |hurt| sheet::verdict(letters().lang(), &Ruling { stat: "might".into(), difficulty: Difficulty::Hard, chance: 40, roll: 30, tier: Tier::Success, hurt }, &down).contains("collapses");
+    assert!(falls(5) && !falls(0)); // whoever lost nothing now doesn't fall down now
 }
 #[test]
 fn a_hero_who_has_grown_a_lot_can_still_fail_at_what_is_hard_for_them() {

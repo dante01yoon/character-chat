@@ -178,7 +178,7 @@ pub fn describe(l: &Lang, r: &Rules, s: &Sheet) -> String {
 /// Turns a roll into words for the narrator.
 pub fn verdict(l: &Lang, r: &Ruling, s: &Sheet) -> String {
     let how = l.word(match (r.tier, r.difficulty) { (Tier::Great, _) => "great", (Tier::Success, Difficulty::Reckless) => "first_gate", (Tier::Cost, Difficulty::Reckless) => "first_gate_cost", (Tier::Success, _) => "success", (Tier::Cost, _) => "cost", (Tier::Fail, _) => "fail" });
-    let hurt = if s.body == 0 && s.body_max > 0 { l.word("collapse") } else if r.hurt == 0 { "" } else {
+    let hurt = if r.hurt == 0 { "" } else if s.body == 0 { l.word("collapse") } else {
         l.word(match r.hurt * 100 / s.body_max.max(1) { 0..=9 => "hurt_light", 10..=29 => "hurt_some", _ => "hurt_bad" })
     };
     format!("{}\n{how}{hurt}", l.say("verdict", &[("stat", &r.stat)]))
