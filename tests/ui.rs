@@ -59,14 +59,14 @@ fn a_number_presses_a_choice_on_the_screen_but_not_behind_an_open_window() {
         const session = { choices: ["a", "b", "c"] }, send = c => pressed.push(session.choices.indexOf(c));
         const document = {
             get activeElement() { return { tagName: tag }; },
-            querySelector: () => open ? {} : null,
-            querySelectorAll: () => [0, 1, 2].slice(0, shown).map(i => ({ click: () => pressed.push(i) })),
+            querySelector: s => s === "dialog[open]" && open ? {} : null,
+            querySelectorAll: s => (s === "#choices .pick > .btn" ? [0, 1, 2].slice(0, shown) : []).map(i => ({ click: () => pressed.push(i) })),
         };
     "#;
     let check = r#"
-        const after = (key, now = {}) => { pressed = []; ({ open = false, shown = 3, tag = "BODY" } = now); press({ key, preventDefault() {} }); return pressed.join(); };
-        const got = [after("1"), after("3"), after("4"), after("1", { open: true }), after("1", { shown: 0 }), after("1", { tag: "TEXTAREA" })].join("|");
-        if (got !== "0|2||||") { console.error(got); process.exit(1); }
+        const after = (key, now = {}) => { pressed = []; ({ open = false, shown = 3, tag = "BODY" } = now); press({ key, repeat: now.repeat, preventDefault() {} }); return pressed.join(); };
+        const got = [after("1"), after("3"), after("4"), after("1", { open: true }), after("1", { shown: 0 }), after("1", { tag: "TEXTAREA" }), after("1", { repeat: true })].join("|");
+        if (got !== "0|2|||||") { console.error(got); process.exit(1); }
     "#;
     let out = match Command::new("node").args(["-e", &format!("{setup}{keys}{check}")]).output() {
         Ok(out) => out,
