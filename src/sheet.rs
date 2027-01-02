@@ -26,7 +26,7 @@ pub fn rule(r: &Rules, s: &Sheet, a: &Attempt, dice: [i64; 2]) -> Ruling {
     let roll = dice[0];
     let tier = if roll * 10 <= chance { Tier::Great } else if roll <= chance { Tier::Success } else if roll <= chance + near { Tier::Cost } else { Tier::Fail };
     let percent = if !a.danger { 0 } else {
-        let (least, spread) = match tier { Tier::Great => (0, 1), Tier::Success => (0, 6), Tier::Cost => (8, 10), Tier::Fail => (15, 16) };
+        let (least, spread) = match tier { Tier::Great | Tier::Success => (0, 1), Tier::Cost => (8, 10), Tier::Fail => (15, 16) };
         let p = least + dice[1] % spread;
         if a.difficulty == Difficulty::Reckless { p * 3 / 2 } else { p }
     };
@@ -178,8 +178,8 @@ pub fn describe(l: &Lang, r: &Rules, s: &Sheet) -> String {
 /// Turns a roll into words for the narrator.
 pub fn verdict(l: &Lang, r: &Ruling, s: &Sheet) -> String {
     let how = l.word(match (r.tier, r.difficulty) { (Tier::Great, _) => "great", (Tier::Success, Difficulty::Reckless) => "first_gate", (Tier::Cost, Difficulty::Reckless) => "first_gate_cost", (Tier::Success, _) => "success", (Tier::Cost, _) => "cost", (Tier::Fail, _) => "fail" });
-    let hurt = if s.body == 0 && s.body_max > 0 { l.word("collapse") } else if r.hurt == 0 { "" } else {
-        l.word(match r.hurt * 100 / s.body_max.max(1) { 0..=5 => "hurt_light", 6..=14 => "hurt_some", _ => "hurt_bad" })
+    let hurt = if r.hurt == 0 { "" } else if s.body == 0 { l.word("collapse") } else {
+        l.word(match r.hurt * 100 / s.body_max.max(1) { 0..=9 => "hurt_light", 10..=29 => "hurt_some", _ => "hurt_bad" })
     };
     format!("{}\n{how}{hurt}", l.say("verdict", &[("stat", &r.stat)]))
 }
