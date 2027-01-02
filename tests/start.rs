@@ -298,3 +298,16 @@ async fn a_saved_key_works_for_pictures_and_for_a_server_in_the_settings() {
     let images = reqwest::get(format!("{}/api/images", s.at)).await.unwrap().text().await.unwrap();
     assert!(images.contains("comfy-cloud") && !images.contains("secret"), "{images}");
 }
+#[test]
+fn asking_a_command_for_help_only_shows_the_help() {
+    let d = tempfile::tempdir().unwrap();
+    for c in ["serve", "connect", "import", "export", "doctor"] {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_storyajar")); // it stays where it was built, so nothing is open for writing
+        let mut child = cmd.args([c, "--help"]).current_dir(d.path()).env("ROOT", d.path()).env("HOME", d.path()).env("PORT", "0").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut first = String::new();
+        BufReader::new(child.stdout.take().unwrap()).read_line(&mut first).unwrap();
+        let _ = child.kill();
+        child.wait().unwrap();
+        assert!(first.starts_with("Usage: storyajar"), "{c}: {first}");
+    }
+}
