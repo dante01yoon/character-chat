@@ -102,6 +102,7 @@
     <button class="link" type="button" id="earlier" hidden></button>
     <ol class="script" id="script"></ol>
     <p id="live" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
+    <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
     <div class="foot">
       <div class="bar" id="rewound" hidden><p id="rewoundText"></p><button class="btn" type="button" id="undo">Undo the rewind</button></div>
       <div class="bar" id="left" hidden><p>Stopped where the listeners change. The rest of your text is below.</p></div>
@@ -707,14 +708,65 @@ function fold() {
 }
 addEventListener("resize", fold);
 function choices() {
-  const box = $("choices"), on = !busy && cut === null && !pending, list = on ? (session.ended ? [[t("I come back to this place"), () => send(`(${t("I come back to this place")})`)], [t("Choose another story"), leave]] : session.choices.map(c => [c, () => send(c), true])) : [];
+  const box = $("choices");
+  if (settling && !busy && cut === null && !pending) {
+    box.hidden = false;
+    const head = el("p", "choices-wait", t("Preparing your next choices and status changes…"));
+    const skels = [1, 2, 3].map(() => el("div", "pick-skel"));
+    box.replaceChildren(head, ...skels);
+    return;
+  }
+  const on = !busy && cut === null && !pending, list = on ? (session.ended ? [[t("I come back to this place"), () => send(`(${t("I come back to this place")})`)], [t("Choose another story"), leave]] : session.choices.map(c => [c, () => send(c), true])) : [];
   box.hidden = !list.length;
-  box.replaceChildren(...list.map(([text, go, edit]) => {
-    const b = el("button", "btn"), act = text.match(/^\(([^()]*)\)\s*(.*)$/s); b.type = "button"; b.onclick = go;
-    if (act) { b.append(el("span", "act", act[1])); if (act[2]) b.append(` ${act[2]}`); } else b.textContent = text;
+  box.replaceChildren(...list.map(([text, go, edit], idx) => {
+    const b = el("button", "btn choice-in"), act = text.match(/^\(([^()]*)\)\s*(.*)$/s); b.type = "button"; b.onclick = go;
+    b.style.animationDelay = `${idx * 45}ms`;
+    if (edit) b.append(el("kbd", "pick-num", String(idx + 1)));
+    const span = el("span", "pick-body");
+    if (act) { span.append(el("span", "act", act[1])); if (act[2]) span.append(` ${act[2]}`); } else span.textContent = text;
+    b.append(span);
     if (!edit) return b;
     const li = el("div", "pick"), e = el("button", "link", t("Edit")); e.type = "button"; e.onclick = () => { const typed = $("input").value.trim(); $("input").value = [session.choices.includes(typed) ? "" : typed, text].filter(Boolean).join("\n"); stash(); $("input").focus(); }; li.append(b, e); return li;
   }));
+}
+let waitTimer = null, waitStart = 0;
+const waitHints = [
+  "Reading the scene and character reactions…",
+  "Characters are reacting to what you just did…",
+  "Weaving the next moment of the story…",
+  "The atmosphere in the room is shifting…"
+];
+function buildWaitCard() {
+  const wrap = el("div", "wait-card");
+  const dots = el("span", "wait-dots"); dots.append(el("i"), el("i"), el("i"));
+  const sec = Math.max(0, Math.floor((Date.now() - waitStart) / 1000));
+  const stageTxt = pending?.rolls?.length ? t("Roll settled · writing the scene…") : t(waitHints[Math.floor(sec / 4) % waitHints.length]);
+  const msg = el("span", "wait-msg", stageTxt);
+  const clock = el("span", "wait-sec", `${sec}s`);
+  wrap.append(dots, msg, clock);
+  return wrap;
+}
+function startWaitClock() {
+  stopWaitClock(); waitStart = Date.now();
+  waitTimer = setInterval(() => {
+    const card = document.querySelector("#script .wait-card");
+    if (!card || !pending) return stopWaitClock();
+    const sec = Math.max(0, Math.floor((Date.now() - waitStart) / 1000));
+    const clock = card.querySelector(".wait-sec"), msg = card.querySelector(".wait-msg");
+    if (clock) clock.textContent = `${sec}s`;
+    if (msg && !pending.rolls?.length) msg.textContent = t(waitHints[Math.floor(sec / 4) % waitHints.length]);
+  }, 1000);
+}
+function stopWaitClock() { if (waitTimer) { clearInterval(waitTimer); waitTimer = null; } }
+function showToast(notes) {
+  const wrap = $("toastWrap"); if (!wrap || !notes?.length) return;
+  const pick = notes.filter(n => ["growth", "skill", "done", "money", "item"].includes(n.kind)).slice(0, 3);
+  if (!pick.length) return;
+  const card = el("div", "toast");
+  pick.forEach(n => { const c = el("span", "notice"); c.dataset.kind = n.kind; c.append(el("b", "", n.label), ` ${n.text}`); card.append(c); });
+  wrap.replaceChildren(card);
+  clearTimeout(wrap._t);
+  wrap._t = setTimeout(() => { card.classList.add("out"); setTimeout(() => { if (wrap.contains(card)) card.remove(); }, 260); }, 3400);
 }
 /** The button keeps its room while an answer is written, so that the text doesn't move when it comes back. */
 const mine = (text, rewind) => { const box = el("div"), b = el("button", "link", t("Rewind to here")); b.type = "button"; b.onclick = rewind; b.style.visibility = busy ? "hidden" : ""; box.append(say(text, session, [], ""), b); met = new Map(); return box; };
@@ -788,8 +840,10 @@ function draw(next) {
   if (pending) {
     met = new Map();
     const now = session.sheet ? pending.lines.filter(l => !l.fact) : pending.lines;
-    list.push(row("mine", session.me?.name ?? t("Me"), mine(pending.text)), ...rolled(pending.rolls), ...(pending.scene ? [row("scene", "", picture(pending.scene, "", "view"))] : []), ...now.map(l => lineRow(l)));
-    if (!now.at(-1)?.text || now.at(-1).fact) list.push(row("wait", "", el("div", "say", t("Waiting for an answer"))));
+    const rows = now.map(l => lineRow(l));
+    if (rows.length && now.at(-1)?.text && !now.at(-1).fact) rows.at(-1).classList.add("streaming");
+    list.push(row("mine", session.me?.name ?? t("Me"), mine(pending.text)), ...rolled(pending.rolls), ...(pending.scene ? [row("scene", "", picture(pending.scene, "", "view"))] : []), ...rows);
+    if (!now.at(-1)?.text || now.at(-1).fact) list.push(row("wait", "", buildWaitCard()));
   }
   if (session.ended && !pending && cut === null) list.push(row("end", "", el("p", "say", t("The end"))));
   const y = scrollY; $("script").replaceChildren(...list); fold(); choices(); room();
@@ -868,7 +922,7 @@ async function send(picked) {
 }
 /** Shows an answer while it is being made. If the connection breaks or the page was reloaded, it is picked up again, because the server goes on without us. */
 async function listen(sent, whole, ask) {
-  const resumed = busy; busy = true; settling = false; cut = null; session = whole; stash(); session = { ...whole, turns: whole.turns.slice(0, sent.after) }; pending = { text: sent.text, lines: [], rolls: [] }; draw(); if (!resumed) toLast();
+  const resumed = busy; busy = true; settling = false; cut = null; session = whole; stash(); session = { ...whole, turns: whole.turns.slice(0, sent.after) }; pending = { text: sent.text, lines: [], rolls: [] }; startWaitClock(); draw(); if (!resumed) toLast();
   let done = false, reached = false; const here = visit, gone = () => here !== visit;
   const failed = why => { land(whole, sent, why); draw(); down(); };
   const again = async (why = t("The connection was lost.")) => {
@@ -897,9 +951,9 @@ async function listen(sent, whole, ask) {
         if (e.type === "scene") pending.scene = e.scene;
         if (e.type === "speaker") pending.lines.push({ speaker: e.speaker, name: e.name, portrait: e.portrait, text: "" });
         if (e.type === "text") pending.lines.at(-1).text += e.text;
-        if (e.type === "error") return failed(e.message);
-        if (e.type === "done") { done = true; land(e.session, sent); settling = !!e.session.sheet; art = e.session.art ?? null; $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); steady(e.session); watch(); if (!touch.matches) $("input").focus({ preventScroll: true }); }
-        else if (e.type === "session") { if (session.id === e.session.id && !busy) { settling = false; if (cut === null) steady(e.session); } }
+        if (e.type === "error") { stopWaitClock(); return failed(e.message); }
+        if (e.type === "done") { stopWaitClock(); done = true; land(e.session, sent); settling = !!e.session.sheet; art = e.session.art ?? null; $("live").textContent = e.session.turns.at(-1).lines.map(l => `${l.name}: ${l.text}`).join(" "); steady(e.session); watch(); if (!touch.matches) $("input").focus({ preventScroll: true }); }
+        else if (e.type === "session") { if (session.id === e.session.id && !busy) { settling = false; showToast(e.session.turns.at(-1)?.notices); if (cut === null) steady(e.session); } }
         else draw();
       }
     }
@@ -909,6 +963,12 @@ async function listen(sent, whole, ask) {
 $("form").onsubmit = e => { e.preventDefault(); send(); };
 // Safari ends the composition before the Enter that confirms it, and only its code says so
 $("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } };
+addEventListener("keydown", e => {
+  if ($("talk").hidden || busy || pending || cut !== null || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+  const idx = ["1", "2", "3"].indexOf(e.key);
+  if (idx >= 0 && session?.choices?.[idx]) { e.preventDefault(); send(session.choices[idx]); }
+});
 $("act").onclick = () => { const i = $("input"), at = i.selectionEnd, gap = at && i.value[at - 1] !== "\n" ? "\n" : ""; i.setRangeText(`${gap}()`, at, at, "end"); i.focus(); i.selectionStart = i.selectionEnd = at + gap.length + 1; stash(); };
 $("undo").onclick = () => { $("input").value = loose(); cut = null; aside = ""; draw(); };
 $("input").addEventListener("input", stash);
