@@ -963,11 +963,12 @@ async function listen(sent, whole, ask) {
 $("form").onsubmit = e => { e.preventDefault(); send(); };
 // Safari ends the composition before the Enter that confirms it, and only its code says so
 $("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } };
+/** 1, 2 and 3 press the choices on the screen. Nothing is pressed behind an open window, or while the choices are away. */
 addEventListener("keydown", e => {
-  if ($("talk").hidden || busy || pending || cut !== null || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ($("talk").hidden || e.repeat || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-  const idx = ["1", "2", "3"].indexOf(e.key);
-  if (idx >= 0 && session?.choices?.[idx]) { e.preventDefault(); send(session.choices[idx]); }
+  const pick = ["1", "2", "3"].includes(e.key) && document.querySelectorAll("#choices .pick > .btn")[e.key - 1];
+  if (pick) { e.preventDefault(); pick.click(); }
 });
 $("act").onclick = () => { const i = $("input"), at = i.selectionEnd, gap = at && i.value[at - 1] !== "\n" ? "\n" : ""; i.setRangeText(`${gap}()`, at, at, "end"); i.focus(); i.selectionStart = i.selectionEnd = at + gap.length + 1; stash(); };
 $("undo").onclick = () => { $("input").value = loose(); cut = null; aside = ""; draw(); };
